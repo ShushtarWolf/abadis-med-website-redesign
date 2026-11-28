@@ -1109,7 +1109,7 @@ def topbar_html(active_opt):
   <header class="co-topbar">
     <div class="co-topbar-inner">
       <a class="co-topbar-brand" href="../careers/">
-        <img src="../assets/img/abadis-logo-white.svg" alt="مخازن طبی آبادیس">
+        <img src="../assets/img/abadis-logo-white.svg?v=20261128c" alt="مخازن طبی آبادیس">
         <span>پیشنهادهای بازطراحی صفحه «فرصت‌های همکاری»</span>
       </a>
       <nav class="co-topbar-nav" aria-label="انتخاب طرح پیشنهادی">

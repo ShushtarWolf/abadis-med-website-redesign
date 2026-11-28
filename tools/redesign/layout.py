@@ -59,9 +59,9 @@ def head(p, title, desc, og=None, lang='fa', fa_path='', canonical_path=None, ht
 <meta name="abadis-form-endpoint" content="{esc(FORM_ENDPOINT)}">
 <meta name="abadis-form-mailto" content="{esc(FORM_MAILTO)}">
 <script>(function(){{var t;try{{var q=new URLSearchParams(location.search).get('theme');if(q){{localStorage.setItem('abadis-theme',q)}}t=localStorage.getItem('abadis-theme')}}catch(e){{}}var d=document.documentElement;d.dataset.theme=(t==='dark'||t==='noir')?t:'light';d.classList.add('js')}})();</script>
-<link rel="icon" href="{p}favicon.ico" sizes="any">
-<link rel="icon" type="image/png" sizes="32x32" href="{p}assets/img/favicon-32.png">
-<link rel="apple-touch-icon" href="{p}assets/img/apple-touch-icon.png">
+<link rel="icon" href="{p}favicon.ico?v=20261128c" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="{p}assets/img/favicon-32.png?v=20261128c">
+<link rel="apple-touch-icon" href="{p}assets/img/apple-touch-icon.png?v=20261128c">
 {can_tag}{alts_block}<meta property="og:locale" content="{L['og_locale']}"><meta property="og:site_name" content="{esc(brand)}">
 <meta property="og:title" content="{t}"><meta property="og:description" content="{d}">
 <meta property="og:image" content="{ogi}">
@@ -118,8 +118,8 @@ def header(p, cur, lang='fa', fa_path=''):
     sw = switcher_html(lang, fa_path, p)
     return f'''<header class="header" id="header">
   <a class="logo" href="{home}" aria-label="{esc(L['brand'])} — {esc(L['home_label'])}">
-    <img class="lg-light" src="{p}assets/img/abadis-logo-teal.svg" width="646" height="309" alt="{esc(L['brand'])}">
-    <img class="lg-dark" src="{p}assets/img/abadis-logo-white.svg" width="646" height="309" alt="" aria-hidden="true">
+    <img class="lg-light" src="{p}assets/img/abadis-logo-teal.svg?v=20261128c" width="646" height="309" alt="{esc(L['brand'])}">
+    <img class="lg-dark" src="{p}assets/img/abadis-logo-white.svg?v=20261128c" width="646" height="309" alt="" aria-hidden="true">
   </a>
   <nav class="nav" id="mainNav" aria-label="{esc(L['nav_aria'])}">{links}</nav>
   <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mainNav" aria-label="{esc(L['menu_aria'])}"><span class="mb-bars" aria-hidden="true"><i></i><i></i><i></i></span></button>
@@ -250,7 +250,7 @@ def footer(p, cur=None, lang='fa'):
   <div class="wrap foot-inner">
     <div class="foot-col foot-col-brand">
       <div class="foot-brand">
-        <img src="{p}assets/img/abadis-logo-white.svg" width="646" height="309" alt="{esc(L['brand'])}" loading="lazy">
+        <img src="{p}assets/img/abadis-logo-white.svg?v=20261128c" width="646" height="309" alt="{esc(L['brand'])}" loading="lazy">
         <p>{esc(L['footer_blurb'])}</p>
       </div>
       <details class="foot-acc foot-nav" open>

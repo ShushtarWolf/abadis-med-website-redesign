@@ -25,9 +25,9 @@ def head(p, title, desc, extra=""):
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#e8f3f3">
 {THEME_BOOT}
-<link rel="icon" href="{p}favicon.ico" sizes="any">
-<link rel="icon" type="image/png" sizes="32x32" href="{p}assets/img/favicon-32.png">
-<link rel="apple-touch-icon" href="{p}assets/img/apple-touch-icon.png">
+<link rel="icon" href="{p}favicon.ico?v=20261128c" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="{p}assets/img/favicon-32.png?v=20261128c">
+<link rel="apple-touch-icon" href="{p}assets/img/apple-touch-icon.png?v=20261128c">
 <meta property="og:locale" content="fa_IR"><meta property="og:site_name" content="مخازن طبی آبادیس">
 <meta property="og:title" content="{title}"><meta property="og:description" content="{desc}">
 <meta property="og:image" content="{p}assets/img/og-image.jpg">
