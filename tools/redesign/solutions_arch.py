@@ -1387,6 +1387,9 @@ NAV_FALLBACK = '''
 
 
 def install_nav_fallback():
+    # Append a dropdown fallback only. Never replace these private stylesheets
+    # with assets/css/site.css or boss-order.css; the page body depends on them.
+    # Header/footer chrome for those pages is assets/css/shell-chrome.css.
     for rel in ('zagros-names/shared/assets/css/site.css', 'dial-practical/assets/css/site.css', 'common/abadis-common.css'):
         path = SITE / rel
         if not path.exists():
