@@ -515,7 +515,7 @@ function init(sec) {
     // real site logo (same asset as header), drawn once loaded
     const img = new Image();
     img.onload = () => { const w = 860, h = w * 79.16 / 165.57; c.drawImage(img, 512 - w / 2, 295 - h / 2, w, h); flagTex.needsUpdate = true; };
-    img.src = new URL('../assets/img/abadis-logo-white.svg', import.meta.url).href;
+    img.src = new URL('../assets/img/abadis-logo-white.svg?v=20261128c', import.meta.url).href;
   }
   const flagTex = new THREE.CanvasTexture(flagCv);
   const flagGeo = new THREE.PlaneGeometry(FLAG.w, FLAG.fh, 24, 8); flagGeo.translate(FLAG.w / 2, 0, 0);
