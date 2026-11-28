@@ -1,6 +1,8 @@
 """Calculator = ShushtarWolf's «دایال عملی» (site/dial-practical/, main) — reused verbatim, not modified.
 Its inline <style>/<script> + common/abadis-common.{css,js} are copied into site/assets/dial/, global rules
-(*, html, main#main) are scoped to .dp-embed so the same calculator can sit inside /calculator/ and the home page."""
+(*, html, main#main) are scoped to .dp-embed so the same calculator can sit inside /calculator/ and the home page.
+This does not rewrite dial-practical/index.html. That page keeps its private
+assets/css/site.css. Header and footer chrome is shell-chrome.css only."""
 import re
 from lib import SITE
 from layout import page
