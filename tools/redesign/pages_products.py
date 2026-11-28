@@ -247,7 +247,7 @@ HUB_FAMILIES = {
         ('suction-tube', '../suction-tube/', 'Suction Tube', 'Suction Tube, Fingertip'),
         ('oral', 'oral-hygiene/', 'Oral Hygiene', 'Suction toothbrush, oral swab, endotracheal-tube fixer'),
         ('waste', 'specialized-bags-waste-management/', 'Specialized Bags & Waste Management', 'PVA waste bag, disposable receiver'),
-        ('other', 'other-products/', 'Other Products', 'Regulator, PVA waste bag, disposable receiver, Splash-Vac'),
+        ('other', './', 'Other Products', 'Regulator, PVA waste bag, disposable receiver, Splash-Vac'),
     ],
     'ar': [
         ('suction-bag', '../كيس-الشفط/', 'أكياس الشفط ذات الاستخدام الواحد', ''),
@@ -258,7 +258,7 @@ HUB_FAMILIES = {
         ('suction-tube', '../أنبوب-الشفط/', 'أنبوب الشفط', ''),
         ('oral', '../نظافة-الفم/', 'نظافة الفم', 'فرشاة الشفط، المسحة الفموية، مثبّت أنبوب القصبة'),
         ('waste', '../أكياس-متخصصة-وإدارة-النفايات/', 'أكياس متخصصة وإدارة النفايات', 'كيس نفايات PVA ووعاء التجميع'),
-        ('other', '../منتجات-اخری/', 'منتجات أخرى', 'المنظّم، كيس نفايات PVA، وعاء التجميع، Splash-Vac'),
+        ('other', '../منتجات/', 'منتجات أخرى', 'المنظّم، كيس نفايات PVA، وعاء التجميع، Splash-Vac'),
     ],
 }
 # photo id, href from the hub, title, parent family
@@ -289,8 +289,8 @@ SOLUTIONS = {
         ('wallg', 'base-and-holder/#wallg', 'Wall bracket', 'Base and Holder'),
         ('mesvak', 'oral-hygiene/#mesvak', 'Suction Brush', 'Oral Hygiene'),
         ('negahdarande', 'oral-hygiene/#negahdarande', 'Endotracheal Tube Holder', 'Oral Hygiene'),
-        ('receiver', 'other-products/#receiver', 'Disposable Kidney Dish', 'Other Products'),
-        ('splashvac', 'other-products/#splashvac', 'Splash-Vac', 'Other Products'),
+        ('receiver', 'products/#receiver', 'Disposable Kidney Dish', 'Other Products'),
+        ('splashvac', 'products/#splashvac', 'Splash-Vac', 'Other Products'),
     ],
     'ar': [
         ('paye', '../تثبیت/#paye', 'قاعدة تثبيت شفط آباديس المحمولة (ترولي)', 'تثبیت'),
@@ -299,8 +299,8 @@ SOLUTIONS = {
         ('wallg', '../تثبیت/#wallg', 'مشابك خزان الحائط', 'تثبیت'),
         ('mesvak', '../نظافة-الفم/#mesvak', 'فرشاة أسنان الشفط ذات الاستعمال الواحد', 'نظافة الفم'),
         ('negahdarande', '../نظافة-الفم/#negahdarande', 'حامل أنبوب القصبة الهوائية', 'نظافة الفم'),
-        ('receiver', '../منتجات-اخری/#receiver', 'وعاء كلوي للاستعمال الواحد', 'منتجات اخری'),
-        ('splashvac', '../منتجات-اخری/#splashvac', 'Splash-Vac', 'منتجات اخری'),
+        ('receiver', '../منتجات/#receiver', 'وعاء كلوي للاستعمال الواحد', 'منتجات أخرى'),
+        ('splashvac', '../منتجات/#splashvac', 'Splash-Vac', 'منتجات أخرى'),
     ],
 }
 

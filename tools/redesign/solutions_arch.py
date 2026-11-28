@@ -202,8 +202,8 @@ CATALOG = [
          title=L('کیسه های تخصصی و مدیریت پسماند', 'Specialized Bags & Waste Management', 'أكياس متخصصة وإدارة النفايات'),
          sub=L('کیسه زباله PVA', 'PVA waste bag', 'كيس نفايات PVA')),
     dict(slug='other', photo='other',
-         href=L('products/other/', 'products/other-products/', 'منتجات-اخری/'),
-         title=L('سایر محصولات', 'Other Products', 'منتجات اخری'),
+         href=L('products/', 'products/', 'منتجات/'),
+         title=L('سایر محصولات', 'Other Products', 'منتجات أخرى'),
          sub=L('مسواک ساکشن، نگهدارنده، رسیور', 'Suction brush, tube holder, kidney dish', 'فرشاة الشفط، حامل الأنبوب، الوعاء الكلوي')),
 ]
 BY_SLUG = {c['slug']: c for c in CATALOG}
