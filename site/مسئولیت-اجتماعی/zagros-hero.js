@@ -49,8 +49,14 @@
   function easeOut(t) { return 1 - (1 - t) * (1 - t) * (1 - t); }
   function mix(a, b, t) { return a + (b - a) * t; }
 
-  // hospital name markers: small painted wooden stakes at the base of three foreground spots
-  var MARK_NAMES = ['بیمارستان جماران', 'بیمارستان باهنر کرمان', 'بیمارستان الزهرا اصفهان'];
+  // hospital name markers: small painted wooden stakes at the base of three foreground spots.
+  // Persian strings stay exactly as before; en/ar only change the plate text.
+  function markNames() {
+    var lang = (document.documentElement.lang || 'fa').slice(0, 2);
+    if (lang === 'en') return ['Jamaran Hospital', 'Bahonar Hospital, Kerman', 'Al-Zahra Hospital, Isfahan'];
+    if (lang === 'ar') return ['مستشفى جماران', 'مستشفى باهنر كرمان', 'مستشفى الزهراء أصفهان'];
+    return ['بیمارستان جماران', 'بیمارستان باهنر کرمان', 'بیمارستان الزهرا اصفهان'];
+  }
   var MARK_MAP = { tall: { 0: 0, 1: 1, 2: 2 }, wide: { 0: 0, 5: 1, 1: 2 } };   // spot index -> name
   var marks = [], marksKey = '', stageW = 0, canBox = null;
 
@@ -63,7 +69,7 @@
       var el = document.createElement('div');
       el.className = 'zh-mark';
       el.innerHTML = '<i class="zh-mark-foot"></i><i class="zh-mark-stick"></i><span class="zh-mark-plate"><span class="zh-mark-txt"></span></span>';
-      el.querySelector('.zh-mark-txt').textContent = MARK_NAMES[map[i]];
+      el.querySelector('.zh-mark-txt').textContent = markNames()[map[i]];
       marksEl.appendChild(el);
       marks.push({ sp: sp, el: el, plate: el.querySelector('.zh-mark-plate'), w: 0, side: 1 });
     });

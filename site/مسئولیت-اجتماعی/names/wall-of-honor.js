@@ -21,7 +21,12 @@
   // section letter = first character; names that start with a number share one «۰–۹» header
   function firstLetter(s) {
     var ch = s.trim().charAt(0);
-    if (/[0-9\u06F0-\u06F9\u0660-\u0669]/.test(ch)) return '۰–۹';
+    if (/[0-9\u06F0-\u06F9\u0660-\u0669]/.test(ch)) {
+      var lang = (document.documentElement.lang || 'fa').slice(0, 2);
+      if (lang === 'en') return '0–9';
+      if (lang === 'ar') return '٠–٩';
+      return '۰–۹';
+    }
     return /[\u0621-\u064A\u067E\u0686\u0698\u06A9\u06AF\u06CC\u0622]/.test(ch) ? ch.replace('آ', 'ا').replace('ي', 'ی').replace('ك', 'ک') : '';
   }
 
