@@ -375,6 +375,53 @@ def section_mark(p, key, extra=''):
     )
 
 
+# Hand-built pages whose page body is styled by a private stylesheet
+# (dial-practical/assets/css/site.css, zagros-names/shared/assets/css/site.css,
+# or the global sheet plus a page CSS file). A header/footer rewrite must
+# keep those <link rel="stylesheet"> tags. Do not point them at
+# assets/css/site.css and do not add boss-order.css. Header and footer
+# fixes for these pages live only in assets/css/shell-chrome.css.
+SHELL_CHROME = 'assets/css/shell-chrome.css?v=20261128hf2'
+PRIVATE_BODY_CSS_PAGES = (
+    'dial-practical/index.html',
+    'zagros-names/index.html',
+    'zagros-names/1-tree-tags/index.html',
+    'zagros-names/2-sky-ribbons/index.html',
+    'zagros-names/3-wall-of-honor/index.html',
+    'zagros-names/4-mix/index.html',
+    'hero-options/1-product/index.html',
+    'hero-options/2-dial/index.html',
+    'hero-options/3-numbers/index.html',
+    'hero-options/4-still-life/index.html',
+    'hero-options/5-map/index.html',
+    'hero-options/6-savings/index.html',
+    'hero-options/7-oak/index.html',
+    'hero-options/8-quality/index.html',
+    'news-hero-options/index.html',
+    'news-hero-options/1-editorial-split/index.html',
+    'news-hero-options/2-bento-magazine/index.html',
+    'news-hero-options/3-press-timeline/index.html',
+    'news-hero-options/4-serres-calm-minimal/index.html',
+    'news-hero-options/5-interactive-category-showcase/index.html',
+    'news-hero-options/6-cinematic-spotlight-slider/index.html',
+    'news-hero-options/7-newspaper-broadsheet-grid/index.html',
+    'news-hero-options/8-impact-media-wall/index.html',
+    'news-hero-options/9-search-command-hub/index.html',
+    'news-hero-options/finalist-a-bento/index.html',
+    'news-hero-options/finalist-b-media-wall/index.html',
+    'news-hero-options/finalist-c-d3/index.html',
+    'news-hero-options/finalist-d-hybrid/index.html',
+    'template-dials/1-neumorphic/index.html',
+    'template-dials/2-abadis-plus/index.html',
+    'template-dials/3-cost-time-h2o/index.html',
+)
+
+
+def shell_chrome_tag(prefix):
+    """Header/footer-only stylesheet. Never replaces a page's body CSS."""
+    return f'<link rel="stylesheet" href="{prefix}{SHELL_CHROME}">'
+
+
 def page_hero(p, trail, h1, lead='', meta='', lang='fa', mark=None):
     inner = f'''{crumbs(p, trail, lang=lang)}
       <h1>{h1}</h1>
