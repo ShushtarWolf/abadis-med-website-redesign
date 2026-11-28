@@ -232,7 +232,7 @@ NAV = {
             ('stand', 'تثبیت/', 'تثبیت'),
             ('connectors', 'الوصلات/', 'الوصلات'),
             ('filters', 'الفلتر/', 'الفلتر'),
-            ('other', 'منتجات-اخری/', 'منتجات اخری'),
+            ('other', 'منتجات/', 'منتجات أخرى'),
             ('suction-tube', 'أنبوب-الشفط/', 'أنبوب الشفط'),
             ('oral', 'نظافة-الفم/', 'مسحات الفم وحاملات الأنبوب'),
             ('waste', 'أكياس-متخصصة-وإدارة-النفايات/', 'أكياس متخصصة وإدارة النفايات'),
@@ -279,7 +279,6 @@ def nav_keys(nav):
 SECONDARY = {
     'fa': [
         # Footer column only. Same label as the header submenu (NAV above).
-        ('customers', 'customers/', 'خانواده سبز آبادیس (مشتریان)'),
         ('experiences', 'academy/', 'آکادمی آبادیس'),
         ('downloads', 'downloads/', 'مرکز دانلود'),
         ('install', 'install-guide/', 'راهنمای نصب'),
@@ -289,19 +288,22 @@ SECONDARY = {
         ('zagros', 'csr/', 'نجات زاگرس'),
     ],
     'en': [
-        ('customers', 'our-customers/', 'Abadis Green Family (Customers)'),
         ('downloads', 'center-download/', 'Download Center'),
         ('install', 'installation-manual/', 'Installation Manual'),
         ('faq', 'faqs/', 'FAQs'),
         ('calculator', 'calculator/', 'Savings calculator'),
+        ('experiences', 'academy/', 'Abadis Academy'),
+        ('zagros', 'csr/', 'Save Zagros'),
     ],
     'ar': [
         ('downloads', 'مركز-التنزيل/', 'مركز التنزيل'),
         ('faq', 'پرسش-های-متداول/', 'الأسئلة الشائعة'),
         ('install', 'دليل-التركيب/', 'دليل التركيب'),
         ('calculator', 'الحوسبة/', 'حاسبة التوفير'),
-        ('products_other', 'منتجات-اخری/', 'منتجات أخرى'),
+        ('products_other', 'منتجات/', 'منتجات أخرى'),
         ('suction', 'كيس-الشفط/', 'كيس الشفط'),
+        ('experiences', 'academy/', 'أكاديمية آباديس'),
+        ('zagros', 'csr/', 'إنقاذ زاغروس'),
     ],
 }
 
@@ -584,16 +586,38 @@ def depth_for(rel: str) -> int:
     return len(parts)
 
 
+# Switcher-only targets. hreflang_links() reads i18n-map.json and must not
+# gain fa/en/ar tags from these. Live FA folders use the Persian slugs.
+_SWITCHER_FA = {
+    'sdgs/': 'توسعه-پایدار/',
+    'csr/': 'مسئولیت-اجتماعی/',
+    'articles/': 'مقالات/',
+    'customers/': 'مشتریان-ما/',
+    'careers/': 'فرصت-های-همکاری/',
+    'export/': 'export/',
+    'green-family-map/': 'green-family-map/',
+    'academy/': 'academy/',
+}
+
+
 def switcher_html(lang: str, fa_path: str, p: str) -> str:
     """Language switcher: FA · EN · AR with full-name title/aria-label. No target=_blank."""
     m = load_map()
     key = fa_path if fa_path.endswith('/') or fa_path == '' else fa_path + '/'
     if key == '/':
         key = ''
-    entry = m.get(key) or {}
+    entry = dict(m.get(key) or {})
     # legacy: older map pointed sdgs/ FA at csr/; keep fallback if map entry missing
     if not entry and key == 'sdgs/':
-        entry = m.get('sdgs/') or m.get('csr/') or {}
+        entry = dict(m.get('sdgs/') or m.get('csr/') or {})
+    if key in _SWITCHER_FA and 'fa' not in entry:
+        entry['fa'] = _SWITCHER_FA[key]
+    if not entry and key in _SWITCHER_FA:
+        entry = {
+            'fa': _SWITCHER_FA[key],
+            'en': 'en/' + key,
+            'ar': 'arabic/' + key,
+        }
     defaults = {'fa': '', 'en': 'en/', 'ar': 'arabic/'}
     labels = {'fa': 'FA', 'en': 'EN', 'ar': 'AR'}
     names = {'fa': 'فارسی', 'en': 'English', 'ar': 'العربية'}
