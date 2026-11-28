@@ -15,15 +15,27 @@
      Choice persists in localStorage; ?theme= in the URL still works. */
   const header = document.getElementById('header');
   const toggle = document.querySelector('.theme-toggle');
-  const NAMES = { light: 'روشن', dark: 'تیره', noir: 'نوآر' };
+  const langCode = ((root.lang || 'fa').toLowerCase().startsWith('ar')) ? 'ar'
+    : ((root.lang || 'fa').toLowerCase().startsWith('en')) ? 'en' : 'fa';
+  const THEME_COPY = {
+    fa: { light: 'روشن', dark: 'تیره', noir: 'نوآر',
+      label: (cur, next) => 'حالت نمایش: ' + cur + ' — تغییر به ' + next },
+    en: { light: 'Light', dark: 'Dark', noir: 'Noir',
+      label: (cur, next) => 'Display mode: ' + cur + ' — switch to ' + next },
+    ar: { light: 'فاتح', dark: 'داكن', noir: 'نوير',
+      label: (cur, next) => 'وضع العرض: ' + cur + ' — التغيير إلى ' + next },
+  };
+  const NAMES = THEME_COPY[langCode];
   const nextOf = (t) => THEMES[(THEMES.indexOf(t) + 1) % THEMES.length];
+  const pressedOf = (t) => (t === 'dark' ? 'true' : t === 'noir' ? 'mixed' : 'false');
   function setTheme(t, save) {
     if (!THEMES.includes(t)) t = 'light';
     root.dataset.theme = t;
     if (save) { try { localStorage.setItem(KEY, t); } catch (_) {} }
     if (toggle) {
-      const label = 'حالت نمایش: ' + NAMES[t] + ' — تغییر به ' + NAMES[nextOf(t)];
+      const label = NAMES.label(NAMES[t], NAMES[nextOf(t)]);
       toggle.setAttribute('aria-label', label); toggle.title = label;
+      toggle.setAttribute('aria-pressed', pressedOf(t));
     }
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.content = t === 'light' ? '#e8f3f3' : t === 'dark' ? '#061719' : '#0a0a12';
@@ -165,7 +177,22 @@
       });
     };
     menuBtn.addEventListener('click', () => setOpen(!header.classList.contains('open')));
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      setOpen(false);
+      if (getComputedStyle(menuBtn).display !== 'none') return;
+      header.querySelectorAll('.nav-item.has-sub').forEach((item) => {
+        const parent = item.querySelector('.nav-parent');
+        if (!parent) return;
+        const focused = item.contains(document.activeElement);
+        if (focused || parent.getAttribute('aria-expanded') === 'true') {
+          parent.setAttribute('aria-expanded', 'false');
+          item.classList.remove('open');
+          item.classList.add('nav-dismissed');
+          if (focused) parent.focus();
+        }
+      });
+    });
     document.addEventListener('click', (e) => { if (!header.contains(e.target)) setOpen(false); });
   }
 
@@ -189,6 +216,32 @@
       });
       item.classList.toggle('open', willOpen);
       parent.setAttribute('aria-expanded', String(willOpen));
+    });
+  });
+
+  /* Desktop: aria-expanded follows hover and keyboard focus. Esc (above) closes. */
+  const desktopNav = () => menuBtn && getComputedStyle(menuBtn).display === 'none';
+  document.querySelectorAll('.nav-item.has-sub').forEach((item) => {
+    const parent = item.querySelector(':scope > .nav-parent') || item.querySelector('.nav-parent');
+    if (!parent) return;
+    const sync = (open) => parent.setAttribute('aria-expanded', open ? 'true' : 'false');
+    item.addEventListener('mouseenter', () => {
+      if (!desktopNav()) return;
+      item.classList.remove('nav-dismissed');
+      sync(true);
+    });
+    item.addEventListener('mouseleave', () => {
+      if (!desktopNav()) return;
+      item.classList.remove('nav-dismissed');
+      sync(false);
+    });
+    item.addEventListener('focusin', () => {
+      if (!desktopNav() || item.classList.contains('nav-dismissed')) return;
+      sync(true);
+    });
+    item.addEventListener('focusout', (e) => {
+      if (!desktopNav() || item.contains(e.relatedTarget)) return;
+      sync(false);
     });
   });
 

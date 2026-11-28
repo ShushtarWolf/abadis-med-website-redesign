@@ -248,7 +248,7 @@ HUB_FAMILIES = {
         ('stand', 'base-and-holder/', 'Base and Holder', 'Trolleys, wall bracket, rail bracket'),
         ('filters', 'filters/', 'Filter', 'Antibacterial, flow stopper, sintered'),
         ('oral', 'oral-swabs-tube-holders/', 'Oral Swabs & Tube Holders', 'Suction toothbrush, oral swab, tube holder'),
-        ('other', 'other-products/', 'Other Products', 'Suction brush, tube holder, kidney dish'),
+        ('other', './', 'Other Products', 'Suction brush, tube holder, kidney dish'),
     ],
     'ar': [
         ('suction-bag', '../كيس-الشفط/', 'كيس الشفط', ''),
@@ -256,7 +256,7 @@ HUB_FAMILIES = {
         ('stand', '../تثبیت/', 'تثبیت', ''),
         ('connectors', '../الوصلات/', 'الوصلات', ''),
         ('filters', '../الفلتر/', 'الفلتر', ''),
-        ('other', '../منتجات-اخری/', 'منتجات اخری', ''),
+        ('other', '../منتجات/', 'منتجات أخرى', ''),
         ('suction-tube', '../أنبوب-الشفط/', 'أنبوب الشفط', ''),
         ('oral', '../نظافة-الفم/', 'مسحات الفم وحاملات الأنبوب', ''),
         ('waste', '../أكياس-متخصصة-وإدارة-النفايات/', 'أكياس متخصصة وإدارة النفايات', ''),
@@ -290,8 +290,8 @@ SOLUTIONS = {
         ('wallg', 'base-and-holder/#wallg', 'Wall bracket', 'Base and Holder'),
         ('mesvak', 'oral-hygiene/#mesvak', 'Suction Brush', 'Oral Hygiene'),
         ('negahdarande', 'oral-hygiene/#negahdarande', 'Endotracheal Tube Holder', 'Oral Hygiene'),
-        ('receiver', 'other-products/#receiver', 'Disposable Kidney Dish', 'Other Products'),
-        ('splashvac', 'other-products/#splashvac', 'Splash-Vac', 'Other Products'),
+        ('receiver', 'products/#receiver', 'Disposable Kidney Dish', 'Other Products'),
+        ('splashvac', 'products/#splashvac', 'Splash-Vac', 'Other Products'),
     ],
     'ar': [
         ('paye', '../تثبیت/#paye', 'قاعدة تثبيت شفط آباديس المحمولة (ترولي)', 'تثبیت'),
@@ -300,8 +300,8 @@ SOLUTIONS = {
         ('wallg', '../تثبیت/#wallg', 'مشابك خزان الحائط', 'تثبیت'),
         ('mesvak', '../نظافة-الفم/#mesvak', 'فرشاة أسنان الشفط ذات الاستعمال الواحد', 'نظافة الفم'),
         ('negahdarande', '../نظافة-الفم/#negahdarande', 'حامل أنبوب القصبة الهوائية', 'نظافة الفم'),
-        ('receiver', '../منتجات-اخری/#receiver', 'وعاء كلوي للاستعمال الواحد', 'منتجات اخری'),
-        ('splashvac', '../منتجات-اخری/#splashvac', 'Splash-Vac', 'منتجات اخری'),
+        ('receiver', '../منتجات/#receiver', 'وعاء كلوي للاستعمال الواحد', 'منتجات أخرى'),
+        ('splashvac', '../منتجات/#splashvac', 'Splash-Vac', 'منتجات أخرى'),
     ],
 }
 
