@@ -1460,6 +1460,11 @@ dd:has(> .soc-placeholder) {
 .nav-sub::after { content: ""; position: absolute; inset-inline: 0; top: -10px; height: 10px; } /* hover bridge */
 .nav-sub a { position: relative; font: inherit; font-size: .88rem; font-weight: 600; padding: 10px 14px; transition: background-color .18s ease, color .18s ease; }
 @media (min-width: 1181px) and (max-width: 1360px) { .nav > a, .nav-parent { padding-inline: 9px; font-size: .86rem; } .nav > a::after, .nav-parent::after { inset-inline: 9px; } }
+/* English labels plus the 69px lockup still overflow 1181–1243px and clip the theme toggle. */
+@media (min-width: 1181px) and (max-width: 1243px) {
+  html[dir="ltr"] .nav > a, html[dir="ltr"] .nav-parent { padding-inline: 5px; }
+  html[dir="ltr"] .nav > a::after, html[dir="ltr"] .nav-parent::after { inset-inline: 5px; }
+}
 @media (max-width: 1180px) {
   .nav { padding: 8px; border-radius: 22px; align-items: stretch; max-height: calc(100svh - 96px); overflow-y: auto; overscroll-behavior: contain; }
   .nav > a, .nav-parent { display: flex; align-items: center; justify-content: flex-start; text-align: start; width: 100%; padding: 14px 16px; border-radius: 14px; font-size: 1.02rem; }
@@ -1787,12 +1792,35 @@ body.academy { background: #f3f8f8; }
 @media (max-width: 1180px) {
   .play-btn { order: 3; }
 }
-@media (max-width: 430px) {
-  /* phones: compact icon in the bar + full entry inside the menu */
+@media (max-width: 499px) {
+  /* phones: compact icon in the bar + full entry inside the menu.
+     431–499 included: the 64px lockup (see header query below) overflows this band. */
   .play-btn { width: 40px; height: 40px; padding: 0; justify-content: center; }
   .play-btn .pb-label { display: none; }
   .nav-play { display: flex !important; align-items: center; gap: 8px; font-weight: 800; }
   .nav-play .pb-icon { width: 20px; height: 20px; }
+}
+/* 431–499px (iPhone Pro Max is 440): the 64px-tall lockup is ~134px wide and,
+   with the play button and language switch, pushes the theme toggle off-screen.
+   Keep the ≤430 phone header until the full lockup fits (500px). */
+@media (max-width: 499px) {
+  .header { padding: 10px 12px; gap: 8px; flex-wrap: nowrap; }
+  .logo { flex: none; min-width: 0; }
+  .logo img {
+    flex: none; min-width: 0; height: 54px; width: 54px; max-width: 54px;
+    object-fit: cover; object-position: right center;
+  }
+  .menu-btn {
+    width: 40px; height: 40px; min-width: 40px; min-height: 40px;
+    margin-inline-end: auto;
+  }
+  .theme-toggle { width: 40px; height: 40px; min-width: 40px; min-height: 40px; }
+  .lang-switch { gap: 6px; flex: none; }
+  .lang-sep { display: none; }
+  .lang-link {
+    min-width: 44px; width: 44px; height: 44px; min-height: 44px;
+    padding: 0; font-size: .72rem; letter-spacing: .03em;
+  }
 }
 
 /* Approved section logos (site/brand/section-logos). Impact art is the original sign. */
