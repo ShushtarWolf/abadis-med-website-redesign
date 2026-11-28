@@ -1018,3 +1018,12 @@ html[dir="ltr"] .prose ul, html[dir="ltr"] .prose ol { padding-inline-start: 1.3
 .site-footer .foot-pill .sr-only, .site-footer .foot-pill-label, .site-footer .foot-pill-val { position: absolute !important; width: 1px !important; height: 1px !important; margin: -1px !important; padding: 0 !important; overflow: hidden !important; clip: rect(0,0,0,0) !important; white-space: nowrap !important; border: 0 !important; }
 .site-footer a.foot-addr-link { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 8px; padding: 10px 12px; border: 1px solid rgba(168,213,214,.28); border-radius: 12px; text-decoration: none; color: var(--on-deep); }
 .site-footer .foot-addr-maps { display: inline-block; margin-top: 6px; font-size: .78rem; font-weight: 800; color: var(--deep-accent); border-bottom: 1px solid currentColor; }
+
+/* Hero mark: the picture for the current theme only, centred over the eyebrow. */
+.intro > .sec-mark { display: flex; width: 120px; height: 120px; margin-inline: auto; }
+.intro > .sec-mark img { width: 120px; height: 120px; max-width: none; flex: none; }
+.intro > .sec-mark img.sec-mark-dark { display: none; }
+html[data-theme="dark"] .intro > .sec-mark img.sec-mark-light,
+html[data-theme="noir"] .intro > .sec-mark img.sec-mark-light { display: none; }
+html[data-theme="dark"] .intro > .sec-mark img.sec-mark-dark,
+html[data-theme="noir"] .intro > .sec-mark img.sec-mark-dark { display: block; }
