@@ -167,6 +167,12 @@ a { color: var(--brand); }
   opacity: 1; visibility: visible; pointer-events: auto; transform: none;
   transition: opacity .18s ease, transform .18s ease;
 }
+/* Esc dismisses a desktop dropdown until the pointer leaves it. */
+.nav-item.nav-dismissed:hover > .nav-sub,
+.nav-item.nav-dismissed:has(:focus-visible) > .nav-sub,
+.nav-item.nav-dismissed.open > .nav-sub {
+  opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(-6px);
+}
 .nav-sub a {
   display: block; padding: 10px 12px; border-radius: 10px;
   font: inherit; font-size: .88rem; font-weight: 600; color: var(--ink);
@@ -758,8 +764,9 @@ details.letter[open] summary { margin-bottom: 12px; }
   /* Promote brand/nav into the 2-col grid: brand full-width, منو | بیشتر */
   .foot-col-brand { display: contents; }
   .foot-brand { grid-column: 1 / -1; text-align: center; }
-  .foot-brand img { margin-inline: auto; height: 112px; }
-  .foot-brand p { font-size: .88rem; }
+  /* Beat .site-footer .foot-brand img (128px) and .site-footer p {text-align:start}. */
+  .site-footer .foot-brand img { margin-inline: auto; height: 112px; }
+  .site-footer .foot-brand p { font-size: .88rem; text-align: center; }
   .foot-nav, .foot-more { min-width: 0; }
   .foot-contact { grid-column: 1 / -1; }
   .foot-address { grid-column: 1 / -1; }
@@ -823,7 +830,8 @@ details.letter[open] summary { margin-bottom: 12px; }
   }
   .foot-certs-bar { margin-top: 18px; }
   .foot-certs { width: min(280px, 100%); margin-inline: auto; }
-  .site-footer { padding: 40px 0 20px; }
+  /* 96px clears the 56px chat launcher that sits over the copyright line. */
+  .site-footer { padding: 40px 0 96px; }
 }
 /* compact page hero (no video) */
 .page-hero { background: linear-gradient(135deg, #066163 0%, #0b2e32 100%); color: #fff; padding: 128px 0 52px; }
@@ -1756,6 +1764,21 @@ body.academy { background: #f3f8f8; }
   .lang-link {
     min-width: 44px; width: 44px; height: 44px; min-height: 44px;
     padding: 0; font-size: .72rem; letter-spacing: .03em;
+  }
+}
+/* 320–380px: five header controls (logo, menu, play, languages, theme)
+   overflow at the 44px language buttons. Shrink gaps and the language
+   chips so the theme toggle stays on screen. The 431–499px lockup rule
+   above is unchanged. */
+@media (max-width: 380px) {
+  .header { padding: 8px; gap: 4px; }
+  .lang-switch { gap: 2px; }
+  .lang-link {
+    min-width: 32px; width: 32px; height: 36px; min-height: 36px;
+    font-size: .68rem; letter-spacing: 0;
+  }
+  .menu-btn, .theme-toggle, .play-btn {
+    width: 36px; height: 36px; min-width: 36px; min-height: 36px;
   }
 }
 

@@ -67,7 +67,7 @@ def head(p, title, desc, og=None, lang='fa', fa_path='', canonical_path=None, ht
 <meta property="og:image" content="{ogi}">
 <link rel="preload" href="{p}assets/fonts/kalameh/KalamehWeb-FaNum-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{p}assets/fonts/kalameh/KalamehWeb-FaNum-Black.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{p}assets/css/site.css?v=20261128c">
+<link rel="stylesheet" href="{p}assets/css/site.css?v=20261128hf">
 <link rel="stylesheet" href="{p}assets/css/boss-order.css?v=20261118ab72">
 <link rel="stylesheet" href="{p}assets/css/consent.css">
 <link rel="stylesheet" href="{p}assets/css/footer-motion.css">
@@ -223,15 +223,15 @@ def footer_address_html(lang):
 FOOT_CERTS_MORE_ALT = {
     'fa': ('شرکت دانش‌بنیان', 'مرکز ملی تأیید صلاحیت ایران (NACI)'),
     'en': ('Knowledge-based company (Daneshbonyan)', 'National Accreditation Center of Iran (NACI)'),
-    'ar': ('شركة قائمة على المعرفة (دانش‌بنیان)', 'المركز الوطني للاعتماد في إيران (NACI)'),
+    'ar': ('شركة قائمة على المعرفة', 'المركز الوطني للاعتماد في إيران (NACI)'),
 }
 
 
 def foot_certs_more_html(p, lang='fa'):
     kb, naci = FOOT_CERTS_MORE_ALT.get(lang, FOOT_CERTS_MORE_ALT['fa'])
     return (
-        f'<span class="foot-cert-chip" title="{esc(kb)}"><img src="{p}assets/img/certs/cert-daneshbonyan-official.svg?v=lime1" width="171" height="69" class="cert-kb" alt="{esc(kb)}" loading="lazy"></span>'
-        f'<span class="foot-cert-chip" title="{esc(naci)}"><img src="{p}assets/img/certs/cert-naci.webp" width="398" height="336" alt="{esc(naci)}" loading="lazy"></span>'
+        f'<span class="foot-cert-chip" title="{esc(kb)}"><img src="{p}assets/img/certs/cert-daneshbonyan-official.svg?v=lime1" width="171" height="69" class="cert-kb" alt="{esc(kb)}" loading="eager"></span>'
+        f'<span class="foot-cert-chip" title="{esc(naci)}"><img src="{p}assets/img/certs/cert-naci.webp" width="398" height="336" alt="{esc(naci)}" loading="eager"></span>'
     )
 
 
@@ -278,7 +278,7 @@ def footer(p, cur=None, lang='fa'):
     </details>
   </div>
   <div class="wrap foot-certs-bar">
-    <div class="foot-certs"><img src="{p}assets/img/certs/abd-certs-768x119-1-copy.webp" width="768" height="119" alt="CE · ISO 13485:2016 · IMED" loading="lazy"></div>
+    <div class="foot-certs"><img src="{p}assets/img/certs/abd-certs-768x119-1-copy.webp" width="768" height="119" alt="CE · ISO 13485:2016 · IMED" loading="eager"></div>
     <div class="foot-certs-more">{foot_certs_more_html(p, lang)}</div>
   </div>
   <div class="wrap foot-copy">{esc(L['footer_copy'])}</div>
@@ -322,7 +322,7 @@ def page(p, cur, title, desc, main, og=None, lightbox=False, scripts='', lang='f
     return (html
             + header(p, cur, lang=lang, fa_path=fa_path) + f'\n<main id="main"{main_attrs}>\n' + main + '\n</main>\n'
             + lb + footer(p, cur, lang=lang)
-            + f'\n<script src="{p}assets/js/site.js?v=20261122b" defer></script>\n<script src="{p}assets/js/consent.js" defer></script>\n<script src="{p}assets/js/footer-motion.js" defer></script>\n{scripts}</body>\n</html>\n')
+            + f'\n<script src="{p}assets/js/site.js?v=20261128hf" defer></script>\n<script src="{p}assets/js/consent.js" defer></script>\n<script src="{p}assets/js/footer-motion.js" defer></script>\n{scripts}</body>\n</html>\n')
 
 
 def crumbs(p, trail, lang='fa'):
