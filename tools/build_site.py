@@ -89,7 +89,7 @@ def footer(p, tail=""):
       <p><b>نشانی کارخانه:</b><br>ایران،تهران،شهرک صنعتی شمس آباد، بلوار گلستان، کوچه گلشن ۱۹،پلاک۱۷</p>
     </div>
   </div>
-  <div class="wrap foot-copy">کلیه حقوق مادی و معنوی این وبسایت متعلق است به: مخازن طبی آبادیس</div>
+  <div class="wrap foot-copy">© ۱۴۰۵ مخازن طبی آبادیس. کلیه حقوق محفوظ است.</div>
 </footer>
 <script src="{p}assets/js/site.js" defer></script>
 {tail}
