@@ -206,7 +206,7 @@ def build_home(write, lang):
       <p class="home-logo-cta reveal"><a class="btn btn-ghost" href="{_h(t, p, t['cust_href'])}">{esc(t['cust_btn'])}</a></p>
     </div></section>'''
     # Same order as the FA home: intro → about → products → impact → why → quick → stories → memberships → customers.
-    main = '\n'.join([hero, about, products, impact, why, quick, stories, mem, cust])
+    main = '\n'.join([hero, about, H.strategic_collaboration_section(lang, p), products, impact, why, quick, stories, mem, cust])
     if lang == 'en': main = main.replace('←', '→')
     import w2_orbit
     extra_head = f'<link rel="preload" as="image" href="{p}assets/img/p/hero-bags.webp" type="image/webp">\n<link rel="stylesheet" href="{p}assets/css/home.css?v=20261028f">\n{H.logo_scroll_css(p)}\n{H.counter_options_css(p)}\n{w2_orbit.assets(p)}\n{fingerprint_hero.head(p)}'
