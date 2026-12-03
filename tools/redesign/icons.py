@@ -162,7 +162,7 @@ AP_URL = 'https://www.aparat.com/abadismed'
 LI_URL = 'https://www.linkedin.com/company/abadis-medical-co/'
 TH_URL = 'https://www.threads.net/@abadis.med?igshid=MzRlODBiNWFlZA=='
 MD_URL = 'https://medium.com/@abadismedical'
-VG_URL = 'https://virgool.io/@m_13865698'
+VG_URL = 'https://virgool.ir/@m_13865698'
 # Live abadis-med.com (FA/EN/AR, fetched 2026-10-26) has no Pinterest profile href.
 # Elementor only ships a .elementor-social-icon-pinterest color rule and a share-button
 # config key. Do not invent a pinterest.com handle.
@@ -296,7 +296,7 @@ def social_items(lang: str):
     shorts = (
         '+989100145809', 'abadis.med', 't.me/abadis_med', 'aparat.com/abadismed',
         'youtube.com/abadis', 'abadis-medical-co', 'twitter.com/abadismed', 'fb.com/AbadisMedCo',
-        'threads.net/@abadis.med', 'medium.com/@abadismedical', 'virgool.io/@m_13865698',
+        'threads.net/@abadis.med', 'medium.com/@abadismedical', 'virgool.ir/@m_13865698',
     )
     return list(zip(urls, fns, labels, shorts))
 
