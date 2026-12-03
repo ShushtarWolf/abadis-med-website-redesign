@@ -294,9 +294,12 @@ def build_posts(write, lang):
         p = _prefix(depth)
         title = strip_tags(wp.get('title', {}).get('rendered', ''))
         raw_content = wp.get('content', {}).get('rendered', '')
-        desc = meta_description(title, wp.get('excerpt', {}).get('rendered', ''), raw_content, lang)
+        yoast = wp.get('yoast_head_json') or {}
+        desc = (yoast.get('description') or '').strip() or meta_description(
+            title, wp.get('excerpt', {}).get('rendered', ''), raw_content, lang)
         if lang == 'en' and not re.search('[A-Za-z]', desc):
             desc = 'Abadis Medical Reservoirs (EN): ' + desc   # Persian-only EN post: keep its meta unique vs the FA article
+        doc_title = strip_tags(yoast.get('title') or title)
         body = clean_html(raw_content, lang=lang, prefix=p)
         index_href = '../latest-news/' if lang == 'en' else '../الاخبار/'
         index_label = 'News' if lang == 'en' else 'الاخبار'
@@ -310,7 +313,11 @@ def build_posts(write, lang):
         if lang == 'en':
             main = main.replace('←', '→')
         fa_path = 'news/' if lang == 'en' else 'news/'  # posts not 1:1 mapped
-        html = page(p, 'news', title, desc, main, lang=lang, fa_path=fa_path, canonical_path=root + site_path)
+        extra_head = ''
+        if yoast.get('keywords'):
+            extra_head = f'<meta name="keywords" content="{esc(yoast["keywords"])}">\n'
+        html = page(p, 'news', doc_title, desc, main, lang=lang, fa_path=fa_path, canonical_path=root + site_path,
+                    extra_head=extra_head)
         write(rel, html)
 
 

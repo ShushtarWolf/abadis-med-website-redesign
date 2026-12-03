@@ -47,6 +47,21 @@ def prepare():
 
 FALLBACK_THUMB = 'assets/img/post-thumb-fallback.webp'
 
+def _post_seo_extra(post):
+    seo = post.get('seo') or {}
+    bits = []
+    if seo.get('keywords'):
+        bits.append(f'<meta name="keywords" content="{esc(seo["keywords"])}">')
+    return '\n'.join(bits)
+
+def _post_page_title(post, cat):
+    seo = post.get('seo') or {}
+    return seo.get('title') or f'{post["t"]} | {LABEL[cat]}'
+
+def _post_page_desc(post):
+    seo = post.get('seo') or {}
+    return (seo.get('description') or '').strip() or excerpt(post)
+
 def thumb(p, post, w=640):
     r = best_img(post.get('image'), w) if post.get('image') else None
     if not r:   # first inline image as fallback
@@ -208,8 +223,9 @@ def build(write):
     {rel_html}
   </div></section>'''
             og = (p + r['src']) if r else (p + FALLBACK_THUMB)
-            doc_title = f'{x["t"]} | {LABEL[cat]}'
-            write(f'{cat}/{x["id"]}/index.html', page(p, cat, doc_title, excerpt(x), main, og=og, lightbox='data-gallery' in body, fa_path=f'{cat}/'))
+            doc_title = _post_page_title(x, cat)
+            write(f'{cat}/{x["id"]}/index.html', page(p, cat, doc_title, _post_page_desc(x), main, og=og,
+                lightbox='data-gallery' in body, fa_path=f'{cat}/', extra_head=_post_seo_extra(x)))
     try:
         import pages_home
         pages_home.build(write)
