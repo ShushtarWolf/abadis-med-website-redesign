@@ -1676,7 +1676,7 @@ video:not([controls]):not(.wp-video-shortcode):not(.is-playing) {
 .why-list { columns: 3 220px; column-gap: 26px; }
 .why-list li { break-inside: avoid; }
 .cert-groups { display: flex; flex-direction: column; gap: 32px; }
-#certs, .cert-group { scroll-margin-top: 132px; }
+#certs, .cert-group, #plant, #intro, #history, #principles, #why, #memberships, #partners, #team, #contact, #association, #org-chart { scroll-margin-top: 132px; }
 .cert-group h3 { font-size: 1.2rem; line-height: 1.35; font-weight: 700; margin: 0 0 12px; }
 .cert-wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
 .cert-item { margin: 0; }

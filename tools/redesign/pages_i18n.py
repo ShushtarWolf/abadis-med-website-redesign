@@ -287,9 +287,10 @@ def render_content_page(write, lang, site_path, wp, cur_key, chip):
             import pages_products
             benefits = '\n' + pages_products.bag_benefits(lang, p) + '\n'
         if site_path in ('about-us/', 'من-نحن/'):
-            from pages_company import about_hero
-            hero = about_hero(p, lang, esc(title), crumbs(p, trail, lang=lang))
-            main = f'''{hero}{sec}{after}'''
+            from pages_company import about_main_i18n
+            # Same section order as the Persian About page. Galleries are lifted
+            # out of the WordPress body; the factory tour stays the opening.
+            main = about_main_i18n(lang, p, body) + (after or '')
         elif site_path in ('our-customers/', 'customers/'):
             from pages_company import customers_hero
             cust_h1 = 'Abadis Green Family · <em>Our Customers</em>' if lang == 'en' else 'عائلة آباديس الخضراء · <em>عملاؤنا</em>'
