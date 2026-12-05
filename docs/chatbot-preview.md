@@ -1,12 +1,12 @@
 # Chatbot preview for Hamid
 
-Updated after merging the day/night theme, the new About page, and the franchise redirects into `liara-test`. The widget answers from the on-site knowledge base. No API key.
+Updated so each answer is a short reply, then the source link and the existing action line.
 
-Chunks: **419**. English and Arabic are filled on every chunk. Two video items have English and Arabic only, as before.
+Chunks: **451**. English and Arabic are filled on every chunk. Two video items have English and Arabic only, as before.
 
-The About page now opens with «آبادیس؛ خلق ارزش، اثرگذاری پایدار» / «Abadis: Creating Value, Sustainable Impact». That text is in the knowledge base, taken from the live FA, EN, and AR About pages.
+The widget now prefers a short `summary` when a chunk has one, and a single named province no longer opens the full dealer list. A question that asks for the whole list still uses that list.
 
-Hormozgan is named with the other provinces whose button says «بدون نماینده»: ایلام، خراسان جنوبی، خراسان شمالی، کردستان، گلستان، لرستان، هرمزگان.
+On this production branch, provinces with no representative are ایلام، خراسان جنوبی، خراسان شمالی، کردستان، گلستان، لرستان، هرمزگان. The English and Arabic representative pages on this branch list countries, so a province answer keeps the Persian name from the Persian dealers page.
 
 Whitespace inside a message is collapsed to single spaces.
 
@@ -16,7 +16,7 @@ Whitespace inside a message is collapsed to single spaces.
 
 Question: حجم کیسه ساکشن آبادیس چقدر است؟
 
-قیمت، حجم‌ها و نحوه خرید و استعلام پیش‌فاکتور کیسه ساکشن آبادیس:• حجم‌های کیسه ساکشن یکبارمصرف: ۱ لیتر (آمبولانس، دندانپزشکی، چشم، اطفال)، ۲ لیتر (ICU/CCU، آندوسکوپی، گوارش، اورژانس) و ۳ لیتر (اتاق عمل، جراحی، لیپوساکشن؛ قابلیت اتصال سری تا ۴ مخزن / ۱۲ لیتر).• بسته‌بندی کارتن: ۴۵ عدد در هر کارتن برای کیسه‌های ۱، ۲ و ۳ لیتری معمولی (۳۰ عدد برای کیسه با فیلتر مکانیکی).• استعلام قیمت روز و پیش‌فاکتور (مناقصه و خرید مستقیم مراکز درمانی و نمایندگان): به دلیل فروش سازمانی و بیمارستانی، قیمت روز از طریق واحد فروش و صدور پیش‌فاکتور رسمی اعلام می‌شود. با شماره ۰۲۱-۹۲۰۰۱۰۱۷ (داخلی ۱۱ فروش) یا واتس‌اپ +۹۸۹۱۰۰۱۴۵۸۰۹ تماس بگیرید و راهنمای خرید و قیمت را در /articles/18786/ ببینید.اگر مایل باشید می‌توانم صرفه‌جویی سالانه مرکز درمانی شما را هم محاسبه کنم یا راهنمای دریافت پیش‌فاکتور را برایتان بفرستم.منبع: /قیمت-کیسه-ساکشن-یکبار-مصرف؛-هر-آنچه-مدی/درخواست پیش‌فاکتور · کاتالوگ · تماس با فروش · واتس‌اپ
+کیسه ساکشن یکبارمصرف آبادیس در سه حجم ساخته می‌شود: ۱ لیتر برای آمبولانس، دندانپزشکی، چشم و اطفال؛ ۲ لیتر برای ICU، آندوسکوپی، گوارش و اورژانس؛ و ۳ لیتر برای اتاق عمل و جراحی. کیسه‌ها را می‌توان سری کرد تا ۴ مخزن. در هر کارتن ۴۵ کیسه است، و کیسه با فیلتر مکانیکی ۳۰ عدد است.منبع: /قیمت-کیسه-ساکشن-یکبار-مصرف؛-هر-آنچه-مدی/درخواست پیش‌فاکتور · کاتالوگ · تماس با فروش · واتس‌اپ
 
 ### Article FAQ: Nelaton and Foley
 
@@ -28,13 +28,25 @@ Question: تفاوت سوند نلاتون با سوند فولی چیست؟
 
 Question: تلفن فروش آبادیس چیست؟
 
-صفحه ارتباط با ما — شماره‌های تماس، داخلی‌ها، فکس، کدپستی، آدرس دفتر مرکزی قیطریه و کارخانه شمس‌آباد (/contact/):خانه› ارتباط با مابا ما در ارتباطباشید...برای لیست قیمت، نمونه، نمایندگی و هماهنگی نصب با تیم مخازن طبی آبادیس تماس بگیرید.راه‌های ارتباطیمرکز تماس:02192001017تلفن تماس:02122671845|0212220550202122215503|02122218910فکس:02141425555| داخلی 28544پست الکترونیک:info@abadis-med.comواتس‌اپ:+989100145809اینستاگرام:abadismedical.coتلگرام:t.me/abadis_medآپارات:aparat.com/abadismedیوتیوب:youtube.com/abadisایکس:twitter.com/abadismedفیسبوک:fb.com/AbadisMedCoلینکدین:abadis-medical-coپینترست:نشانی رسمی پینترست در آبادیس منتشر نشده استدفتر مرکزی:ایران، تهران، قیطریه، خیابان اندرزگو، پلاک 104، واحد2کارخانه:ایران،تهران،شهرک صنعتی شمس آباد، بلوار گلستان، کوچه گلشن ۱۹،پلاک۱۷لیست نمایندگانصفحهٔ فعلی ارتباط با مافرم درخواستLeave blankنام و نام خانوادگیمرکز درمانی / شرکتتلفن تماسموضوعاستعلام قیمتدرخواست نمونهنمایندگی و همکاریصادراتپشتیبانی و نصبپیامارسال درخواستاین پیش‌نمایش سرور فرم ندارد؛ با زدن دکمه، ایمیل آماده در برنامهٔ ایمیل شما باز می‌شود.ساعات کاریشنبه تا سه شنبه7:30 الی 16:30چهارشنبه ها7:30 الی 15:30شب یلدا7:30 الی 16:0۰چهارشنبه سوری7:30 الی ۱6:00روزهای تعطیلعید نوروز۱ الی ۱۳ فروردینپایان سال۲۷ الی ۲۹ اسفنددفتر مرکزیداخلی ها:مدیریت: 12فروش و پشتیبانی فروش: 11مالی: ۳۲کدپستی:۱۹۳۵۸۳۹۶۸۳کارخانهکدپستی:۱۸۳۴۱۶۵۷۷۶شبکه های اجتماعی:https://yek.link/abadis.medواتس‌اپاینستاگرامتلگرامآپاراتیوتیوبایکسفیسبوکلینکدینموقعیت دفتر مرکزی روی نقشهمسیریابی با نشان·Google Maps·Wazeاگر مایل باشید می‌توانم صرفه‌جویی سالانه مرکز درمانی شما را هم محاسبه کنم یا راهنمای دریافت پیش‌فاکتور را برایتان بفرستم.منبع: /ارتباط-با-ما/درخواست پیش‌فاکتور · کاتالوگ · تماس با فروش · واتس‌اپ
+مرکز تماس و فروش آبادیس ۰۲۱۹۲۰۰۱۰۱۷ است و داخلی فروش ۱۱ است. واتس‌اپ +۹۸۹۱۰۰۱۴۵۸۰۹ است.منبع: /ارتباط-با-ما/درخواست پیش‌فاکتور · کاتالوگ · تماس با فروش · واتس‌اپ
 
-### Dealer by province, including Hormozgan (no representative)
+### Dealer: Hormozgan (no representative)
 
 Question: نماینده استان هرمزگان کیست؟
 
-استان بدون نماینده فروش (عنوان دکمه در لیست نمایندگان: بدون نماینده): ایلام، خراسان جنوبی، خراسان شمالی، کردستان، گلستان، لرستان، هرمزگان.لیست کامل نمایندگان فروش استانی شرکت مخازن طبی آبادیس (۲۷ نماینده در ۲۴ استان کشور — صفحه /dealers/):• آذربایجان شرقی، آذربایجان غربی، اردبیل، زنجان، قزوین و گیلان: شرکت نیک طب — مدیرعامل: جناب آقای نیک‌منش | تلفن: ۰۴۵۳۳۷۱۷۷۶۱ | آدرس: اردبیل، خیابان حافظ، جنب مرکز جراحی حافظ، تجهیزات پزشکی نیک طب• اصفهان (۳ نماینده): ۱. پردیس طب تجهیز — مدیرعامل: سرکار خانم رعیتی | آدرس: اصفهان، خیابان شیخ مفید، مجتمع سپهر، واحد ۳۲ ۲. کاراطب — مدیرعامل: جناب آقای قنبریان | تلفن: ۰۳۱۳۲۲۴۱۹۱۰ | آدرس: اصفهان، خیابان طیب، کوچه ۱۱، پلاک ۳۹ ۳. جام جم — مدیرعامل: جناب آقای نائل | تلفن: ۰۳۱۳۲۲۳۱۶۱۵ | آدرس: اصفهان، چهارراه فلسطین، جنب بانک صادرات• تهران: ۱. دفتر مرکزی مخازن طبی آبادیس — مدیرعامل: جناب آقای علیرضا حسنعلی | تلفن: ۰۲۱۲۲۲۱۸۹۱۰ و ۰۲۱۹۲۰۰۱۰۱۷ | آدرس: تهران، قیطریه، خیابان اندرزگو، پلاک ۱۰۴، واحد ۲ ۲. پویا طب معجزه — مدیرعامل: جناب آقای مصلحی | تلفن: ۰۲۱۳۳۱۴۹۲۱۹ | آدرس: تهران، بلوار ابوذر، خیابان شهید عباس وثیقی، پلاک ۱۴، طبقه همکف• البرز، چهارمحال و بختیاری، خراسان رضوی، سمنان، قم، کرمانشاه و کهگیلویه و بویراحمد: پوشش مستقیم توسط مخازن طبی آبادیس — مدیرعامل: جناب آقای حسنعلی | تلفن: ۰۲۱۲۲۲۱۸۹۱۰• بوشهر: کالای پزشکی بوشهر درمان — مدیرعامل: جناب آقای محبوسی | تلفن: ۰۷۷۳۳۳۴۱۷۲۹ | آدرس: بوشهر، خیابان امام، روبه‌روی مسجد توحید، کوچه بانک انصار• خوزستان (اهواز): رادمان تجهیز آژمان — مدیرعامل: جناب آقای الاسوندی | تلفن: ۰۶۱۳۴۴۳۹۶۷۱ | آدرس: اهواز، کیان آباد، مابین خیابان ۱۰ و ۱۱، مجتمع اطلس، واحد ۴• فارس (شیراز): دانش نواندیشان بهپود — مدیرعامل: جناب آقای ترابی | تلفن: ۰۷۱۳۲۳۳۱۵۲۹ | آدرس: شیراز، خیابان پوست‌چی، کوچه ۲، پلاک ۶، ساختمان ایده• کرمان و سیستان و بلوچستان: جهان درمان — مدیرعامل: جناب آقای حاج غنی | تلفن: ۰۳۴۳۲۲۲۲۴۰۴ | آدرس: کرمان، خیابان فلسطین، کوچه ۷، پلاک ۲۳• مازندران: کران مبتکر طبرستان — مدیرعامل: جناب آقای رضازاده | تلفن: ۰۱۱۳۳۳۴۸۶۴۶ | آدرس: ابتدای بلوار پاسداران، نبش کوچه حافظ، ساختمان قاسمیان، طبقه سوم شمالی، واحد ۵• مرکزی (اراک): تجهیزات پزشکی پاکان طبیب آرمان — مدیرعامل: جناب آقای احمدی | تلفن: ۰۸۶۳۴۱۳۵۴۶۸ | آدرس: اراک، قطب صنعتی، خیابان همت ۵، جاده خمین، ساختمان اداری شرکت مدیران صنایع، واحد ۵۸• همدان: هگمتان طب — مدیرعامل: جناب آقای مجیدی | تلفن: ۰۸۱۳۲۵۳۰۳۲۰ | آدرس: همدان، میدان فردوسی، ابتدای بلوار چیت‌سازیان، ساختمان فردوسی، طبقه دوم، واحد ۴• یزد: بهسان تجهیز آبادیس — مدیرعامل: جناب آقای رفیعی | تلفن: ۰۳۵۳۷۲۵۱۱۰۷ | آدرس: یزد، بلوار طالقانی، کوچه هدایتی، بن‌بست ۱ گلزار، پلاک ۶، طبقه همکف، کالای پزشکی رفیعیاگر مایل باشید می‌توانم صرفه‌جویی سالانه مرکز درمانی شما را هم محاسبه کنم یا راهنمای دریافت پیش‌فاکتور را برایتان بفرستم.منبع: /لیست-نمایندگان/درخواست پیش‌فاکتور · کاتالوگ · تماس با فروش · واتس‌اپ
+در استان هرمزگان نماینده فروش ثبت نشده است. برای خرید با مرکز تماس و فروش ۰۲۱۹۲۰۰۱۰۱۷ (داخلی ۱۱) یا واتس‌اپ +۹۸۹۱۰۰۱۴۵۸۰۹ تماس بگیرید.منبع: /لیست-نمایندگان/درخواست پیش‌فاکتور · کاتالوگ · تماس با فروش · واتس‌اپ
+
+### Dealer: Fars
+
+Question: نماینده استان فارس کیست؟
+
+نماینده استان فارس دانش نواندیشان بهپود است. مسئول تماس جناب آقای ترابی است و تلفن 07132331529 است. نشانی: شیراز، خیابان پوست چی، کوچه 2، پلاک 6 ساختمان ایده.منبع: /لیست-نمایندگان/درخواست پیش‌فاکتور · کاتالوگ · تماس با فروش · واتس‌اپ
+
+### Nowruz and office hours
+
+Question: ساعت کار آبادیس در عید نوروز چیست؟
+
+از شنبه تا سه‌شنبه دفتر از ۷:۳۰ تا ۱۶:۳۰ باز است و چهارشنبه‌ها از ۷:۳۰ تا ۱۵:۳۰. عید نوروز از ۱ تا ۱۳ فروردین و پایان سال از ۲۷ تا ۲۹ اسفند تعطیل است. شب یلدا و چهارشنبه‌سوری ساعت کار تا ۱۶:۰۰ است.منبع: /ارتباط-با-ما/#hoursدرخواست پیش‌فاکتور · کاتالوگ · تماس با فروش · واتس‌اپ
 
 ## English
 
@@ -42,25 +54,37 @@ Question: نماینده استان هرمزگان کیست؟
 
 Question: What suction bag sizes does Abadis make?
 
-Suction Liner Pricing, Volumes, Carton Counts & How to Order (Proforma Quote):• Volumes: 1 L (ambulance, dental, ophthalmic, pediatric), 2 L (ICU/CCU, endoscopy, GI, emergency), and 3 L (operating room, high-volume surgery; connectable in series up to 4 canisters / 12 L).• Carton packaging: 45 liners per carton for standard 1 L, 2 L, and 3 L liners (30 per carton with mechanical filter).• Pricing & Proforma Invoice: Institutional & hospital pricing is issued via official proforma invoice. Contact Abadis Sales at +98-21-92001017 (Ext. 11) or WhatsApp +989100145809, or read the procurement guide at /articles/18786/.Would you like me to calculate your hospital’s annual savings or connect you with sales for a proforma invoice?Source: /en/contact-us/Request a quote · Catalogue · Call sales · WhatsApp
+Abadis disposable suction liners come in three sizes: 1 litre for ambulance, dental, ophthalmic and paediatric use; 2 litres for ICU, endoscopy, gastroenterology and emergency; and 3 litres for the operating room and surgery. They can be connected in series, up to four canisters. A carton holds 45 standard liners, or 30 when the liner has a mechanical filter.Source: /en/contact-us/Request a quote · Catalogue · Call sales · WhatsApp
 
 ### Article FAQ: Nelaton and Foley
 
 Question: What is the difference between a Nelaton catheter and a Foley catheter?
 
-Here is the exact answer based on Abadis Medical’s technical guide:What is the difference between a Nelaton catheter and a Foley catheter?The most important difference between these two catheters is the presence of a balloon in the Foley catheter. The Nelaton catheter is designed for temporary use, whereas the Foley catheter can remain in the bladder for a longer period.Would you like me to calculate your hospital’s annual savings or connect you with sales for a proforma invoice?Source: /en/blog/Request a quote · Catalogue · Call sales · WhatsApp
+What is the difference between a Nelaton catheter and a Foley catheter?The most important difference between these two catheters is the presence of a balloon in the Foley catheter. The Nelaton catheter is designed for temporary use, whereas the Foley catheter can remain in the bladder for a longer period.Source: /en/blog/Request a quote · Catalogue · Call sales · WhatsApp
 
 ### Contact and phone
 
 Question: What is the Abadis sales phone number?
 
-Home › Contact UsGet in Touch With Us… Contact us for price quotes, product samples, installation & support services, or commercial partnership.Call Abadis Message on WhatsApp 31 Provinces, 1,284 Centers Head Office (Qeytarieh) Factory (Shamsabad) Call Center & Sales +98 21 9200 1017 Direct WhatsApp Support +98 910 014 5809 Official Email info@abadis-med.com Contact ChannelsCall Center: 02192001017 Phone Lines: 02122671845 | 02122205502 02122215503 | 02122218910 Fax: 02141425555 | Ext. 28544 Email: info@abadis-med.com WhatsApp: +989100145809 Head Office: Iran, Tehran, Qeytarieh, Andarzgoo Blvd., No. 104, Unit 2 Factory: Iran, Tehran, Shamsabad Industrial Town, Golestan Blvd., Golshan 19, No. 17 Sales Representatives Request FormLeave blank Full Name Medical Center / Company Phone Number Subject Price Inquiry Sample Request Dealership & Cooperation Export Support & Installation Message Send Request Working HoursSaturday to Tuesday 7:30 AM – 4:30 PM Wednesdays 7:30 AM – 3:30 PM Official HolidaysNowruz Holiday March 21 – April 2 Year-End March 18 – March 20 Social Networkshttps://yek.link/abadis.med WhatsApp Instagram Telegram Aparat Aparat YouTube LinkedIn X Facebook Threads Medium Virgool Head Office Location on MapGoogle Maps · WazeWould you like me to calculate your hospital’s annual savings or connect you with sales for a proforma invoice?Source: /ارتباط-با-ما/Request a quote · Catalogue · Call sales · WhatsApp
+The Abadis call centre and sales number is 02192001017, and the sales extension is 11. WhatsApp is +989100145809.Source: /en/contact-us/Request a quote · Catalogue · Call sales · WhatsApp
 
-### Dealer by province, including Hormozgan (no representative)
+### Dealer: Hormozgan (no representative)
 
 Question: Who is the Abadis representative in Hormozgan?
 
-Provinces with no sales representative (the button title on the representatives list is «بدون نماینده»): Ilam, South Khorasan, North Khorasan, Kurdistan, Golestan, Lorestan, Hormozgan.Complete List of Abadis Medical Provincial Sales Representatives & Dealers (27 dealers across 24 provinces in Iran — /dealers/):• East Azerbaijan, West Azerbaijan, Ardabil, Zanjan, Qazvin & Gilan: Nik Teb Co. (CEO: Mr. Nikmanesh, Tel: 045-33717761, Ardabil, Hafez St.)• Isfahan (3 Dealers): 1) Pardis Teb Tajhiz (CEO: Ms. Rayati, Sheikh Mofid St., Sepehr Complex, Unit 32); 2) Kara Teb (CEO: Mr. Ghanbarian, Tel: 031-32241910, Tayyeb St., Alley 11, No. 39); 3) Jam-e Jam (CEO: Mr. Nael, Tel: 031-32231615, Palestine Crossroads)• Tehran: 1) Abadis Medical HQ (CEO: Mr. Alireza Hassanali, Tel: 021-22218910 / 021-92001017, Qeytarieh, Andarzgoo Blvd., No. 104, Unit 2); 2) Pouya Teb Mojezeh (CEO: Mr. Moslehi, Tel: 021-33149219, Abouzar Blvd.)• Alborz, Chaharmahal & Bakhtiاری, Razavi Khorasan, Semnan, Qom, Kermanshah & Kohgiluyeh: Direct coverage by Abadis Medical HQ (Tel: 021-22218910)• Bushehr: Bushehr Darman Medical (CEO: Mr. Mahbousi, Tel: 077-33341729)• Khuzestan (Ahvaz): Radman Tajhiz Ajman (CEO: Mr. Alasvandi, Tel: 061-34439671, Kianabad)• Fars (Shiraz): Danesh Novandishan Behpoud (CEO: Mr. Torabi, Tel: 071-32331529, Shiraz, Poustchi St.)• Kerman & Sistan-Baluchestan: Jahan Darman (CEO: Mr. Haj Ghani, Tel: 034-32222404, Kerman, Palestine St.)• Mazandaran: Karan Mobtaker Tabarestan (CEO: Mr. Rezazadeh, Tel: 011-33348646)• Markazi (Arak): Pakan Tabib Arman (CEO: Mr. Ahmadi, Tel: 086-34135468)• Hamedan: Hegmatan Teb (CEO: Mr. Majidi, Tel: 081-32530320)• Yazd: Behsan Tajhiz Abadis (CEO: Mr. Rafiei, Tel: 035-37251107)Would you like me to calculate your hospital’s annual savings or connect you with sales for a proforma invoice?Source: /لیست-نمایندگان/Request a quote · Catalogue · Call sales · WhatsApp
+Hormozgan has no sales representative. For an order, call the head-office call centre and sales line on 02192001017 (extension 11) or WhatsApp +989100145809.Source: /en/representatives/Request a quote · Catalogue · Call sales · WhatsApp
+
+### Dealer: Fars
+
+Question: Who is the Abadis representative in Fars?
+
+The Fars representative is دانش نواندیشان بهپود. The contact is جناب آقای ترابی, and the phone number is 07132331529. The address is شیراز، خیابان پوست چی، کوچه 2، پلاک 6 ساختمان ایده.Source: /en/representatives/Request a quote · Catalogue · Call sales · WhatsApp
+
+### Nowruz and office hours
+
+Question: What are Abadis Nowruz holiday hours?
+
+The office is open Saturday to Tuesday from 7:30 to 16:30, and on Wednesdays from 7:30 to 15:30. It is closed for Nowruz from 1 to 13 Farvardin, and for the year-end holiday from 27 to 29 Esfand. On Yalda night and Chaharshanbe Suri the office stays open until 16:00.Source: /en/contact-us/#hoursRequest a quote · Catalogue · Call sales · WhatsApp
 
 ## Arabic
 
@@ -68,23 +92,34 @@ Provinces with no sales representative (the button title on the representatives 
 
 Question: ما سعات أكياس الشفط من آباديس؟
 
-أسعار وسعات أكياس الشفط وكيفية الشراء وطلب الفاتورة الأولية:• السعات المتوفرة: ١ لتر، ٢ لتر (للعناية المركزة والتنظير)، و٣ لتر (لغرف العمليات مع إمكانية الربط المتسلسل حتى ٤ خزانات / ١٢ لترًا).• التعبئة: ٤٥ كيسًا في الكرتون للمقاسات القياسية (٣٠ كيسًا للفلتر الميكانيكي).• الأسعار وطلب عرض السعر: تُصدر الأسعار الرسمية للمستشفيات والموزعين عبر فاتورة أولية من قسم المبيعات على الرقم 02192001017 (تحويلة 11) أو واتساب +989100145809.هل ترغب في حساب التوفير السنوي لمستشفاك أو طلب فاتورة أولية؟المصدر: /arabic/اتصل-بنا/طلب عرض سعر · الكتالوج · اتصال بالمبيعات · واتساب
+أكياس الشفط أحادية الاستعمال من آباديس تُصنع بثلاث سعات: ١ لتر للإسعاف وطب الأسنان والعيون والأطفال، و٢ لتر للعناية المركزة والتنظير والجهاز الهضمي والطوارئ، و٣ لتر لغرفة العمليات والجراحة. يمكن وصلها على التسلسل حتى أربعة خزانات. الكرتون يضم ٤٥ كيساً قياسياً، أو ٣٠ كيساً عند وجود فلتر ميكانيكي.المصدر: /arabic/اتصل-بنا/طلب عرض سعر · الكتالوج · اتصال بالمبيعات · واتساب
 
 ### Article FAQ: Nelaton and Foley
 
 Question: ما الفرق بين قسطرة نلاتون وقسطرة فولي؟
 
-إليك الإجابة الدقيقة وفق الدليل الفني لآباديس:ما الفرق بين قسطرة نلاتون وقسطرة فولي؟أهم فرق بين هاتين القسطرتين هو وجود البالون في قسطرة فولي. وقد صُممت قسطرة نلاتون للاستخدام المؤقت، في حين يمكن لقسطرة فولي أن تبقى في المثانة مدة أطول.هل ترغب في حساب التوفير السنوي لمستشفاك أو طلب فاتورة أولية؟المصدر: /arabic/articles/طلب عرض سعر · الكتالوج · اتصال بالمبيعات · واتساب
+ما الفرق بين قسطرة نلاتون وقسطرة فولي؟أهم فرق بين هاتين القسطرتين هو وجود البالون في قسطرة فولي. وقد صُممت قسطرة نلاتون للاستخدام المؤقت، في حين يمكن لقسطرة فولي أن تبقى في المثانة مدة أطول.المصدر: /arabic/articles/طلب عرض سعر · الكتالوج · اتصال بالمبيعات · واتساب
 
 ### Contact and phone
 
-Question: عنوان المكتب في قيطريه
+Question: ما رقم هاتف مبيعات آباديس؟
 
-الرئيسية › اتصل بناتواصلوا معنا… للاستفسار عن الأسعار، طلب العينات، خدمات التركيب والدعم الفني، أو التعاون التجاري، تواصلوا معنا.اتصل بآباديس راسلنا عبر واتساب تغطية ٣١ محافظة، ١٬٢٨٤ مركزاً المكتب المركزي (قيطريه) المصنع (شمس آباد) مركز الاتصال والمبيعات +98 21 9200 1017 دعم واتساب المباشر +98 910 014 5809 البريد الإلكتروني الرسمي info@abadis-med.com طرق التواصلمركز الاتصال: 02192001017 أرقام الهاتف: 02122671845 | 02122205502 02122215503 | 02122218910 الفاكس: 02141425555 | داخلي ٢٨٥٤٤ البريد الإلكتروني: info@abadis-med.com واتساب: +989100145809 المكتب المركزي: إيران، طهران، قيطريه، شارع أندرزغو، رقم 104، وحدة 2 المصنع: إيران، طهران، مدينة شمس آباد الصناعية، بوليفارد كلستان، كلشن ١٩، رقم ١٧ قائمة الممثلين نموذج الطلبLeave blank الاسم الكامل المركز العلاجي / الشركة رقم الهاتف الموضوع استعلام السعر طلب عينة الوكالة والتعاون التصدير الدعم والتركيب الرسالة إرسال الطلب ساعات العملالسبت إلى الثلاثاء ٧:٣٠ صباحاً حتى ٤:٣٠ مساءً الأربعاء ٧:٣٠ صباحاً حتى ٣:٣٠ مساءً العطلات الرسميةعطلة النوروز ١ إلى ١٣ فروردين نهاية العام ٢٧ إلى ٢٩ اسفند الشبكات الاجتماعيةhttps://yek.link/abadis.med واتساب إنستغرام تلغرام Aparat آپارات يوتيوب لينكدإن إكس فيسبوك ثريدز ميديوم ويرگول موقع المكتب المركزي على الخريطةGoogle Maps · Wazeهل ترغب في حساب التوفير السنوي لمستشفاك أو طلب فاتورة أولية؟المصدر: /ارتباط-با-ما/طلب عرض سعر · الكتالوج · اتصال بالمبيعات · واتساب
+رقم مركز الاتصال والمبيعات في آباديس هو 02192001017، وتحويلة المبيعات 11. واتساب هو +989100145809.المصدر: /arabic/اتصل-بنا/طلب عرض سعر · الكتالوج · اتصال بالمبيعات · واتساب
 
-### Dealer by province, including Hormozgan (no representative)
+### Dealer: Hormozgan (no representative)
 
 Question: من ممثل آباديس في هرمزغان؟
 
-محافظات بلا ممثل مبيعات (عنوان الزر في قائمة الممثلين: بدون نماینده): إيلام، خراسان الجنوبية، خراسان الشمالية، كردستان، غلستان، لرستان، هرمزغان.قائمة وكلاء وممثلي مبيعات شركة خزانات آباديس الطبية في المحافظات الإيرانية (٢٧ وكيلاً في ٢٤ محافظة — صفحة /dealers/):• أذربيجان الشرقية والغربية وأردبيل وزنجان وقزوين وجيلان: شركة نيك طب (المدير التنفيذي: السيد نيك منش، هاتف: 04533717761)• أصفهان: برديس طب تجهيز (السيدة رعيتي)، كارا طب (السيد قنبريان 03132241910)، جام جم (السيد نائل 03132231615)• طهران: المكتب الرئيسي لآباديس (السيد حسنعلي 02122218910) وبويا طب معجزة (السيد مصلحي 02133149219)• بوشهر: بوشهر درمان (السيد محبوسي 07733341729) | خوزستان (الأهواز): رادمان تجهيز آجمان (السيد ألاسوندي 06134439671) | فارس (شيراز): دانش نوانديشان بهبود (السيد ترابي 07132331529) | كرمان وسيستان: جهان درمان (السيد حاج غني 03432222404) | مازندران: كران مبتكر طبرستان (السيد رضازاده 01133348646) | مركزي (أراك): باكان طبيب آرمان (السيد أحمدي 08634135468) | همدان: هكمتان طب (السيد مجيدي 08132530320) | يزد: بهسان تجهيز آباديس (السيد رفيعي 03537251107).هل ترغب في حساب التوفير السنوي لمستشفاك أو طلب فاتورة أولية؟المصدر: /لیست-نمایندگان/طلب عرض سعر · الكتالوج · اتصال بالمبيعات · واتساب
+لا يوجد ممثل مبيعات في هرمزغان. للطلب، اتصلوا بمركز الاتصال والمبيعات في المكتب الرئيسي على 02192001017 (تحويلة 11) أو واتساب +989100145809.المصدر: /arabic/قائمة-الممثلين/طلب عرض سعر · الكتالوج · اتصال بالمبيعات · واتساب
 
+### Dealer: Fars
+
+Question: من ممثل آباديس في فارس؟
+
+ممثل محافظة فارس هو دانش نواندیشان بهپود. جهة الاتصال جناب آقای ترابی، والهاتف 07132331529. العنوان: شیراز، خیابان پوست چی، کوچه 2، پلاک 6 ساختمان ایده.المصدر: /arabic/قائمة-الممثلين/طلب عرض سعر · الكتالوج · اتصال بالمبيعات · واتساب
+
+### Nowruz and office hours
+
+Question: ما ساعات العمل في عيد النوروز؟
+
+المكتب مفتوح من السبت إلى الثلاثاء من ٧:٣٠ إلى ١٦:٣٠، ويوم الأربعاء من ٧:٣٠ إلى ١٥:٣٠. عطلة النوروز من ١ إلى ١٣ فروردين، وعطلة نهاية العام من ٢٧ إلى ٢٩ اسفند. في ليلة يلدا وچهارشنبه‌سوری يبقى المكتب مفتوحاً حتى ١٦:٠٠.المصدر: /arabic/اتصل-بنا/#hoursطلب عرض سعر · الكتالوج · اتصال بالمبيعات · واتساب

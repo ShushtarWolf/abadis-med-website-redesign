@@ -47,11 +47,47 @@ FAQ_MARK = '<!-- abadis-faq -->'
 
 def clean(fragment: str) -> str:
     text = re.sub(r'<br\s*/?>', '\n', fragment or '', flags=re.I)
+    text = re.sub(r'</(p|div|li|h[1-6]|dt|dd|tr|section|article|figcaption)>', '\n', text, flags=re.I)
     text = re.sub(r'<[^>]+>', ' ', text)
     text = html.unescape(text).replace('\xa0', ' ')
     text = re.sub(r'[ \t]+', ' ', text)
+    text = re.sub(r' *\n *', '\n', text)
     text = re.sub(r'\n{3,}', '\n\n', text)
-    return text.strip()
+    return polish_text(text)
+
+
+_DROP_LINE = re.compile(
+    r'^(خانه|home|الرئيسية|›|>|»|ارتباط با ما|contact us|اتصل بنا|leave blank|'
+    r'این پیش‌نمایش.*|this preview has no form.*|'
+    r'نشانی رسمی پینترست.*|no official pinterest.*|pinterest:?|'
+    r'صفحهٔ فعلی.*|current page.*|'
+    r'نام و نام خانوادگی|full name|مرکز درمانی / شرکت|medical center / company)$',
+    re.I,
+)
+
+
+def polish_text(value: str) -> str:
+    """Drop page chrome and repair words that were glued when tags were removed."""
+    text = value or ''
+    text = text.replace('ارتباطباشید', 'ارتباط باشید')
+    text = text.replace('مابا ما', 'با ما')
+    text = text.replace('در ارتباطباشید', 'در ارتباط باشید')
+    text = re.sub(r'([آ-ی])([A-Za-z])', r'\1 \2', text)
+    text = re.sub(r'([A-Za-z])([آ-ی])', r'\1 \2', text)
+    text = re.sub(r'\b([A-Za-z]{3,})(?:\s+\1\b)+', r'\1', text)
+    kept = []
+    for line in text.split('\n'):
+        line = re.sub(r'[ \t]+', ' ', line).strip(' \t›>·')
+        if not line or _DROP_LINE.match(line):
+            continue
+        if re.match(r'^(خانه|home|الرئيسية)\s*[›»>]', line, re.I):
+            continue
+        if re.search(r'leave blank|این پیش‌نمایش|نشانی رسمی پینترست|no official pinterest', line, re.I):
+            continue
+        if kept and kept[-1] == line:
+            continue
+        kept.append(line)
+    return re.sub(r'\n{3,}', '\n\n', '\n'.join(kept)).strip()
 
 
 def norm(value: str) -> str:
@@ -470,6 +506,301 @@ def refresh_about(kb: dict) -> bool:
     return False
 
 
+PROVINCE_SLUG = {
+    'آذربایجان شرقی': 'east-az',
+    'آذربایجان غربی': 'west-az',
+    'اردبیل': 'ardabil',
+    'اصفهان': 'isfahan',
+    'البرز': 'alborz',
+    'ایلام': 'ilam',
+    'بوشهر': 'bushehr',
+    'تهران': 'tehran',
+    'چهارمحال و بختیاری': 'chaharmahal',
+    'خراسان جنوبی': 'south-khorasan',
+    'خراسان رضوی': 'khorasan-razavi',
+    'خراسان شمالی': 'north-khorasan',
+    'خوزستان': 'khuzestan',
+    'زنجان': 'zanjan',
+    'سمنان': 'semnan',
+    'سیستان و بلوچستان': 'sistan',
+    'فارس': 'fars',
+    'قزوین': 'qazvin',
+    'قم': 'qom',
+    'کردستان': 'kurdistan',
+    'کرمان': 'kerman',
+    'کرمانشاه': 'kermanshah',
+    'کهگیلویه و بویراحمد': 'kohgiluyeh',
+    'گلستان': 'golestan',
+    'گیلان': 'gilan',
+    'لرستان': 'lorestan',
+    'مازندران': 'mazandaran',
+    'مرکزی': 'markazi',
+    'هرمزگان': 'hormozgan',
+    'همدان': 'hamadan',
+    'یزد': 'yazd',
+}
+
+DEALER_URL = {
+    'fa': '/لیست-نمایندگان/',
+    'en': '/en/representatives/',
+    'ar': '/arabic/قائمة-الممثلين/',
+}
+CONTACT_URL = {
+    'fa': '/ارتباط-با-ما/',
+    'en': '/en/contact-us/',
+    'ar': '/arabic/اتصل-بنا/',
+}
+HOURS_URL = {
+    'fa': '/ارتباط-با-ما/#hours',
+    'en': '/en/contact-us/#hours',
+    'ar': '/arabic/اتصل-بنا/#hours',
+}
+
+PHONE_FA = (
+    'مرکز تماس و فروش آبادیس ۰۲۱۹۲۰۰۱۰۱۷ است و داخلی فروش ۱۱ است. '
+    'واتس‌اپ +۹۸۹۱۰۰۱۴۵۸۰۹ است.'
+)
+PHONE_EN = (
+    'The Abadis call centre and sales number is 02192001017, and the sales extension is 11. '
+    'WhatsApp is +989100145809.'
+)
+PHONE_AR = (
+    'رقم مركز الاتصال والمبيعات في آباديس هو 02192001017، وتحويلة المبيعات 11. '
+    'واتساب هو +989100145809.'
+)
+HOURS_FA = (
+    'از شنبه تا سه‌شنبه دفتر از ۷:۳۰ تا ۱۶:۳۰ باز است و چهارشنبه‌ها از ۷:۳۰ تا ۱۵:۳۰. '
+    'عید نوروز از ۱ تا ۱۳ فروردین و پایان سال از ۲۷ تا ۲۹ اسفند تعطیل است. '
+    'شب یلدا و چهارشنبه‌سوری ساعت کار تا ۱۶:۰۰ است.'
+)
+HOURS_EN = (
+    'The office is open Saturday to Tuesday from 7:30 to 16:30, and on Wednesdays from 7:30 to 15:30. '
+    'It is closed for Nowruz from 1 to 13 Farvardin, and for the year-end holiday from 27 to 29 Esfand. '
+    'On Yalda night and Chaharshanbe Suri the office stays open until 16:00.'
+)
+HOURS_AR = (
+    'المكتب مفتوح من السبت إلى الثلاثاء من ٧:٣٠ إلى ١٦:٣٠، ويوم الأربعاء من ٧:٣٠ إلى ١٥:٣٠. '
+    'عطلة النوروز من ١ إلى ١٣ فروردين، وعطلة نهاية العام من ٢٧ إلى ٢٩ اسفند. '
+    'في ليلة يلدا وچهارشنبه‌سوری يبقى المكتب مفتوحاً حتى ١٦:٠٠.'
+)
+SIZES_FA = (
+    'کیسه ساکشن یکبارمصرف آبادیس در سه حجم ساخته می‌شود: ۱ لیتر برای آمبولانس، دندانپزشکی، چشم و اطفال؛ '
+    '۲ لیتر برای ICU، آندوسکوپی، گوارش و اورژانس؛ و ۳ لیتر برای اتاق عمل و جراحی. '
+    'کیسه‌ها را می‌توان سری کرد تا ۴ مخزن. '
+    'در هر کارتن ۴۵ کیسه است، و کیسه با فیلتر مکانیکی ۳۰ عدد است.'
+)
+SIZES_EN = (
+    'Abadis disposable suction liners come in three sizes: 1 litre for ambulance, dental, ophthalmic and paediatric use; '
+    '2 litres for ICU, endoscopy, gastroenterology and emergency; and 3 litres for the operating room and surgery. '
+    'They can be connected in series, up to four canisters. '
+    'A carton holds 45 standard liners, or 30 when the liner has a mechanical filter.'
+)
+SIZES_AR = (
+    'أكياس الشفط أحادية الاستعمال من آباديس تُصنع بثلاث سعات: ١ لتر للإسعاف وطب الأسنان والعيون والأطفال، '
+    'و٢ لتر للعناية المركزة والتنظير والجهاز الهضمي والطوارئ، و٣ لتر لغرفة العمليات والجراحة. '
+    'يمكن وصلها على التسلسل حتى أربعة خزانات. '
+    'الكرتون يضم ٤٥ كيساً قياسياً، أو ٣٠ كيساً عند وجود فلتر ميكانيكي.'
+)
+
+
+def parse_dealer_cards(rel: str, person_dt: str, address_dt: str) -> dict[str, list[tuple[str, str, str, str]]]:
+    """One language's dealer cards, keyed by the Persian data-prov value."""
+    raw = read(rel)
+    grid = re.search(r'id="dealerList">(.*)$', raw or '', re.S)
+    if not grid:
+        return {}
+    found = {}
+    for part in re.split(r'<div class="card prov-group', grid.group(1))[1:]:
+        prov_match = re.search(r'data-prov="([^"]+)"', part)
+        if not prov_match:
+            continue
+        dealers = []
+        for block in re.findall(r'<div class="dealer">(.*?)</div>', part, re.S):
+            title = re.search(r'<h3>(.*?)</h3>', block, re.S)
+            name = clean(title.group(1)) if title else ''
+            if not name or name in ('تماس', 'Contact', 'اتصل'):
+                continue
+            person_match = re.search(rf'<dt>{re.escape(person_dt)}</dt><dd>(.*?)</dd>', block, re.S)
+            person = clean(person_match.group(1)) if person_match else ''
+            phone_match = re.search(r'href="tel:[^"]+"[^>]*>(.*?)</a>', block, re.S)
+            phone = clean(phone_match.group(1)) if phone_match else ''
+            address_match = re.search(rf'<dt>{re.escape(address_dt)}</dt><dd>(.*?)</dd>', block, re.S)
+            address = clean(address_match.group(1)) if address_match else ''
+            address = re.sub(r'([آ-ی])(\d)', r'\1 \2', address)
+            address = re.sub(r'(\d)([آ-ی])', r'\1 \2', address)
+            address = re.sub(r'،(?=\S)', '، ', address)
+            dealers.append((name, person, phone, address))
+        found[prov_match.group(1)] = dealers
+    return found
+
+
+def _one_dealer(intro: str, person_label: str, phone_label: str, address_label: str, row, joiner: str, phone_suffix: str = '') -> str:
+    name, person, phone, address = row
+    text = intro.format(name=name)
+    if person and phone:
+        text += f' {person_label} {person}{joiner}{phone_label} {phone}{phone_suffix}.'
+    elif phone:
+        label = 'تلفن' if phone_label.startswith('است و') else phone_label
+        text += f' {label} {phone}{phone_suffix}.'
+    if address:
+        text += f' {address_label} {address}.'
+    return text
+
+
+def dealer_answer(province: str, fa_rows, en_rows, ar_rows) -> tuple[str, str, str]:
+    en_name = PROVINCE_EN.get(province, province)
+    ar_name = PROVINCE_AR.get(province, province)
+    if not fa_rows and not en_rows and not ar_rows:
+        fa = (
+            f'در استان {province} نماینده فروش ثبت نشده است. '
+            'برای خرید با مرکز تماس و فروش ۰۲۱۹۲۰۰۱۰۱۷ (داخلی ۱۱) یا واتس‌اپ +۹۸۹۱۰۰۱۴۵۸۰۹ تماس بگیرید.'
+        )
+        en = (
+            f'{en_name} has no sales representative. '
+            'For an order, call the head-office call centre and sales line on 02192001017 (extension 11) or WhatsApp +989100145809.'
+        )
+        ar = (
+            f'لا يوجد ممثل مبيعات في {ar_name}. '
+            'للطلب، اتصلوا بمركز الاتصال والمبيعات في المكتب الرئيسي على 02192001017 (تحويلة 11) أو واتساب +989100145809.'
+        )
+        return fa, en, ar
+
+    def many(rows, template, sep='؛ ', inner='، '):
+        bits = []
+        for name, person, phone, _address in rows:
+            bit = name
+            if person and phone:
+                bit += f' ({person}{inner}{phone})'
+            elif person:
+                bit += f' ({person})'
+            elif phone:
+                bit += f' ({phone})'
+            bits.append(bit)
+        return template.format(listed=sep.join(bits))
+
+    fa = en = ar = ''
+    if len(fa_rows) == 1:
+        fa = _one_dealer(f'نماینده استان {province} {{name}} است.', 'مسئول تماس', 'است و تلفن', 'نشانی:', fa_rows[0], ' ', ' است')
+    elif fa_rows:
+        count = str(len(fa_rows)).translate(str.maketrans('0123456789', '۰۱۲۳۴۵۶۷۸۹'))
+        fa = many(fa_rows, f'در استان {province} {count} نماینده ثبت شده است: {{listed}}.')
+    if len(en_rows) == 1:
+        en = _one_dealer(
+            f'The {en_name} representative is {{name}}.',
+            'The managing director is', 'and the phone number is', 'The address is', en_rows[0], ', ',
+        )
+    elif en_rows:
+        en = many(en_rows, f'{en_name} has {len(en_rows)} representatives: {{listed}}.', '; ', ', ')
+    if len(ar_rows) == 1:
+        ar = _one_dealer(f'ممثل محافظة {ar_name} هو {{name}}.', 'المدير العام', 'ورقم الهاتف', 'العنوان:', ar_rows[0], '، ')
+    elif ar_rows:
+        ar_count = str(len(ar_rows)).translate(str.maketrans('0123456789', '٠١٢٣٤٥٦٧٨٩'))
+        ar = many(ar_rows, f'في محافظة {ar_name} يوجد {ar_count} ممثلين: {{listed}}.')
+    # Production EN/AR representative pages list countries, not Iranian provinces.
+    # Compose those sentences from the Persian card, with the province name translated.
+    if not en and fa_rows:
+        folded = [(name, person, _latin_digits(phone), address) for name, person, phone, address in fa_rows]
+        if len(folded) == 1:
+            en = _one_dealer(
+                f'The {en_name} representative is {{name}}.',
+                'The contact is', 'and the phone number is', 'The address is', folded[0], ', ',
+            )
+        else:
+            en = many(folded, f'{en_name} has {len(folded)} representatives: {{listed}}.', '; ', ', ')
+    if not ar and fa_rows:
+        folded = [(name, person, _latin_digits(phone), address) for name, person, phone, address in fa_rows]
+        if len(folded) == 1:
+            ar = _one_dealer(f'ممثل محافظة {ar_name} هو {{name}}.', 'جهة الاتصال', 'والهاتف', 'العنوان:', folded[0], '، ')
+        else:
+            ar_count = str(len(folded)).translate(str.maketrans('0123456789', '٠١٢٣٤٥٦٧٨٩'))
+            ar = many(folded, f'في محافظة {ar_name} يوجد {ar_count} ممثلين: {{listed}}.')
+    return fa, en, ar
+
+
+def _latin_digits(value: str) -> str:
+    return (value or '').translate(str.maketrans('۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩', '01234567890123456789'))
+
+
+def upsert_chunk(kb: dict, chunk: dict, added: list) -> None:
+    for item in kb.get('chunks') or []:
+        if item.get('id') == chunk['id']:
+            item.update(chunk)
+            return
+    kb.setdefault('chunks', []).append(chunk)
+    added.append(chunk)
+
+
+def curate_short_answers(kb: dict) -> list:
+    """Short answers for phone, hours, bag sizes and one province at a time."""
+    added = []
+    for chunk in kb.get('chunks') or []:
+        text = chunk.get('text')
+        if isinstance(text, dict):
+            for lang, value in list(text.items()):
+                if isinstance(value, str):
+                    text[lang] = polish_text(value)
+        if chunk.get('id') == 'page-contact-full' and isinstance(text, dict):
+            for lang, value in list(text.items()):
+                text[lang] = trim_contact_dump(value)
+        if chunk.get('id') == 'contact':
+            chunk['summary'] = {'fa': PHONE_FA, 'en': PHONE_EN, 'ar': PHONE_AR}
+            chunk['text'] = {'fa': PHONE_FA, 'en': PHONE_EN, 'ar': PHONE_AR}
+        if chunk.get('id') == 'pricing-and-ordering':
+            chunk['summary'] = {'fa': SIZES_FA, 'en': SIZES_EN, 'ar': SIZES_AR}
+    fa_cards = parse_dealer_cards('لیست-نمایندگان/index.html', 'مدیر عامل:', 'آدرس:')
+    en_cards = parse_dealer_cards('en/representatives/index.html', 'Managing director:', 'Address:')
+    ar_cards = parse_dealer_cards('arabic/قائمة-الممثلين/index.html', 'المدير العام:', 'العنوان:')
+    for province, slug in PROVINCE_SLUG.items():
+        fa, en, ar = dealer_answer(
+            province,
+            fa_cards.get(province) or [],
+            en_cards.get(province) or [],
+            ar_cards.get(province) or [],
+        )
+        upsert_chunk(kb, {
+            'id': 'dealer-prov-' + slug,
+            'section': 'company',
+            'url': dict(DEALER_URL),
+            'keywords': f'{province} نماینده dealer representative {slug} ' + ' '.join(
+                bit for row in (fa_cards.get(province) or []) for bit in row[:4]
+            ),
+            'text': {'fa': fa, 'en': en, 'ar': ar},
+            'summary': {'fa': fa, 'en': en, 'ar': ar},
+        }, added)
+    upsert_chunk(kb, {
+        'id': 'office-hours',
+        'section': 'company',
+        'url': dict(HOURS_URL),
+        'keywords': 'ساعات کار نوروز اسفند فروردین تعطیل nowruz holiday hours عید',
+        'text': {'fa': HOURS_FA, 'en': HOURS_EN, 'ar': HOURS_AR},
+        'summary': {'fa': HOURS_FA, 'en': HOURS_EN, 'ar': HOURS_AR},
+    }, added)
+    return added
+
+
+def trim_contact_dump(value: str) -> str:
+    value = value.replace('با ما در ارتباط\nباشید...', 'با ما در ارتباط باشید.')
+    value = value.replace('با ما در ارتباط\nباشید', 'با ما در ارتباط باشید')
+    social = {
+        'اینستاگرام', 'تلگرام', 'آپارات', 'یوتیوب', 'ایکس', 'فیسبوک', 'لینکدین', 'پینترست', 'واتس‌اپ',
+        'instagram', 'telegram', 'aparat', 'youtube', 'facebook', 'linkedin', 'pinterest', 'whatsapp',
+    }
+    stop = (
+        'فرم درخواست', 'leave blank', 'ساعات کاری', 'working hours', 'ساعات العمل',
+        'روزهای تعطیل', 'official holidays', 'العطلات الرسمية',
+    )
+    kept = []
+    for line in value.split('\n'):
+        low = line.lower()
+        if any(low.startswith(marker) for marker in stop):
+            break
+        bare = line.rstrip(':').strip().lower()
+        if bare in social or line.startswith('صفحهٔ فعلی') or line.startswith('شبکه'):
+            continue
+        kept.append(line)
+    return '\n'.join(kept).strip()
+
+
 def empty_lang_count(kb: dict) -> int:
     count = 0
     for chunk in kb.get('chunks') or []:
@@ -494,6 +825,7 @@ def build_candidate(kb: dict) -> tuple[dict, dict]:
     about_refreshed = refresh_about(candidate)
     filled = apply_i18n(candidate)
     fix_other_products(candidate)
+    added.extend(curate_short_answers(candidate))
     by_section: dict[str, list[str]] = {}
     for item in added:
         by_section.setdefault(item['section'], []).append(item['id'])
