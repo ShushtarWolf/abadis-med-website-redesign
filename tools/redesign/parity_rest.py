@@ -10,8 +10,14 @@ from parity_apply import SITE, LIVE, V, read, write, replace_main, set_meta
 ROOT = SITE.parent
 
 def deepen(html, extra='../'):
-    """Add one ../ to root-relative asset and page links that already start with ../"""
-    return html.replace('href="../', 'href="../' + extra).replace('src="../', 'src="../' + extra)
+    """Add one ../ to root-relative asset and page links that already start with ../.
+
+    og:image is a content= attribute, not href/src, so it has to move with the others.
+    Otherwise a page cloned one level deeper still points at /en/assets/img/og-image.jpg.
+    """
+    return (html.replace('href="../', 'href="../' + extra)
+            .replace('src="../', 'src="../' + extra)
+            .replace('content="../', 'content="../' + extra))
 
 def clone_shell(src, dest, depth_add=0):
     s = read(src)

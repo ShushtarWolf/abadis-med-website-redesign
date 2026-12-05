@@ -464,6 +464,8 @@ def _write_post_index(write, lang, site_path, cur, label, items):
     <p class="empty-msg" hidden>{esc(L['empty'])}</p>
   </div></section>'''
     html = page(p, cur, label, label, main, lang=lang, fa_path=fa, canonical_path=root + site_path, extra_head=extra_head, scripts=scripts, html_attrs='data-slogan="t1"' if news else '')
+    from lib import ensure_missing_card_webps
+    html = ensure_missing_card_webps(html)
     write(rel, html)
 
 
