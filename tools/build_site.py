@@ -12,7 +12,7 @@ LIVE = "https://abadis-med.com"
 NAV = [("", "خانه", "home"), ("products/", "محصولات", "products"),
        ("csr/", "مسئولیت اجتماعی", "csr"), ("contact/", "ارتباط با ما", "contact")]
 
-THEME_BOOT = """<script>(function(){var t;try{var q=new URLSearchParams(location.search).get('theme');if(q){localStorage.setItem('abadis-theme',q)}t=localStorage.getItem('abadis-theme')}catch(e){}var d=document.documentElement;d.dataset.theme=(t==='dark'||t==='noir')?t:'light';d.classList.add('js')})();</script>"""
+THEME_BOOT = """<script>(function(){var ok={light:1,dark:1,noir:1},t,d=document.documentElement;try{var q=new URLSearchParams(location.search).get('theme');if(q&&ok[q])localStorage.setItem('abadis-theme',q);t=localStorage.getItem('abadis-theme')}catch(e){}if(!ok[t])t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';d.dataset.theme=t;d.classList.add('js');var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==='light'?'#e8f3f3':t==='dark'?'#061719':'#0a0a12';if(t!=='light'){d.style.backgroundColor=t==='dark'?'#061719':'#0a0a12';d.style.colorScheme='dark'}})();</script>"""
 
 def head(p, title, desc, extra=""):
     return f"""<!DOCTYPE html>

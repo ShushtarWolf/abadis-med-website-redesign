@@ -11,7 +11,7 @@
 <meta content="#e8f3f3" name="theme-color"/>
 <meta content="" name="abadis-form-endpoint"/>
 <meta content="info@abadis-med.com" name="abadis-form-mailto"/>
-<script>(function(){var t;try{var q=new URLSearchParams(location.search).get('theme');if(q){localStorage.setItem('abadis-theme',q)}t=localStorage.getItem('abadis-theme')}catch(e){}var d=document.documentElement;d.dataset.theme=(t==='dark'||t==='noir')?t:'light';d.classList.add('js')})();</script>
+<script>(function(){var ok={light:1,dark:1,noir:1},t,d=document.documentElement;try{var q=new URLSearchParams(location.search).get('theme');if(q&&ok[q])localStorage.setItem('abadis-theme',q);t=localStorage.getItem('abadis-theme')}catch(e){}if(!ok[t])t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';d.dataset.theme=t;d.classList.add('js');var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==='light'?'#e8f3f3':t==='dark'?'#061719':'#0a0a12';if(t!=='light'){d.style.backgroundColor=t==='dark'?'#061719':'#0a0a12';d.style.colorScheme='dark'}})();</script>
 <link href="../favicon.ico?v=20261128c" rel="icon" sizes="any"/>
 <link href="../assets/img/favicon-32.png?v=20261128c" rel="icon" sizes="32x32" type="image/png"/>
 <link href="../assets/img/apple-touch-icon.png?v=20261128c" rel="apple-touch-icon"/>
@@ -21,8 +21,8 @@
 <meta property="og:image" content="https://abadis-med.com/assets/img/articles/suction-pressure-drop-causes-solutions/abadis-hydrophobic-and-porous-suction-filters-electrocautery-smoke-control-fa-1600.webp">
 <link as="font" crossorigin="" href="../assets/fonts/kalameh/KalamehWeb-FaNum-Regular.woff2" rel="preload" type="font/woff2"/>
 <link as="font" crossorigin="" href="../assets/fonts/kalameh/KalamehWeb-FaNum-Black.woff2" rel="preload" type="font/woff2"/>
-<link href="../assets/css/site.css?v=20261128hf" rel="stylesheet"/>
-<link href="../assets/css/boss-order.css?v=20261118ab72" rel="stylesheet"/>
+<link href="../assets/css/site.css?v=20261205dn" rel="stylesheet"/>
+<link href="../assets/css/boss-order.css?v=20261205dn" rel="stylesheet"/>
 <link href="../assets/css/consent.css" rel="stylesheet"/>
 <link href="../assets/css/footer-motion.css" rel="stylesheet"/>
 <script data-abadis-ld="" type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://abadis-med.com/#organization", "name": "مخازن طبی آبادیس", "alternateName": "Abadis Med", "url": "https://abadis-med.com/", "logo": "https://abadis-med.com/assets/img/abadis-logo-teal.png", "description": "شرکت دانش‌بنیان تولیدکننده کیسه ساکشن یکبارمصرف و ملزومات کنترل عفونت", "telephone": "+982192001017", "sameAs": ["https://www.instagram.com/abadis.med/", "https://www.linkedin.com/company/abadis-medical-co/", "https://www.aparat.com/abadismed", "https://t.me/abadis_med"]}, {"@type": "Article", "headline": "افت فشار دستگاه ساکشن؛ دلایل کاهش قدرت مکش و راهکارهای رفع آن با انتخاب فیلتر مناسب", "url": "https://abadis-med.com/افت-فشار-دستگاه-ساکشن-دلایل-کاهش-قدرت-مکش-و-راهکارهای-رفع-آن-با-انتخاب-فیلتر-مناسب/", "mainEntityOfPage": "https://abadis-med.com/افت-فشار-دستگاه-ساکشن-دلایل-کاهش-قدرت-مکش-و-راهکارهای-رفع-آن-با-انتخاب-فیلتر-مناسب/", "inLanguage": "fa", "author": {"@id": "https://abadis-med.com/#organization"}, "publisher": {"@id": "https://abadis-med.com/#organization"}, "datePublished": "2026-11-30", "description": "با دلایل افت فشار دستگاه ساکشن، تأثیر دود الکتروکوتر، گرفتگی فیلتر ساکشن و روش‌های عیب‌یابی و جلوگیری از ضعیف شدن مکش آشنا شوید.", "image": "https://abadis-med.com/assets/img/articles/suction-pressure-drop-causes-solutions/abadis-hydrophobic-and-porous-suction-filters-electrocautery-smoke-control-fa-1600.webp"}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "خانه", "item": "https://abadis-med.com/"}, {"@type": "ListItem", "position": 2, "name": "مقالات", "item": "https://abadis-med.com/مقالات/"}, {"@type": "ListItem", "position": 3, "name": "افت فشار دستگاه ساکشن؛ دلایل کاهش قدرت مکش و راهکارهای رفع آن با انتخاب فیلتر مناسب", "item": "https://abadis-med.com/افت-فشار-دستگاه-ساکشن-دلایل-کاهش-قدرت-مکش-و-راهکارهای-رفع-آن-با-انتخاب-فیلتر-مناسب/"}]}]}</script>
@@ -248,7 +248,7 @@
   </div>
   <div class="wrap foot-copy">© ۱۴۰۵ مخازن طبی آبادیس. کلیه حقوق محفوظ است.</div>
 </footer>
-<script src="../assets/js/site.js?v=20261205a" defer></script>
+<script src="../assets/js/site.js?v=20261205kb" defer></script>
 <script src="../assets/js/consent.js" defer></script>
 <script src="../assets/js/footer-motion.js" defer></script>
 </body>

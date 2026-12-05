@@ -406,6 +406,70 @@ def fix_other_products(kb: dict) -> None:
             )
 
 
+def about_page_text(rel: str, heading: str) -> str:
+    """Prose of the live About page, including the factory-hall facts and skipping the 3D controls."""
+    raw = read(rel)
+    if not raw:
+        return ''
+    plant = []
+    cfg = re.search(r'<script type="application/json" class="f3d-cfg">(.*?)</script>', raw, re.S)
+    if cfg:
+        try:
+            data = json.loads(cfg.group(1))
+        except json.JSONDecodeError:
+            data = {}
+        for station in data.get('stations') or []:
+            name = (station.get('n') or '').strip()
+            blurb = (station.get('t') or '').strip()
+            if name:
+                plant.append(name)
+            if blurb:
+                plant.append(blurb)
+    h1 = re.search(r'<h1[^>]*>(.*?)</h1>', raw, re.S)
+    sub = re.search(r'<p class="f3d-sub">(.*?)</p>', raw, re.S)
+    lead = []
+    if h1:
+        lead.append(clean(h1.group(1)))
+    if sub:
+        lead.append(clean(sub.group(1)))
+    html_text = re.sub(r'<script[\s\S]*?</script>', ' ', raw)
+    html_text = re.sub(r'<style[\s\S]*?</style>', ' ', html_text)
+    main = re.search(r'<main\b[^>]*>([\s\S]*)</main>', html_text)
+    body = main.group(1) if main else html_text
+    body = re.sub(r'<div class="f3d-stage">[\s\S]*?<nav class="anchors"', '<nav class="anchors"', body, count=1)
+    bits = []
+    for _tag, frag in re.findall(r'<(h1|h2|h3|p|figcaption)\b[^>]*>([\s\S]*?)</\1>', body):
+        line = clean(frag)
+        if len(line) < 2:
+            continue
+        bits.append(line)
+    return '\n'.join([heading, *lead, *plant, *bits]).strip()
+
+
+def refresh_about(kb: dict) -> bool:
+    pages = {
+        'fa': ('درباره-ما/index.html', 'صفحه آشنایی با ما'),
+        'en': ('en/about-us/index.html', 'About Abadis'),
+        'ar': ('arabic/من-نحن/index.html', 'من نحن'),
+    }
+    texts = {lang: about_page_text(rel, heading) for lang, (rel, heading) in pages.items()}
+    if not texts['fa']:
+        return False
+    urls = {
+        'fa': '/درباره-ما/',
+        'en': '/en/about-us/',
+        'ar': '/arabic/من-نحن/',
+    }
+    for chunk in kb.get('chunks') or []:
+        if chunk.get('id') != 'page-about-full':
+            continue
+        chunk['text'] = texts
+        if isinstance(chunk.get('url'), dict):
+            chunk['url'] = urls
+        return True
+    return False
+
+
 def empty_lang_count(kb: dict) -> int:
     count = 0
     for chunk in kb.get('chunks') or []:
@@ -427,6 +491,7 @@ def build_candidate(kb: dict) -> tuple[dict, dict]:
     added.extend(product_chunks(blob, have_ids))
     candidate.setdefault('chunks', []).extend(added)
     dealer_changed = prepend_dealer_gap(candidate, provinces_without_rep())
+    about_refreshed = refresh_about(candidate)
     filled = apply_i18n(candidate)
     fix_other_products(candidate)
     by_section: dict[str, list[str]] = {}
@@ -441,6 +506,7 @@ def build_candidate(kb: dict) -> tuple[dict, dict]:
         'chunk_count_before': len(kb.get('chunks') or []),
         'chunk_count_after': len(candidate.get('chunks') or []),
         'i18n_fields_filled': filled,
+        'about_refreshed': about_refreshed,
         'chunks_missing_en_or_ar': empty_lang_count(candidate),
     }
     return candidate, report

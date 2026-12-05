@@ -1,12 +1,14 @@
 # Chatbot preview for Hamid
 
-Static rebuild only. No AI service and no API key. The widget still answers from `abadis-knowledge-base.json` on this site.
+Updated after merging the day/night theme, the new About page, and the franchise redirects into `liara-test`. The widget answers from the on-site knowledge base. No API key.
 
-Chunks after the rebuild: **419** (was 346).
+Chunks: **419**. English and Arabic are filled on every chunk. Two video items have English and Arabic only, as before.
 
-The text below is the exact text the visitor sees in the open chat, including the source line. Whitespace inside a message is collapsed to single spaces here so the file stays readable. The screenshots show the same answers.
+The About page now opens with «آبادیس؛ خلق ارزش، اثرگذاری پایدار» / «Abadis: Creating Value, Sustainable Impact». That text is in the knowledge base, taken from the live FA, EN, and AR About pages.
 
-Hormozgan is named in the first line of the dealer answer, with the other provinces whose button says «بدون نماینده». On this production tree that list is Ilam, South Khorasan, North Khorasan, Kurdistan, Golestan, Lorestan, and Hormozgan. دانش نواندیشان بهپود remains the Fars dealer.
+Hormozgan is named with the other provinces whose button says «بدون نماینده»: ایلام، خراسان جنوبی، خراسان شمالی، کردستان، گلستان، لرستان، هرمزگان.
+
+Whitespace inside a message is collapsed to single spaces.
 
 ## Persian
 
@@ -16,7 +18,7 @@ Question: حجم کیسه ساکشن آبادیس چقدر است؟
 
 قیمت، حجم‌ها و نحوه خرید و استعلام پیش‌فاکتور کیسه ساکشن آبادیس:• حجم‌های کیسه ساکشن یکبارمصرف: ۱ لیتر (آمبولانس، دندانپزشکی، چشم، اطفال)، ۲ لیتر (ICU/CCU، آندوسکوپی، گوارش، اورژانس) و ۳ لیتر (اتاق عمل، جراحی، لیپوساکشن؛ قابلیت اتصال سری تا ۴ مخزن / ۱۲ لیتر).• بسته‌بندی کارتن: ۴۵ عدد در هر کارتن برای کیسه‌های ۱، ۲ و ۳ لیتری معمولی (۳۰ عدد برای کیسه با فیلتر مکانیکی).• استعلام قیمت روز و پیش‌فاکتور (مناقصه و خرید مستقیم مراکز درمانی و نمایندگان): به دلیل فروش سازمانی و بیمارستانی، قیمت روز از طریق واحد فروش و صدور پیش‌فاکتور رسمی اعلام می‌شود. با شماره ۰۲۱-۹۲۰۰۱۰۱۷ (داخلی ۱۱ فروش) یا واتس‌اپ +۹۸۹۱۰۰۱۴۵۸۰۹ تماس بگیرید و راهنمای خرید و قیمت را در /articles/18786/ ببینید.اگر مایل باشید می‌توانم صرفه‌جویی سالانه مرکز درمانی شما را هم محاسبه کنم یا راهنمای دریافت پیش‌فاکتور را برایتان بفرستم.منبع: /قیمت-کیسه-ساکشن-یکبار-مصرف؛-هر-آنچه-مدی/درخواست پیش‌فاکتور · کاتالوگ · تماس با فروش · واتس‌اپ
 
-### Article FAQ restored in this change: Nelaton and Foley
+### Article FAQ: Nelaton and Foley
 
 Question: تفاوت سوند نلاتون با سوند فولی چیست؟
 
@@ -42,7 +44,7 @@ Question: What suction bag sizes does Abadis make?
 
 Suction Liner Pricing, Volumes, Carton Counts & How to Order (Proforma Quote):• Volumes: 1 L (ambulance, dental, ophthalmic, pediatric), 2 L (ICU/CCU, endoscopy, GI, emergency), and 3 L (operating room, high-volume surgery; connectable in series up to 4 canisters / 12 L).• Carton packaging: 45 liners per carton for standard 1 L, 2 L, and 3 L liners (30 per carton with mechanical filter).• Pricing & Proforma Invoice: Institutional & hospital pricing is issued via official proforma invoice. Contact Abadis Sales at +98-21-92001017 (Ext. 11) or WhatsApp +989100145809, or read the procurement guide at /articles/18786/.Would you like me to calculate your hospital’s annual savings or connect you with sales for a proforma invoice?Source: /en/contact-us/Request a quote · Catalogue · Call sales · WhatsApp
 
-### Article FAQ restored in this change: Nelaton and Foley
+### Article FAQ: Nelaton and Foley
 
 Question: What is the difference between a Nelaton catheter and a Foley catheter?
 
@@ -68,7 +70,7 @@ Question: ما سعات أكياس الشفط من آباديس؟
 
 أسعار وسعات أكياس الشفط وكيفية الشراء وطلب الفاتورة الأولية:• السعات المتوفرة: ١ لتر، ٢ لتر (للعناية المركزة والتنظير)، و٣ لتر (لغرف العمليات مع إمكانية الربط المتسلسل حتى ٤ خزانات / ١٢ لترًا).• التعبئة: ٤٥ كيسًا في الكرتون للمقاسات القياسية (٣٠ كيسًا للفلتر الميكانيكي).• الأسعار وطلب عرض السعر: تُصدر الأسعار الرسمية للمستشفيات والموزعين عبر فاتورة أولية من قسم المبيعات على الرقم 02192001017 (تحويلة 11) أو واتساب +989100145809.هل ترغب في حساب التوفير السنوي لمستشفاك أو طلب فاتورة أولية؟المصدر: /arabic/اتصل-بنا/طلب عرض سعر · الكتالوج · اتصال بالمبيعات · واتساب
 
-### Article FAQ restored in this change: Nelaton and Foley
+### Article FAQ: Nelaton and Foley
 
 Question: ما الفرق بين قسطرة نلاتون وقسطرة فولي؟
 
