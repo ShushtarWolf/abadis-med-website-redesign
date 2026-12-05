@@ -557,11 +557,24 @@ td img.lid { width: 44px; height: 18px; border-radius: 4px; box-shadow: inset 0 
 .uses-h { font-size: .98rem; font-weight: 800; margin: 22px 0 10px; }
 .uses { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px,1fr)); gap: 10px; }
 .use { background: var(--surface-2); border-radius: 14px; padding: 12px 8px; text-align: center; font-size: .82rem; font-weight: 700; color: var(--brand); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 60px; }
-/* Product use-icons: brand teal in every theme. The glyph is drawn with a CSS mask from the icon
-   file (--ic) so its colour is exact (no filter approximations); the <img> is the no-mask fallback. */
+/* Product use-icons. Light mode keeps the baked brand-teal glyph (#066163) on a mint disc.
+   Dark and noir paint the disc #0a5456. Pages that set --ic redraw the glyph in --ic-fg via a
+   mask. The suction-bag pages ship the webp itself (no --ic); that file cannot inherit the
+   theme, so the teal line art vanishes into the disc. Recolor only those visible glyphs.
+   use-ic-mint.svg maps every source pixel to #9ff0e4 and keeps the icon's alpha. */
 .use-ic { --ic-bg: #dcefee; --ic-fg: #066163; position: relative; width: 48px; height: 48px; border-radius: 50%; background: var(--ic-bg); display: grid; place-items: center; }
 .use-ic img { width: 30px; height: 30px; }
 [data-theme="dark"] .use-ic, [data-theme="noir"] .use-ic { --ic-bg: #0a5456; --ic-fg: #9ff0e4; box-shadow: inset 0 0 0 1px rgba(159,240,228,.22); }
+[data-theme="dark"] .use-ic img,
+[data-theme="noir"] .use-ic img {
+  filter: url("use-ic-mint.svg#mint");
+}
+/* Lipo is an inline SVG with its own light disc and #066163 strokes. Drop the disc and
+   use the same mint stroke so it sits on the theme circle. Light mode is not restyled. */
+[data-theme="dark"] .use-ic svg [fill="#e8f3f3"],
+[data-theme="noir"] .use-ic svg [fill="#e8f3f3"] { fill: transparent; }
+[data-theme="dark"] .use-ic svg [stroke="#066163"],
+[data-theme="noir"] .use-ic svg [stroke="#066163"] { stroke: var(--ic-fg); }
 @supports ((mask-image: url("")) or (-webkit-mask-image: url(""))) {
   .use-ic[style*="--ic"] img { visibility: hidden; }
   .use-ic[style*="--ic"]::before {
