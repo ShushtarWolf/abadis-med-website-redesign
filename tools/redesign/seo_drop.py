@@ -70,11 +70,12 @@ def page_key(src):
 
 
 def page_url_for(rel):
-    rel = rel.replace('\\', '/')
+    """Directory indexes end in /. A real .html file keeps its exact URL, with no slash after .html."""
+    rel = rel.replace('\\', '/').lstrip('/')
     if rel.endswith('index.html'):
-        rel = rel[:-len('index.html')]
-    rel = rel.strip('/')
-    return ORIGIN + '/' + (rel + '/' if rel else '')
+        rel = rel[:-len('index.html')].strip('/')
+        return ORIGIN + '/' + (rel + '/' if rel else '')
+    return ORIGIN + '/' + rel
 
 
 def abs_url(page_url, href):
@@ -332,16 +333,16 @@ def _article_span(text):
     return a, b
 
 
-def _promote_h1(article, texts):
-    wanted = set(texts)
-    def repl(m):
-        plain = strip_tags(m.group(2))
-        if plain not in wanted:
-            return m.group(0)
-        wanted.discard(plain)
-        attrs = m.group(1) or ''
-        return f'<h1{attrs}>{m.group(2)}</h1>'
-    return re.sub(r'<h2(\s[^>]*)?>(.*?)</h2>', repl, article, flags=re.S)
+def _demote_article_h1(article):
+    """The page-title H1 lives outside <article>. Body headings stay h2.
+
+    Sub-headings are not shifted: on these articles they are already h3 under
+    the restored heading, or h2 sections that were siblings on the live page.
+    """
+    def open_tag(m):
+        return '<h2' + (m.group(1) or '') + '>'
+    article = re.sub(r'<h1(\s[^>]*)?>', open_tag, article)
+    return article.replace('</h1>', '</h2>')
 
 
 def _wrap_link(article, anchor, href):
@@ -460,8 +461,8 @@ def _fix_article(text, art):
             body = body2
             linked += 1
     before_h1 = len(re.findall(r'<h1\b', body))
-    body = _promote_h1(body, art.get('promote_h1') or [])
-    h1 = len(re.findall(r'<h1\b', body)) - before_h1
+    body = _demote_article_h1(body)
+    h1 = before_h1 - len(re.findall(r'<h1\b', body))
     had_faq = FAQ_MARK in body or '<h2>سوالات متداول</h2>' in body
     if not had_faq:
         body = body + '\n' + _faq_html(art['faq'])
@@ -579,6 +580,9 @@ def _head_fixes(text, rel, titles, descriptions):
                 current = html.unescape(attrs.get('href', ''))
                 break
         href = abs_url(page_url, current) if current else page_url
+        # A file URL must not grow a slash after .html. That target does not exist.
+        if href.endswith('.html/'):
+            href = href[:-1]
         text = _set_one_canonical(text, href)
 
     def alt(m):
