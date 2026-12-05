@@ -1511,7 +1511,7 @@
     btn.dataset.loading = '1';
     var s = document.createElement('script');
     s.src = base + 'assets/chatbot/chatbot.js?v=20261122b';
-    s.setAttribute('data-kb', base + 'assets/data/abadis-knowledge-base.json?v=20261028p');
+    s.setAttribute('data-kb', base + 'assets/data/abadis-knowledge-base.json?v=20261205a');
     s.onload = function () {
       btn.remove();
       if (window.AbadisChat && window.AbadisChat.open) window.AbadisChat.open();
