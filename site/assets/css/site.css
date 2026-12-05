@@ -866,8 +866,8 @@ details.letter[open] summary { margin-bottom: 12px; }
 .size-info.prose p, .size-info.prose li { color: var(--ink-2); }
 .prose ul, .prose ol { padding-inline-start: 1.3em; margin: 0 0 14px; color: var(--ink-2); }
 .prose li { margin-bottom: 6px; }
-.prose h2, .prose h3, .prose h4 { color: var(--ink); margin: 26px 0 10px; line-height: 1.45; }
-.prose h2 { font-size: 1.45rem; } .prose h3 { font-size: 1.2rem; } .prose h4 { font-size: 1.05rem; }
+.prose h1, .prose h2, .prose h3, .prose h4 { color: var(--ink); margin: 26px 0 10px; line-height: 1.45; }
+.prose h1, .prose h2 { font-size: 1.45rem; } .prose h3 { font-size: 1.2rem; } .prose h4 { font-size: 1.05rem; }
 .prose strong { color: var(--ink); }
 .prose a { font-weight: 700; }
 .prose a { overflow-wrap: anywhere; }

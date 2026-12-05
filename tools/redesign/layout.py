@@ -33,13 +33,28 @@ CUR = ' aria-current="page"'
 NAV_CARET = '<svg class="nav-caret" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M2.5 4.25 6 7.75l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 
 
+def _absolute_og(p, og):
+    """og:image is always https://abadis-med.com/... . `p` is the relative prefix to the site root."""
+    url = og or (p + 'assets/img/og-image.jpg')
+    if url.startswith('http://'):
+        return 'https://' + url[len('http://'):]
+    if url.startswith('https://'):
+        return url
+    base = SITE_ORIGIN + '/' + ('x/' * p.count('../'))
+    return urllib.parse.urljoin(base, url)
+
+
 def head(p, title, desc, og=None, lang='fa', fa_path='', canonical_path=None, html_attrs=''):
     L = LANGS[lang]
     brand = L['brand']
-    # Avoid double brand suffix
-    full = title if title.rstrip().endswith(brand) else f'{title} — {brand}'
+    # Avoid double brand suffix. Article titles use the short brand-last form.
+    stripped = title.rstrip()
+    if stripped.endswith(brand) or stripped.endswith('| آبادیس'):
+        full = stripped
+    else:
+        full = f'{stripped} — {brand}'
     t = esc(full); d = esc(desc or '')
-    ogi = og or f'{p}assets/img/og-image.jpg'
+    ogi = _absolute_og(p, og)
     can_tag = ''
     if canonical_path is not None:
         # Final URL on abadis-med.com (not the GitHub Pages host).
@@ -65,9 +80,13 @@ def head(p, title, desc, og=None, lang='fa', fa_path='', canonical_path=None, ht
 {can_tag}{alts_block}<meta property="og:locale" content="{L['og_locale']}"><meta property="og:site_name" content="{esc(brand)}">
 <meta property="og:title" content="{t}"><meta property="og:description" content="{d}">
 <meta property="og:image" content="{ogi}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{t}">
+<meta name="twitter:description" content="{d}">
+<meta name="twitter:image" content="{ogi}">
 <link rel="preload" href="{p}assets/fonts/kalameh/KalamehWeb-FaNum-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{p}assets/fonts/kalameh/KalamehWeb-FaNum-Black.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{p}assets/css/site.css?v=20261205ic">
+<link rel="stylesheet" href="{p}assets/css/site.css?v=20261205seo">
 <link rel="stylesheet" href="{p}assets/css/boss-order.css?v=20261118ab72">
 <link rel="stylesheet" href="{p}assets/css/consent.css">
 <link rel="stylesheet" href="{p}assets/css/footer-motion.css">
