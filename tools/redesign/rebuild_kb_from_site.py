@@ -565,8 +565,8 @@ PHONE_EN = (
     'WhatsApp is +989100145809.'
 )
 PHONE_AR = (
-    'رقم مركز الاتصال والمبيعات في آباديس هو 02192001017، وتحويلة المبيعات 11. '
-    'واتساب هو +989100145809.'
+    'رقم مركز الاتصال والمبيعات في آباديس هو ٠٢١٩٢٠٠١٠١٧، وتحويلة المبيعات ١١. '
+    'واتساب هو +٩٨٩١٠٠١٤٥٨٠٩.'
 )
 HOURS_FA = (
     'از شنبه تا سه‌شنبه دفتر از ۷:۳۰ تا ۱۶:۳۰ باز است و چهارشنبه‌ها از ۷:۳۰ تا ۱۵:۳۰. '
@@ -581,7 +581,7 @@ HOURS_EN = (
 HOURS_AR = (
     'المكتب مفتوح من السبت إلى الثلاثاء من ٧:٣٠ إلى ١٦:٣٠، ويوم الأربعاء من ٧:٣٠ إلى ١٥:٣٠. '
     'عطلة النوروز من ١ إلى ١٣ فروردين، وعطلة نهاية العام من ٢٧ إلى ٢٩ اسفند. '
-    'في ليلة يلدا وچهارشنبه‌سوری يبقى المكتب مفتوحاً حتى ١٦:٠٠.'
+    'في ليلة يلدا وفي ليلة آخر أربعاء من السنة يبقى المكتب مفتوحاً حتى ١٦:٠٠.'
 )
 SIZES_FA = (
     'کیسه ساکشن یکبارمصرف آبادیس در سه حجم ساخته می‌شود: ۱ لیتر برای آمبولانس، دندانپزشکی، چشم و اطفال؛ '
@@ -626,8 +626,8 @@ def parse_dealer_cards(rel: str, person_dt: str, address_dt: str) -> dict[str, l
             phone = clean(phone_match.group(1)) if phone_match else ''
             address_match = re.search(rf'<dt>{re.escape(address_dt)}</dt><dd>(.*?)</dd>', block, re.S)
             address = clean(address_match.group(1)) if address_match else ''
-            address = re.sub(r'([آ-ی])(\d)', r'\1 \2', address)
-            address = re.sub(r'(\d)([آ-ی])', r'\1 \2', address)
+            address = re.sub(r'([^\W\d_])([0-9])', r'\1 \2', address)
+            address = re.sub(r'([0-9])([^\W\d_])', r'\1 \2', address)
             address = re.sub(r'،(?=\S)', '، ', address)
             dealers.append((name, person, phone, address))
         found[prov_match.group(1)] = dealers
@@ -647,6 +647,35 @@ def _one_dealer(intro: str, person_label: str, phone_label: str, address_label: 
     return text
 
 
+def digits(text: str, lang: str) -> str:
+    text = (text or '').translate(str.maketrans('۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩', '01234567890123456789'))
+    if lang == 'fa':
+        return text.translate(str.maketrans('0123456789', '۰۱۲۳۴۵۶۷۸۹'))
+    if lang == 'ar':
+        return text.translate(str.maketrans('0123456789', '٠١٢٣٤٥٦٧٨٩'))
+    return text
+
+
+def ar_letters(text: str) -> str:
+    """Persian-only letters do not belong in an Arabic sentence."""
+    return (text or '').translate(str.maketrans({'پ': 'ب', 'چ': 'تش', 'ژ': 'ج', 'گ': 'ك', 'ک': 'ك', 'ی': 'ي'}))
+
+
+def dealer_i18n() -> dict:
+    if not I18N_PATH.is_file():
+        return {}
+    return json.loads(I18N_PATH.read_text(encoding='utf-8')).get('dealers') or {}
+
+
+def finish_langs(province: str, fa: str, en: str, ar: str, has_dealer: bool) -> tuple[str, str, str]:
+    stored = dealer_i18n().get(PROVINCE_SLUG.get(province, ''), {}) if has_dealer else {}
+    if stored.get('en'):
+        en = stored['en']
+    if stored.get('ar'):
+        ar = stored['ar']
+    return digits(fa, 'fa'), digits(en, 'en'), ar_letters(digits(ar, 'ar'))
+
+
 def dealer_answer(province: str, fa_rows, en_rows, ar_rows) -> tuple[str, str, str]:
     en_name = PROVINCE_EN.get(province, province)
     ar_name = PROVINCE_AR.get(province, province)
@@ -663,7 +692,7 @@ def dealer_answer(province: str, fa_rows, en_rows, ar_rows) -> tuple[str, str, s
             f'لا يوجد ممثل مبيعات في {ar_name}. '
             'للطلب، اتصلوا بمركز الاتصال والمبيعات في المكتب الرئيسي على 02192001017 (تحويلة 11) أو واتساب +989100145809.'
         )
-        return fa, en, ar
+        return finish_langs(province, fa, en, ar, False)
 
     def many(rows, template, sep='؛ ', inner='، '):
         bits = []
@@ -714,7 +743,7 @@ def dealer_answer(province: str, fa_rows, en_rows, ar_rows) -> tuple[str, str, s
         else:
             ar_count = str(len(folded)).translate(str.maketrans('0123456789', '٠١٢٣٤٥٦٧٨٩'))
             ar = many(folded, f'في محافظة {ar_name} يوجد {ar_count} ممثلين: {{listed}}.')
-    return fa, en, ar
+    return finish_langs(province, fa, en, ar, True)
 
 
 def _latin_digits(value: str) -> str:
@@ -743,10 +772,16 @@ def curate_short_answers(kb: dict) -> list:
             for lang, value in list(text.items()):
                 text[lang] = trim_contact_dump(value)
         if chunk.get('id') == 'contact':
-            chunk['summary'] = {'fa': PHONE_FA, 'en': PHONE_EN, 'ar': PHONE_AR}
-            chunk['text'] = {'fa': PHONE_FA, 'en': PHONE_EN, 'ar': PHONE_AR}
+            spoken = {'fa': digits(PHONE_FA, 'fa'), 'en': digits(PHONE_EN, 'en'), 'ar': ar_letters(digits(PHONE_AR, 'ar'))}
+            chunk['summary'] = spoken
+            chunk['text'] = spoken
         if chunk.get('id') == 'pricing-and-ordering':
-            chunk['summary'] = {'fa': SIZES_FA, 'en': SIZES_EN, 'ar': SIZES_AR}
+            chunk['summary'] = {'fa': digits(SIZES_FA, 'fa'), 'en': digits(SIZES_EN, 'en'), 'ar': ar_letters(digits(SIZES_AR, 'ar'))}
+            chunk['url'] = {
+                'fa': (chunk.get('url') or {}).get('fa') or '/قیمت-کیسه-ساکشن-یکبار-مصرف؛-هر-آنچه-مدی/',
+                'en': '/en/a-guide-to-purchasing-disposable-suction-liner-bags-for-healthcare-facilities/',
+                'ar': '/arabic/كيس-الشفط/',
+            }
     fa_cards = parse_dealer_cards('لیست-نمایندگان/index.html', 'مدیر عامل:', 'آدرس:')
     en_cards = parse_dealer_cards('en/representatives/index.html', 'Managing director:', 'Address:')
     ar_cards = parse_dealer_cards('arabic/قائمة-الممثلين/index.html', 'المدير العام:', 'العنوان:')
@@ -772,8 +807,8 @@ def curate_short_answers(kb: dict) -> list:
         'section': 'company',
         'url': dict(HOURS_URL),
         'keywords': 'ساعات کار نوروز اسفند فروردین تعطیل nowruz holiday hours عید',
-        'text': {'fa': HOURS_FA, 'en': HOURS_EN, 'ar': HOURS_AR},
-        'summary': {'fa': HOURS_FA, 'en': HOURS_EN, 'ar': HOURS_AR},
+        'text': {'fa': digits(HOURS_FA, 'fa'), 'en': digits(HOURS_EN, 'en'), 'ar': ar_letters(digits(HOURS_AR, 'ar'))},
+        'summary': {'fa': digits(HOURS_FA, 'fa'), 'en': digits(HOURS_EN, 'en'), 'ar': ar_letters(digits(HOURS_AR, 'ar'))},
     }, added)
     return added
 
@@ -801,6 +836,57 @@ def trim_contact_dump(value: str) -> str:
     return '\n'.join(kept).strip()
 
 
+SECTION_INDEX = {
+    '/en/blog/', '/en/blog', '/en/products/', '/en/latest-news/', '/en/',
+    '/arabic/articles/', '/arabic/articles', '/arabic/منتجات/', '/arabic/الاخبار/', '/arabic/',
+}
+CONTACT_INDEX = {'/en/contact-us/', '/arabic/اتصل-بنا/'}
+KEEP_CONTACT_URL = {'contact', 'office-hours', 'flow-tender', 'flow-sample'}
+KEEP_SECTION_URL = {'site-news-archive', 'site-articles-archive'}
+# FA article path -> the English article that is the same piece. Arabic falls back to the FA page.
+ARTICLE_EN = {
+    '/سوند-نلاتون-چیست؟/': '/en/what-is-a-nelaton-catheter/',
+    '/اکستنشن-تیوب-چیست؟/': '/en/what-is-an-extension-tube/',
+    '/چست-تیوب-چیست؟/': '/en/what-is-a-chest-tube/',
+    '/لوله-هوا-ایروی-چیست؟/': '/en/what-is-an-oropharyngeal-airway-opa/',
+    '/کیسه-ساکشن-چیست/': '/en/what-is-a-sterile-disposable-suction-bag/',
+    '/راهنمای-خرید-کیسه-ادرار-یورین-بگ/': '/en/urine-bag-buying-guide-types-features-and-selection-tips/',
+    '/پودر-جاذب-در-صنعت-تجهیزات-پزشکی/': '/en/super-absorbent-powder-in-the-medical-equipment-industry/',
+    '/نحوه-شست-و-شوی-مخازن-ساکشن-ثابت-و-مدیریت/': '/en/standardized-cleaning-procedures-for-reusable-suction-canisters-and-safe-handling-of-disposable-suction-liners-in-clinical-settings/',
+    '/suctiontube/': '/en/what-is-a-suction-tube/',
+}
+
+
+def fix_source_urls(kb: dict) -> None:
+    """An English or Arabic source is the same page, or the Persian page. Never a section index."""
+    for chunk in kb.get('chunks') or []:
+        url = chunk.get('url')
+        if not isinstance(url, dict):
+            continue
+        cid = chunk.get('id') or ''
+        fa = url.get('fa') or ''
+        if cid == 'cat-airway':
+            url['fa'] = ORAL['fa']
+            url['en'] = ORAL['en']
+            url['ar'] = ORAL['ar']
+            continue
+        if fa in ARTICLE_EN:
+            url['en'] = ARTICLE_EN[fa]
+            if (url.get('ar') or '') in SECTION_INDEX:
+                url['ar'] = ''
+        for lang, indexes in (('en', SECTION_INDEX), ('ar', SECTION_INDEX)):
+            current = url.get(lang) or ''
+            if current not in indexes:
+                continue
+            if cid in KEEP_SECTION_URL:
+                continue
+            url[lang] = ''
+        if cid not in KEEP_CONTACT_URL:
+            for lang in ('en', 'ar'):
+                if (url.get(lang) or '') in CONTACT_INDEX:
+                    url[lang] = ''
+
+
 def empty_lang_count(kb: dict) -> int:
     count = 0
     for chunk in kb.get('chunks') or []:
@@ -826,6 +912,7 @@ def build_candidate(kb: dict) -> tuple[dict, dict]:
     filled = apply_i18n(candidate)
     fix_other_products(candidate)
     added.extend(curate_short_answers(candidate))
+    fix_source_urls(candidate)
     by_section: dict[str, list[str]] = {}
     for item in added:
         by_section.setdefault(item['section'], []).append(item['id'])
