@@ -1350,6 +1350,15 @@
     return '';
   }
 
+  function faqBody(hit) {
+    var body = textOf(hit.text).trim();
+    var parts = body.split(/\n+/);
+    if (parts.length >= 2 && /[?؟]\s*$/.test(parts[0]) && parts[0].length < 240) {
+      return parts.slice(1).join('\n').trim();
+    }
+    return body;
+  }
+
   function synthesize(hit) {
     state.lastHit = hit;
     var summary = textOf(hit.summary);
@@ -1357,14 +1366,11 @@
       var summaryUrl = urlOf(hit.url);
       return fmtMd(summary) + linkLine(summaryUrl, summaryUrl) + ctaLine();
     }
-    var body = textOf(hit.text);
-    if (state.lang === 'fa' && hit.section === 'faq') {
-      var customFaq = composeWarmLead(hit);
-      if (customFaq) {
-        var u1 = urlOf(hit.url);
-        return fmtMd(customFaq) + linkLine(u1, u1) + ctaLine();
-      }
+    if (hit.section === 'faq') {
+      var faqUrl = urlOf(hit.url);
+      return fmtMd(faqBody(hit)) + linkLine(faqUrl, faqUrl) + ctaLine();
     }
+    var body = textOf(hit.text);
     if (body.length < 800) {
       var shortUrl = urlOf(hit.url);
       return fmtMd(body) + linkLine(shortUrl, shortUrl) + ctaLine();

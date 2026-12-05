@@ -2096,5 +2096,133 @@
       "en": "A comprehensive report on the ایران‌مد ۱۴۰۵ exhibition\n۱۸ آبان ۱۴۰۵\nThe fourth edition of the international exhibition of medical, dental, laboratory, and pharmaceutical equipment and supplies, ایران‌مد (IRAN MED 2026), was held from ۲۱ to ۲۴ مهرماه ۱۴۰۵ at the exhibition complex of شهر آفتاب in Tehran. This …",
       "ar": "تقرير شامل عن معرض ایران‌مد ۱۴۰۵\n۱۸ آبان ۱۴۰۵\nأُقيمت الدورة الرابعة للمعرض الدولي للمعدات الطبية ومعدات طب الأسنان والمخبرية والمستلزمات الدوائية، ایران‌مد (IRAN MED 2026)، من ۲۱ إلى ۲۴ مهرماه ۱۴۰۵ في مجمع معارض شهر آفتاب بطهران. هذا …"
     }
-  }
+  },
+  "dealers": {
+    "east-az": {
+      "en": "The East Azerbaijan representative is Nik Teb Company. The managing director is Mr. Nikmanesh, and the phone number is 04533717761. The address is Nik Teb Medical Equipment, next to Hafez Surgery Center, Hafez St., Ardabil.",
+      "ar": "ممثل محافظة أذربيجان الشرقية هو شركة نيك طب. المدير العام السيد نيك منش، ورقم الهاتف ٠٤٥٣٣٧١٧٧٦١. العنوان: أردبيل، شارع حافظ، بجوار مركز حافظ الجراحي، تجهيزات نيك طب الطبية.",
+      "source": "site-page"
+    },
+    "west-az": {
+      "en": "The West Azerbaijan representative is Nik Teb. The managing director is Mr. Nikmanesh, and the phone number is 04533717761. The address is Nik Teb Medical Equipment, next to Hafez Surgery Center, Hafez St., Ardabil.",
+      "ar": "ممثل محافظة أذربيجان الغربية هو نيك طب. المدير العام السيد نيك منش، ورقم الهاتف ٠٤٥٣٣٧١٧٧٦١. العنوان: أردبيل، شارع حافظ، بجوار مركز حافظ الجراحي، تجهيزات نيك طب الطبية.",
+      "source": "site-page"
+    },
+    "ardabil": {
+      "en": "The Ardabil representative is Nik Teb Company. The managing director is Mr. Nikmanesh, and the phone number is 04533717761. The address is Nik Teb Medical Equipment, next to Hafez Surgery Center, Hafez St., Ardabil.",
+      "ar": "ممثل محافظة أردبيل هو شركة نيك طب. المدير العام السيد نيك منش، ورقم الهاتف ٠٤٥٣٣٧١٧٧٦١. العنوان: أردبيل، شارع حافظ، بجوار مركز حافظ الجراحي، تجهيزات نيك طب الطبية.",
+      "source": "site-page"
+    },
+    "isfahan": {
+      "en": "Isfahan has 3 representatives: Pardis Teb Tajhiz (Ms. Raiyati); Karateb (Mr. Ghanbarian, 03132241910); Jam-e Jam (Mr. Nael, 03132231615).",
+      "ar": "في محافظة أصفهان يوجد ٣ ممثلين: برديس طب تجهيز (السيدة رعيتي)؛ كاراطب (السيد قنبريان، ٠٣١٣٢٢٤١٩١٠)؛ جام جم (السيد نائل، ٠٣١٣٢٢٣١٦١٥).",
+      "source": "site-page"
+    },
+    "alborz": {
+      "en": "The Alborz representative is Abadis Medical Reservoirs. The managing director is Mr. Hassanali, and the phone number is 02122218910. The address is Unit 2, No. 104, Andarzgoo St., Gheytarieh, Tehran.",
+      "ar": "ممثل محافظة البرز هو خزانات آباديس الطبية. المدير العام السيد حسنعلي، ورقم الهاتف ٠٢١٢٢٢١٨٩١٠. العنوان: طهران، قيطرية، شارع أندرزكو، رقم ١ ٠ ٤، الوحدة ٢.",
+      "source": "site-page"
+    },
+    "bushehr": {
+      "en": "The Bushehr representative is Bushehr Darman Medical Supplies. The managing director is Mr. Mahbousi, and the phone number is 07733341729. The address is Bank Ansar Alley, opposite Tohid Mosque, Imam St., Bushehr.",
+      "ar": "ممثل محافظة بوشهر هو بوشهر درمان للمستلزمات الطبية. المدير العام السيد محبوسي، ورقم الهاتف ٠٧٧٣٣٣٤١٧٢٩. العنوان: بوشهر، شارع الإمام، مقابل مسجد التوحيد، زقاق بنك أنصار.",
+      "source": "site-page"
+    },
+    "tehran": {
+      "en": "Tehran has 2 representatives: Abadis Medical Reservoirs (Mr. Hassanali, 02122218910); Pouya Teb Mojezeh (Mr. Moslehi, 02133149219).",
+      "ar": "في محافظة طهران يوجد ٢ ممثلين: خزانات آباديس الطبية (السيد حسنعلي، ٠٢١٢٢٢١٨٩١٠)؛ بويا طب معجزه (السيد مصلحي، ٠٢١٣٣١٤٩٢١٩).",
+      "source": "site-page"
+    },
+    "chaharmahal": {
+      "en": "The Chaharmahal and Bakhtiari representative is Abadis Medical Reservoirs. The managing director is Mr. Hassanali, and the phone number is 02122218910. The address is Unit 2, No. 104, Andarzgoo St., Gheytarieh, Tehran.",
+      "ar": "ممثل محافظة تشهارمحال وبختياري هو خزانات آباديس الطبية. المدير العام السيد حسنعلي، ورقم الهاتف ٠٢١٢٢٢١٨٩١٠. العنوان: طهران، قيطرية، شارع أندرزكو، رقم ١ ٠ ٤، الوحدة ٢.",
+      "source": "site-page"
+    },
+    "khorasan-razavi": {
+      "en": "The Razavi Khorasan representative is Abadis Medical Reservoirs. The managing director is Mr. Hassanali, and the phone number is 02122218910. The address is Unit 2, No. 104, Andarzgoo St., Gheytarieh, Tehran.",
+      "ar": "ممثل محافظة خراسان الرضوية هو خزانات آباديس الطبية. المدير العام السيد حسنعلي، ورقم الهاتف ٠٢١٢٢٢١٨٩١٠. العنوان: طهران، قيطرية، شارع أندرزكو، رقم ١ ٠ ٤، الوحدة ٢.",
+      "source": "site-page"
+    },
+    "khuzestan": {
+      "en": "The Khuzestan representative is Radman Tajhiz Azhman. The managing director is Mr. Alasvandi, and the phone number is 06134439671. The address is Unit 4, Atlas Complex, between 10th and 11th St., Kianabad, Ahvaz.",
+      "ar": "ممثل محافظة خوزستان هو رادمان تجهيز آژمان. المدير العام السيد الاسوندي، ورقم الهاتف ٠٦١٣٤٤٣٩٦٧١. العنوان: الأهواز، كيان آباد، بين الشارعين ١ ٠ و ١ ١، مجمع أطلس، الوحدة ٤.",
+      "source": "site-page"
+    },
+    "zanjan": {
+      "en": "The Zanjan representative is Nik Teb Company. The managing director is Mr. Nikmanesh, and the phone number is 04533717761. The address is Nik Teb Medical Equipment, next to Hafez Surgery Center, Hafez St., Ardabil.",
+      "ar": "ممثل محافظة زنجان هو شركة نيك طب. المدير العام السيد نيك منش، ورقم الهاتف ٠٤٥٣٣٧١٧٧٦١. العنوان: أردبيل، شارع حافظ، بجوار مركز حافظ الجراحي، تجهيزات نيك طب الطبية.",
+      "source": "site-page"
+    },
+    "semnan": {
+      "en": "The Semnan representative is Abadis Medical Reservoirs. The managing director is Mr. Hassanali, and the phone number is 02122218910. The address is Unit 2, No. 104, Andarzgoo St., Gheytarieh, Tehran.",
+      "ar": "ممثل محافظة سمنان هو خزانات آباديس الطبية. المدير العام السيد حسنعلي، ورقم الهاتف ٠٢١٢٢٢١٨٩١٠. العنوان: طهران، قيطرية، شارع أندرزكو، رقم ١ ٠ ٤، الوحدة ٢.",
+      "source": "site-page"
+    },
+    "sistan": {
+      "en": "The Sistan and Baluchestan representative is Jahan Darman. The managing director is Mr. Hajghani, and the phone number is 03432222404. The address is No. 23, Alley 7, Felestin St., Kerman.",
+      "ar": "ممثل محافظة سيستان وبلوشستان هو جهان درمان. المدير العام السيد حاج غني، ورقم الهاتف ٠٣٤٣٢٢٢٢٤٠٤. العنوان: كرمان، شارع فلسطين، الزقاق ٧، رقم ٢ ٣.",
+      "source": "site-page"
+    },
+    "fars": {
+      "en": "The Fars representative is Danesh Noandishan Behpud. The managing director is Mr. Torabi, and the phone number is 07132331529. The address is Ideh Building, No. 6, Alley 2, Poostchi St., Shiraz.",
+      "ar": "ممثل محافظة فارس هو دانش نوانديشان بهبود. المدير العام السيد ترابي، ورقم الهاتف ٠٧١٣٢٣٣١٥٢٩. العنوان: شيراز، شارع بوستجي، الزقاق ٢، رقم ٦، مبنى إيده.",
+      "source": "site-page"
+    },
+    "qazvin": {
+      "en": "The Qazvin representative is Nik Teb Company. The managing director is Mr. Nikmanesh, and the phone number is 04533717761. The address is Nik Teb Medical Equipment, next to Hafez Surgery Center, Hafez St., Ardabil.",
+      "ar": "ممثل محافظة قزوين هو شركة نيك طب. المدير العام السيد نيك منش، ورقم الهاتف ٠٤٥٣٣٧١٧٧٦١. العنوان: أردبيل، شارع حافظ، بجوار مركز حافظ الجراحي، تجهيزات نيك طب الطبية.",
+      "source": "site-page"
+    },
+    "qom": {
+      "en": "The Qom representative is Abadis Medical Reservoirs. The managing director is Mr. Hassanali, and the phone number is 02122218910. The address is Unit 2, No. 104, Andarzgoo St., Gheytarieh, Tehran.",
+      "ar": "ممثل محافظة قم هو خزانات آباديس الطبية. المدير العام السيد حسنعلي، ورقم الهاتف ٠٢١٢٢٢١٨٩١٠. العنوان: طهران، قيطرية، شارع أندرزكو، رقم ١ ٠ ٤، الوحدة ٢.",
+      "source": "site-page"
+    },
+    "kurdistan": {
+      "en": "The Kurdistan representative is Abadis Medical Reservoirs. and the phone number is 02192001017. The address is Iran, Tehran, Qeytarieh, Andarzgoo Blvd., No. 104, Unit 2.",
+      "ar": "ممثل محافظة كردستان هو خزانات طبي آباديس. ورقم الهاتف ٠٢١٩٢٠٠١٠١٧. العنوان: إيران، طهران، قيطريه، شارع أندرزغو، رقم ١ ٠ ٤، وحدة ٢.",
+      "source": "site-page"
+    },
+    "kerman": {
+      "en": "The Kerman representative is Jahan Darman. The managing director is Mr. Hajghani, and the phone number is 03432222404. The address is No. 23, Alley 7, Felestin St., Kerman.",
+      "ar": "ممثل محافظة كرمان هو جهان درمان. المدير العام السيد حاج غني، ورقم الهاتف ٠٣٤٣٢٢٢٢٤٠٤. العنوان: كرمان، شارع فلسطين، الزقاق ٧، رقم ٢ ٣.",
+      "source": "site-page"
+    },
+    "kermanshah": {
+      "en": "The Kermanshah representative is Abadis Medical Reservoirs. The managing director is Mr. Hassanali, and the phone number is 02122218910. The address is Unit 2, No. 104, Andarzgoo St., Gheytarieh, Tehran.",
+      "ar": "ممثل محافظة كرمانشاه هو خزانات آباديس الطبية. المدير العام السيد حسنعلي، ورقم الهاتف ٠٢١٢٢٢١٨٩١٠. العنوان: طهران، قيطرية، شارع أندرزكو، رقم ١ ٠ ٤، الوحدة ٢.",
+      "source": "site-page"
+    },
+    "kohgiluyeh": {
+      "en": "The Kohgiluyeh and Boyer-Ahmad representative is Abadis Medical Reservoirs. The managing director is Mr. Hassanali, and the phone number is 02122218910. The address is Unit 2, No. 104, Andarzgoo St., Gheytarieh, Tehran.",
+      "ar": "ممثل محافظة كهكيلويه وبوير أحمد هو خزانات آباديس الطبية. المدير العام السيد حسنعلي، ورقم الهاتف ٠٢١٢٢٢١٨٩١٠. العنوان: طهران، قيطرية، شارع أندرزكو، رقم ١ ٠ ٤، الوحدة ٢.",
+      "source": "site-page"
+    },
+    "gilan": {
+      "en": "The Gilan representative is Nik Teb Company. The managing director is Mr. Nikmanesh, and the phone number is 04533717761. The address is Nik Teb Medical Equipment, next to Hafez Surgery Center, Hafez St., Ardabil.",
+      "ar": "ممثل محافظة غيلان هو شركة نيك طب. المدير العام السيد نيك منش، ورقم الهاتف ٠٤٥٣٣٧١٧٧٦١. العنوان: أردبيل، شارع حافظ، بجوار مركز حافظ الجراحي، تجهيزات نيك طب الطبية.",
+      "source": "site-page"
+    },
+    "mazandaran": {
+      "en": "The Mazandaran representative is Karan Mobtaker Tabarestan. The managing director is Mr. Rezazadeh, and the phone number is 01133348646. The address is Unit 5, 3rd floor (north), Ghasemian Building, corner of Hafez Alley, start of Pasdaran Blvd..",
+      "ar": "ممثل محافظة مازندران هو كران مبتكر طبرستان. المدير العام السيد رضازاده، ورقم الهاتف ٠١١٣٣٣٤٨٦٤٦. العنوان: بداية بوليفارد باسداران، ناصية زقاق حافظ، مبنى قاسميان، الطابق الثالث الشمالي، الوحدة ٥.",
+      "source": "site-page"
+    },
+    "markazi": {
+      "en": "The Markazi representative is Pakan Tabib Arman Medical Equipment. The managing director is Mr. Ahmadi, and the phone number is 08634135468. The address is Unit 58, Modiran Sanaye Co. office building, Hemmat 5 St., Khomein Road, Industrial Hub, Arak.",
+      "ar": "ممثل محافظة مركزي هو باكان طبيب آرمان للتجهيزات الطبية. المدير العام السيد أحمدي، ورقم الهاتف ٠٨٦٣٤١٣٥٤٦٨. العنوان: أراك، القطب الصناعي، شارع همت ٥، طريق خمين، المبنى الإداري لشركة مديران صنايع، الوحدة ٥ ٨.",
+      "source": "site-page"
+    },
+    "hamadan": {
+      "en": "The Hamadan representative is Hegmatan Teb. The managing director is Mr. Majidi, and the phone number is 08132530320. The address is Unit 4, 2nd floor, Ferdowsi Building, start of Chitsazian Blvd., Ferdowsi Square, Hamadan.",
+      "ar": "ممثل محافظة همدان هو هكمتان طب. المدير العام السيد مجيدي، ورقم الهاتف ٠٨١٣٢٥٣٠٣٢٠. العنوان: همدان، ميدان فردوسي، بداية بوليفارد جيت سازيان، مبنى فردوسي، الطابق الثاني، الوحدة ٤.",
+      "source": "site-page"
+    },
+    "yazd": {
+      "en": "The Yazd representative is Behsan Tajhiz Abadis. The managing director is Mr. Rafiei, and the phone number is 03537251107. The address is Rafiei Medical Supplies, ground floor, No. 6, Golzar Dead-end 1, Hedayati Alley, Taleghani Blvd., Yazd.",
+      "ar": "ممثل محافظة يزد هو بهسان تجهيز آباديس. المدير العام السيد رفيعي، ورقم الهاتف ٠٣٥٣٧٢٥١١٠٧. العنوان: يزد، بوليفارد طالقاني، زقاق هدايتي، الطريق المسدود ١ كلزار، رقم ٦، الطابق الأرضي، مستلزمات رفيعي الطبية.",
+      "source": "site-page"
+    }
+  },
+  "dealers_note": "English and Arabic for one province, taken from the preview representatives pages. rebuild_kb_from_site.py uses these when the province has a dealer, so production does not leave Persian names inside English."
 }
