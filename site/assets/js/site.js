@@ -1513,7 +1513,7 @@
   var base = cur ? cur.getAttribute('src').replace(/assets\/js\/site\.js.*$/, '') : '/';
   var css = document.createElement('link');
   css.rel = 'stylesheet';
-  css.href = base + 'assets/chatbot/chatbot.css?v=20261205faq';
+  css.href = base + 'assets/chatbot/chatbot.css?v=20261205ltr';
   document.head.appendChild(css);
   var btn = document.createElement('button');
   btn.type = 'button';
@@ -1524,8 +1524,8 @@
     if (btn.dataset.loading === '1') return;
     btn.dataset.loading = '1';
     var s = document.createElement('script');
-    s.src = base + 'assets/chatbot/chatbot.js?v=20261205faq';
-    s.setAttribute('data-kb', base + 'assets/data/abadis-knowledge-base.json?v=20261205faq');
+    s.src = base + 'assets/chatbot/chatbot.js?v=20261205ltr';
+    s.setAttribute('data-kb', base + 'assets/data/abadis-knowledge-base.json?v=20261205ltr');
     s.onload = function () {
       btn.remove();
       if (window.AbadisChat && window.AbadisChat.open) window.AbadisChat.open();

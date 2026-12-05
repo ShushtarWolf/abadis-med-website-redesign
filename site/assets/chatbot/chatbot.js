@@ -513,10 +513,123 @@
 
   function addMsg(role, html) {
     var row = el('div', 'abadis-chat-msg abadis-chat-msg--' + role);
-    row.innerHTML = html;
+    setMsgContent(row, html);
     logEl.appendChild(row);
     logEl.scrollTop = logEl.scrollHeight;
     return row;
+  }
+
+  var NUMBER_RE = /(\+\s*[0-9۰-۹٠-٩](?:[ \t\-]?[0-9۰-۹٠-٩]){6,16}|[0-9۰-۹٠-٩](?:[\-]?[0-9۰-۹٠-٩]){7,16}|(?<=(?:داخلی|تحويلة|فروش|extension|Ext\.?)\s*)[0-9۰-۹٠-٩]{1,4})/gi;
+
+  function latinDigits(value) {
+    return String(value || '')
+      .replace(/[۰-۹]/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d); })
+      .replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); });
+  }
+
+  function numberEl(raw) {
+    var bdi = document.createElement('bdi');
+    bdi.dir = 'ltr';
+    bdi.style.whiteSpace = 'nowrap';
+    bdi.style.unicodeBidi = 'isolate';
+    bdi.style.direction = 'ltr';
+    var digits = latinDigits(raw).replace(/\D/g, '');
+    var href = '';
+    if (digits.length >= 8 && digits.length <= 15) {
+      var plus = raw.trim().charAt(0) === '+';
+      if (plus || /^98\d{8,12}$/.test(digits)) {
+        var wa = digits.replace(/^00/, '');
+        if (wa.charAt(0) === '0') wa = '98' + wa.slice(1);
+        href = 'https://wa.me/' + wa;
+      } else {
+        var tel = digits;
+        if (tel.charAt(0) === '0') tel = '+98' + tel.slice(1);
+        else if (tel.indexOf('98') !== 0) tel = '+' + tel;
+        else tel = '+' + tel;
+        href = 'tel:' + tel;
+      }
+    }
+    if (href) {
+      var a = document.createElement('a');
+      a.href = href;
+      if (href.indexOf('https://wa.me/') === 0) {
+        a.target = '_blank';
+        a.rel = 'noopener';
+      }
+      a.textContent = raw;
+      bdi.appendChild(a);
+    } else {
+      bdi.textContent = raw;
+    }
+    return bdi;
+  }
+
+  function wrapNumbers(textNode) {
+    var text = textNode.nodeValue;
+    if (!text) return;
+    NUMBER_RE.lastIndex = 0;
+    if (!NUMBER_RE.test(text)) return;
+    NUMBER_RE.lastIndex = 0;
+    var frag = document.createDocumentFragment();
+    var last = 0;
+    var match;
+    while ((match = NUMBER_RE.exec(text))) {
+      if (match.index > last) frag.appendChild(document.createTextNode(text.slice(last, match.index)));
+      frag.appendChild(numberEl(match[0]));
+      last = match.index + match[0].length;
+    }
+    if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+    textNode.parentNode.replaceChild(frag, textNode);
+  }
+
+  function appendPlain(parent, text) {
+    String(text || '').split('\n').forEach(function (line, i) {
+      if (i) parent.appendChild(document.createElement('br'));
+      line.split(/\*\*/).forEach(function (bit, j) {
+        if (!bit) return;
+        if (j % 2 === 1) {
+          var strong = document.createElement('strong');
+          strong.textContent = bit;
+          parent.appendChild(strong);
+        } else {
+          parent.appendChild(document.createTextNode(bit));
+        }
+      });
+    });
+  }
+
+  function answerFragment(bodyText, tailHtml) {
+    var frag = document.createDocumentFragment();
+    appendPlain(frag, bodyText);
+    if (tailHtml) {
+      var holder = document.createElement('span');
+      holder.innerHTML = tailHtml;
+      while (holder.firstChild) frag.appendChild(holder.firstChild);
+    }
+    return frag;
+  }
+
+  function isolateNumbers(root) {
+    if (!root || !document.createTreeWalker) return;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    var nodes = [];
+    var current;
+    while ((current = walker.nextNode())) nodes.push(current);
+    nodes.forEach(function (textNode) {
+      var parent = textNode.parentNode;
+      if (!parent || (parent.closest && parent.closest('a, bdi, script, style'))) return;
+      wrapNumbers(textNode);
+    });
+  }
+
+  function setMsgContent(node, content) {
+    if (content && content.nodeType) {
+      node.textContent = '';
+      node.appendChild(content);
+    } else {
+      node.innerHTML = content || '';
+    }
+    isolateNumbers(node);
   }
 
   function esc(s) {
@@ -1300,16 +1413,16 @@
     var summary = textOf(hit.summary);
     if (summary) {
       var summaryUrl = urlOf(hit.url);
-      return fmtMd(summary) + linkLine(summaryUrl, summaryUrl) + ctaLine();
+      return answerFragment(summary, linkLine(summaryUrl, summaryUrl) + ctaLine());
     }
     if (hit.section === 'faq') {
       var faqUrl = urlOf(hit.url);
-      return fmtMd(faqBody(hit)) + linkLine(faqUrl, faqUrl) + ctaLine();
+      return answerFragment(faqBody(hit), linkLine(faqUrl, faqUrl) + ctaLine());
     }
     var body = textOf(hit.text);
     if (body.length < 800) {
       var shortUrl = urlOf(hit.url);
-      return fmtMd(body) + linkLine(shortUrl, shortUrl) + ctaLine();
+      return answerFragment(body, linkLine(shortUrl, shortUrl) + ctaLine());
     }
     var lead = composeWarmLead(hit);
     var shown = body;
@@ -1326,7 +1439,7 @@
       ? '\n\nهل ترغب في حساب التوفير السنوي لمستشفاك أو طلب فاتورة أولية؟'
       : '\n\nاگر مایل باشید می‌توانم صرفه‌جویی سالانه مرکز درمانی شما را هم محاسبه کنم یا راهنمای دریافت پیش‌فاکتور را برایتان بفرستم.';
     var url = urlOf(hit.url);
-    return fmtMd(lead + shown + tail) + linkLine(url, url) + ctaLine();
+    return answerFragment(lead + shown + tail, linkLine(url, url) + ctaLine());
   }
 
   function showQuickPrompts() {
@@ -1685,15 +1798,15 @@
         state.history.push({ role: 'user', content: query });
         state.history.push({ role: 'assistant', content: txt });
         var srcHtml = hit && hit.url ? linkLine(urlOf(hit.url), urlOf(hit.url)) : '';
-        bubble.innerHTML = fmtMd(txt) + srcHtml + ctaLine();
+        setMsgContent(bubble, answerFragment(txt, srcHtml + ctaLine()));
       } else {
-        bubble.innerHTML = fallbackHtml;
+        setMsgContent(bubble, fallbackHtml);
       }
       if (logEl) logEl.scrollTop = logEl.scrollHeight;
       showQuickPrompts();
     }).catch(function () {
       clearTimeout(timer);
-      bubble.innerHTML = fallbackHtml;
+      if (bubble.parentNode) setMsgContent(bubble, fallbackHtml);
       if (logEl) logEl.scrollTop = logEl.scrollHeight;
       showQuickPrompts();
     });
