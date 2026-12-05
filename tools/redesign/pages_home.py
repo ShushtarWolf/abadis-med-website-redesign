@@ -781,7 +781,7 @@ def build(write):
         customers_section(),
     ])
     import w2_orbit
-    extra_head = '''<link rel="stylesheet" href="assets/css/home.css?v=20261121c">
+    extra_head = '''<link rel="stylesheet" href="assets/css/home.css?v=20261205dn">
 ''' + logo_scroll_css('') + '\n' + counter_options_css('') + '\n' + w2_orbit.assets('')
     extra_head += '\n' + factory_hero.head('')
     scripts = factory_hero.scripts('') + logo_scroll_scripts('') + counter_options_script('') + customers_marquee_script('')

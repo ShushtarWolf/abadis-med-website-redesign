@@ -42,6 +42,20 @@
     document.dispatchEvent(new CustomEvent('themechange', { detail: t }));
   }
   setTheme(root.dataset.theme || 'light', false);
+  /* Nothing saved: follow the system. A saved light/dark/noir choice wins,
+     including a choice made with ?theme=. Do not write the system value,
+     so a later OS change still applies until the visitor toggles. */
+  try {
+    const scheme = matchMedia('(prefers-color-scheme: dark)');
+    const onScheme = () => {
+      let saved = null;
+      try { saved = localStorage.getItem(KEY); } catch (_) {}
+      if (saved === 'light' || saved === 'dark' || saved === 'noir') return;
+      setTheme(scheme.matches ? 'dark' : 'light', false);
+      tone();
+    };
+    if (scheme.addEventListener) scheme.addEventListener('change', onScheme);
+  } catch (_) {}
   if (toggle) toggle.addEventListener('click', () => {
     const next = nextOf(root.dataset.theme || 'light');
     toggle.classList.remove('spin'); void toggle.offsetWidth; toggle.classList.add('spin');
@@ -1499,7 +1513,7 @@
   var base = cur ? cur.getAttribute('src').replace(/assets\/js\/site\.js.*$/, '') : '/';
   var css = document.createElement('link');
   css.rel = 'stylesheet';
-  css.href = base + 'assets/chatbot/chatbot.css?v=20261122b';
+  css.href = base + 'assets/chatbot/chatbot.css?v=20261205kb';
   document.head.appendChild(css);
   var btn = document.createElement('button');
   btn.type = 'button';
@@ -1511,7 +1525,7 @@
     btn.dataset.loading = '1';
     var s = document.createElement('script');
     s.src = base + 'assets/chatbot/chatbot.js?v=20261122b';
-    s.setAttribute('data-kb', base + 'assets/data/abadis-knowledge-base.json?v=20261205a');
+    s.setAttribute('data-kb', base + 'assets/data/abadis-knowledge-base.json?v=20261205kb');
     s.onload = function () {
       btn.remove();
       if (window.AbadisChat && window.AbadisChat.open) window.AbadisChat.open();

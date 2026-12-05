@@ -1676,7 +1676,7 @@ video:not([controls]):not(.wp-video-shortcode):not(.is-playing) {
 .why-list { columns: 3 220px; column-gap: 26px; }
 .why-list li { break-inside: avoid; }
 .cert-groups { display: flex; flex-direction: column; gap: 32px; }
-#certs, .cert-group { scroll-margin-top: 132px; }
+#certs, .cert-group, #plant, #intro, #history, #principles, #why, #memberships, #partners, #team, #contact, #association, #org-chart { scroll-margin-top: 132px; }
 .cert-group h3 { font-size: 1.2rem; line-height: 1.35; font-weight: 700; margin: 0 0 12px; }
 .cert-wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
 .cert-item { margin: 0; }
@@ -2147,6 +2147,20 @@ html { scroll-padding-top: var(--sticky-offset, 112px); }
 .foot-certs-bar { flex-wrap: wrap; align-items: center; gap: 10px; }
 .foot-certs-more { display: flex; gap: 8px; align-items: center; }
 .foot-cert-chip { display: inline-flex; align-items: center; justify-content: center; height: 41px; padding: 4px 8px; background: transparent; border: 1.5px solid #D4DF9C; border-radius: 6px; }
+/* Day/night polish. Selectors are dark and noir only, so light mode is unchanged.
+   Product photos and certificate scans keep their light plates: the artwork is
+   white on purpose and would disappear on a dark mat. */
+[data-theme="dark"] .pcard .ph.txt,
+[data-theme="noir"] .pcard .ph.txt,
+[data-theme="dark"] .mini-card .ph.txt,
+[data-theme="noir"] .mini-card .ph.txt { color: var(--brand); }
+[data-theme="dark"] .partner .logo-box,
+[data-theme="noir"] .partner .logo-box { background: #e8f3f3; }
+[data-theme="dark"] .member .av,
+[data-theme="noir"] .member .av {
+  background: linear-gradient(135deg, #12383c, #0b2427);
+  color: var(--brand);
+}
 .site-footer .foot-cert-chip img { display: block; height: 33px; width: auto; margin: 0; }
 /* Official Daneshbonyan mark recoloured to the cert-strip lime (#D4DF9C) */
 .site-footer .foot-cert-chip img.cert-kb { height: 33px; width: auto; }

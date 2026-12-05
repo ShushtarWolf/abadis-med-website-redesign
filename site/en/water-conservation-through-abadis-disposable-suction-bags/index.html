@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#e8f3f3">
 <meta name="abadis-form-endpoint" content="">
 <meta name="abadis-form-mailto" content="info@abadis-med.com">
-<script>(function(){var t;try{var q=new URLSearchParams(location.search).get('theme');if(q){localStorage.setItem('abadis-theme',q)}t=localStorage.getItem('abadis-theme')}catch(e){}var d=document.documentElement;d.dataset.theme=(t==='dark'||t==='noir')?t:'light';d.classList.add('js')})();</script>
+<script>(function(){var ok={light:1,dark:1,noir:1},t,d=document.documentElement;try{var q=new URLSearchParams(location.search).get('theme');if(q&&ok[q])localStorage.setItem('abadis-theme',q);t=localStorage.getItem('abadis-theme')}catch(e){}if(!ok[t])t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';d.dataset.theme=t;d.classList.add('js');var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==='light'?'#e8f3f3':t==='dark'?'#061719':'#0a0a12';if(t!=='light'){d.style.backgroundColor=t==='dark'?'#061719':'#0a0a12';d.style.colorScheme='dark'}})();</script>
 <link rel="icon" href="../../favicon.ico?v=20261128c" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="../../assets/img/favicon-32.png?v=20261128c">
 <link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png?v=20261128c">
@@ -20,8 +20,8 @@
 <meta property="og:image" content="https://abadis-med.com/assets/img/og-image.jpg">
 <link rel="preload" href="../../assets/fonts/kalameh/KalamehWeb-FaNum-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../../assets/fonts/kalameh/KalamehWeb-FaNum-Black.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../../assets/css/site.css?v=20261128hf">
-<link rel="stylesheet" href="../../assets/css/boss-order.css?v=20261118ab72">
+<link rel="stylesheet" href="../../assets/css/site.css?v=20261205dn">
+<link rel="stylesheet" href="../../assets/css/boss-order.css?v=20261205dn">
 <link rel="stylesheet" href="../../assets/css/consent.css">
 <link rel="stylesheet" href="../../assets/css/footer-motion.css">
 <script type="application/ld+json" data-abadis-ld>{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://abadis-med.com/#organization", "name": "Abadis Medical Reservoirs", "alternateName": "Abadis Med", "url": "https://abadis-med.com/en/", "logo": "https://abadis-med.com/assets/img/abadis-logo-teal.png", "description": "Knowledge-based manufacturer of disposable suction liner bags and infection-control supplies", "telephone": "+982192001017", "sameAs": ["https://www.instagram.com/abadis.med/", "https://www.linkedin.com/company/abadis-medical-co/", "https://www.aparat.com/abadismed", "https://t.me/abadis_med"]}, {"@type": "NewsArticle", "headline": "Water Conservation through Abadis Disposable Suction Bags", "url": "https://abadis-med.com/en/water-conservation-through-abadis-disposable-suction-bags/", "mainEntityOfPage": "https://abadis-med.com/en/water-conservation-through-abadis-disposable-suction-bags/", "inLanguage": "en", "author": {"@id": "https://abadis-med.com/#organization"}, "publisher": {"@id": "https://abadis-med.com/#organization"}, "description": "Evaluating the Role of Abadis Disposable Suction Bags in Reducing Water Consumption and Improving Healthcare Efficiency Abstract The use of disposable suction bags in healthcare fa", "image": "https://abadis-med.com/assets/img/og-image.jpg"}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://abadis-med.com/en/"}, {"@type": "ListItem", "position": 2, "name": "News", "item": "https://abadis-med.com/en/latest-news/"}, {"@type": "ListItem", "position": 3, "name": "Water Conservation through Abadis Disposable Suction Bags", "item": "https://abadis-med.com/en/water-conservation-through-abadis-disposable-suction-bags/"}]}]}</script>
@@ -284,7 +284,7 @@
   </div>
   <div class="wrap foot-copy">© 2026 Abadis Medical Reservoirs. All rights reserved.</div>
 </footer>
-<script src="../../assets/js/site.js?v=20261205a" defer></script>
+<script src="../../assets/js/site.js?v=20261205kb" defer></script>
 <script src="../../assets/js/consent.js" defer></script>
 <script src="../../assets/js/footer-motion.js" defer></script>
 </body>

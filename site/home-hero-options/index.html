@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#e8f3f3">
 <meta name="abadis-form-endpoint" content="">
 <meta name="abadis-form-mailto" content="info@abadis-med.com">
-<script>(function(){var t;try{var q=new URLSearchParams(location.search).get('theme');if(q){localStorage.setItem('abadis-theme',q)}t=localStorage.getItem('abadis-theme')}catch(e){}var d=document.documentElement;d.dataset.theme=(t==='dark'||t==='noir')?t:'light';d.classList.add('js')})();</script>
+<script>(function(){var ok={light:1,dark:1,noir:1},t,d=document.documentElement;try{var q=new URLSearchParams(location.search).get('theme');if(q&&ok[q])localStorage.setItem('abadis-theme',q);t=localStorage.getItem('abadis-theme')}catch(e){}if(!ok[t])t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';d.dataset.theme=t;d.classList.add('js');var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==='light'?'#e8f3f3':t==='dark'?'#061719':'#0a0a12';if(t!=='light'){d.style.backgroundColor=t==='dark'?'#061719':'#0a0a12';d.style.colorScheme='dark'}})();</script>
 <link rel="icon" href="../favicon.ico?v=20261128c" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon-32.png?v=20261128c">
 <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png?v=20261128c">
@@ -24,11 +24,11 @@
 <meta property="og:image" content="https://abadis-med.com/assets/img/og-image.jpg">
 <link rel="preload" href="../assets/fonts/kalameh/KalamehWeb-FaNum-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/fonts/kalameh/KalamehWeb-FaNum-Black.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../assets/css/site.css?v=20261128hf">
-<link rel="stylesheet" href="../assets/css/boss-order.css?v=20261028p">
+<link rel="stylesheet" href="../assets/css/site.css?v=20261205dn">
+<link rel="stylesheet" href="../assets/css/boss-order.css?v=20261205dn">
 <link rel="stylesheet" href="../assets/css/consent.css">
 <link rel="stylesheet" href="../assets/css/footer-motion.css">
-<link rel="stylesheet" href="../assets/css/home.css?v=20261028f">
+<link rel="stylesheet" href="../assets/css/home.css?v=20261205dn">
 <link rel="stylesheet" href="../assets/css/slogan-options.css?v=20261028f">
 <link rel="stylesheet" href="../logo-scroll/counter-options.css">
 <link rel="stylesheet" href="../assets/css/w2-orbit.css?v=20261102a">
@@ -121,7 +121,7 @@
   .mh3-ribbon { grid-template-columns: 1fr; }
 }
 </style>
-<link rel="stylesheet" href="../assets/css/factory-3d.css?v=20261112f">
+<link rel="stylesheet" href="../assets/css/factory-3d.css?v=20261205dn">
 <style>.f3d-hubcard{display:block;margin-top:18px;padding:24px 26px;border-radius:22px;text-decoration:none;color:#fff;background:linear-gradient(120deg,#066565,#0e8c8c 60%,#ff7a59);box-shadow:0 24px 60px -30px rgba(6,70,70,.6)}.f3d-hubcard h2{color:#fff;margin:8px 0 6px}.f3d-hubcard p{color:rgba(255,255,255,.9);max-width:820px}.f3d-hubcard-tag{font-weight:700;font-size:13px;background:rgba(255,255,255,.2);padding:4px 12px;border-radius:999px}.f3d-hubcard .btn{margin-top:12px;background:#fff;color:#066565}</style>
 <meta name="twitter:title" content="مقایسه ۳ گزینه هیروی تمام‌صفحه ویدیوی پرستاران (صفحه اصلی) — مخازن طبی آبادیس">
 <meta name="twitter:description" content="شرکت دانش‌بنیان مخازن طبی آبادیس؛ تولیدکننده کیسه ساکشن یکبار مصرف و راهکارهای مدیریت سیالات و زباله‌های عفونی بیمارستانی.">
@@ -278,7 +278,7 @@
   </div>
   <div class="wrap foot-copy">© ۱۴۰۵ مخازن طبی آبادیس. کلیه حقوق محفوظ است.</div>
 </footer>
-<script src="../assets/js/site.js?v=20261205a" defer></script>
+<script src="../assets/js/site.js?v=20261205kb" defer></script>
 <script src="../assets/js/consent.js" defer></script>
 <script src="../assets/js/footer-motion.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>

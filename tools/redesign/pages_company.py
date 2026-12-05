@@ -568,19 +568,449 @@ def partners_section(lang, prefix):
     )
 
 
+# TODO(association): انجمن شرکت‌های دانش‌بنیان
+# Paste the approved membership text for each language. Separate paragraphs with a
+# blank line. An empty string keeps the section in the page with the hidden
+# attribute and leaves it out of the on-page links, so production shows nothing.
+# Filling the string is enough: the section already uses the standard .section layout.
+ASSOCIATION = {
+    'fa': '',
+    'en': '',
+    'ar': '',
+}
+
+_ASSOC_H = {
+    'fa': 'انجمن شرکت‌های دانش‌بنیان',
+    'en': 'Knowledge-based Companies Association',
+    'ar': 'جمعية الشركات القائمة على المعرفة',
+}
+
+_INTRO_H = {
+    'fa': 'درباره ما بیشتر بدانید...',
+    'en': 'About us',
+    'ar': 'اعرف المزيد عنا',
+}
+
+_PRIN_H = {
+    'fa': 'ماموریت و ارزش‌ها',
+    'en': 'Mission and values',
+    'ar': 'الرسالة والقيم',
+}
+
+_CERT_TITLE = {
+    'fa': 'مجوزها و گواهینامه‌ها',
+    'en': 'Certificates',
+    'ar': 'التراخيص والشهادات',
+}
+
+_ABOUT_NAV = {
+    'fa': (
+        ('#plant', 'کارخانه'),
+        ('#intro', 'درباره ما'),
+        ('#history', 'تاریخچه'),
+        ('#principles', 'ماموریت و ارزش‌ها'),
+        ('#why', 'چرا آبادیس؟'),
+        ('#certs', 'مجوزها و گواهینامه‌ها'),
+        ('#memberships', 'عضویت‌ها'),
+        ('#partners', 'شرکای تجاری'),
+        ('#team', 'تیم اجرایی'),
+        ('#contact', 'ارتباط با ما'),
+    ),
+    'en': (
+        ('#plant', 'Factory'),
+        ('#intro', 'About us'),
+        ('#history', 'History'),
+        ('#principles', 'Mission and values'),
+        ('#why', 'Why Abadis?'),
+        ('#certs', 'Certificates'),
+        ('#memberships', 'Memberships'),
+        ('#partners', 'Partners'),
+        ('#team', 'Team'),
+        ('#contact', 'Contact'),
+    ),
+    'ar': (
+        ('#plant', 'المصنع'),
+        ('#intro', 'من نحن'),
+        ('#history', 'التاريخ'),
+        ('#principles', 'الرسالة والقيم'),
+        ('#why', 'لماذا آباديس؟'),
+        ('#certs', 'التراخيص والشهادات'),
+        ('#memberships', 'العضويات'),
+        ('#partners', 'الشركاء'),
+        ('#team', 'الفريق'),
+        ('#contact', 'اتصل بنا'),
+    ),
+}
+
+_NAV_ARIA = {'fa': 'بخش‌های صفحه', 'en': 'On this page', 'ar': 'أقسام الصفحة'}
+
+# Existing footer / menu strings and the live contact URLs. No new marketing line.
+_CONTACT = {
+    'fa': ('ارتباط با ما', 'با ما در ارتباط باشید...', '../ارتباط-با-ما/'),
+    'en': ('Contact Us', 'Get in touch with us...', '../../en/contact-us/'),
+    'ar': ('اتصل بنا', 'تواصل معنا...', '../../arabic/اتصل-بنا/'),
+}
+
+# EN heading on the live page was this slogan with the spaces dropped. AR keeps the
+# longer of the two Arabic headings; the shorter one is the same sentence's opening.
+_SLOGAN_EN_LIVE = 'We Affect as much as a Fingertip, To You, To Nature, To World'
+_SLOGAN_AR_LIVE = 'نترك انطباعاً بحجم الإصبع لديك، لدى الطبيعة، لدى العالم'
+
+
+def _slogan_html(lang):
+    if lang == 'en':
+        return esc(_SLOGAN_EN_LIVE)
+    if lang == 'ar':
+        return esc(_SLOGAN_AR_LIVE)
+    return '<br>'.join(esc(x) for x in SLOGAN_ABOUT)
+
+
+def intro_section(lang):
+    d = about_copy(lang)
+    return f'''  <section class="section" id="intro"><div class="wrap prose" style="max-width:1000px">
+    <h2 class="reveal" style="margin-bottom:14px">{esc(_INTRO_H[lang])}</h2>
+    <p class="reveal" style="font-weight:800;line-height:1.75;margin:0 0 18px;color:var(--ink)">{_slogan_html(lang)}</p>
+    {_paras(d['intro'])}
+  </div></section>'''
+
+
+def history_section(lang):
+    d = about_copy(lang)
+    phases = ''.join(
+        f'<h3 class="reveal" style="margin-top:18px">{esc(ph["h"])}</h3>' + _paras(ph['p'])
+        for ph in d['phases'])
+    body = _paras(d['history']) + phases + _paras(d['history_close'])
+    return f'''  <section class="section section--alt" id="history"><div class="wrap prose" style="max-width:1000px">
+    <h2 class="reveal">{esc(d["history_h"])}</h2>
+    <div class="reveal">{body}</div>
+  </div></section>'''
+
+
+def principles_section(lang):
+    """Mission, vision, goals, values, the academy link, then achievements. Same sentences as the old intro."""
+    d = about_copy(lang)
+    achieve = (
+        f'<h3 style="margin-top:22px">{esc(d["achieve_h"].rstrip(":"))}</h3>'
+        + _paras(d['achieve'])
+    )
+    return f'''  <section class="section" id="principles"><div class="wrap prose" style="max-width:1000px">
+    <h2 class="reveal" style="margin-bottom:14px">{esc(_PRIN_H[lang])}</h2>
+    {principle_cards(lang)}
+    {achieve}
+  </div></section>'''
+
+
+def association_section(lang):
+    """Hidden until ASSOCIATION[lang] has the approved membership text."""
+    raw = (ASSOCIATION.get(lang) or '').strip()
+    title = esc(_ASSOC_H.get(lang) or _ASSOC_H['en'])
+    note = ('<!-- TODO(association): انجمن شرکت‌های دانش‌بنیان / '
+            'Knowledge-based Companies Association. Copy not received. '
+            'Fill ASSOCIATION in tools/redesign/pages_company.py. '
+            'Empty copy keeps this section hidden and off the anchor list. -->')
+    if not raw:
+        return (
+            f'{note}\n'
+            f'  <section class="section" id="association" hidden>'
+            f'<div class="wrap prose" style="max-width:1000px">'
+            f'<h2>{title}</h2>'
+            f'</div></section>'
+        )
+    paras = [p.strip() for p in re.split(r'\n\s*\n', raw) if p.strip()]
+    body = _paras(paras) if paras else _paras([raw])
+    return (
+        f'  <section class="section" id="association"><div class="wrap prose" style="max-width:1000px">'
+        f'<h2 class="reveal" style="margin-bottom:14px">{title}</h2>'
+        f'{body}'
+        f'</div></section>'
+    )
+
+
+def contact_cta_section(lang, prefix):
+    heading, blurb, href = _CONTACT.get(lang) or _CONTACT['en']
+    if not href.startswith(('http', '/', '#')) and prefix and not href.startswith('.'):
+        href = prefix + href
+    return f'''  <section class="section section--alt" id="contact"><div class="wrap prose" style="max-width:1000px">
+    <h2 class="reveal" style="margin-bottom:14px">{esc(heading)}</h2>
+    <p>{esc(blurb)}</p>
+    <p style="margin-top:18px"><a class="btn btn-primary" href="{esc(href)}">{esc(heading)}</a></p>
+  </div></section>'''
+
+
+def about_nav(lang):
+    items = list(_ABOUT_NAV.get(lang) or _ABOUT_NAV['en'])
+    if (ASSOCIATION.get(lang) or '').strip():
+        label = _ASSOC_H.get(lang) or _ASSOC_H['en']
+        items.insert(-1, ('#association', label))
+    links = ''.join(f'<a href="{href}">{esc(label)}</a>' for href, label in items)
+    aria = _NAV_ARIA.get(lang) or _NAV_ARIA['en']
+    return f'  <nav class="anchors" aria-label="{esc(aria)}"><div class="wrap">{links}</div></nav>'
+
+
+def about_main(lang, prefix, plant, why, certs, memberships, partners, team, org=''):
+    """Shared About order for FA, EN and AR.
+
+    Factory tour, Why Abadis grid, membership orbit, certificate gallery, partner
+    cards and team grids are passed in so their markup stays as published.
+    """
+    parts = [
+        plant.strip(),
+        about_nav(lang).strip(),
+        intro_section(lang).strip(),
+        history_section(lang).strip(),
+        principles_section(lang).strip(),
+        why.strip(),
+        certs.strip(),
+        memberships.strip(),
+        association_section(lang).strip(),
+        partners.strip(),
+        team.strip(),
+    ]
+    if org and org.strip():
+        parts.append(org.strip())
+    parts.append(contact_cta_section(lang, prefix).strip())
+    return '\n'.join(parts)
+
+
+def _balanced_element(html, start):
+    """Element beginning at start, through the matching close tag."""
+    m = re.match(r'<([a-zA-Z0-9]+)\b', html[start:])
+    if not m:
+        return ''
+    tag = m.group(1)
+    token = re.compile(rf'<{tag}\b|</{tag}>', re.I)
+    depth = 0
+    for m2 in token.finditer(html, start):
+        if m2.group(0).startswith('</'):
+            depth -= 1
+            if depth == 0:
+                return html[start:m2.end()]
+        else:
+            depth += 1
+    return ''
+
+
+def _by_id(html, eid):
+    m = re.search(rf'<[a-zA-Z0-9]+\b[^>]*\bid="{re.escape(eid)}"[^>]*>', html)
+    if not m:
+        return ''
+    return _balanced_element(html, m.start())
+
+
+def _div_with_class(html, class_name):
+    m = re.search(rf'<div\b[^>]*class="[^"]*\b{re.escape(class_name)}\b[^"]*"[^>]*>', html)
+    if not m:
+        return ''
+    return _balanced_element(html, m.start())
+
+
+def _inner_html(element):
+    open_end = element.find('>')
+    close = element.rfind('</')
+    if open_end < 0 or close < 0 or close <= open_end:
+        return ''
+    return element[open_end + 1:close]
+
+
+def _normalize_why(fragment, lang, prefix):
+    frag = (fragment or '').strip()
+    if frag.startswith('<section') and 'id="why"' in frag[:240]:
+        return frag
+    inner = ''
+    if frag.startswith('<div') and ('why-18' in frag[:240] or 'why-grid-18' in frag):
+        inner = _inner_html(frag)
+    elif 'why-grid-18' in frag:
+        inner = frag
+    if inner:
+        inner = inner.replace(' id="why"', '', 1)
+        return (
+            '<section class="section section--alt why-18-sec" id="why"><div class="wrap">'
+            f'{inner}</div></section>'
+        )
+    import about_motion
+    from layout import section_mark
+    return about_motion.why_18_section(lang, prefix, section_mark(prefix, 'why'))
+
+
+def _normalize_certs(fragment, lang):
+    frag = (fragment or '').strip()
+    if frag.startswith('<section') and 'id="certs"' in frag[:200]:
+        return frag
+    groups = frag if 'cert-groups' in frag[:80] else _div_with_class(frag or '', 'cert-groups')
+    if not groups:
+        return ''
+    title = esc(_CERT_TITLE.get(lang) or _CERT_TITLE['en'])
+    return (
+        f'<section class="section" id="certs"><div class="wrap">'
+        f'<h2 class="reveal" style="margin-bottom:8px">{title}</h2>'
+        f'{groups}'
+        f'</div></section>'
+    )
+
+
+def _restore_team_clips(team_html, source):
+    """Put published team-clip videos back on the matching cards."""
+    videos = re.findall(r'<video\b[^>]*class="team-clip"[^>]*>[\s\S]*?</video>', source)
+    seen = set()
+    for video in videos:
+        lab = re.search(r'aria-label="([^"]*)"', video)
+        if not lab:
+            continue
+        name = lab.group(1)
+        if name in seen:
+            continue
+        seen.add(name)
+        team_html = re.sub(
+            rf'<img\b[^>]*alt="{re.escape(name)}[^"]*"[^>]*>',
+            video,
+            team_html,
+        )
+    return team_html
+
+
+def _elementor_team(html, heading):
+    """EN/AR on main: the Org Chart widget is the team, listed twice. Keep one card each."""
+    import html as html_lib
+    cards = []
+    seen = set()
+    for m in re.finditer(r'bdt-member-description">(.*?)</div>', html, re.S):
+        text = re.sub(r'\s+', ' ', html_lib.unescape(re.sub(r'<[^>]+>', '', m.group(1)))).strip()
+        if not text or text in seen:
+            continue
+        seen.add(text)
+        window = html[max(0, m.start() - 1800):m.start()]
+        vids = re.findall(r'<video\b[^>]*class="team-clip"[^>]*>[\s\S]*?</video>', window)
+        imgs = re.findall(r'<img\b[^>]*>', window)
+        media = ''
+        for video in reversed(vids):
+            lab = re.search(r'aria-label="([^"]*)"', video)
+            if lab and lab.group(1) and lab.group(1) in text:
+                media = video
+                break
+        if not media and imgs:
+            media = imgs[-1]
+        if not media:
+            continue
+        cards.append(f'<div class="member"><div class="av">{media}</div><strong>{esc(text)}</strong></div>')
+    if not cards:
+        return ''
+    return (
+        f'<section class="section" id="team"><div class="wrap">'
+        f'<h2 class="reveal" style="margin-bottom:20px">{esc(heading)}</h2>'
+        f'<div class="team-grid">{"".join(cards)}</div>'
+        f'</div></section>'
+    )
+
+
+def _team_block(html, lang, prefix):
+    sec = _by_id(html, 'team')
+    if sec.strip().startswith('<section'):
+        return sec
+    heading = {'en': 'Our Team', 'ar': 'التعرف على الفريق التنفيذي'}.get(lang, 'Our Team')
+    elementor = _elementor_team(html, heading)
+    if elementor:
+        return elementor
+    try:
+        import team_order
+    except ImportError:
+        return ''
+    if lang == 'fa':
+        return ''
+    return _restore_team_clips(team_order.i18n_section(lang, prefix), html)
+
+
+def extract_org_chart(html):
+    """Keep an Org Chart image block when the page has one (EN on main).
+
+    The live block lists the same portraits twice (desktop and mobile). Keep one of each file.
+    """
+    m = re.search(r'<h2[^>]*>\s*Org Chart\s*</h2>', html, re.I)
+    if not m:
+        return ''
+    end = html.find('</main>', m.end())
+    chunk = html[m.end():end if end > m.end() else m.end() + 12000]
+    imgs = []
+    seen = set()
+    for img in re.findall(r'<img\b[^>]*>', chunk):
+        src = re.search(r'src="([^"]+)"', img)
+        key = src.group(1) if src else img
+        if key in seen:
+            continue
+        seen.add(key)
+        imgs.append(img)
+    if not imgs:
+        return ''
+    cards = ''.join(f'<figure class="card reveal" style="padding:12px;margin:0">{img}</figure>' for img in imgs)
+    return (
+        '<section class="section" id="org-chart"><div class="wrap">'
+        '<h2 class="reveal" style="margin-bottom:20px">Org Chart</h2>'
+        f'<div class="grid g-4">{cards}</div>'
+        '</div></section>'
+    )
+
+
+def extract_about_blocks(html, lang, prefix):
+    """Pull the published galleries out of an About page. Narrative is rebuilt."""
+    why = _normalize_why(_by_id(html, 'why'), lang, prefix)
+    certs = _normalize_certs(_by_id(html, 'certs') or _div_with_class(html, 'cert-groups'), lang)
+    memberships = _by_id(html, 'memberships')
+    if not memberships.strip().startswith('<section'):
+        import about_motion
+        memberships = about_motion.membership_section(lang, prefix)
+    partners = _by_id(html, 'partners')
+    if not partners.strip().startswith('<section'):
+        partners = partners_section(lang, prefix)
+    team = _team_block(html, lang, prefix)
+    return {
+        'why': why,
+        'certs': certs,
+        'memberships': memberships,
+        'partners': partners,
+        'team': team,
+        'org': '' if 'bdt-member-description' in html else extract_org_chart(html),
+    }
+
+
+def about_main_i18n(lang, prefix, processed_body, plant_html=None):
+    """EN/AR About page in the same order as FA. Plant markup can be passed through."""
+    import factory_hero
+    if plant_html:
+        plant = plant_html
+    else:
+        try:
+            plant = factory_hero.hero(prefix, lang, skip_to='#intro', section_id='plant')
+        except TypeError:
+            plant = factory_hero.hero(prefix, lang, skip_to='#intro').replace('id="intro"', 'id="plant"', 1)
+    blocks = extract_about_blocks(processed_body, lang, prefix)
+    return about_main(lang, prefix, plant=plant, **blocks)
+
+
+def reflow_published_about(html, lang, prefix):
+    """Reorder a published About file. Head, the factory tour, and the orbit stay."""
+    plant = _by_id(html, 'plant')
+    if not plant.strip().startswith('<section'):
+        raise RuntimeError(f'About page is missing the factory section ({lang})')
+    blocks = extract_about_blocks(html, lang, prefix)
+    if not blocks['team']:
+        raise RuntimeError(f'About page is missing the team ({lang})')
+    if not blocks['certs']:
+        raise RuntimeError(f'About page is missing certificates ({lang})')
+    main = about_main(lang, prefix, plant=plant, **blocks)
+    m = re.search(r'<main\b[^>]*>', html)
+    if not m:
+        raise RuntimeError('main not found')
+    end = html.find('</main>', m.end())
+    if end < 0:
+        raise RuntimeError('main not found')
+    return html[:m.end()] + '\n' + main + '\n' + html[end:]
+
+
 def about(write):
     """About page from the LIVE abadis-med.com/درباره-ما/ (data/about_live.json, fetched 2026-10-14).
     Team order is exactly live: desktop list on desktop, mobile list on mobile (the live site has two)."""
     p = '../'; d = load('about_live.json')
     copy = about_copy('fa')
     lead = copy['intro'][0]
-    intro = live_intro_html('fa')
-    phases = ''.join(
-        f'<h3 class="reveal" style="margin-top:18px">{esc(ph["h"])}</h3>' + _paras(ph['p'])
-        for ph in copy['phases'])
-    hist = (f'<h2>{esc(copy["history_h"])}</h2>' + _paras(copy['history']) + phases
-            + _paras(copy['history_close']))
-    whys = ''.join(f'<li>{esc(x)}</li>' for x in d['why'][1:])
     from PIL import Image
     grouped = {k: [] for k, _ in CERT_GROUPS['fa']}
     n = 0
@@ -602,33 +1032,33 @@ def about(write):
         h3 = f'<h3 lang="en">{esc(label)}</h3>' if key == 'imed' else f'<h3>{esc(label)}</h3>'
         cert_blocks.append(f'<div class="cert-group reveal" id="certs-{key}">{h3}<div class="cert-wall">{"".join(grouped[key])}</div></div>')
     certs_html = f'<div class="cert-groups">{"".join(cert_blocks)}</div>'
-    hero = about_hero(p, 'fa', 'آشنایی با <em>آبادیس</em>', crumbs_html(p))
-    main = f'''{hero}
-  <nav class="anchors" aria-label="بخش‌های صفحه"><div class="wrap"><a href="#intro">درباره ما</a><a href="#history">تاریخچه</a><a href="#why">چرا آبادیس؟</a><a href="#memberships">عضویت‌ها</a><a href="#certs">مجوزها و گواهینامه‌ها</a><a href="#partners">شرکای تجاری</a><a href="#team">تیم اجرایی</a></div></nav>
-  <section class="section" id="intro"><div class="wrap prose" style="max-width:1000px">
-    <h2 class="reveal" style="margin-bottom:14px">درباره ما بیشتر بدانید...</h2>
-    {intro}
-  </div></section>
-  <section class="section section--alt" id="history"><div class="wrap prose" style="max-width:1000px">
-    <div class="reveal">{hist}</div>
-  </div></section>
-  {__import__('about_motion').why_18_section('fa', p, section_mark(p, 'why'))}
-  {__import__('about_motion').membership_section('fa', p)}
-  <section class="section" id="certs"><div class="wrap">
+    import factory_hero
+    # This branch's factory helper has no section_id argument. The tour stays the
+    # opening and must not reuse id="intro", which is the narrative section.
+    hero = factory_hero.hero(p, 'fa', skip_to='#intro').replace('id="intro"', 'id="plant"', 1)
+    certs = f'''  <section class="section" id="certs"><div class="wrap">
     <h2 class="reveal" style="margin-bottom:8px">مجوزها و گواهینامه‌ها</h2>
     <p class="reveal" style="margin-bottom:18px">همهٔ {fa(n)} مجوز، گواهینامه و تقدیرنامهٔ منتشرشده در سایت آبادیس.</p>
     {certs_html}
-  </div></section>
-  {partners_section('fa', p)}
-  <section class="section" id="team"><div class="wrap">
+  </div></section>'''
+    team = f'''  <section class="section" id="team"><div class="wrap">
     <h2 class="reveal" style="margin-bottom:20px">آشنایی با تیم اجرایی</h2>
     {_team_html(p, d['team']['desktop'], 'team--desktop')}
     {_team_html(p, d['team']['mobile'], 'team--mobile')}
   </div></section>'''
+    main = about_main(
+        'fa', p,
+        plant=hero,
+        why=__import__('about_motion').why_18_section('fa', p, section_mark(p, 'why')),
+        certs=certs,
+        memberships=__import__('about_motion').membership_section('fa', p),
+        partners=partners_section('fa', p),
+        team=team,
+    )
     head_css, motion_js = about_motion_tags(p)
     write('about/index.html', page(p, 'about', 'آشنایی با ما', lead[:160], main, lightbox=True,
-          extra_head=head_css, html_attrs='data-slogan="t1"',
-          scripts=motion_js + f'<script src="{p}assets/js/motion.js" defer></script>\n'))
+          extra_head=factory_hero.head(p) + '\n' + head_css, html_attrs='data-slogan="t1"',
+          scripts=factory_hero.scripts(p) + motion_js + f'<script src="{p}assets/js/motion.js" defer></script>\n'))
 
 
 def crumbs_html(p):
@@ -1150,7 +1580,7 @@ def contact(write):
     s = re.sub(r'(<main id="main">)(.*?)(</main>)', lambda m: m.group(1) + decorate_fa_contact_main(m.group(2)) + m.group(3), s, count=1, flags=re.S)
     s = re.sub(r'<section class="page-hero(?:[^"]*)">.*?</section>', lambda m: contact_video_hero('../', 'fa'), s, count=1, flags=re.S)
     if 'boss-order.css' not in s:
-        s = s.replace('site.css?v=20261128hf">', 'site.css?v=20261128hf">\n<link rel="stylesheet" href="../assets/css/boss-order.css?v=20261028p">', 1)
+        s = s.replace('site.css?v=20261205dn">', 'site.css?v=20261205dn">\n<link rel="stylesheet" href="../assets/css/boss-order.css?v=20261205dn">', 1)
     write('contact/index.html', s)
 
 
