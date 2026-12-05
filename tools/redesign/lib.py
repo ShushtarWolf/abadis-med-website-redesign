@@ -141,6 +141,14 @@ for _src, (_dest, _w, _h) in RECOVERED_IMAGES.items():
     _RECOVERED_BY_REL[_dest] = (_dest, _w, _h)
 
 def bucket_url(rel):
+    rel = rel or ''
+    host = 'https://abadis-media.storage.iran.liara.site'
+    # A previous pass stored host + absolute URL. Collapse that instead of
+    # prepending the uploads prefix again.
+    if rel.startswith('http://') or rel.startswith('https://'):
+        while rel.startswith(host + 'http://') or rel.startswith(host + 'https://'):
+            rel = rel[len(host):]
+        return rel
     return MEDIA_PUBLIC + '/'.join(u.quote(part) for part in rel.split('/'))
 
 def upload_rel(url):
@@ -631,7 +639,12 @@ def rewrite_html(h, p, imgw=1000, drop_missing_img=True):
         tag = m.group(0)
         src = re.search(r'src="([^"]+)"', tag)
         alt = re.search(r'alt="([^"]*)"', tag)
-        r = best_img(html.unescape(src.group(1)), imgw) if src else None
+        src_url = html.unescape(src.group(1)) if src else ''
+        # Restored article bodies already point at the media bucket. A rebuild
+        # must not swap those for a local derivative or drop them.
+        if 'abadis-media.storage.iran.liara.site' in src_url:
+            return tag
+        r = best_img(src_url, imgw) if src else None
         if not r: return '' if drop_missing_img else tag
         alt_attr = alt.group(1) if alt else ''
         if not alt_attr and src:

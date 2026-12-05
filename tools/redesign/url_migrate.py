@@ -533,6 +533,13 @@ def unpublished_tables(posts):
                 src_to_dst[key] = dst if dst.endswith('/') else dst + '/'
     return src_to_dst
 
+def _marked_block(text, begin, end):
+    b = text.find(begin)
+    e = text.find(end)
+    if b < 0 or e < b:
+        return ''
+    return text[b:e + len(end)].rstrip() + '\n'
+
 def _strip_unpub(text):
     begin = text.find(UNPUB_BEGIN)
     end = text.find(UNPUB_END)
@@ -800,6 +807,15 @@ def write_redirects(report):
     elif saved_plain_block:
         plain += '\n' + saved_plain_block
     open(plain_path, 'w', encoding='utf-8').write(plain)
+    # Upload locations and ?p= / ?page_id= tables are not rewrite lines.
+    # Keep them on the plain-nginx copy whenever liara_nginx.conf has the block.
+    gap = _marked_block(open(nginx_path, encoding='utf-8').read(),
+                        '# BEGIN abadis-migration-gaps', '# END abadis-migration-gaps')
+    if gap and '# BEGIN abadis-migration-gaps' not in plain:
+        with open(plain_path, 'a', encoding='utf-8') as fh:
+            if plain and not plain.endswith('\n'):
+                fh.write('\n')
+            fh.write('\n' + gap)
     report['redirect_rules'] = len(main_rules) + len(held_rules)
     # sitemap: map locs, drop stubs
     sm = os.path.join(SITE, 'sitemap.xml')
