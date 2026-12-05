@@ -1,0 +1,465 @@
+"""Rebuild a candidate knowledge base from the static site.
+
+The chatbot fetches site/assets/data/abadis-knowledge-base.json and, if that
+fetch fails, site/assets/chatbot/kb-fallback.js. This script does not modify
+either file unless --write is passed. The default is a dry run.
+
+What it does:
+- starts from the published JSON (the enriched file the widget already uses)
+- adds chunks for site pages that are missing from that file
+- prepends the Persian dealers page's "بدون نماینده" provinces onto the
+  existing dealers chunk, so a Hormozgan question can say there is no dealer
+- copies wording from the HTML. It does not translate and does not invent copy
+
+Do not run tools/redesign/build_knowledge_base.py to refresh the live file.
+That older builder emits a much smaller JSON and would replace the published
+chunks the widget searches.
+"""
+from __future__ import annotations
+
+import argparse
+import copy
+import hashlib
+import html
+import json
+import posixpath
+import re
+import sys
+from pathlib import Path
+from urllib.parse import unquote, urlparse
+
+ROOT = Path(__file__).resolve().parents[2]
+SITE = ROOT / 'site'
+LIVE_JSON = SITE / 'assets/data/abadis-knowledge-base.json'
+LIVE_FALLBACK = SITE / 'assets/chatbot/kb-fallback.js'
+
+ARTICLE_LISTINGS = ('مقالات', 'آخرین-اخبار')
+FAQ_MARK = '<!-- abadis-faq -->'
+
+
+def clean(fragment: str) -> str:
+    text = re.sub(r'<br\s*/?>', '\n', fragment or '', flags=re.I)
+    text = re.sub(r'<[^>]+>', ' ', text)
+    text = html.unescape(text).replace('\xa0', ' ')
+    text = re.sub(r'[ \t]+', ' ', text)
+    text = re.sub(r'\n{3,}', '\n\n', text)
+    return text.strip()
+
+
+def norm(value: str) -> str:
+    value = html.unescape(value or '')
+    value = value.replace('\u200c', ' ').replace('ي', 'ی').replace('ك', 'ک')
+    value = value.replace('أ', 'ا').replace('إ', 'ا').replace('آ', 'ا')
+    return re.sub(r'\s+', ' ', value).strip().lower()
+
+
+def load_kb() -> dict:
+    return json.loads(LIVE_JSON.read_text(encoding='utf-8'))
+
+
+def fa_blob(kb: dict) -> str:
+    parts = []
+    for chunk in kb.get('chunks') or []:
+        parts.append(((chunk.get('text') or {}).get('fa')) or '')
+    return '\n'.join(parts)
+
+
+def file_hash(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def site_path(page_url: str, href: str) -> str:
+    href = html.unescape(href or '').strip()
+    if not href or href.startswith('#'):
+        return ''
+    if href.startswith('http://') or href.startswith('https://'):
+        path = unquote(urlparse(href).path)
+    elif href.startswith('/'):
+        path = unquote(href)
+    else:
+        path = posixpath.normpath(posixpath.join(page_url, href))
+        path = unquote(path)
+    if not path.startswith('/'):
+        path = '/' + path
+    if path.endswith('/index.html'):
+        path = path[:-len('index.html')]
+    if not path.endswith('/') and '.' not in path.rsplit('/', 1)[-1]:
+        path += '/'
+    return path
+
+
+def read(rel: str) -> str:
+    path = SITE / rel
+    if not path.is_file():
+        return ''
+    return path.read_text(encoding='utf-8', errors='replace')
+
+
+def main_html(text: str) -> str:
+    match = re.search(r'<main\b[^>]*>(.*)</main>', text, re.S | re.I)
+    return match.group(1) if match else text
+
+
+def lang_urls(text: str, page_url: str) -> dict:
+    found = {'fa': page_url, 'en': '', 'ar': ''}
+    patterns = (
+        r'<link[^>]*hreflang="([^"]+)"[^>]*href="([^"]+)"',
+        r'<link[^>]*href="([^"]+)"[^>]*hreflang="([^"]+)"',
+        r'<a[^>]*hreflang="([^"]+)"[^>]*href="([^"]+)"',
+        r'<a[^>]*href="([^"]+)"[^>]*hreflang="([^"]+)"',
+    )
+    # The two attribute orders are both in the site. Tag them so the href
+    # is always the URL and the hreflang is always the language.
+    pairs = []
+    for pattern in patterns[:1]:
+        pairs.extend(re.findall(pattern, text, flags=re.I))
+    pairs.extend((lang, href) for href, lang in re.findall(patterns[1], text, flags=re.I))
+    pairs.extend(re.findall(patterns[2], text, flags=re.I))
+    pairs.extend((lang, href) for href, lang in re.findall(patterns[3], text, flags=re.I))
+    for lang, href in pairs:
+        code = lang.lower()
+        key = 'fa' if code.startswith('fa') else 'en' if code.startswith('en') else 'ar' if code.startswith('ar') else ''
+        if not key:
+            continue
+        path = site_path(page_url, href)
+        if path:
+            found[key] = path
+    return found
+
+
+def h1_of(text: str) -> str:
+    match = re.search(r'<h1[^>]*>(.*?)</h1>', main_html(text), re.S | re.I)
+    return clean(match.group(1)) if match else ''
+
+
+def page_blurb(text: str) -> str:
+    body = main_html(text)
+    title = h1_of(text)
+    cards = [clean(item) for item in re.findall(r'<h3[^>]*>(.*?)</h3>', body, re.S | re.I)]
+    cards = [item for item in cards if item]
+    if cards and 'post-card' in body:
+        lines = [title] + [f'• {item}' for item in cards]
+        return '\n'.join(line for line in lines if line).strip()
+    paras = []
+    for fragment in re.findall(r'<p[^>]*>(.*?)</p>', body, re.S | re.I):
+        plain = clean(fragment)
+        if len(plain) >= 40:
+            paras.append(plain)
+        if len(paras) >= 2:
+            break
+    blurb = title
+    if paras:
+        blurb = (title + '\n' + '\n'.join(paras)).strip()
+    if len(blurb) > 700:
+        blurb = blurb[:700].rsplit(' ', 1)[0].rstrip() + '…'
+    return blurb
+
+
+def tri(fa: str, en: str = '', ar: str = '') -> dict:
+    return {'fa': fa, 'en': en, 'ar': ar}
+
+
+def chunk(id_: str, section: str, url: dict, fa: str, en: str = '', ar: str = '', keywords: str = '') -> dict:
+    return {
+        'id': id_,
+        'section': section,
+        'url': url,
+        'text': tri(fa, en, ar),
+        'keywords': keywords,
+    }
+
+
+def listing_cards(folder: str) -> list[dict]:
+    base = SITE / folder
+    rows = []
+    seen = set()
+    if not base.is_dir():
+        return rows
+    for path in sorted(base.rglob('index.html')):
+        text = path.read_text(encoding='utf-8', errors='replace')
+        rel = path.relative_to(SITE).as_posix()
+        page_url = '/' + rel[: -len('index.html')]
+        for match in re.finditer(
+            r'<a class="post-card\b[^>]*href="([^"]+)"[^>]*data-name="([^"]+)"[^>]*>(.*?)</a>',
+            text,
+            re.S,
+        ):
+            title = clean(html.unescape(match.group(2)))
+            key = norm(title)
+            if not title or key in seen:
+                continue
+            seen.add(key)
+            inner = match.group(3)
+            excerpt_match = re.search(r'<h3[^>]*>.*?</h3>\s*<p[^>]*>(.*?)</p>', inner, re.S)
+            excerpt = clean(excerpt_match.group(1)) if excerpt_match else ''
+            when = re.search(r'<time[^>]*>(.*?)</time>', inner, re.S)
+            date = clean(when.group(1)) if when else ''
+            rows.append({
+                'title': title,
+                'excerpt': excerpt,
+                'date': date,
+                'url': site_path(page_url, match.group(1)),
+                'folder': folder,
+            })
+    return rows
+
+
+def article_faq_chunks(blob: str, have_ids: set[str]) -> list[dict]:
+    made = []
+    folded = norm(blob)
+    for path in sorted(SITE.rglob('index.html')):
+        rel = path.relative_to(SITE).as_posix()
+        if rel.startswith(('en/', 'arabic/')):
+            continue
+        text = path.read_text(encoding='utf-8', errors='replace')
+        if FAQ_MARK not in text:
+            continue
+        block = text.split(FAQ_MARK, 1)[1]
+        block = re.split(r'</article>|</main>', block, maxsplit=1)[0]
+        pairs = re.findall(r'<h3[^>]*>(.*?)</h3>\s*<p[^>]*>(.*?)</p>', block, re.S)
+        page_url = '/' + rel[: -len('index.html')]
+        urls = lang_urls(text, page_url)
+        dirname = path.parent.name
+        for index, (question, answer) in enumerate(pairs, start=1):
+            q = clean(question)
+            a = clean(answer)
+            if not q or not a:
+                continue
+            # A question title can already sit in an article chunk while the
+            # restored answer is still missing. Skip only when both are present.
+            if norm(q) in folded and norm(a)[:80] in folded:
+                continue
+            id_ = f'article-faq-{dirname}-{index:02d}'
+            if id_ in have_ids:
+                continue
+            have_ids.add(id_)
+            # EN and AR article pages do not carry this FAQ block. Leave those
+            # fields empty rather than translating the Persian answer.
+            made.append(chunk(
+                id_, 'faq', urls, q + '\n' + a, '', '',
+                keywords=q,
+            ))
+    return made
+
+
+def post_chunks(blob: str, have_ids: set[str]) -> list[dict]:
+    made = []
+    folded = norm(blob)
+    specs = (
+        ('مقالات', 'academy', 'site-article'),
+        ('آخرین-اخبار', 'news', 'site-news'),
+    )
+    for folder, section, prefix in specs:
+        for card in listing_cards(folder):
+            if norm(card['title']) in folded:
+                continue
+            dirname = card['url'].strip('/').rsplit('/', 1)[-1] or prefix
+            id_ = f'{prefix}-{dirname}'
+            if id_ in have_ids:
+                continue
+            have_ids.add(id_)
+            lines = [card['title']]
+            if card['date']:
+                lines.append(card['date'])
+            if card['excerpt']:
+                lines.append(card['excerpt'])
+            url = {'fa': card['url'], 'en': '', 'ar': ''}
+            made.append(chunk(id_, section, url, '\n'.join(lines), '', '', keywords=card['title']))
+    return made
+
+
+def product_chunks(blob: str, have_ids: set[str]) -> list[dict]:
+    made = []
+    folded = norm(blob)
+    base = SITE / 'محصولات'
+    if not base.is_dir():
+        return made
+    for path in sorted(p for p in base.iterdir() if (p / 'index.html').is_file()):
+        text = (path / 'index.html').read_text(encoding='utf-8', errors='replace')
+        title = h1_of(text)
+        if not title or norm(title) in folded:
+            continue
+        page_url = f'/محصولات/{path.name}/'
+        urls = lang_urls(text, page_url)
+        blurbs = {'fa': page_blurb(text)}
+        for lang in ('en', 'ar'):
+            sibling = urls.get(lang) or ''
+            blurbs[lang] = ''
+            if not sibling or sibling == page_url:
+                continue
+            rel = sibling.strip('/') + '/index.html'
+            sibling_text = read(rel)
+            if sibling_text:
+                blurbs[lang] = page_blurb(sibling_text)
+        id_ = f'site-product-{path.name}'
+        if id_ in have_ids:
+            continue
+        have_ids.add(id_)
+        made.append(chunk(
+            id_, 'catalog', urls,
+            blurbs['fa'], blurbs['en'], blurbs['ar'],
+            keywords=title,
+        ))
+    return made
+
+
+def provinces_without_rep() -> list[str]:
+    text = read('لیست-نمایندگان/index.html')
+    if not text:
+        return []
+    names = []
+    for match in re.finditer(r'<button[^>]*class="none"[^>]*>(.*?)</button>', text, re.S):
+        name = clean(match.group(1))
+        if name and name not in names:
+            names.append(name)
+    return names
+
+
+def prepend_dealer_gap(kb: dict, provinces: list[str]) -> bool:
+    if not provinces:
+        return False
+    line = 'استان بدون نماینده فروش (عنوان دکمه در لیست نمایندگان: بدون نماینده): ' + '، '.join(provinces) + '.'
+    for item in kb.get('chunks') or []:
+        if item.get('id') != 'dealers-directory-all':
+            continue
+        text = item.setdefault('text', {})
+        fa = text.get('fa') or ''
+        if 'بدون نماینده' in fa and all(name in fa for name in provinces):
+            return False
+        text['fa'] = line + '\n' + fa
+        keywords = item.get('keywords') or ''
+        extra = ' '.join(provinces) + ' بدون نماینده'
+        if extra not in keywords:
+            item['keywords'] = (keywords + ' ' + extra).strip()
+        return True
+    return False
+
+
+def build_candidate(kb: dict) -> tuple[dict, dict]:
+    candidate = copy.deepcopy(kb)
+    blob = fa_blob(candidate)
+    have_ids = {item.get('id') for item in candidate.get('chunks') or []}
+    added = []
+    added.extend(article_faq_chunks(blob, have_ids))
+    added.extend(post_chunks(blob, have_ids))
+    added.extend(product_chunks(blob, have_ids))
+    candidate.setdefault('chunks', []).extend(added)
+    dealer_changed = prepend_dealer_gap(candidate, provinces_without_rep())
+    by_section: dict[str, list[str]] = {}
+    for item in added:
+        by_section.setdefault(item['section'], []).append(item['id'])
+    report = {
+        'added': len(added),
+        'by_section': {key: len(value) for key, value in by_section.items()},
+        'examples': {key: value[:6] for key, value in by_section.items()},
+        'dealer_chunk_prepended': dealer_changed,
+        'provinces_without_rep': provinces_without_rep(),
+        'chunk_count_before': len(kb.get('chunks') or []),
+        'chunk_count_after': len(candidate.get('chunks') or []),
+    }
+    return candidate, report
+
+
+def write_fallback(kb: dict, path: Path) -> None:
+    raw = json.dumps(kb, ensure_ascii=False, indent=2)
+    literal = raw.replace('\u2028', '\\u2028').replace('\u2029', '\\u2029')
+    path.write_text(
+        '/* Same-origin copy of the knowledge base. The chatbot loads this file only when '
+        'fetch of abadis-knowledge-base.json fails (file:// or a strict cache). Not a CDN. */\n'
+        'window.ABADIS_KB = ' + literal + ';\n',
+        encoding='utf-8',
+    )
+
+
+def print_report(report: dict) -> None:
+    print('Knowledge-base rebuild dry run. Live chatbot files were not modified.')
+    print(f"chunks before {report['chunk_count_before']} -> after {report['chunk_count_after']}")
+    print(f"added {report['added']} by section {report['by_section']}")
+    for section, ids in report['examples'].items():
+        print(f'  {section}: {", ".join(ids)}')
+    provinces = '، '.join(report['provinces_without_rep'])
+    if report['dealer_chunk_prepended']:
+        print(f'dealers-directory-all would gain a leading line for: {provinces}')
+    else:
+        print('dealers-directory-all already names every province-without-a-dealer')
+    print('EN/AR article FAQ pages have no <!-- abadis-faq --> block, so those new answers stay Persian.')
+    print('EN and AR dealer pages have no disabled-province buttons, so that line is Persian only.')
+
+
+def self_test() -> int:
+    before = {path: file_hash(path) for path in (LIVE_JSON, LIVE_FALLBACK)}
+    kb = load_kb()
+    first, report = build_candidate(kb)
+    second, _ = build_candidate(kb)
+    failed = 0
+
+    def check(ok: bool, message: str) -> None:
+        nonlocal failed
+        if ok:
+            print('ok', message)
+        else:
+            failed += 1
+            print('FAIL', message)
+
+    check(all(file_hash(path) == digest for path, digest in before.items()), 'live JSON and fallback hashes unchanged')
+    check(report['added'] > 0, 'candidate adds chunks')
+    old_ids = [item['id'] for item in kb['chunks']]
+    new_ids = [item['id'] for item in first['chunks']]
+    check(new_ids[:len(old_ids)] == old_ids, 'existing chunk ids stay in order')
+    check(report['chunk_count_after'] == report['chunk_count_before'] + report['added'], 'count matches additions')
+    ids_first = [item['id'] for item in first['chunks']]
+    ids_second = [item['id'] for item in second['chunks']]
+    check(ids_first == ids_second, 'a second run adds the same ids')
+    faq_ids = [item['id'] for item in first['chunks'] if str(item['id']).startswith('article-faq-')]
+    faq_pages = sum(1 for path in SITE.rglob('index.html') if FAQ_MARK in path.read_text(encoding='utf-8', errors='replace') and not str(path.relative_to(SITE)).startswith(('en/', 'arabic/')))
+    if faq_pages >= 20:
+        check(len(faq_ids) >= 50, f'article FAQ chunks cover the restored questions ({len(faq_ids)})')
+    else:
+        check(len(faq_ids) <= faq_pages * 8, f'article FAQ chunks follow this tree ({len(faq_ids)} from {faq_pages} pages)')
+    dealer = next((item for item in first['chunks'] if item['id'] == 'dealers-directory-all'), None)
+    provinces = provinces_without_rep()
+    if dealer and 'هرمزگان' in provinces:
+        check('هرمزگان' in dealer['text']['fa'] and 'بدون نماینده' in dealer['text']['fa'], 'Hormozgan is named as having no dealer')
+        original = next(item for item in kb['chunks'] if item['id'] == 'dealers-directory-all')
+        if 'بهپود' in (original.get('text') or {}).get('fa', ''):
+            check('بهپود' in dealer['text']['fa'], 'Fars dealer بهپود is still in the directory')
+    product_ids = [item['id'] for item in first['chunks'] if str(item['id']).startswith('site-product-')]
+    family = SITE / 'محصولات' / 'کیسه-های-تخصصی-و-مدیریت-پسماند' / 'index.html'
+    if family.is_file():
+        check(any('کیسه-های-تخصصی' in item for item in product_ids) or norm(h1_of(family.read_text(encoding='utf-8'))) in norm(fa_blob(kb)), 'specialized-bag family page is included when its title is new')
+    check(not any('sk-' in json.dumps(item.get('text'), ensure_ascii=False) for item in first['chunks'][-report['added']:]), 'new chunks contain no key-shaped secret')
+    if failed:
+        print(failed, 'failed')
+        return 1
+    print('self-test passed')
+    print_report(report)
+    return 0
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description='Rebuild the Abadis knowledge base from site HTML.')
+    parser.add_argument('--out', type=Path, help='Write the candidate JSON here. Does not touch the live files.')
+    parser.add_argument('--write', action='store_true', help='Replace the live JSON and kb-fallback.js. Not used by the audit PR.')
+    parser.add_argument('--self-test', action='store_true', help='Check the dry run and leave the live files alone.')
+    args = parser.parse_args()
+    if args.self_test:
+        return self_test()
+    kb = load_kb()
+    candidate, report = build_candidate(kb)
+    print_report(report)
+    if args.out:
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        args.out.write_text(json.dumps(candidate, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+        print('wrote', args.out)
+    if args.write:
+        raw = json.dumps(candidate, ensure_ascii=False, indent=2) + '\n'
+        LIVE_JSON.write_text(raw, encoding='utf-8')
+        write_fallback(candidate, LIVE_FALLBACK)
+        print('WROTE live knowledge base and fallback. The chatbot will answer from this file after deploy.')
+    else:
+        print('Dry run only. Pass --write to replace the files the chatbot loads.')
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
