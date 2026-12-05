@@ -42,6 +42,20 @@
     document.dispatchEvent(new CustomEvent('themechange', { detail: t }));
   }
   setTheme(root.dataset.theme || 'light', false);
+  /* Nothing saved: follow the system. A saved light/dark/noir choice wins,
+     including a choice made with ?theme=. Do not write the system value,
+     so a later OS change still applies until the visitor toggles. */
+  try {
+    const scheme = matchMedia('(prefers-color-scheme: dark)');
+    const onScheme = () => {
+      let saved = null;
+      try { saved = localStorage.getItem(KEY); } catch (_) {}
+      if (saved === 'light' || saved === 'dark' || saved === 'noir') return;
+      setTheme(scheme.matches ? 'dark' : 'light', false);
+      tone();
+    };
+    if (scheme.addEventListener) scheme.addEventListener('change', onScheme);
+  } catch (_) {}
   if (toggle) toggle.addEventListener('click', () => {
     const next = nextOf(root.dataset.theme || 'light');
     toggle.classList.remove('spin'); void toggle.offsetWidth; toggle.classList.add('spin');
