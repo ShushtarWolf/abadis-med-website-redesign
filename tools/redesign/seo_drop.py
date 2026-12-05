@@ -499,7 +499,7 @@ def _set_one_meta(text, content, name=None, prop=None):
         if '</head>' not in text:
             return text
         return text.replace('</head>', tag + '\n</head>', 1)
-    if len(matches) == 1 and html.unescape(_tag_attrs(matches[0].group(0)).get('content', '')) == content:
+    if len(matches) == 1 and matches[0].group(0) == tag and html.unescape(_tag_attrs(matches[0].group(0)).get('content', '')) == content:
         return text
     seen = {'n': False}
 
@@ -527,7 +527,7 @@ def _set_one_canonical(text, href):
             return text
         return text.replace('</head>', tag + '\n</head>', 1)
     current = html.unescape(_tag_attrs(matches[0].group(0)).get('href', ''))
-    if len(matches) == 1 and current == href:
+    if len(matches) == 1 and matches[0].group(0) == tag and current == href:
         return text
     seen = {'n': False}
 
@@ -753,18 +753,28 @@ def counts():
         m = re.search(r'<title>(.*?)</title>', text, re.S)
         if m and OLD_SUFFIX in html.unescape(m.group(1)):
             old_suffix += 1
-        can = re.search(r'<link rel="canonical" href="([^"]*)"', text)
         rel = path.relative_to(SITE).as_posix()
+        can_href = ''
+        og_href = ''
+        for m in re.finditer(r'<link\b[^>]*>', text):
+            attrs = _tag_attrs(m.group(0))
+            if attrs.get('rel') == 'canonical':
+                can_href = html.unescape(attrs.get('href', ''))
+                break
+        for m in re.finditer(r'<meta\b[^>]*>', text):
+            attrs = _tag_attrs(m.group(0))
+            if attrs.get('property') == 'og:image':
+                og_href = html.unescape(attrs.get('content', ''))
+                break
         if rel == '404.html':
             pass
-        elif not can:
+        elif not can_href:
             no_can += 1
-        elif not can.group(1).startswith('https://') and not can.group(1).startswith('http://'):
+        elif not can_href.startswith('https://') and not can_href.startswith('http://'):
             rel_can += 1
-        og = re.search(r'<meta property="og:image" content="([^"]*)"', text)
-        if og and not og.group(1).startswith('https://') and not og.group(1).startswith('http://'):
-            rel_og += 1
-        elif not og and rel != '404.html':
+        if rel == '404.html':
+            pass
+        elif not og_href or (not og_href.startswith('https://') and not og_href.startswith('http://')):
             rel_og += 1
     top_bad = []
     top_fp = DATA / 'seo_drop_meta.json'
