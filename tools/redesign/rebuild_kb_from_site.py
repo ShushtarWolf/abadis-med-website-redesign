@@ -696,7 +696,29 @@ def dealer_answer(province: str, fa_rows, en_rows, ar_rows) -> tuple[str, str, s
     elif ar_rows:
         ar_count = str(len(ar_rows)).translate(str.maketrans('0123456789', '٠١٢٣٤٥٦٧٨٩'))
         ar = many(ar_rows, f'في محافظة {ar_name} يوجد {ar_count} ممثلين: {{listed}}.')
-    return fa or en, en or fa, ar or en
+    # Production EN/AR representative pages list countries, not Iranian provinces.
+    # Compose those sentences from the Persian card, with the province name translated.
+    if not en and fa_rows:
+        folded = [(name, person, _latin_digits(phone), address) for name, person, phone, address in fa_rows]
+        if len(folded) == 1:
+            en = _one_dealer(
+                f'The {en_name} representative is {{name}}.',
+                'The contact is', 'and the phone number is', 'The address is', folded[0], ', ',
+            )
+        else:
+            en = many(folded, f'{en_name} has {len(folded)} representatives: {{listed}}.', '; ', ', ')
+    if not ar and fa_rows:
+        folded = [(name, person, _latin_digits(phone), address) for name, person, phone, address in fa_rows]
+        if len(folded) == 1:
+            ar = _one_dealer(f'ممثل محافظة {ar_name} هو {{name}}.', 'جهة الاتصال', 'والهاتف', 'العنوان:', folded[0], '، ')
+        else:
+            ar_count = str(len(folded)).translate(str.maketrans('0123456789', '٠١٢٣٤٥٦٧٨٩'))
+            ar = many(folded, f'في محافظة {ar_name} يوجد {ar_count} ممثلين: {{listed}}.')
+    return fa, en, ar
+
+
+def _latin_digits(value: str) -> str:
+    return (value or '').translate(str.maketrans('۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩', '01234567890123456789'))
 
 
 def upsert_chunk(kb: dict, chunk: dict, added: list) -> None:
