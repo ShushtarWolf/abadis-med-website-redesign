@@ -1337,7 +1337,7 @@ def install_archives():
             if (SITE / dst.strip('/') / 'index.html').is_file() and not (SITE / src.strip('/') / 'index.html').is_file():
                 enc_src = urllib.parse.quote(src)
                 rules_r.append(f'{enc_src} {dst} 301\n')
-                rules_n.append(f'rewrite "^{src}?" "{dst}" permanent;\n')
+                rules_n.append(f'rewrite "^{src}?" "https://$host{dst}" permanent;\n')
                 kept.append({'from': src, 'to': dst, 'why': 'same listing as the /N/ page; live Yoast canonical points at the section index'})
     if rules_r:
         (SITE / '_redirects').write_text((SITE / '_redirects').read_text(encoding='utf-8') + ''.join(rules_r), encoding='utf-8')
