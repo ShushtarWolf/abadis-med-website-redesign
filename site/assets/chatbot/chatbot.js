@@ -1095,6 +1095,56 @@
     return score;
   }
 
+  var DEALER_PROVINCES = [
+    { id: 'dealer-prov-fars', re: /فارس|شیراز|shiraz|\bfars\b/ },
+    { id: 'dealer-prov-isfahan', re: /اصفهان|isfahan/ },
+    { id: 'dealer-prov-tehran', re: /تهران|tehran/ },
+    { id: 'dealer-prov-khuzestan', re: /خوزستان|اهواز|khuzestan|ahvaz/ },
+    { id: 'dealer-prov-kerman', re: /کرمان|kerman/ },
+    { id: 'dealer-prov-khorasan-razavi', re: /خراسان رضوی|مشهد|razavi|mashhad/ },
+    { id: 'dealer-prov-east-az', re: /آذربایجان شرقی|تبریز|east azerbaijan|tabriz/ },
+    { id: 'dealer-prov-west-az', re: /آذربایجان غربی|ارومیه|west azerbaijan|urmia/ },
+    { id: 'dealer-prov-ardabil', re: /اردبیل|ardabil/ },
+    { id: 'dealer-prov-alborz', re: /البرز|کرج|alborz|karaj/ },
+    { id: 'dealer-prov-bushehr', re: /بوشهر|bushehr/ },
+    { id: 'dealer-prov-chaharmahal', re: /چهارمحال|chaharmahal/ },
+    { id: 'dealer-prov-semnan', re: /سمنان|semnan/ },
+    { id: 'dealer-prov-sistan', re: /سیستان|بلوچستان|sistan/ },
+    { id: 'dealer-prov-qazvin', re: /قزوین|qazvin/ },
+    { id: 'dealer-prov-qom', re: /(?<![\u0621-\u064A\u067E\u0686\u0698\u06AF\u06A9])قم(?![\u0621-\u064A\u067E\u0686\u0698\u06AF\u06A9])|\bqom\b/ },
+    { id: 'dealer-prov-kermanshah', re: /کرمانشاه|kermanshah/ },
+    { id: 'dealer-prov-kohgiluyeh', re: /کهگیلویه|kohgiluyeh/ },
+    { id: 'dealer-prov-gilan', re: /گیلان|رشت|gilan|rasht/ },
+    { id: 'dealer-prov-mazandaran', re: /مازندران|ساری|mazandaran|sari/ },
+    { id: 'dealer-prov-markazi', re: /مرکزی|اراک|markazi|arak/ },
+    { id: 'dealer-prov-hamadan', re: /همدان|hamadan|hamedan/ },
+    { id: 'dealer-prov-yazd', re: /یزد|yazd/ },
+    { id: 'dealer-prov-zanjan', re: /زنجان|zanjan/ },
+    { id: 'dealer-prov-golestan', re: /گلستان|گرگان|golestan|gorgan/ },
+    { id: 'dealer-prov-ilam', re: /ایلام|ilam/ },
+    { id: 'dealer-prov-north-khorasan', re: /خراسان شمالی|north khorasan/ },
+    { id: 'dealer-prov-south-khorasan', re: /خراسان جنوبی|south khorasan/ },
+    { id: 'dealer-prov-lorestan', re: /لرستان|خرم آباد|lorestan/ },
+    { id: 'dealer-prov-kurdistan', re: /کردستان|سنندج|kurdistan|sanandaj/ },
+    { id: 'dealer-prov-hormozgan', re: /هرمزگان|هرمزغان|hormozgan/ }
+  ];
+
+  function dealerProvinceId(qRaw) {
+    var found = '';
+    DEALER_PROVINCES.forEach(function (row) {
+      if (!found && row.re.test(qRaw)) found = row.id;
+    });
+    return found;
+  }
+
+  function asksOfficeHours(qRaw) {
+    return /نوروز|تعطیل|ساعات کار|ساعت کار|اسفند|فروردین|nowruz|holiday|year-end|working hours|عيد النوروز|ساعات العمل|فروردين/.test(qRaw);
+  }
+
+  function asksSalesPhone(qRaw) {
+    return /تلفن|شماره تماس|مرکز تماس|واتس|whatsapp|phone number|call centre|call center|رقم هاتف|رقم الهاتف|مركز الاتصال/.test(qRaw);
+  }
+
   function searchRanked(query, limit) {
     if (!index) return [];
     var q = tokens(query);
@@ -1145,9 +1195,15 @@
         else if (doc.chunk.id === 'sales-experts-team') score += 35;
         if (doc.chunk.id === 'faq-17' && !/مراحل خرید|چطور بخرم/.test(qRaw)) score -= 25;
       }
-      if (asksDealers) {
+      var namedDealer = dealerProvinceId(qRaw);
+      var asksAllDealers = /همه نمایند|لیست نمایند|فهرست نمایند|تمام نمایند|all dealers|all representatives|list of dealers|قائمة الممثلين|كل الممثل/.test(qRaw);
+      if (namedDealer && !asksAllDealers) {
+        if (doc.chunk.id === namedDealer) score += 160;
+      } else if (asksDealers) {
         if (doc.chunk.id === 'dealers-directory-all') score += 55;
       }
+      if (asksOfficeHours(qRaw) && doc.chunk.id === 'office-hours') score += 160;
+      else if (asksSalesPhone(qRaw) && !namedDealer && doc.chunk.id === 'contact') score += 160;
       if (asksPartners) {
         if (doc.chunk.id === 'partners-and-memberships') score += 48;
       }
@@ -1232,6 +1288,11 @@
 
   function synthesize(hit) {
     state.lastHit = hit;
+    var summary = textOf(hit.summary);
+    if (summary) {
+      var summaryUrl = urlOf(hit.url);
+      return fmtMd(summary) + linkLine(summaryUrl, summaryUrl) + ctaLine();
+    }
     var body = textOf(hit.text);
     if (state.lang === 'fa' && hit.section === 'faq') {
       var customFaq = composeWarmLead(hit);
@@ -1239,6 +1300,10 @@
         var u1 = urlOf(hit.url);
         return fmtMd(customFaq) + linkLine(u1, u1) + ctaLine();
       }
+    }
+    if (body.length < 800) {
+      var shortUrl = urlOf(hit.url);
+      return fmtMd(body) + linkLine(shortUrl, shortUrl) + ctaLine();
     }
     var lead = composeWarmLead(hit);
     var shown = body;
