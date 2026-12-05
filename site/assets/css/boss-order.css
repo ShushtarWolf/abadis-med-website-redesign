@@ -2826,3 +2826,16 @@ html[data-theme="dark"] .form-status.is-success,
 html[data-theme="noir"] .form-status.is-success { background: transparent; border-color: var(--c-brand); color: var(--c-brand); }
 html[data-theme="dark"] .cf-form-alert, html[data-theme="noir"] .cf-form-alert,
 html[data-theme="dark"] .cf-field-err, html[data-theme="noir"] .cf-field-err { color: #f97066; border-color: #f97066; }
+/* White text was sitting on the lightened --brand cyan. Ink only; layout unchanged. */
+[data-theme="dark"] .orbit-core,
+[data-theme="dark"] .ac-filters button[aria-pressed="true"],
+[data-theme="dark"] .ir-stage.is-active,
+[data-theme="dark"] .ir-pills button[aria-pressed="true"] { color: #04191a; }
+[data-theme="noir"] .orbit-core,
+[data-theme="noir"] .ac-filters button[aria-pressed="true"],
+[data-theme="noir"] .ir-stage.is-active,
+[data-theme="noir"] .ir-pills button[aria-pressed="true"] { color: #120a24; }
+[data-theme="dark"] .ac-lock,
+[data-theme="noir"] .ac-lock { background: var(--chip-bg); color: var(--chip-ink); }
+[data-theme="dark"] .orbit-item img,
+[data-theme="noir"] .orbit-item img { background: #e8f3f3; }
