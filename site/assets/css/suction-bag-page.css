@@ -679,6 +679,7 @@ html[lang^="en"] .page-bag .filter-list li {
 
 /* ===== 20261110t: size tabs above gallery, anchor offset, iOS RTL table ===== */
 .page-bag .bag-sizes { padding-top: 28px; }
+.page-bag .bag-sizes h2:has(+ .size-stage) { margin-bottom: 18px; }
 .page-bag .bag-sizes .size-pick { margin: 4px 0 22px; }
 .page-bag .size-pick-btn { appearance: none; -webkit-appearance: none; }
 .page-bag .size-pick-btn:focus-visible { outline: 2px solid var(--brand, #0e7475); outline-offset: 2px; }
