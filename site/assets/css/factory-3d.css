@@ -147,6 +147,8 @@ html[data-theme="dark"] .f3d :is(.f3d-pill.act,.f3d-subchip.act),html[data-theme
   --f3d-line:rgba(14,140,140,.25);background:rgba(255,255,255,.94);border-color:rgba(14,140,140,.25);color:#0b2f30}
 .f3d :is(.f3d-intro,.f3d-dock) :is(p,.f3d-sub,.f3d-subspec){color:#355d5e;opacity:1}
 .f3d :is(.f3d-intro,.f3d-dock) :is(.f3d-pill.act,.f3d-subchip.act),.f3d .f3d-dock .f3d-pill.act b{color:#fff}
+html:is([data-theme="dark"],[data-theme="noir"]) .f3d-ex,
+html:is([data-theme="dark"],[data-theme="noir"]) .f3d.is-exp .f3d-exp{color:#0a1518}
 html:is([data-theme="dark"],[data-theme="noir"]) .f3d :is(.f3d-intro,.f3d-dock){--f3d-teal:#4fd1d1;--f3d-deep:#8ff0e6;--f3d-coral:#ffb300;--f3d-ink:#e6f4f4;--f3d-mute:#a9c9c9;
   --f3d-line:rgba(120,210,210,.26);background:rgba(7,24,30,.92);border-color:rgba(120,210,210,.26);color:#e6f4f4}
 html:is([data-theme="dark"],[data-theme="noir"]) .f3d :is(.f3d-intro,.f3d-dock) :is(p,.f3d-sub,.f3d-subspec){color:#a9c9c9}
