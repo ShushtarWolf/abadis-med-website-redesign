@@ -76,6 +76,19 @@ def _is_stub(idx: pathlib.Path) -> bool:
         return False
 
 
+def sitemap_excluded():
+    """Noindex and canonical-alias URLs. They stay on disk; they are not sitemap URLs."""
+    fp = DATA_DIR / 'seo_sitemap_exclude.txt'
+    out = set()
+    if not fp.is_file():
+        return out
+    for line in fp.read_text(encoding='utf-8').splitlines():
+        key = _page_key(line.strip())
+        if key:
+            out.add(key)
+    return out
+
+
 def public_pages():
     pages = []
     for idx in SITE.rglob('index.html'):
@@ -128,7 +141,10 @@ def _id_stub(key: str, idx: pathlib.Path) -> bool:
 def write_sitemap():
     """Rewrite sitemap.xml from the pages on disk. Does not touch robots.txt."""
     urls = []
+    excluded = sitemap_excluded()
     for path in public_pages():
+        if _page_key(path) in excluded:
+            continue
         links = hreflang_links(path)
         alt = ''
         if links:
@@ -158,6 +174,7 @@ def refresh_posts_sitemap():
         return write_sitemap()
     text = sm.read_text(encoding='utf-8')
     blocked = _unpublished_paths()
+    excluded = sitemap_excluded()
     removed = 0
 
     def consider(found):
@@ -168,7 +185,7 @@ def refresh_posts_sitemap():
             return block
         key = _loc_key(loc.group(1))
         idx = SITE / 'index.html' if key == '' else SITE / key.rstrip('/') / 'index.html'
-        if key in blocked or not idx.is_file() or _id_stub(key, idx):
+        if key in blocked or key in excluded or not idx.is_file() or _id_stub(key, idx):
             removed += 1
             return ''
         return block
@@ -179,7 +196,7 @@ def refresh_posts_sitemap():
         seen.add(_loc_key(match.group(1)))
     added = []
     for key in _post_paths():
-        if key in seen or key in blocked:
+        if key in seen or key in blocked or key in excluded:
             continue
         idx = SITE / key.rstrip('/') / 'index.html'
         if not idx.is_file() or _is_stub(idx):

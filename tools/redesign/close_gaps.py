@@ -685,7 +685,7 @@ def build_new_articles():
                     headers={'User-Agent': UA}), timeout=40))
                 info_img = ensure_image(media.get('source_url') or '', 1200)
                 if info_img:
-                    lead = (f'<div class="lead-img"><img src="{prefix_for(path)}{info_img["src"]}" '
+                    lead = (f'<div class="lead-img"><img loading="eager" fetchpriority="high" src="{prefix_for(path)}{info_img["src"]}" '
                             f'width="{info_img["w"]}" height="{info_img["h"]}" alt="{esc(title)}" decoding="async"></div>')
             except Exception as e:
                 print('  featured', e)
@@ -700,7 +700,7 @@ def build_new_articles():
         mins = max(1, round(words / 200))
         body = (lead + '\n' + '\n'.join(body_bits)).strip()
         page = template
-        full_title = f'{title} | مقالات — مخازن طبی آبادیس'
+        full_title = f'{title} | آبادیس'
         page = re.sub(r'<title>.*?</title>', f'<title>{esc(full_title)}</title>', page, count=1, flags=re.S)
         page = re.sub(r'(<meta name="description" content=")[^"]*"',
                       lambda m: m.group(1) + esc(desc) + '"', page, count=1)
