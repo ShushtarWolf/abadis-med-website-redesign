@@ -1504,7 +1504,7 @@
   var cb = document.createElement('script');
   cb.src = base + 'assets/chatbot/chatbot.js?v=20261122b';
   cb.defer = true;
-  cb.setAttribute('data-kb', base + 'assets/data/abadis-knowledge-base.json?v=20261031l');
+  cb.setAttribute('data-kb', base + 'assets/data/abadis-knowledge-base.json?v=20261205a');
   document.head.appendChild(cb);
 })();
 

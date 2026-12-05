@@ -13,6 +13,14 @@ import sys
 from html import unescape
 from pathlib import Path
 
+if __name__ == '__main__':
+    raise SystemExit(
+        'build_knowledge_base.py no longer writes the live knowledge base. '
+        'Running it used to replace site/assets/data/abadis-knowledge-base.json '
+        'and site/assets/chatbot/kb-fallback.js with a much smaller file. '
+        'Use: python3 tools/redesign/rebuild_kb_from_site.py'
+    )
+
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import solutions_philosophy as phil  # noqa: E402
@@ -1024,25 +1032,12 @@ def render_md(kb):
 
 
 def main():
-    kb = build()
-    raw = json.dumps(kb, ensure_ascii=False, indent=2)
-    for path in OUT_JSON:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(raw, encoding='utf-8')
-        print(path, len(raw))
-    OUT_MD.parent.mkdir(parents=True, exist_ok=True)
-    OUT_MD.write_text(render_md(kb), encoding='utf-8')
-    print(OUT_MD, 'faq', len(kb['faq']), 'chunks', len(kb['chunks']))
-    OUT_FALLBACK.parent.mkdir(parents=True, exist_ok=True)
-    # JSON is valid JS except U+2028/U+2029, which would break a script.
-    literal = raw.replace('\u2028', '\\u2028').replace('\u2029', '\\u2029')
-    OUT_FALLBACK.write_text(
-        '/* Same-origin copy of the knowledge base. The chatbot loads this file only when '
-        'fetch of abadis-knowledge-base.json fails (file:// or a strict cache). Not a CDN. */\n'
-        'window.ABADIS_KB = ' + literal + ';\n',
-        encoding='utf-8',
+    raise SystemExit(
+        'build_knowledge_base.py no longer writes the live knowledge base. '
+        'Running it used to replace site/assets/data/abadis-knowledge-base.json '
+        'and site/assets/chatbot/kb-fallback.js with a much smaller file. '
+        'Use: python3 tools/redesign/rebuild_kb_from_site.py'
     )
-    print(OUT_FALLBACK, OUT_FALLBACK.stat().st_size)
 
 
 if __name__ == '__main__':

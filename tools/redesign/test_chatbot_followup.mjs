@@ -97,13 +97,16 @@ const forged = boot('http://localhost/', {
   }
 });
 await ready(forged);
-const byProductEarly = [...forged.window.document.querySelectorAll('.abadis-chat-choice')].find((b) => b.textContent === 'بر اساس محصول');
-assert(!!byProductEarly, 'by-product control is on the opening thread');
-byProductEarly.click();
-const groups = [...forged.window.document.querySelectorAll('.abadis-chat-choice')].map((b) => b.textContent);
-assert(groups.length === 8, 'by-product buttons are the eight live groups (' + groups.length + ')');
-assert(groups.includes('کیسه ساکشن یکبار مصرف') && groups.includes('بهداشت دهان') && groups.includes('سایر محصولات'), 'buttons match the typed catalogue');
-assert(!groups.includes('بیهوشی و ICU'), 'old five-group label is gone');
+const startButtons = [...forged.window.document.querySelectorAll('.abadis-chat-start .abadis-chat-choice')];
+const startLabels = startButtons.map((b) => b.textContent);
+assert(startLabels.length === 5, 'opening thread has the five quick-start buttons (' + startLabels.length + ')');
+assert(startLabels[0] === 'آشنایی با محصولات آبادیس' && startLabels.includes('ارتباط با کارشناسان آبادیس'), 'quick-start labels are the current five');
+assert(!startLabels.includes('بر اساس محصول'), 'the old by-product control is not on the opening thread');
+startButtons[0].click();
+const groups = [...forged.window.document.querySelectorAll('.abadis-chat-choices .abadis-chat-choice')].map((b) => b.textContent);
+assert(groups.length === 7, 'product buttons are the seven live groups (' + groups.length + ')');
+assert(groups.includes('کیسه ساکشن یکبار مصرف') && groups.includes('بهداشت دهان') && groups.includes('ساکشن تیوب'), 'buttons match the current catalogue');
+assert(!groups.includes('سایر محصولات') && !groups.includes('بیهوشی و ICU'), 'old group labels are gone');
 
 assert(forged.window.sessionStorage.getItem('abadis_chat_admin_session_v1') == null, 'stored session proof is dropped');
 forged.window.AbadisChat.ask('نوید حسنعلی');
@@ -147,9 +150,10 @@ log = text(forged.window);
 assert(log.includes('سؤال ۱ از ۳'), 'clinical interview phrase starts the quiz');
 
 forged.window.AbadisChat.ask('نمای سه بعدی کیسه');
-const bagLink = forged.window.document.querySelector('.abadis-chat-log a[href*="suction-bag"]');
+const bagLink = [...forged.window.document.querySelectorAll('.abadis-chat-log a')].find((a) => (a.getAttribute('href') || '').includes('#bag-3d'));
+assert(!!bagLink, 'Persian 3D bag answer links to the bag viewer');
 assert(bagLink && bagLink.getAttribute('href').includes('#bag-3d'), 'Persian bag link uses #bag-3d');
-assert(!bagLink.getAttribute('href').includes('#viewer'), 'Persian bag link is not #viewer');
+assert(bagLink && !bagLink.getAttribute('href').includes('#viewer'), 'Persian bag link is not #viewer');
 
 forged.window.AbadisChat.ask('نقشه خانواده سبز');
 log = text(forged.window);

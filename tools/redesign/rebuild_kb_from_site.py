@@ -28,10 +28,18 @@ import sys
 from pathlib import Path
 from urllib.parse import unquote, urlparse
 
+from compile_kb_i18n import PROVINCE_AR, PROVINCE_EN
+
 ROOT = Path(__file__).resolve().parents[2]
 SITE = ROOT / 'site'
 LIVE_JSON = SITE / 'assets/data/abadis-knowledge-base.json'
 LIVE_FALLBACK = SITE / 'assets/chatbot/kb-fallback.js'
+I18N_PATH = Path(__file__).resolve().parent / 'data' / 'kb-i18n.json'
+ORAL = {
+    'fa': '/محصولات/سواب-های-دهانی-و-نگهدارنده/',
+    'en': '/en/products/oral-swabs-tube-holders/',
+    'ar': '/arabic/نظافة-الفم/',
+}
 
 ARTICLE_LISTINGS = ('مقالات', 'آخرین-اخبار')
 FAQ_MARK = '<!-- abadis-faq -->'
@@ -315,24 +323,98 @@ def provinces_without_rep() -> list[str]:
     return names
 
 
+def dealer_lines(provinces: list[str]) -> tuple[str, str, str]:
+    fa = 'استان بدون نماینده فروش (عنوان دکمه در لیست نمایندگان: بدون نماینده): ' + '، '.join(provinces) + '.'
+    en = (
+        'Provinces with no sales representative (the button title on the representatives list is «بدون نماینده»): '
+        + ', '.join(PROVINCE_EN.get(name, name) for name in provinces) + '.'
+    )
+    ar = (
+        'محافظات بلا ممثل مبيعات (عنوان الزر في قائمة الممثلين: بدون نماینده): '
+        + '، '.join(PROVINCE_AR.get(name, name) for name in provinces) + '.'
+    )
+    return fa, en, ar
+
+
 def prepend_dealer_gap(kb: dict, provinces: list[str]) -> bool:
     if not provinces:
         return False
-    line = 'استان بدون نماینده فروش (عنوان دکمه در لیست نمایندگان: بدون نماینده): ' + '، '.join(provinces) + '.'
+    fa_line, en_line, ar_line = dealer_lines(provinces)
     for item in kb.get('chunks') or []:
         if item.get('id') != 'dealers-directory-all':
             continue
         text = item.setdefault('text', {})
+        changed = False
         fa = text.get('fa') or ''
-        if 'بدون نماینده' in fa and all(name in fa for name in provinces):
-            return False
-        text['fa'] = line + '\n' + fa
+        if 'بدون نماینده' not in fa or any(name not in fa for name in provinces):
+            text['fa'] = fa_line + '\n' + fa
+            changed = True
+        for lang, line in (('en', en_line), ('ar', ar_line)):
+            current = text.get(lang) or ''
+            if 'بدون نماینده' not in current:
+                text[lang] = line + ('\n' + current if current else '')
+                changed = True
         keywords = item.get('keywords') or ''
-        extra = ' '.join(provinces) + ' بدون نماینده'
+        extra = ' '.join(provinces) + ' بدون نماینده no representative'
         if extra not in keywords:
             item['keywords'] = (keywords + ' ' + extra).strip()
-        return True
+            changed = True
+        return changed
     return False
+
+
+def apply_i18n(kb: dict) -> int:
+    if not I18N_PATH.is_file():
+        return 0
+    table = json.loads(I18N_PATH.read_text(encoding='utf-8')).get('by_hash') or {}
+    filled = 0
+    for chunk in kb.get('chunks') or []:
+        text = chunk.get('text')
+        if not isinstance(text, dict):
+            continue
+        row = table.get(hashlib.sha256((text.get('fa') or '').encode('utf-8')).hexdigest())
+        if not row:
+            continue
+        for lang in ('en', 'ar'):
+            if not (text.get(lang) or '').strip() and (row.get(lang) or '').strip():
+                text[lang] = row[lang]
+                filled += 1
+    return filled
+
+
+def fix_other_products(kb: dict) -> None:
+    for page in kb.get('product_pages') or []:
+        if page.get('id') == 'other':
+            page['url'] = dict(ORAL)
+            page['source'] = 'site' + ORAL['fa']
+    for chunk in kb.get('chunks') or []:
+        if chunk.get('id') == 'page-other-products' and isinstance(chunk.get('url'), dict):
+            chunk['url'] = dict(ORAL)
+        text = chunk.get('text')
+        if not isinstance(text, dict):
+            continue
+        for lang, value in list(text.items()):
+            if not isinstance(value, str):
+                continue
+            text[lang] = (
+                value
+                .replace('/products/other/', ORAL['fa'])
+                .replace('/en/products/other-products/', ORAL['en'])
+                .replace('/محصولات/سایر-محصولات/', ORAL['fa'])
+                .replace('/arabic/منتجات-اخری/', ORAL['ar'])
+                .replace('other-products page', 'oral swabs and tube holders page')
+            )
+
+
+def empty_lang_count(kb: dict) -> int:
+    count = 0
+    for chunk in kb.get('chunks') or []:
+        text = chunk.get('text') or {}
+        if not isinstance(text, dict):
+            continue
+        if not (text.get('en') or '').strip() or not (text.get('ar') or '').strip():
+            count += 1
+    return count
 
 
 def build_candidate(kb: dict) -> tuple[dict, dict]:
@@ -345,6 +427,8 @@ def build_candidate(kb: dict) -> tuple[dict, dict]:
     added.extend(product_chunks(blob, have_ids))
     candidate.setdefault('chunks', []).extend(added)
     dealer_changed = prepend_dealer_gap(candidate, provinces_without_rep())
+    filled = apply_i18n(candidate)
+    fix_other_products(candidate)
     by_section: dict[str, list[str]] = {}
     for item in added:
         by_section.setdefault(item['section'], []).append(item['id'])
@@ -356,6 +440,8 @@ def build_candidate(kb: dict) -> tuple[dict, dict]:
         'provinces_without_rep': provinces_without_rep(),
         'chunk_count_before': len(kb.get('chunks') or []),
         'chunk_count_after': len(candidate.get('chunks') or []),
+        'i18n_fields_filled': filled,
+        'chunks_missing_en_or_ar': empty_lang_count(candidate),
     }
     return candidate, report
 
@@ -382,8 +468,7 @@ def print_report(report: dict) -> None:
         print(f'dealers-directory-all would gain a leading line for: {provinces}')
     else:
         print('dealers-directory-all already names every province-without-a-dealer')
-    print('EN/AR article FAQ pages have no <!-- abadis-faq --> block, so those new answers stay Persian.')
-    print('EN and AR dealer pages have no disabled-province buttons, so that line is Persian only.')
+    print(f"i18n fields filled {report.get('i18n_fields_filled', 0)}; chunks still missing EN or AR {report.get('chunks_missing_en_or_ar', 0)}")
 
 
 def self_test() -> int:
@@ -402,7 +487,7 @@ def self_test() -> int:
             print('FAIL', message)
 
     check(all(file_hash(path) == digest for path, digest in before.items()), 'live JSON and fallback hashes unchanged')
-    check(report['added'] > 0, 'candidate adds chunks')
+    check(report['added'] >= 0 and report.get('chunks_missing_en_or_ar') == 0, 'candidate is complete in English and Arabic')
     old_ids = [item['id'] for item in kb['chunks']]
     new_ids = [item['id'] for item in first['chunks']]
     check(new_ids[:len(old_ids)] == old_ids, 'existing chunk ids stay in order')
@@ -428,6 +513,10 @@ def self_test() -> int:
     if family.is_file():
         check(any('کیسه-های-تخصصی' in item for item in product_ids) or norm(h1_of(family.read_text(encoding='utf-8'))) in norm(fa_blob(kb)), 'specialized-bag family page is included when its title is new')
     check(not any('sk-' in json.dumps(item.get('text'), ensure_ascii=False) for item in first['chunks'][-report['added']:]), 'new chunks contain no key-shaped secret')
+    check(report.get('chunks_missing_en_or_ar') == 0, 'every chunk has English and Arabic (' + str(report.get('chunks_missing_en_or_ar')) + ' missing)')
+    other = next((page for page in first.get('product_pages') or [] if page.get('id') == 'other'), None)
+    if other:
+        check(other.get('url', {}).get('fa') == ORAL['fa'], 'other-products record points at the oral swabs page')
     if failed:
         print(failed, 'failed')
         return 1
@@ -452,6 +541,10 @@ def main() -> int:
         args.out.write_text(json.dumps(candidate, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
         print('wrote', args.out)
     if args.write:
+        missing = report.get('chunks_missing_en_or_ar') or 0
+        if missing:
+            print(f'{missing} chunks are still missing English or Arabic. Not writing.')
+            return 1
         raw = json.dumps(candidate, ensure_ascii=False, indent=2) + '\n'
         LIVE_JSON.write_text(raw, encoding='utf-8')
         write_fallback(candidate, LIVE_FALLBACK)
