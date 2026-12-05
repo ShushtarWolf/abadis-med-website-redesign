@@ -179,9 +179,9 @@ def build(write):
             first_img = next((b for b in x['blocks'] if b['t'] in ('img', 'html')), None)
             dup = bool(first_img and first_img['t'] == 'img' and x.get('image') and re.sub(r'-\d+x\d+', '', first_img['src']).rsplit('.', 1)[0] == re.sub(r'-\d+x\d+', '', x['image']).rsplit('.', 1)[0])
             if r and not dup:
-                lead_img = f'<div class="lead-img"><img src="{placed_src(p, r)}"{dim_attrs(r)} alt="{esc(x["t"])}" decoding="async"></div>'
+                lead_img = f'<div class="lead-img"><img loading="eager" fetchpriority="high" src="{placed_src(p, r)}"{dim_attrs(r)} alt="{esc(x["t"])}" decoding="async"></div>'
             elif not r:
-                lead_img = f'<div class="lead-img"><img src="{p}{FALLBACK_THUMB}" width="1280" height="720" alt="{esc(x["t"])}" decoding="async"></div>'
+                lead_img = f'<div class="lead-img"><img loading="eager" fetchpriority="high" src="{p}{FALLBACK_THUMB}" width="1280" height="720" alt="{esc(x["t"])}" decoding="async"></div>'
             else:
                 lead_img = ''
             body = blocks_to_prose(x['blocks'], p, skip_title=x['t'], gid=f'p{x["id"]}-')
@@ -213,7 +213,7 @@ def build(write):
     {rel_html}
   </div></section>'''
             og = placed_src(p, r) if r else (p + FALLBACK_THUMB)
-            doc_title = f'{x["t"]} | {LABEL[cat]}'
+            doc_title = f'{x["t"]} | آبادیس' if cat == 'articles' else f'{x["t"]} | {LABEL[cat]}'
             write(f'{cat}/{x["id"]}/index.html', page(p, cat, doc_title, excerpt(x), main, og=og, lightbox='data-gallery' in body, fa_path=f'{cat}/'))
     try:
         import pages_home

@@ -255,6 +255,8 @@ def main(only_rels=None):
                 s = jsonld(s, rel); stats['ld'] += 1
             s = fix_alts(s)
             s = lazy_images(s)
+            from seo_drop import _eager_lead
+            s = _eager_lead(s)
         if s != s0:
             open(path, 'w', encoding='utf-8').write(s); stats['pages'] += 1
     if only_rels is None:
