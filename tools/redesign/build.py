@@ -140,3 +140,5 @@ if __name__ == '__main__':
         refresh_posts_sitemap()
     else:
         _run_groups(want, posts_scoped, localize=True)
+    import seo_drop
+    seo_drop.apply()
