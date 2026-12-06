@@ -33,13 +33,28 @@ CUR = ' aria-current="page"'
 NAV_CARET = '<svg class="nav-caret" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M2.5 4.25 6 7.75l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 
 
+def _absolute_og(p, og):
+    """og:image is always https://abadis-med.com/... . `p` is the relative prefix to the site root."""
+    url = og or (p + 'assets/img/og-image.jpg')
+    if url.startswith('http://'):
+        return 'https://' + url[len('http://'):]
+    if url.startswith('https://'):
+        return url
+    base = SITE_ORIGIN + '/' + ('x/' * p.count('../'))
+    return urllib.parse.urljoin(base, url)
+
+
 def head(p, title, desc, og=None, lang='fa', fa_path='', canonical_path=None, html_attrs=''):
     L = LANGS[lang]
     brand = L['brand']
-    # Avoid double brand suffix
-    full = title if title.rstrip().endswith(brand) else f'{title} — {brand}'
+    # Avoid double brand suffix. Article titles use the short brand-last form.
+    stripped = title.rstrip()
+    if stripped.endswith(brand) or stripped.endswith('| آبادیس'):
+        full = stripped
+    else:
+        full = f'{stripped} — {brand}'
     t = esc(full); d = esc(desc or '')
-    ogi = og or f'{p}assets/img/og-image.jpg'
+    ogi = _absolute_og(p, og)
     can_tag = ''
     if canonical_path is not None:
         # Final URL on abadis-med.com (not the GitHub Pages host).
@@ -58,17 +73,21 @@ def head(p, title, desc, og=None, lang='fa', fa_path='', canonical_path=None, ht
 <meta name="theme-color" content="#e8f3f3">
 <meta name="abadis-form-endpoint" content="{esc(FORM_ENDPOINT)}">
 <meta name="abadis-form-mailto" content="{esc(FORM_MAILTO)}">
-<script>(function(){{var t;try{{var q=new URLSearchParams(location.search).get('theme');if(q){{localStorage.setItem('abadis-theme',q)}}t=localStorage.getItem('abadis-theme')}}catch(e){{}}var d=document.documentElement;d.dataset.theme=(t==='dark'||t==='noir')?t:'light';d.classList.add('js')}})();</script>
+<script>(function(){{var ok={{light:1,dark:1,noir:1}},t,d=document.documentElement;try{{var q=new URLSearchParams(location.search).get('theme');if(q&&ok[q])localStorage.setItem('abadis-theme',q);t=localStorage.getItem('abadis-theme')}}catch(e){{}}if(!ok[t])t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';d.dataset.theme=t;d.classList.add('js');var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==='light'?'#e8f3f3':t==='dark'?'#061719':'#0a0a12';if(t!=='light'){{d.style.backgroundColor=t==='dark'?'#061719':'#0a0a12';d.style.colorScheme='dark'}}}})();</script>
 <link rel="icon" href="{p}favicon.ico?v=20261128c" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="{p}assets/img/favicon-32.png?v=20261128c">
 <link rel="apple-touch-icon" href="{p}assets/img/apple-touch-icon.png?v=20261128c">
 {can_tag}{alts_block}<meta property="og:locale" content="{L['og_locale']}"><meta property="og:site_name" content="{esc(brand)}">
 <meta property="og:title" content="{t}"><meta property="og:description" content="{d}">
 <meta property="og:image" content="{ogi}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{t}">
+<meta name="twitter:description" content="{d}">
+<meta name="twitter:image" content="{ogi}">
 <link rel="preload" href="{p}assets/fonts/kalameh/KalamehWeb-FaNum-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{p}assets/fonts/kalameh/KalamehWeb-FaNum-Black.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{p}assets/css/site.css?v=20261128hf">
-<link rel="stylesheet" href="{p}assets/css/boss-order.css?v=20261118ab72">
+<link rel="stylesheet" href="{p}assets/css/site.css?v=20261205e">
+<link rel="stylesheet" href="{p}assets/css/boss-order.css?v=20261205dn">
 <link rel="stylesheet" href="{p}assets/css/consent.css">
 <link rel="stylesheet" href="{p}assets/css/footer-motion.css">
 </head>
@@ -322,7 +341,7 @@ def page(p, cur, title, desc, main, og=None, lightbox=False, scripts='', lang='f
     return (html
             + header(p, cur, lang=lang, fa_path=fa_path) + f'\n<main id="main"{main_attrs}>\n' + main + '\n</main>\n'
             + lb + footer(p, cur, lang=lang)
-            + f'\n<script src="{p}assets/js/site.js?v=20261128hf" defer></script>\n<script src="{p}assets/js/consent.js" defer></script>\n<script src="{p}assets/js/footer-motion.js" defer></script>\n{scripts}</body>\n</html>\n')
+            + f'\n<script src="{p}assets/js/site.js?v=20261205ltr" defer></script>\n<script src="{p}assets/js/consent.js" defer></script>\n<script src="{p}assets/js/footer-motion.js" defer></script>\n{scripts}</body>\n</html>\n')
 
 
 def crumbs(p, trail, lang='fa'):

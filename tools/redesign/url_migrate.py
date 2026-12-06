@@ -14,7 +14,7 @@ What it does
    pointing at the nearest redesign page (data/url_aliases.json).
 5. Rewrites sitemap.xml, _redirects, liara_nginx.conf and redirects-nginx.conf with 301 rules.
 """
-import os, re, sys, json, glob, html, shutil, urllib.parse
+import os, re, sys, json, glob, html, shutil, unicodedata, urllib.parse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ARGS = sys.argv[1:]
@@ -533,6 +533,33 @@ def unpublished_tables(posts):
                 src_to_dst[key] = dst if dst.endswith('/') else dst + '/'
     return src_to_dst
 
+def _force_https_redirects(text):
+    """301 targets must be https://$host/... 
+
+    A relative Location is absolutized with the request scheme. The edge returns
+    500 for plain http://abadis-med.com/, so http must never be a redirect target.
+    port_in_redirect would also append :80 to that absolute URL.
+    """
+    if not text:
+        return text
+    text = re.sub(
+        r'return 301 (?!https://)(/[^;\s]*);',
+        r'return 301 https://$host\1;',
+        text)
+    text = re.sub(
+        r'(rewrite "[^"]+" ")(/(?:[^"]*))(" permanent;)',
+        r'\1https://$host\2\3',
+        text)
+    text = text.replace('http://$host', 'https://$host')
+    return text
+
+def _marked_block(text, begin, end):
+    b = text.find(begin)
+    e = text.find(end)
+    if b < 0 or e < b:
+        return ''
+    return text[b:e + len(end)].rstrip() + '\n'
+
 def _strip_unpub(text):
     begin = text.find(UNPUB_BEGIN)
     end = text.find(UNPUB_END)
@@ -638,6 +665,20 @@ def existing_unpub_rules():
             rules[src.rstrip('/') or '/'] = dst
     return rules
 
+def load_seo_redirect_rows():
+    """Extra 301s for canonical aliases, dead EN URLs and old AR attachment pages."""
+    import csv
+    fp = os.path.join(DATA, 'seo_drop_redirects.tsv')
+    rows = []
+    if not os.path.isfile(fp):
+        return rows
+    with open(fp, encoding='utf-8') as fh:
+        for row in csv.DictReader(fh, delimiter='\t'):
+            src, dst = (row.get('src') or '').strip(), (row.get('dst') or '').strip()
+            if src and dst:
+                rows.append((src, dst))
+    return rows
+
 def legacy_loser_rules():
     from post_slugs import resolve_slug_owners
     _, losers = resolve_slug_owners(load_post_records())
@@ -675,8 +716,15 @@ def write_redirects(report):
             landed = (dst or '').split('#')[0].rstrip('/') or '/'
             if landed in src_to_dst:
                 dst = src_to_dst[landed]
-        if key in seen or key == (dst.rstrip('/') or '/'): return
-        seen.add(key); rules.append((src if src.endswith('/') else src + '/', dst if dst.endswith('/') else dst + '/'))
+        absolute = dst.startswith('https://') or dst.startswith('http://')
+        if absolute:
+            dst_out = 'https://' + dst.split('://', 1)[1]
+        else:
+            dst_out = dst if dst.endswith('/') else dst + '/'
+        if key in seen or (not absolute and key == (dst_out.rstrip('/') or '/')):
+            return
+        seen.add(key)
+        rules.append((src if src.endswith('/') else src + '/', dst_out))
     # every OLD page dir -> NEW (all stubs we manage)
     for dp, dns, fns in os.walk(SITE):
         if 'index.html' in fns:
@@ -702,6 +750,8 @@ def write_redirects(report):
             add(src if src.endswith('/') else src + '/', dst)
     for src, dst in legacy_loser_rules():
         add(src, dst)
+    for src, dst in load_seo_redirect_rows():
+        add(src, dst)
     rules.sort(key=lambda r: r[0])
     # Unpublished slugs are written once, inside the managed block, not again above it.
     main_rules = [r for r in rules if (r[0].rstrip('/') or '/') not in src_to_dst]
@@ -715,17 +765,25 @@ def write_redirects(report):
         held_rules.append((src if src.endswith('/') else src + '/', dst))
     held_rules.sort(key=lambda r: r[0])
     enc = lambda u: urllib.parse.quote(u, safe='/-_.~#')
+    def _dest(d):
+        if d.startswith('https://') or d.startswith('http://'):
+            return 'https://' + d.split('://', 1)[1]
+        return enc(d)
     def emit_redirects(fh, rows):
         for s, d in rows:
-            fh.write(f'{enc(s)} {enc(d)} 301\n')
+            dest = _dest(d)
+            fh.write(f'{enc(s)} {dest} 301\n')
             if s != '/' and s.endswith('/'):
-                fh.write(f'{enc(s[:-1])} {enc(d)} 301\n')
+                fh.write(f'{enc(s[:-1])} {dest} 301\n')
     def emit_nginx(rows):
         lines = []
         for s, d in rows:
             key = s.rstrip('/')
             pat = re.escape(key).replace('\\/', '/').replace('\\-', '-')
-            lines.append(f'rewrite "^{pat}/?$" "https://$host{enc(d)}" permanent;')
+            target = _dest(d)
+            if not target.startswith('https://'):
+                target = 'https://$host' + target
+            lines.append(f'rewrite "^{pat}/?$" "{target}" permanent;')
         return lines
     def _unpub_block(text):
         begin = text.find(UNPUB_BEGIN)
@@ -774,6 +832,7 @@ def write_redirects(report):
                 text += '\n'
             text += '\n'.join(fresh_nginx) + '\n'
         text = _fill_unpub_block(text, held_nginx)
+        text = _force_https_redirects(text)
         open(nginx_path, 'w', encoding='utf-8').write(text)
         nginx = kept_nginx + fresh_nginx
     else:
@@ -781,7 +840,10 @@ def write_redirects(report):
         conf = ['# Liara static (nginx) config, generated by tools/redesign/url_migrate.py',
                 '# Included inside the server block by Liara. See docs.liara.ir/paas/static/how-tos/customize-nginx/',
                 '# nginx matches the decoded URI, so Persian/Arabic paths are written in UTF-8; targets are percent-encoded.',
-                'charset utf-8;', 'error_page 404 /404.html;',
+                'charset utf-8;',
+                'absolute_redirect on;',
+                'port_in_redirect off;',
+                'error_page 404 /404.html;',
                 'gzip on;', 'gzip_vary on;', 'gzip_proxied any;', 'gzip_comp_level 6;',
                 'gzip_types text/plain text/css application/json application/javascript text/xml application/xml image/svg+xml;',
                 '', f'# 301 map ({len(nginx) + len(held_nginx)} rules)'] + nginx + (
@@ -799,7 +861,17 @@ def write_redirects(report):
         plain += '\n' + UNPUB_BEGIN + '\n' + '\n'.join(held_nginx) + '\n' + UNPUB_END + '\n'
     elif saved_plain_block:
         plain += '\n' + saved_plain_block
+    plain = _force_https_redirects(plain)
     open(plain_path, 'w', encoding='utf-8').write(plain)
+    # Upload locations and ?p= / ?page_id= tables are not rewrite lines.
+    # Keep them on the plain-nginx copy whenever liara_nginx.conf has the block.
+    gap = _marked_block(open(nginx_path, encoding='utf-8').read(),
+                        '# BEGIN abadis-migration-gaps', '# END abadis-migration-gaps')
+    if gap and '# BEGIN abadis-migration-gaps' not in plain:
+        with open(plain_path, 'a', encoding='utf-8') as fh:
+            if plain and not plain.endswith('\n'):
+                fh.write('\n')
+            fh.write('\n' + gap)
     report['redirect_rules'] = len(main_rules) + len(held_rules)
     # sitemap: map locs, drop stubs
     sm = os.path.join(SITE, 'sitemap.xml')
@@ -813,11 +885,22 @@ def write_redirects(report):
             if np == p: return m.group(0)
             return m.group(1) + 'https://abadis-med.com' + urllib.parse.quote(np, safe='/-_.~') + m.group(3)
         s = re.sub(r'(<loc>|href=")(https?://(?:www\.)?abadis-med\.com[^<"]*)(</loc>|")', mapu, s)
+        excluded = set()
+        ex = os.path.join(DATA, 'seo_sitemap_exclude.txt')
+        if os.path.isfile(ex):
+            for line in open(ex, encoding='utf-8'):
+                key = unicodedata.normalize('NFC', urllib.parse.unquote(line.strip())).strip('/')
+                if key:
+                    excluded.add(key + '/')
         def keep(m):
             loc = re.search(r'<loc>([^<]+)</loc>', m.group(0)).group(1)
             p = urllib.parse.unquote(urllib.parse.urlsplit(loc).path)
+            key = unicodedata.normalize('NFC', p).strip('/')
+            key = (key + '/') if key else ''
             fp = os.path.join(SITE, p.strip('/'), 'index.html')
-            return '' if (os.path.isfile(fp) and is_stub(fp)) or not os.path.isfile(fp) else m.group(0)
+            if key in excluded or (os.path.isfile(fp) and is_stub(fp)) or not os.path.isfile(fp):
+                return ''
+            return m.group(0)
         s = re.sub(r'[ \t]*<url>.*?</url>\n?', keep, s, flags=re.S)
         # sitemap URLs must be ASCII (RFC 3986): percent-encode every path
         def encu(m):

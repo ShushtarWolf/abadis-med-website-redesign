@@ -141,6 +141,14 @@ for _src, (_dest, _w, _h) in RECOVERED_IMAGES.items():
     _RECOVERED_BY_REL[_dest] = (_dest, _w, _h)
 
 def bucket_url(rel):
+    rel = rel or ''
+    host = 'https://abadis-media.storage.iran.liara.site'
+    # A previous pass stored host + absolute URL. Collapse that instead of
+    # prepending the uploads prefix again.
+    if rel.startswith('http://') or rel.startswith('https://'):
+        while rel.startswith(host + 'http://') or rel.startswith(host + 'https://'):
+            rel = rel[len(host):]
+        return rel
     return MEDIA_PUBLIC + '/'.join(u.quote(part) for part in rel.split('/'))
 
 def upload_rel(url):
@@ -430,6 +438,47 @@ def restore_recovered_media(h, posters=None):
             '', h, flags=re.I | re.S)
     return h
 
+def ensure_missing_card_webps(html, maxw=640):
+    """Create assets/img/c/STEM-<maxw>.webp when a page names it and only a wider sibling exists.
+
+    Listing cards from the #241 articles use the 640 name. img() keeps the wider
+    master so a rebuild does not add a derivative for every upload. This fills
+    only the names the HTML already asks for, with the same resize and WebP
+    settings as img().
+    """
+    if not html or 'assets/img/c/' not in html:
+        return html
+    for name in set(re.findall(r'assets/img/c/([0-9a-f]{12}-%d\.webp)' % maxw, html)):
+        dest = OUT_IMG / name
+        if dest.is_file():
+            continue
+        stem = name.split('-', 1)[0]
+        alts = list(OUT_IMG.glob(stem + '-*.webp'))
+        masters = []
+        for alt in alts:
+            m = re.search(r'-(\d+)\.webp$', alt.name)
+            if not m:
+                continue
+            nominal = int(m.group(1))
+            if nominal > maxw:
+                masters.append((nominal, alt))
+        if not masters:
+            continue
+        src = max(masters)[1]
+        try:
+            with Image.open(src) as im:
+                w, h = im.size
+                nw, nh = (maxw, round(h * maxw / w)) if w > maxw else (w, h)
+                mode = 'RGBA' if (im.mode in ('RGBA', 'LA', 'P') and 'transparency' in im.info) or im.mode in ('RGBA', 'LA') else 'RGB'
+                im2 = im.convert(mode)
+                if (nw, nh) != (w, h):
+                    im2 = im2.resize((nw, nh), Image.LANCZOS)
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                im2.save(dest, 'WEBP', quality=78, method=5)
+        except Exception as e:
+            print('CARD WEBP FAIL', name, e)
+    return html
+
 def img(url, maxw=1400):
     """Return dict(src, w, h) relative to site root for a remote abadis image, or None if not archived.
 
@@ -631,7 +680,12 @@ def rewrite_html(h, p, imgw=1000, drop_missing_img=True):
         tag = m.group(0)
         src = re.search(r'src="([^"]+)"', tag)
         alt = re.search(r'alt="([^"]*)"', tag)
-        r = best_img(html.unescape(src.group(1)), imgw) if src else None
+        src_url = html.unescape(src.group(1)) if src else ''
+        # Restored article bodies already point at the media bucket. A rebuild
+        # must not swap those for a local derivative or drop them.
+        if 'abadis-media.storage.iran.liara.site' in src_url:
+            return tag
+        r = best_img(src_url, imgw) if src else None
         if not r: return '' if drop_missing_img else tag
         alt_attr = alt.group(1) if alt else ''
         if not alt_attr and src:

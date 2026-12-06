@@ -307,7 +307,7 @@ def build_bag3d(p='../'):
 def main():
     p = '../'
     extra_head = (
-        f'<link rel="stylesheet" href="{p}assets/css/home.css?v=20261028f">\n'
+        f'<link rel="stylesheet" href="{p}assets/css/home.css?v=20261205dn">\n'
         + PH.logo_scroll_css(p) + '\n'
         + PH.counter_options_css(p) + '\n'
         + w2_orbit.assets(p) + '\n'

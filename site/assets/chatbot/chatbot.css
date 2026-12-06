@@ -396,8 +396,17 @@ html[data-theme="noir"] .abadis-chat-msg strong,
 html[data-theme="dark"] .abadis-chat-msg--bot a,
 html[data-theme="noir"] .abadis-chat-msg--bot a,
 html[data-theme="dark"] .abadis-chat-choice,
-html[data-theme="noir"] .abadis-chat-choice {
-  color: #9eceb4;
+html[data-theme="noir"] .abadis-chat-choice,
+html[data-theme="dark"] .abadis-chat-chip,
+html[data-theme="noir"] .abadis-chat-chip,
+html[data-theme="dark"] .abadis-chat-tabs button[aria-selected="true"],
+html[data-theme="noir"] .abadis-chat-tabs button[aria-selected="true"] {
+  color: #d7f3ef;
+}
+html[data-theme="dark"] .abadis-chat-tabs button[aria-selected="true"],
+html[data-theme="noir"] .abadis-chat-tabs button[aria-selected="true"] {
+  background: rgba(255, 255, 255, .08);
+  border-color: rgba(215, 243, 239, .35);
 }
 
 /* Mobile-specific clean full-sheet experience (iOS Chrome & Safari keyboard-safe) */

@@ -145,6 +145,8 @@ body.page-bag .header:not(.past-hero)::before {
   font-weight: 700; font-size: 14px; padding: 8px 12px; border-radius: 999px; white-space: nowrap;
 }
 .bag-sub-scroller a[aria-current="true"] { background: var(--brand, #0e7475); color: #fff; }
+[data-theme="dark"] .bag-sub-scroller a[aria-current="true"] { color: #04191a; }
+[data-theme="noir"] .bag-sub-scroller a[aria-current="true"] { color: #120a24; }
 .bag-sub-hint {
   flex: 0 0 auto; display: grid; place-items: center;
   width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line, rgba(6,97,99,.2));
@@ -679,6 +681,7 @@ html[lang^="en"] .page-bag .filter-list li {
 
 /* ===== 20261110t: size tabs above gallery, anchor offset, iOS RTL table ===== */
 .page-bag .bag-sizes { padding-top: 28px; }
+.page-bag .bag-sizes h2:has(+ .size-stage) { margin-bottom: 18px; }
 .page-bag .bag-sizes .size-pick { margin: 4px 0 22px; }
 .page-bag .size-pick-btn { appearance: none; -webkit-appearance: none; }
 .page-bag .size-pick-btn:focus-visible { outline: 2px solid var(--brand, #0e7475); outline-offset: 2px; }

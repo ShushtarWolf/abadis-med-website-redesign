@@ -19,7 +19,7 @@ SITE = ROOT / 'site'
 FA_DIG = str.maketrans('0123456789', '۰۱۲۳۴۵۶۷۸۹')
 AR_DIG = str.maketrans('0123456789', '٠١٢٣٤٥٦٧٨٩')
 
-V = '20261111e'
+V = '20261205dn'
 
 ARROW = ('<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
          '<path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" '
@@ -178,7 +178,6 @@ UI = {
         iso_filter_cap='طرح خطی ایزومتریک فیلتر قطع‌کننده جریان. برای چرخش، روی طرح بزنید و بکشید.',
         codes_h='کد محصول',
         sizes_h='سایزها',
-        sizes_lead='ظرفیت‌ها — ۱ لیتری، ۲ لیتری و ۳ لیتری. تصاویر، جدول کدینگ، ابعاد و بسته‌بندی و موارد مصرف هر سایز در زبانه همان سایز است.',
         spec_h='مشخصات',
         features_h='مشخصات و ویژگی‌ها',
         size_facts_h='سایز',
@@ -237,7 +236,6 @@ UI = {
         iso_filter_cap='Isometric line drawing of the flow-stopper filter. Tap the drawing and drag to rotate.',
         codes_h='Product codes',
         sizes_h='Sizes',
-        sizes_lead='Capacities — 1 litre, 2 litre and 3 litre. Each size holds its images, coding table, dimensions and packaging, and uses.',
         spec_h='Specifications',
         features_h='Specifications and features',
         size_facts_h='Size',
@@ -298,7 +296,6 @@ UI = {
         iso_filter_cap='رسم خطّي أيزومتري لفلتر قطع التدفق. اضغط على الرسم واسحب للدوران.',
         codes_h='رموز المنتج',
         sizes_h='الأحجام',
-        sizes_lead='السعات — ١ لتر و٢ لتر و٣ لتر. صور كل سعة وجدول الرموز والأبعاد والتغليف والاستخدامات في تبويبها.',
         spec_h='مواصفات المنتج',
         features_h='المواصفات والميزات',
         size_facts_h='الحجم',
@@ -1007,7 +1004,6 @@ def size_sections(lang, pfx):
     return (
         f'<section class="bag-block bag-sizes" id="sizes"><div class="wrap">'
         f'<h2 id="sizes-h">{esc(ui["sizes_h"])}</h2>'
-        f'<p class="bag-lead">{meas(ui["sizes_lead"], lang)}</p>'
         f'<div class="size-stage">'
         f'{size_picker(lang)}'
         f'<div class="size-panels">{"".join(chunks)}</div>'
