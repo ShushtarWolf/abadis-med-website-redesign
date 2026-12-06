@@ -6,7 +6,7 @@ Post URL scheme (documented): `/en/<post-slug>/` and `/arabic/<post-slug>/`
 from __future__ import annotations
 import json, pathlib, re, urllib.parse as u
 from html import escape, unescape
-from lib import SITE_ORIGIN
+from lib import SITE_ORIGIN, best_img
 
 DATA = pathlib.Path(__file__).resolve().parent / 'data'
 
@@ -540,7 +540,26 @@ def clean_html(html: str, lang: str = 'en', prefix: str = '../') -> str:
     )
 
     def img_sub(m):
-        return _ensure_img_alt(m.group(0), lang)
+        tag = m.group(0)
+        src_m = re.search(r'\bsrc=(["\'])(.*?)\1', tag, re.I | re.S)
+        if src_m:
+            r = best_img(unescape(src_m.group(2)), 1000)
+            if r:
+                q = src_m.group(1)
+                tag = (
+                    tag[: src_m.start(2)]
+                    + f'{prefix}{r["src"]}'
+                    + tag[src_m.end(2) :]
+                )
+                if re.search(r'\bwidth=', tag, re.I):
+                    tag = re.sub(r'\bwidth=(["\'])[^"\']*\1', f'width={q}{r["w"]}{q}', tag, count=1, flags=re.I)
+                else:
+                    tag = tag.replace('<img ', f'<img width={q}{r["w"]}{q} ', 1)
+                if re.search(r'\bheight=', tag, re.I):
+                    tag = re.sub(r'\bheight=(["\'])[^"\']*\1', f'height={q}{r["h"]}{q}', tag, count=1, flags=re.I)
+                else:
+                    tag = re.sub(r'(<img\b[^>]*)(>)', rf'\1 height={q}{r["h"]}{q}\2', tag, count=1, flags=re.I)
+        return _ensure_img_alt(tag, lang)
 
     h = re.sub(r'<img\b[^>]*>', img_sub, h, flags=re.I)
     h = re.sub(r'<video\b[^>]*>\s*</video>', '', h, flags=re.I)

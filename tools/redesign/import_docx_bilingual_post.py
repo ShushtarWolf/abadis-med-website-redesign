@@ -260,12 +260,34 @@ def _chunks_to_html(chunks: list[dict], *, lang: str) -> str:
     return _linkify(html, lang)
 
 
+def _linkify_outside_tags(html: str, transform) -> str:
+    """Run transform on plain text only (skip tag markup and link inner text)."""
+    out = []
+    in_anchor = 0
+    for part in re.split(r'(<[^>]+>)', html):
+        if part.startswith('<'):
+            if re.match(r'<a\b', part, re.I):
+                in_anchor += 1
+            elif re.match(r'</a\b', part, re.I):
+                in_anchor = max(0, in_anchor - 1)
+            out.append(part)
+        elif in_anchor:
+            out.append(part)
+        else:
+            out.append(transform(part))
+    return ''.join(out)
+
+
 def _linkify(html: str, lang: str) -> str:
     """First match per h2-section for generic terms; named products → filter anchors."""
     if lang == 'fa':
         pages = {
+            'کیسه ساکشن یکبار مصرف': 'https://abadis-med.com/محصولات/کیسه-ساکشن/',
+            'شرکت دانش‌بنیان مخازن طبی آبادیس': 'https://abadis-med.com/',
+            'فیلترها': 'https://abadis-med.com/محصولات/فیلترها/',
             'فیلتر': 'https://abadis-med.com/محصولات/فیلترها/',
             'کیسه ساکشن': 'https://abadis-med.com/محصولات/کیسه-ساکشن/',
+            'مخزن': 'https://abadis-med.com/محصولات/مخزن/',
             'مخازن طبی آبادیس': 'https://abadis-med.com/',
             'شرکت مخازن طبی آبادیس': 'https://abadis-med.com/',
         }
@@ -277,12 +299,19 @@ def _linkify(html: str, lang: str) -> str:
         ]
     else:
         pages = {
-            'filter': 'https://www.abadis-med.com/en/products/filters/',
-            'filters': 'https://www.abadis-med.com/en/products/filters/',
+            'disposable suction liner': 'https://www.abadis-med.com/en/products/suction-bag/',
+            'disposable suction bag': 'https://www.abadis-med.com/en/products/suction-bag/',
+            'suction liner bag': 'https://www.abadis-med.com/en/products/suction-bag/',
             'suction liner': 'https://www.abadis-med.com/en/products/suction-bag/',
             'suction bag': 'https://www.abadis-med.com/en/products/suction-bag/',
+            'Makhazen Tabi Abadis Co': 'https://www.abadis-med.com/en/',
+            'Abadis Med Co': 'https://www.abadis-med.com/en/',
             'Abadis Med': 'https://www.abadis-med.com/en/',
             'Makhazen Tabi Abadis': 'https://www.abadis-med.com/en/',
+            'filters': 'https://www.abadis-med.com/en/products/filters/',
+            'filter': 'https://www.abadis-med.com/en/products/filters/',
+            'canister': 'https://www.abadis-med.com/en/products/canisters/',
+            'canisters': 'https://www.abadis-med.com/en/products/canisters/',
         }
         products = [
             (r'hydrophobic(?:\s+and\s+)?antibacterial filter', 'https://www.abadis-med.com/en/products/filters/#antibacterial'),
@@ -291,7 +320,10 @@ def _linkify(html: str, lang: str) -> str:
         ]
 
     def link_phrase(text: str, phrase: str, url: str) -> str:
-        pat = re.compile(re.escape(phrase), re.I if lang == 'en' else 0)
+        if lang == 'en':
+            pat = re.compile(r'(?<![\w-])' + re.escape(phrase) + r'(?![\w-])', re.I)
+        else:
+            pat = re.compile(re.escape(phrase))
 
         def repl(m):
             inner = m.group(0)
@@ -303,18 +335,33 @@ def _linkify(html: str, lang: str) -> str:
     out = []
     for sec in sections:
         for pat, url in products:
-            sec = re.sub(pat, lambda m: f'<a href="{escape(url, quote=True)}">{m.group(0)}</a>', sec, count=1, flags=re.I)
+            sec = _linkify_outside_tags(
+                sec,
+                lambda t, p=pat, u=url: re.sub(
+                    p,
+                    lambda m, u=u: f'<a href="{escape(u, quote=True)}">{m.group(0)}</a>',
+                    t,
+                    count=1,
+                    flags=re.I,
+                ),
+            )
         for phrase, url in pages.items():
-            sec = link_phrase(sec, phrase, url)
-        sec = re.sub(
-            r'(?<!href=")(https://(?:www\.)?cdc\.gov[^"<]+)',
-            r'<a href="\1" target="_blank" rel="noopener">\1</a>',
+            sec = _linkify_outside_tags(sec, lambda t, ph=phrase, u=url: link_phrase(t, ph, u))
+        sec = _linkify_outside_tags(
             sec,
+            lambda t: re.sub(
+                r'(https://(?:www\.)?cdc\.gov[^"<]+)',
+                r'<a href="\1" target="_blank" rel="noopener">\1</a>',
+                t,
+            ),
         )
-        sec = re.sub(
-            r'(?<!href=")(https://(?:www\.)?cdc\.niosh\.gov[^"<]+)',
-            r'<a href="\1" target="_blank" rel="noopener">\1</a>',
+        sec = _linkify_outside_tags(
             sec,
+            lambda t: re.sub(
+                r'(https://(?:www\.)?cdc\.niosh\.gov[^"<]+)',
+                r'<a href="\1" target="_blank" rel="noopener">\1</a>',
+                t,
+            ),
         )
         out.append(sec)
     return ''.join(out)
@@ -322,11 +369,10 @@ def _linkify(html: str, lang: str) -> str:
 
 def _build_fa_post(html: str, seo: dict[str, str], hero_url: str | None) -> dict:
     now = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%S+00:00')
-    path_slug = 'افت-فشار-دستگاه-ساکشن-فیلتر-مناسب'
-    url = f'https://abadis-med.com/{path_slug}/'
+    url = 'https://abadis-med.com/articles/19794/'
     return {
         'url': url,
-        'path': f'/{path_slug}/',
+        'path': '/articles/19794/',
         'id': FA_POST_ID,
         'snapshot': 'docx-import',
         'title': FA_TITLE,
