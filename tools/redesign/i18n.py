@@ -6,7 +6,7 @@ Post URL scheme (documented): `/en/<post-slug>/` and `/arabic/<post-slug>/`
 from __future__ import annotations
 import json, pathlib, re, urllib.parse as u
 from html import escape, unescape
-from lib import SITE_ORIGIN, rewrite_html
+from lib import SITE_ORIGIN, INDEXABLE, rewrite_html
 
 DATA = pathlib.Path(__file__).resolve().parent / 'data'
 
@@ -652,11 +652,16 @@ def canonical_href(site_path: str) -> str:
     return SITE_ORIGIN + '/' + path
 
 
-# Preview stays out of Google until launch. Remove this meta in the launch task.
+# When INDEXABLE is False (preview), keep pages out of Google. Production
+# omits robots meta so pages are indexable by default.
 ROBOTS_META = (
-    '<!-- TODO(launch): remove this robots meta when the site is published on '
-    'https://abadis-med.com/ -->\n'
-    '<meta name="robots" content="noindex, nofollow">'
+    ''
+    if INDEXABLE
+    else (
+        '<!-- TODO(launch): remove this robots meta when the site is published on '
+        'https://abadis-med.com/ -->\n'
+        '<meta name="robots" content="noindex, nofollow">'
+    )
 )
 
 

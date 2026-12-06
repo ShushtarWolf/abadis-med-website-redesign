@@ -10,6 +10,17 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 SITE = ROOT / 'site'
 DATA = pathlib.Path(__file__).resolve().parent / 'data'
 SITE_ORIGIN = 'https://abadis-med.com'
+
+# Production is live on https://abadis-med.com/. Keep True so rebuilds stay
+# indexable. Set ABADIS_INDEXABLE=0 for a local/preview build that must not
+# be crawled (writes Disallow + noindex).
+def _env_flag(name: str, default: bool) -> bool:
+    raw = os.environ.get(name)
+    if raw is None or raw.strip() == '':
+        return default
+    return raw.strip().lower() not in ('0', 'false', 'no', 'off')
+
+INDEXABLE = _env_flag('ABADIS_INDEXABLE', True)
 def _form_endpoint_file():
     try:
         return open(os.path.join(os.path.dirname(__file__), 'data', 'form_endpoint.txt'), encoding='utf-8').read().strip()
