@@ -67,3 +67,8 @@ _joboffers/منشی/
 green-family-map/
 راهنمای-نصب/راهنمای-استفاده-کاربر-نهایی/
 راهنمای-نصب/راهنمای-نصب-مخازن/
+why-abadis-options/
+3d-sketches/
+3d-sketches/all-products/
+home-hero-options/
+contact-hero-options/

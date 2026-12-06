@@ -32,7 +32,7 @@ alwaysApply: true
 ## Content
 - Product and page copy are verbatim from abadis-med.com. Never invent, rewrite or "improve" copy, specs, numbers, names or certificates.
 - Sources, in order: live site (https may fail from some networks, but `http://abadis-med.com/wp-content/uploads/...` and the WP REST API `http://abadis-med.com/wp-json/wp/v2/...` work over plain http; also `/en/wp-json/` and `/arabic/wp-json/`), then the Wayback Machine (`https://web.archive.org/web/2026id_/<url>`).
-- Every page keeps `<meta name="robots" content="noindex,nofollow">` until the launch task (prompt 6) removes it deliberately.
+- Production is indexable (`lib.INDEXABLE=True`, `robots.txt` Allow). Preview builds use `ABADIS_INDEXABLE=0`. Intentional `noindex` stays only on sandboxes/stubs. See `docs/abadis/SEO-PHASE1-STABILIZE.md`.
 
 ## Working style
 - Do only the task asked. Don't refactor unrelated code. Keep replies short; report what changed, commit SHA, and anything left open.

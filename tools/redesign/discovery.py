@@ -1,7 +1,7 @@
-"""sitemap.xml and robots.txt for the static preview.
+"""sitemap.xml and robots.txt for the static site.
 
 Canonical and hreflang targets are the final https://abadis-med.com/ URLs.
-robots.txt disallows crawling until launch (see the TODO in the file).
+robots.txt follows lib.INDEXABLE (Allow on production, Disallow for preview).
 """
 from __future__ import annotations
 import json
@@ -13,7 +13,7 @@ from urllib.parse import quote, unquote, urlparse
 from xml.sax.saxutils import escape
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from lib import SITE, SITE_ORIGIN
+from lib import SITE, SITE_ORIGIN, INDEXABLE
 from i18n import hreflang_links, _norm_site_path
 
 # Design sandboxes, not pages of the public site.
@@ -24,7 +24,17 @@ SKIP_PREFIXES = (
     'template-dials/',
     'hero-options/',
     'hero-test/',
+    'home-hero-options/',
+    'contact-hero-options/',
+    'news-hero-options/',
+    'solutions-hero-options/',
+    'articles-options/',
+    'careers-options/',
+    'why-abadis-options/',
     'zagros-names/',
+    '3d-sketches/',
+    'chatbot-demo/',
+    'brand/',
 )
 
 
@@ -211,18 +221,34 @@ def refresh_posts_sitemap():
     return len(added)
 
 
+def write_robots():
+    """Write robots.txt from INDEXABLE. Idempotent."""
+    if INDEXABLE:
+        robots = (
+            '# Production — indexable. Set ABADIS_INDEXABLE=0 for a preview build.\n'
+            'User-agent: *\n'
+            'Allow: /\n'
+            '\n'
+            f'Sitemap: {SITE_ORIGIN}/sitemap.xml\n'
+        )
+        label = 'allow'
+    else:
+        robots = (
+            '# Preview build — not for production. ABADIS_INDEXABLE=0\n'
+            'User-agent: *\n'
+            'Disallow: /\n'
+            '\n'
+            f'Sitemap: {SITE_ORIGIN}/sitemap.xml\n'
+        )
+        label = 'disallow'
+    (SITE / 'robots.txt').write_text(robots, encoding='utf-8')
+    print('robots.txt ' + label)
+    return label
+
+
 def write_sitemap_and_robots():
     write_sitemap()
-    robots = (
-        '# Preview build. TODO(launch): allow crawling and confirm the Sitemap URL\n'
-        '# after the site is published on https://abadis-med.com/.\n'
-        'User-agent: *\n'
-        'Disallow: /\n'
-        '\n'
-        'Sitemap: https://abadis-med.com/sitemap.xml\n'
-    )
-    (SITE / 'robots.txt').write_text(robots, encoding='utf-8')
-    print('robots.txt disallow')
+    write_robots()
 
 
 if __name__ == '__main__':
