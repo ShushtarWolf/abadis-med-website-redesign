@@ -7914,5 +7914,29 @@
   "http://abadis-med.com/wp-content/uploads/2026/10/آگهی-کیسه_های-ساکشن-دامپزشکی.png": {
     "ok": false,
     "err": "fetch-failed"
+  },
+  "https://abadis-med.com/wp-content/uploads/2026/12/suction-pressure-drop-2026-fa-hero.png": {
+    "ok": true,
+    "file": "18d4b0482dbde309.png",
+    "bytes": 1963934,
+    "via": "docx-import"
+  },
+  "https://abadis-med.com/wp-content/uploads/2026/12/suction-pressure-drop-2026-fa-inline.png": {
+    "ok": true,
+    "file": "a582dcd640e34fb9.png",
+    "bytes": 37210,
+    "via": "docx-import"
+  },
+  "https://abadis-med.com/wp-content/uploads/2026/12/suction-pressure-drop-2026-en-hero.png": {
+    "ok": true,
+    "file": "66db9e1fcf78069b.png",
+    "bytes": 1754750,
+    "via": "docx-import"
+  },
+  "https://abadis-med.com/wp-content/uploads/2026/12/suction-pressure-drop-2026-en-inline.png": {
+    "ok": true,
+    "file": "fb2041aae8973d7e.png",
+    "bytes": 35678,
+    "via": "docx-import"
   }
 }
