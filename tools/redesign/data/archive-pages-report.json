@@ -1,29 +1,20 @@
 {
- "pages": 39,
+ "pages": 44,
  "by_type": {
   "job-ad": 8,
-  "pagination": 31
+  "pagination": 31,
+  "special": 5
  },
  "by_type_lang": {
   "job-ad/fa": 8,
   "pagination/fa": 21,
   "pagination/en": 8,
-  "pagination/ar": 2
+  "pagination/ar": 2,
+  "special/fa": 1,
+  "special/en": 3,
+  "special/ar": 1
  },
  "aliases_removed": 0,
- "failed": [
-  [
-   "/en/catalogue/",
-   "no WordPress term or post matched this URL"
-  ],
-  [
-   "/en/reservoir-calculator/",
-   "no WordPress term or post matched this URL"
-  ],
-  [
-   "/محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند/",
-   "no WordPress term or post matched this URL"
-  ]
- ],
+ "failed": [],
  "kept_redirects": []
 }

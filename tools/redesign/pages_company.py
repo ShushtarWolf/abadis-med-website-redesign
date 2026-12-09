@@ -1018,7 +1018,10 @@ def extract_about_blocks(html, lang, prefix):
 def about_main_i18n(lang, prefix, processed_body, plant_html=None):
     """EN/AR About page in the same order as FA. Plant markup can be passed through."""
     import factory_hero
-    plant = plant_html if plant_html else factory_hero.hero(prefix, lang, skip_to='#intro', section_id='plant')
+    if plant_html:
+        plant = plant_html
+    else:
+        plant = factory_hero.hero(prefix, lang, skip_to='#intro').replace('id="intro"', 'id="plant"', 1)
     blocks = extract_about_blocks(processed_body, lang, prefix)
     return about_main(lang, prefix, plant=plant, **blocks)
 
@@ -1073,7 +1076,7 @@ def about(write):
     import factory_hero
     # Factory 3D tour stays the opening (it carries the only H1). Narrative sections
     # below it follow one order in FA, EN and AR.
-    hero = factory_hero.hero(p, 'fa', skip_to='#intro', section_id='plant')
+    hero = factory_hero.hero(p, 'fa', skip_to='#intro').replace('id="intro"', 'id="plant"', 1)
     certs = f'''  <section class="section" id="certs"><div class="wrap">
     <h2 class="reveal" style="margin-bottom:8px">مجوزها و گواهینامه‌ها</h2>
     <p class="reveal" style="margin-bottom:18px">همهٔ {fa(n)} مجوز، گواهینامه و تقدیرنامهٔ منتشرشده در سایت آبادیس.</p>
