@@ -10,6 +10,9 @@ import json
 from html import escape as esc
 
 V = '20261205dn'
+# About (FA/EN/AR) keeps factory-3d-v24: iPhone Safari scroll/sticky path verified on real devices.
+# Suction-bag and other heroes use factory-3d.css via suction_bag_3d / pages_products.
+V_ABOUT_JS = '20261112g'
 
 T = {
   'fa': dict(
@@ -285,12 +288,12 @@ def num(n, lang):
 
 
 def head(p):
-    return f'<link rel="stylesheet" href="{p}assets/css/factory-3d.css?v={V}">'
+    return f'<link rel="stylesheet" href="{p}assets/css/factory-3d-v24.css?v={V}">'
 
 
 def scripts(p):
-    # No import map: factory-3d.js imports ./three.module.js and ./OrbitControls.js (self-hosted, no CDN).
-    return f'<script type="module" src="{p}assets/js/factory-3d.js?v={V}"></script>\n'
+    # v24 JS: frozen scroll/touch/render path for About on mobile Safari (see factory-3d-v24.js header).
+    return f'<script type="module" src="{p}assets/js/factory-3d-v24.js?v={V_ABOUT_JS}"></script>\n'
 
 
 def hero(p, lang='fa', quote_href=None, skip_to='#about'):

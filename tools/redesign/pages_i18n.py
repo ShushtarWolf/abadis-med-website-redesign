@@ -321,6 +321,10 @@ def render_content_page(write, lang, site_path, wp, cur_key, chip):
         extra_head, motion_js = about_motion_tags(p)
         extra_js = motion_js + extra_js
         html_attrs = 'data-slogan="t1"'
+    if site_path in ('about-us/', 'من-نحن/'):
+        import factory_hero
+        extra_head = factory_hero.head(p) + '\n' + extra_head
+        extra_js = factory_hero.scripts(p) + extra_js
     html = page(p, cur_key, title, desc, main, lang=lang, fa_path=fa_path, canonical_path=can,
                 scripts=extra_js, extra_head=extra_head, html_attrs=html_attrs, lightbox=lightbox)
     write(rel if rel.endswith('.html') else rel + 'index.html', html)
