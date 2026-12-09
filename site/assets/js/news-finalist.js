@@ -15,6 +15,8 @@
   var feat = root.querySelector('[data-news-feature]');
   var empty = document.querySelector('[data-news-empty]');
   var lang = (document.documentElement.getAttribute('lang') || 'fa').toLowerCase();
+  var moreLabels = { en: 'Read more', ar: 'عرض المزيد', fa: 'نمایش بیشتر' };
+  var moreLabel = moreLabels[lang.indexOf('fa') === 0 ? 'fa' : lang.indexOf('ar') === 0 ? 'ar' : 'en'] || moreLabels.fa;
   var fmt = new Intl.NumberFormat(lang.indexOf('fa') === 0 ? 'fa-IR' : lang.indexOf('ar') === 0 ? 'ar-EG' : 'en-US');
 
   var state = { topic: 'all', year: 'all', format: 'all', ctype: 'all', rtime: 'all', aud: 'all' };
@@ -29,7 +31,7 @@
     moreBtn = document.createElement('button');
     moreBtn.type = 'button';
     moreBtn.className = 'btn btn-ghost';
-    moreBtn.textContent = 'نمایش بیشتر';
+    moreBtn.textContent = moreLabel;
     moreWrap.appendChild(moreBtn);
     grid.after(moreWrap);
     moreBtn.addEventListener('click', function () {

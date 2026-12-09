@@ -1015,6 +1015,49 @@ def extract_about_blocks(html, lang, prefix):
     }
 
 
+def certs_section_from_live(lang, prefix):
+    """Certificates gallery from about_live.json (same tiles as FA About)."""
+    from PIL import Image
+    d = load('about_live.json')
+    titles = {
+        'fa': ('مجوزها و گواهینامه‌ها', 'همهٔ {} مجوز، گواهینامه و تقدیرنامهٔ منتشرشده در سایت آبادیس.'),
+        'en': ('Certificates', 'All {} licences, certificates and awards published on the Abadis site.'),
+        'ar': ('التراخيص والشهادات', 'جميع التراخيص والشهادات والتقديرات المنشورة على موقع آباديس ({})'),
+    }
+    h2, lead_tpl = titles.get(lang, titles['en'])
+    grouped = {k: [] for k, _ in CERT_GROUPS.get(lang, CERT_GROUPS['en'])}
+    n = 0
+    for g, _rank, _i, c in _ordered_certs(d['certs']):
+        f = SITE / f'assets/img/live/{c["file"]}.webp'
+        if not f.exists():
+            continue
+        n += 1
+        w, h = Image.open(f).size
+        src = f'{prefix}assets/img/live/{c["file"]}.webp'
+        alt = c.get('alt') or h2
+        grouped[g].append(
+            f'<figure class="cert-item"><a class="cert-tile n3-card" href="{src}" data-gallery="certs" data-w="{w}" data-h="{h}">'
+            f'<img src="{src}" width="{w}" height="{h}" alt="{esc(alt)}" loading="lazy" decoding="async"></a>'
+            f'<figcaption>{esc(alt)}</figcaption></figure>'
+        )
+    cert_blocks = []
+    for key, label in CERT_GROUPS.get(lang, CERT_GROUPS['en']):
+        if not grouped[key]:
+            continue
+        h3 = f'<h3 lang="en">{esc(label)}</h3>' if key == 'imed' else f'<h3>{esc(label)}</h3>'
+        cert_blocks.append(f'<div class="cert-group" id="certs-{key}">{h3}<div class="cert-wall">{"".join(grouped[key])}</div></div>')
+    if not cert_blocks:
+        return ''
+    lead = lead_tpl.format(fa(n) if lang == 'fa' else str(n))
+    return (
+        f'  <section class="section" id="certs"><div class="wrap">\n'
+        f'    <h2 class="reveal" style="margin-bottom:8px">{esc(h2)}</h2>\n'
+        f'    <p class="reveal" style="margin-bottom:18px">{esc(lead)}</p>\n'
+        f'    <div class="cert-groups">{"".join(cert_blocks)}</div>\n'
+        f'  </div></section>'
+    )
+
+
 def about_main_i18n(lang, prefix, processed_body, plant_html=None):
     """EN/AR About page in the same order as FA. Plant markup can be passed through."""
     import factory_hero
@@ -1023,6 +1066,8 @@ def about_main_i18n(lang, prefix, processed_body, plant_html=None):
     else:
         plant = factory_hero.hero(prefix, lang, skip_to='#intro').replace('id="intro"', 'id="plant"', 1)
     blocks = extract_about_blocks(processed_body, lang, prefix)
+    if not blocks['certs'].strip():
+        blocks['certs'] = certs_section_from_live(lang, prefix)
     return about_main(lang, prefix, plant=plant, **blocks)
 
 

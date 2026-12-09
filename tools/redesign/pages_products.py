@@ -122,8 +122,15 @@ def product_block(p, it, lang='fa'):
     zoom = ZOOM.get(lang, ZOOM['fa'])
     links = []
     if not it.get('force_missing'):
-        links = [gallery_link(p, u_, gid, a or it['title'], 900, 1600, zoom=zoom) for u_, a in it['imgs']]
-        links = [l for l in links if l]
+        links = []
+        for u_, a in it['imgs']:
+            alt = a or it['title']
+            if u_.startswith('local:'):
+                links.append(local_link(p, u_[6:], gid, alt, zoom=zoom))
+            else:
+                l = gallery_link(p, u_, gid, alt, 900, 1600, zoom=zoom)
+                if l:
+                    links.append(l)
         if not links:
             for src in FALLBACK.get(gid, []):
                 if src.startswith('local:'): links.append(local_link(p, src[6:], gid, it['title'], zoom=zoom))
