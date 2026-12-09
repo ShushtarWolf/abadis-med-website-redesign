@@ -1,64 +1,67 @@
 /**
- * PROTOTYPE AUTH — not secure. Credentials ship in this file for demo only.
- * Production: Liara Node service (see academy/server/) with httpOnly JWT cookies.
+ * Abadis Academy auth — server session cookie (httpOnly).
  */
 (() => {
-  const STORAGE_KEY = 'abadis-academy-session';
-  /** @type {Array<{username:string,password:string,role:string,displayName?:string,departmentIds?:string[],positionIds?:string[]}>} */
-  const DEMO_USERS = [
-    {
-      username: 'admin',
-      password: 'admin-demo',
-      role: 'admin',
-      displayName: 'مدیر آکادمی (نمونه)',
-    },
-    {
-      username: 'employee',
-      password: 'employee-demo',
-      role: 'employee',
-      displayName: 'کارمند (نمونه)',
-      departmentIds: ['quality'],
-      positionIds: ['sample-qc-operator', 'sample-production-operator'],
-    },
-    {
-      username: 'applicant',
-      password: 'applicant-demo',
-      role: 'applicant',
-      displayName: 'متقاضی (نمونه)',
-    },
-  ];
+  /** @type {object | null} */
+  let cache = null;
+  /** @type {Promise<object|null> | null} */
+  let inflight = null;
+
+  function rootPrefix() {
+    const r = document.body?.dataset?.academyRoot;
+    return typeof r === 'string' ? r : '';
+  }
+
+  async function refreshMe() {
+    if (!window.AbadisAcademyApi) return null;
+    if (inflight) return inflight;
+    inflight = (async () => {
+      const { ok, data } = await window.AbadisAcademyApi.api('/api/auth/me');
+      cache = ok && data?.user ? data.user : null;
+      inflight = null;
+      document.dispatchEvent(new CustomEvent('academy-auth', { detail: cache }));
+      return cache;
+    })();
+    return inflight;
+  }
 
   function session() {
-    try {
-      const raw = sessionStorage.getItem(STORAGE_KEY);
-      return raw ? JSON.parse(raw) : null;
-    } catch {
-      return null;
+    return cache;
+  }
+
+  async function ensureSession() {
+    if (cache) return cache;
+    return refreshMe();
+  }
+
+  async function login(username, password) {
+    const { ok, data, status } = await window.AbadisAcademyApi.api('/api/auth/login', {
+      method: 'POST',
+      body: { username, password },
+    });
+    if (!ok) {
+      return {
+        ok: false,
+        error: data?.error || (status === 429
+          ? 'تعداد تلاش‌ها زیاد است.'
+          : 'نام کاربری یا رمز عبور نادرست است.'),
+      };
     }
+    cache = data.user;
+    document.dispatchEvent(new CustomEvent('academy-auth', { detail: cache }));
+    return { ok: true, session: cache };
   }
 
-  function login(username, password) {
-    const u = DEMO_USERS.find(
-      (x) => x.username === username.trim() && x.password === password,
-    );
-    if (!u) return { ok: false, error: 'نام کاربری یا رمز عبور نادرست است.' };
-    const payload = {
-      username: u.username,
-      role: u.role,
-      displayName: u.displayName || u.username,
-      departmentIds: u.departmentIds || [],
-      positionIds: u.positionIds || [],
-    };
-    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-    return { ok: true, session: payload };
-  }
-
-  function logout() {
-    sessionStorage.removeItem(STORAGE_KEY);
+  async function logout() {
+    try {
+      await window.AbadisAcademyApi.api('/api/auth/logout', { method: 'POST' });
+    } catch (_) {}
+    cache = null;
+    document.dispatchEvent(new CustomEvent('academy-auth', { detail: null }));
   }
 
   function canAccess(area, ctx = {}) {
-    const s = session();
+    const s = cache;
     if (!s) return false;
     if (s.role === 'admin') return true;
     if (area === 'hiring') return true;
@@ -74,13 +77,8 @@
     return false;
   }
 
-  function rootPrefix() {
-    const r = document.body?.dataset?.academyRoot;
-    return typeof r === 'string' ? r : '';
-  }
-
-  function requireAuth(area, ctx) {
-    const s = session();
+  async function requireAuth(area, ctx) {
+    const s = await ensureSession();
     if (!s) {
       const next = encodeURIComponent(location.pathname + location.search);
       location.href = `${rootPrefix()}login.html?next=${next}`;
@@ -97,9 +95,15 @@
     login,
     logout,
     session,
+    ensureSession,
+    refreshMe,
     canAccess,
     requireAuth,
     demoAccountsHelp:
-      'حساب‌های نمایشی (نام کاربری / رمز): مدیر admin و admin-demo — کارمند employee و employee-demo — متقاضی applicant و applicant-demo',
+      'حساب‌های پیش‌نمایش: admin و admin-demo — employee و employee-demo — applicant و applicant-demo',
   };
+
+  document.addEventListener('DOMContentLoaded', () => {
+    refreshMe();
+  });
 })();

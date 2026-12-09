@@ -58,8 +58,8 @@
       }
       slot.innerHTML = `<span class="ac-userbar" title="${s.username}">${s.displayName || s.username}</span>
         <button type="button" class="btn btn-ghost" style="min-height:38px;padding:8px 14px;font-size:.85rem" data-ac-logout>خروج</button>`;
-      slot.querySelector('[data-ac-logout]')?.addEventListener('click', () => {
-        window.AbadisAcademyAuth.logout();
+      slot.querySelector('[data-ac-logout]')?.addEventListener('click', async () => {
+        await window.AbadisAcademyAuth.logout();
         location.href = `${this.base()}login.html`;
       });
     },

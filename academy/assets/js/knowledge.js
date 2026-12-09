@@ -1,11 +1,20 @@
-(() => {
+(async () => {
   const isPositionPage = document.body.dataset.page === 'position';
   const auth = window.AbadisAcademyAuth;
-  if (!auth?.requireAuth('knowledge', isPositionPage ? {
+  if (!(await auth?.requireAuth('knowledge', isPositionPage ? {
     positionId: new URLSearchParams(location.search).get('id') || '',
-  } : {})) return;
+  } : {}))) return;
 
   const dataBase = document.body.dataset.academyRoot || '../';
+
+  async function saveProgress(positionId, patch) {
+    try {
+      await window.AbadisAcademyApi.api('/api/knowledge/progress', {
+        method: 'POST',
+        body: { positionId, ...patch },
+      });
+    } catch (_) {}
+  }
 
   async function loadPositions() {
     const res = await fetch(`${dataBase}data/positions.json`);
@@ -50,14 +59,21 @@
     if (pos.video?.src) {
       slot.innerHTML = `<video controls playsinline preload="metadata" src="${dataBase}${pos.video.src}" poster="${pos.video.poster ? dataBase + pos.video.poster : ''}"></video>
         <figcaption>${pos.video.caption || ''}</figcaption>`;
+      slot.querySelector('video')?.addEventListener('timeupdate', (ev) => {
+        const v = ev.target;
+        if (v.currentTime > 0 && Math.floor(v.currentTime) % 15 === 0) {
+          saveProgress(id, { videoSeconds: Math.floor(v.currentTime) });
+        }
+      });
     } else {
       slot.innerHTML = `<p style="color:var(--muted)">${pos.video?.caption || 'ویدیو هنوز بارگذاری نشده.'}</p>`;
     }
     const mdRes = await fetch(`${dataBase}${pos.instructionFile}`);
     const md = await mdRes.text();
     document.getElementById('instructionBody').innerHTML = window.AbadisMarkdownLite(md);
+    await saveProgress(id, { instructionViewed: true });
   }
 
-  if (isPositionPage) loadPosition();
-  else loadPositions();
+  if (isPositionPage) await loadPosition();
+  else await loadPositions();
 })();

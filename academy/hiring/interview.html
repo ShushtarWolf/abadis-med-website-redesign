@@ -31,12 +31,13 @@
     </div>
   </div>
 </main>
+<script src="../assets/js/api.js" defer></script>
 <script src="../assets/js/auth.js" defer></script>
 <script src="../assets/js/shell.js" defer></script>
 <script defer>
-document.addEventListener('DOMContentLoaded',()=>{
+document.addEventListener('DOMContentLoaded',async()=>{
   AbadisAcademyShell.renderUserbar(document.getElementById('userbar'));
-  if(!window.AbadisAcademyAuth?.requireAuth('hiring')) return;
+  if(!(await window.AbadisAcademyAuth?.requireAuth('hiring'))) return;
 });
 </script>
 </body>

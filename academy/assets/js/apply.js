@@ -1,16 +1,28 @@
-(() => {
-  if (!window.AbadisAcademyAuth?.requireAuth('hiring')) return;
+(async () => {
+  if (!(await window.AbadisAcademyAuth?.requireAuth('hiring'))) return;
   const form = document.getElementById('applyForm');
   const note = document.getElementById('applyNote');
-  form?.addEventListener('submit', (e) => {
+  form?.addEventListener('submit', async (e) => {
     e.preventDefault();
-    if (note) {
-      note.textContent = 'در نسخهٔ نمایشی، اطلاعات ذخیره نمی‌شود. پس از راه‌اندازی backend، فرم به سرور Liara ارسال خواهد شد.';
-      note.hidden = false;
-    }
     const fd = new FormData(form);
-    try {
-      sessionStorage.setItem('abadis-academy-apply-draft', JSON.stringify(Object.fromEntries(fd)));
-    } catch (_) {}
+    const body = {
+      fullName: String(fd.get('fullName') || ''),
+      phone: String(fd.get('phone') || ''),
+      email: String(fd.get('email') || ''),
+      position: String(fd.get('position') || ''),
+      resume: String(fd.get('resume') || ''),
+    };
+    const { ok, data } = await window.AbadisAcademyApi.api('/api/hiring/applications', {
+      method: 'POST',
+      body,
+    });
+    if (note) {
+      note.hidden = false;
+      note.classList.toggle('ac-err', !ok);
+      note.style.color = ok ? 'var(--brand)' : '';
+      note.textContent = ok
+        ? 'درخواست شما ثبت شد. وضعیت: ' + (data?.application?.status || 'submitted')
+        : (data?.error || 'ثبت درخواست ناموفق بود.');
+    }
   });
 })();

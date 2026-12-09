@@ -18,8 +18,8 @@ Open http://localhost:8080/
 |--------|--------|-----|
 | UI | Static HTML + CSS + vanilla JS | Matches main Abadis site; works on Iran national network with no CDNs |
 | Content | JSON manifests + Markdown files | Easy for HR (Niloufar) to drop files without touching layout |
-| Auth (now) | **Prototype** in `assets/js/auth.js` | Liara static hosting cannot verify secrets server-side |
-| Auth (target) | Liara Node app in `server/` | JWT in `httpOnly` cookie, users in DB or Liara object storage |
+| Auth | Hono API + Postgres sessions (`academy_session` httpOnly cookie) | See `docs/BACKEND.md` |
+| API | `server/src/app.js` — Liara Node or Vercel `api/` | Same routes everywhere |
 
 ## Auth prototype (current)
 
