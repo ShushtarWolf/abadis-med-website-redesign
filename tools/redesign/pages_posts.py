@@ -145,7 +145,7 @@ def build(write):
             from pages_company import about_motion_tags
             h_css, m_js = about_motion_tags(p)
             extra = h_css + f'\n<link rel="stylesheet" href="{p}assets/css/news-finalist.css?v=20261028p">\n'
-            scripts = m_js + f'\n<script src="{p}assets/js/news-finalist.js?v=20261028p" defer></script>\n'
+            scripts = m_js + f'\n<script src="{p}assets/js/news-finalist.js?v=20261209a" defer></script>\n'
             write(f'{cat}/index.html', page(p, cat, LABEL[cat], lead, main, fa_path=f'{cat}/', extra_head=extra, scripts=scripts, html_attrs='data-slogan="t1"'))
         else:
             from news_topics import article_meta_for, year_bucket, jalali_year_of, article_shell, article_empty_html, article_tally, article_feature_from_card
@@ -165,7 +165,7 @@ def build(write):
             from pages_company import about_motion_tags
             h_css, m_js = about_motion_tags(p)
             extra = h_css + f'\n<link rel="stylesheet" href="{p}assets/css/news-finalist.css?v=20261028p">\n'
-            scripts = m_js + f'\n<script src="{p}assets/js/news-finalist.js?v=20261028p" defer></script>\n'
+            scripts = m_js + f'\n<script src="{p}assets/js/news-finalist.js?v=20261209a" defer></script>\n'
             write(f'{cat}/index.html', page(p, cat, LABEL[cat], lead, main, fa_path=f'{cat}/', extra_head=extra, scripts=scripts, html_attrs='data-slogan="t1"'))
         # singles
         p = '../../'

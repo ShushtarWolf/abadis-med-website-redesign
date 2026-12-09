@@ -398,7 +398,7 @@ def _write_post_index(write, lang, site_path, cur, label, items):
         from pages_company import about_motion_tags
         h_css, m_js = about_motion_tags(p)
         extra_head = h_css + f'\n<link rel="stylesheet" href="{p}assets/css/news-finalist.css?v=20261028p">\n'
-        scripts = m_js + f'\n<script src="{p}assets/js/news-finalist.js?v=20261028p" defer></script>\n'
+        scripts = m_js + f'\n<script src="{p}assets/js/news-finalist.js?v=20261209a" defer></script>\n'
     else:
         main = f'''{page_hero(p, [(label, None)], f'<em>{esc(label)}</em>', '', lang=lang)}
   <section class="section"><div class="wrap">

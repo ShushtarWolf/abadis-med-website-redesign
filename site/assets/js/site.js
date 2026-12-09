@@ -520,6 +520,8 @@
   /* ---------- phase 2: paged lists + live search ---------- */
   const faNum = (n) => new Intl.NumberFormat('fa-IR').format(n);
   document.querySelectorAll('[data-paged]').forEach((grid) => {
+    /* Finalist D: #postGrid sits in a sibling section; news-finalist.js paginates it. */
+    if (grid.id === 'postGrid' && document.querySelector('[data-news-finalist]')) return;
     const step = parseInt(grid.dataset.paged, 10) || 12;
     let shown = step;
     const items = Array.from(grid.children);
