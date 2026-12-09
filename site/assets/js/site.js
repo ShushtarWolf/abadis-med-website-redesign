@@ -15,47 +15,21 @@
      Choice persists in localStorage; ?theme= in the URL still works. */
   const header = document.getElementById('header');
   const toggle = document.querySelector('.theme-toggle');
-  const langCode = ((root.lang || 'fa').toLowerCase().startsWith('ar')) ? 'ar'
-    : ((root.lang || 'fa').toLowerCase().startsWith('en')) ? 'en' : 'fa';
-  const THEME_COPY = {
-    fa: { light: 'روشن', dark: 'تیره', noir: 'نوآر',
-      label: (cur, next) => 'حالت نمایش: ' + cur + ' — تغییر به ' + next },
-    en: { light: 'Light', dark: 'Dark', noir: 'Noir',
-      label: (cur, next) => 'Display mode: ' + cur + ' — switch to ' + next },
-    ar: { light: 'فاتح', dark: 'داكن', noir: 'نوير',
-      label: (cur, next) => 'وضع العرض: ' + cur + ' — التغيير إلى ' + next },
-  };
-  const NAMES = THEME_COPY[langCode];
+  const NAMES = { light: 'روشن', dark: 'تیره', noir: 'نوآر' };
   const nextOf = (t) => THEMES[(THEMES.indexOf(t) + 1) % THEMES.length];
-  const pressedOf = (t) => (t === 'dark' ? 'true' : t === 'noir' ? 'mixed' : 'false');
   function setTheme(t, save) {
     if (!THEMES.includes(t)) t = 'light';
     root.dataset.theme = t;
     if (save) { try { localStorage.setItem(KEY, t); } catch (_) {} }
     if (toggle) {
-      const label = NAMES.label(NAMES[t], NAMES[nextOf(t)]);
+      const label = 'حالت نمایش: ' + NAMES[t] + ' — تغییر به ' + NAMES[nextOf(t)];
       toggle.setAttribute('aria-label', label); toggle.title = label;
-      toggle.setAttribute('aria-pressed', pressedOf(t));
     }
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.content = t === 'light' ? '#e8f3f3' : t === 'dark' ? '#061719' : '#0a0a12';
     document.dispatchEvent(new CustomEvent('themechange', { detail: t }));
   }
   setTheme(root.dataset.theme || 'light', false);
-  /* Nothing saved: follow the system. A saved light/dark/noir choice wins,
-     including a choice made with ?theme=. Do not write the system value,
-     so a later OS change still applies until the visitor toggles. */
-  try {
-    const scheme = matchMedia('(prefers-color-scheme: dark)');
-    const onScheme = () => {
-      let saved = null;
-      try { saved = localStorage.getItem(KEY); } catch (_) {}
-      if (saved === 'light' || saved === 'dark' || saved === 'noir') return;
-      setTheme(scheme.matches ? 'dark' : 'light', false);
-      tone();
-    };
-    if (scheme.addEventListener) scheme.addEventListener('change', onScheme);
-  } catch (_) {}
   if (toggle) toggle.addEventListener('click', () => {
     const next = nextOf(root.dataset.theme || 'light');
     toggle.classList.remove('spin'); void toggle.offsetWidth; toggle.classList.add('spin');
@@ -119,18 +93,6 @@
      directly underneath it, so nothing turns white-on-mint or teal-on-teal. */
   function tone() {
     if (!header) return;
-    const film = document.getElementById('film');
-    /* When the bag page owns header-over-film, skip so we do not double-apply. */
-    if (window.ABADIS_BAG_FILM_HEADER && document.body.classList.contains('page-bag') && film && film.getBoundingClientRect().bottom > 72) {
-      return;
-    }
-    if (!window.ABADIS_BAG_FILM_HEADER && document.body.classList.contains('page-bag') && film) {
-      const fr = film.getBoundingClientRect();
-      if (fr.bottom > 72) {
-        zones.forEach((z) => z.classList.remove('on-light'));
-        return;
-      }
-    }
     const light = (root.dataset.theme || 'light') === 'light';
     const mobileMenu = menuBtnVisible();
     zones.forEach((z) => {
@@ -156,11 +118,7 @@
       if (ticking) return; ticking = true;
       requestAnimationFrame(() => {
         ticking = false;
-        const film = document.getElementById('film');
-        const heroUp = document.body.classList.contains('page-bag') && film && film.getBoundingClientRect().bottom > 72;
-        if (!(window.ABADIS_BAG_FILM_HEADER && heroUp)) {
-          header.classList.toggle('scrolled', scrollY > 24 && !heroUp);
-        }
+        header.classList.toggle('scrolled', scrollY > 24);
         if (!header.classList.contains('open')) {
           header.querySelectorAll('.nav-item.open').forEach((el) => {
             el.classList.remove('open');
@@ -191,22 +149,7 @@
       });
     };
     menuBtn.addEventListener('click', () => setOpen(!header.classList.contains('open')));
-    document.addEventListener('keydown', (e) => {
-      if (e.key !== 'Escape') return;
-      setOpen(false);
-      if (getComputedStyle(menuBtn).display !== 'none') return;
-      header.querySelectorAll('.nav-item.has-sub').forEach((item) => {
-        const parent = item.querySelector('.nav-parent');
-        if (!parent) return;
-        const focused = item.contains(document.activeElement);
-        if (focused || parent.getAttribute('aria-expanded') === 'true') {
-          parent.setAttribute('aria-expanded', 'false');
-          item.classList.remove('open');
-          item.classList.add('nav-dismissed');
-          if (focused) parent.focus();
-        }
-      });
-    });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
     document.addEventListener('click', (e) => { if (!header.contains(e.target)) setOpen(false); });
   }
 
@@ -233,82 +176,14 @@
     });
   });
 
-  /* Desktop: aria-expanded follows hover and keyboard focus. Esc (above) closes. */
-  const desktopNav = () => menuBtn && getComputedStyle(menuBtn).display === 'none';
-  document.querySelectorAll('.nav-item.has-sub').forEach((item) => {
-    const parent = item.querySelector(':scope > .nav-parent') || item.querySelector('.nav-parent');
-    if (!parent) return;
-    const sync = (open) => parent.setAttribute('aria-expanded', open ? 'true' : 'false');
-    item.addEventListener('mouseenter', () => {
-      if (!desktopNav()) return;
-      item.classList.remove('nav-dismissed');
-      sync(true);
-    });
-    item.addEventListener('mouseleave', () => {
-      if (!desktopNav()) return;
-      item.classList.remove('nav-dismissed');
-      sync(false);
-    });
-    item.addEventListener('focusin', () => {
-      if (!desktopNav() || item.classList.contains('nav-dismissed')) return;
-      sync(true);
-    });
-    item.addEventListener('focusout', (e) => {
-      if (!desktopNav() || item.contains(e.relatedTarget)) return;
-      sync(false);
-    });
-  });
-
-  /* ---------- scroll reveal ----------
-     Fail-safe: IntersectionObserver is only the fast path. Some WebKit
-     builds (iOS Safari / in-app browsers, overflow-x:clip on html/body) skip
-     callbacks, which left every card below the first screen at opacity 0
-     ("only the first few images load"). So we also reveal on scroll/resize,
-     whenever a paged list shows more items, and reveal everything if the
-     observer never fires at all. */
+  /* ---------- scroll reveal ---------- */
   const rev = document.querySelectorAll('.reveal');
-  let ioFired = false;
-  const revealAll = () => rev.forEach((e) => e.classList.add('in'));
-  const showInView = () => {
-    const vh = window.innerHeight || document.documentElement.clientHeight || 0;
-    rev.forEach((e) => {
-      if (e.classList.contains('in')) return;
-      const r = e.getBoundingClientRect();
-      if (!r.width && !r.height) return; // display:none (paged / filtered out)
-      // anything in view or already scrolled past
-      if (r.top < vh * 1.05) e.classList.add('in');
-    });
-  };
-  window.__abadisShowInView = showInView;
-  if (reduce || !('IntersectionObserver' in window)) revealAll();
+  if (reduce || !('IntersectionObserver' in window)) rev.forEach((e) => e.classList.add('in'));
   else {
-    // Percentage rootMargin throws on older WebKit.
-    let io = null;
-    const cb = (en) => en.forEach((x) => {
-      ioFired = true;
+    const io = new IntersectionObserver((en) => en.forEach((x) => {
       if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target); }
-    });
-    try { io = new IntersectionObserver(cb, { rootMargin: '0px 0px -8% 0px' }); }
-    catch (err) {
-      try { io = new IntersectionObserver(cb, { rootMargin: '0px 0px -40px 0px' }); }
-      catch (err2) { io = null; revealAll(); }
-    }
-    if (io) {
-      rev.forEach((e) => io.observe(e));
-      let ticking = false;
-      const onScroll = () => {
-        if (ticking) return;
-        ticking = true;
-        requestAnimationFrame(() => { ticking = false; showInView(); });
-      };
-      window.addEventListener('scroll', onScroll, { passive: true });
-      window.addEventListener('resize', onScroll, { passive: true });
-      window.addEventListener('load', showInView, { once: true });
-      requestAnimationFrame(showInView);
-      setTimeout(showInView, 400);
-      // observer never delivered a single entry: it is broken here, show all
-      setTimeout(() => { if (!ioFired) revealAll(); }, 2500);
-    }
+    }), { rootMargin: '0px 0px -8% 0px' });
+    rev.forEach((e) => io.observe(e));
   }
 
   /* sustainability counters — final value is already in the element */
@@ -541,58 +416,10 @@
     });
   }
 
-  /* ---------- forms: POST to configurable endpoint, mailto fallback ----------
-     Validation is done here (form.noValidate) so multi-step forms (careers)
-     never fail silently: the first step with a missing/invalid field is opened,
-     the fields are outlined with an inline message, and an alert is shown. */
+  /* ---------- forms: POST to configurable endpoint, mailto fallback ---------- */
   const formEndpoint = (document.querySelector('meta[name="abadis-form-endpoint"]')?.content || '').trim();
   const formMailtoDefault = (document.querySelector('meta[name="abadis-form-mailto"]')?.content || 'info@abadis-med.com').trim();
   document.querySelectorAll('.form-offline-hint').forEach((el) => { el.hidden = !!formEndpoint; });
-
-  const formLang = (document.documentElement.lang || 'fa').slice(0, 2).toLowerCase();
-  const FORM_TXT = {
-    fa: {
-      required: 'این فیلد الزامی است.',
-      range: (a, b) => 'عددی بین ' + a + ' تا ' + b + ' وارد کنید.',
-      invalid: 'مقدار واردشده معتبر نیست.',
-      fixStep: (n) => 'لطفاً فیلدهای الزامی مشخص‌شده در گام ' + n + ' را تکمیل کنید.',
-      fix: 'لطفاً فیلدهای الزامی مشخص‌شده را تکمیل کنید.',
-      sending: 'در حال ارسال…',
-      sent: 'پیام شما ثبت شد. به‌زودی با شما تماس می‌گیریم.',
-      mailto: 'برنامهٔ ایمیل شما با متن درخواست باز شد؛ ایمیل را از همان‌جا ارسال کنید تا به دست ما برسد.',
-      fallback: (to) => 'اگر برنامهٔ ایمیل باز نشد، متن درخواست را کپی کنید و به ' + to + ' بفرستید.',
-      copy: 'کپی متن درخواست', copied: 'متن درخواست کپی شد.', openMail: 'باز کردن دوبارهٔ ایمیل',
-      serverFail: 'ارسال از طریق سرور ممکن نشد؛ ایمیل آماده باز می‌شود.',
-    },
-    en: {
-      required: 'This field is required.',
-      range: (a, b) => 'Enter a number from ' + a + ' to ' + b + '.',
-      invalid: 'Please enter a valid value.',
-      fixStep: (n) => 'Please complete the highlighted required fields in step ' + n + '.',
-      fix: 'Please complete the highlighted required fields.',
-      sending: 'Sending…',
-      sent: 'Your message has been received. We will contact you soon.',
-      mailto: 'Your email app has opened with your application. Send the email from there so it reaches us.',
-      fallback: (to) => 'If your email app did not open, copy the application text and send it to ' + to + '.',
-      copy: 'Copy application text', copied: 'Application text copied.', openMail: 'Open email again',
-      serverFail: 'Sending through the server failed; your email app will open with the message.',
-    },
-    ar: {
-      required: 'هذا الحقل مطلوب.',
-      range: (a, b) => 'أدخل رقمًا من ' + a + ' إلى ' + b + '.',
-      invalid: 'يرجى إدخال قيمة صحيحة.',
-      fixStep: (n) => 'يرجى إكمال الحقول المطلوبة المحددة في الخطوة ' + n + '.',
-      fix: 'يرجى إكمال الحقول المطلوبة المحددة.',
-      sending: 'جارٍ الإرسال…',
-      sent: 'تم استلام رسالتك. سنتواصل معك قريبًا.',
-      mailto: 'تم فتح تطبيق البريد الإلكتروني مع طلبك. أرسل الرسالة من هناك لتصل إلينا.',
-      fallback: (to) => 'إذا لم يُفتح تطبيق البريد، انسخ نص الطلب وأرسله إلى ' + to + '.',
-      copy: 'نسخ نص الطلب', copied: 'تم نسخ نص الطلب.', openMail: 'فتح البريد مرة أخرى',
-      serverFail: 'تعذّر الإرسال عبر الخادم؛ سيُفتح تطبيق البريد مع الرسالة.',
-    },
-  };
-  const T = FORM_TXT[formLang] || FORM_TXT.fa;
-  const locNum = (n) => new Intl.NumberFormat(formLang === 'en' ? 'en-US' : formLang === 'ar' ? 'ar-EG' : 'fa-IR').format(n);
 
   const asciiDigits = (s) => String(s ?? '').replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
     .replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
@@ -607,7 +434,7 @@
     return lines.join('\n');
   }
 
-  function mailtoParts(form, fd) {
+  function openMailto(form, fd) {
     const to = form.dataset.mailtoForm || formMailtoDefault;
     let subject = form.dataset.subject || 'درخواست از وب‌سایت';
     if (form.id === 'leadForm' && fd.get('topic')) subject += ' — ' + fd.get('topic');
@@ -615,181 +442,27 @@
       ? ['نام: ' + (fd.get('name') || ''), 'مرکز درمانی / شرکت: ' + (fd.get('org') || ''),
          'تلفن: ' + (fd.get('phone') || ''), 'موضوع: ' + (fd.get('topic') || ''), '', fd.get('msg') || ''].join('\n')
       : formBodyLines(fd);
-    return { to, subject, body, href: 'mailto:' + to + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body) };
-  }
-
-  function openMailto(form, fd) {
-    const m = mailtoParts(form, fd);
-    location.href = m.href;
-    return m;
-  }
-
-  function statusEl(form) {
-    let s = form.querySelector('.form-status') || (form.id === 'leadForm' ? document.getElementById('formStatus') : null);
-    if (!s) {
-      s = document.createElement('p');
-      s.className = 'form-status';
-      s.setAttribute('role', 'status');
-      s.setAttribute('aria-live', 'polite');
-      const anchor = form.querySelector('.cf-submit-note') || form.querySelector('[type="submit"]');
-      if (anchor) anchor.after(s); else form.appendChild(s);
-    }
-    return s;
+    location.href = 'mailto:' + to + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
   }
 
   function setFormStatus(form, text, isError) {
-    const s = statusEl(form);
+    const s = form.querySelector('.form-status') || document.getElementById('formStatus');
+    if (!s) return;
     s.textContent = text;
     s.classList.toggle('is-error', !!isError);
-    s.classList.remove('is-success');
-    return s;
-  }
-
-  function showMailtoDone(form, m) {
-    const s = setFormStatus(form, '', false);
-    s.classList.add('is-success');
-    const p1 = document.createElement('span'); p1.className = 'form-status-line'; p1.textContent = T.mailto;
-    const p2 = document.createElement('span'); p2.className = 'form-status-line form-status-sub'; p2.textContent = T.fallback(m.to);
-    const acts = document.createElement('span'); acts.className = 'form-status-actions';
-    const copyBtn = document.createElement('button'); copyBtn.type = 'button'; copyBtn.className = 'cf-btn-ghost'; copyBtn.textContent = T.copy;
-    copyBtn.addEventListener('click', async () => {
-      const text = m.subject + '\n\n' + m.body;
-      try { await navigator.clipboard.writeText(text); }
-      catch (_) {
-        const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', '');
-        ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select();
-        try { document.execCommand('copy'); } catch (__) {} ta.remove();
-      }
-      copyBtn.textContent = T.copied;
-    });
-    const link = document.createElement('a'); link.className = 'cf-btn-ghost'; link.href = m.href; link.textContent = T.openMail;
-    acts.append(copyBtn, link);
-    s.append(p1, p2, acts);
-    s.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
-  }
-
-  /* number fields: accept Persian/Arabic digits (type=number rejects them silently) */
-  function prepNumberFields(form) {
-    form.querySelectorAll('input[type="number"]').forEach((inp) => {
-      const min = inp.getAttribute('min'), max = inp.getAttribute('max');
-      inp.type = 'text';
-      inp.setAttribute('inputmode', 'numeric');
-      inp.dataset.numMin = min || '';
-      inp.dataset.numMax = max || '';
-    });
-  }
-  function checkNumberField(inp) {
-    if (!('numMin' in inp.dataset)) return;
-    const v = asciiDigits(inp.value).trim();
-    if (v !== inp.value) inp.value = v;
-    let msg = '';
-    if (v !== '') {
-      const n = Number(v);
-      const min = inp.dataset.numMin === '' ? -Infinity : Number(inp.dataset.numMin);
-      const max = inp.dataset.numMax === '' ? Infinity : Number(inp.dataset.numMax);
-      if (!/^-?\d+(\.\d+)?$/.test(v) || n < min || n > max) {
-        msg = (isFinite(min) && isFinite(max)) ? T.range(locNum(min), locNum(max)) : T.invalid;
-      }
-    }
-    inp.setCustomValidity(msg);
-  }
-
-  function fieldMsg(el) {
-    if (el.validity.valueMissing) return T.required;
-    if (el.validity.customError) return el.validationMessage;
-    return T.invalid;
-  }
-  function clearFieldError(el) {
-    el.classList.remove('is-invalid');
-    el.removeAttribute('aria-invalid');
-    const box = el.closest('label') || el.parentElement;
-    const err = box && box.querySelector(':scope > .cf-field-err');
-    if (err) err.remove();
-    const pane = el.closest('[data-step-pane]');
-    const form = el.form;
-    if (pane && form && !pane.querySelector('.is-invalid')) {
-      form.querySelectorAll('[data-step-btn="' + pane.dataset.stepPane + '"]').forEach((t) => t.classList.remove('has-error'));
-    }
-    if (form && !form.querySelector('.is-invalid')) {
-      const a = form.querySelector('.cf-form-alert'); if (a) { a.hidden = true; a.textContent = ''; }
-    }
-  }
-  function markFieldError(el) {
-    el.classList.add('is-invalid');
-    el.setAttribute('aria-invalid', 'true');
-    const box = el.closest('label') || el.parentElement;
-    if (!box) return;
-    let err = box.querySelector(':scope > .cf-field-err');
-    if (!err) { err = document.createElement('span'); err.className = 'cf-field-err'; box.appendChild(err); }
-    err.textContent = fieldMsg(el);
-  }
-
-  function showStep(form, n) {
-    const tab = form.querySelector('[data-step-btn="' + n + '"]');
-    if (tab) { tab.click(); return; }
-    form.querySelectorAll('.cf-step-pane').forEach((p) => p.classList.toggle('is-active', p.dataset.stepPane === String(n)));
-  }
-
-  /* returns true when valid; otherwise reveals the first problem and returns false */
-  function validateForm(form) {
-    form.querySelectorAll('input[data-num-min]').forEach(checkNumberField);
-    const bad = Array.from(form.elements).filter((el) => el.willValidate && !el.checkValidity());
-    form.querySelectorAll('.is-invalid').forEach((el) => { if (!bad.includes(el)) clearFieldError(el); });
-    if (!bad.length) return true;
-    bad.forEach(markFieldError);
-    const first = bad[0];
-    const pane = first.closest('[data-step-pane]');
-    let alertText = T.fix;
-    if (pane) {
-      const stepNo = pane.dataset.stepPane;
-      form.querySelectorAll('[data-step-btn]').forEach((t) => {
-        const p = form.querySelector('[data-step-pane="' + t.dataset.stepBtn + '"]');
-        t.classList.toggle('has-error', !!(p && p.querySelector('.is-invalid')));
-      });
-      if (!pane.classList.contains('is-active')) showStep(form, stepNo);
-      alertText = T.fixStep(locNum(Number(stepNo)));
-    }
-    let alertBox = form.querySelector('.cf-form-alert');
-    if (!alertBox) {
-      alertBox = document.createElement('p');
-      alertBox.className = 'cf-form-alert';
-      alertBox.setAttribute('role', 'alert');
-      const stepper = form.querySelector('.cf-stepper');
-      if (stepper) stepper.after(alertBox); else form.prepend(alertBox);
-    }
-    alertBox.textContent = alertText;
-    alertBox.hidden = false;
-    const st = form.querySelector('.form-status'); if (st) { st.textContent = ''; st.classList.remove('is-success', 'is-error'); }
-    requestAnimationFrame(() => {
-      first.scrollIntoView({ block: 'center', behavior: 'auto' });
-      try { first.focus({ preventScroll: true }); } catch (_) { first.focus(); }
-    });
-    return false;
   }
 
   document.querySelectorAll('form[data-abadis-form], form#leadForm, form[data-mailto-form]').forEach((form) => {
     if (form.dataset.formBound) return;
     form.dataset.formBound = '1';
-    form.noValidate = true;
-    prepNumberFields(form);
-    const onEdit = (e) => {
-      const el = e.target;
-      if (!el || !el.form) return;
-      if (el.dataset && 'numMin' in el.dataset) checkNumberField(el);
-      if (el.classList.contains('is-invalid')) {
-        if (el.checkValidity()) clearFieldError(el); else markFieldError(el);
-      }
-    };
-    form.addEventListener('input', onEdit);
-    form.addEventListener('change', onEdit);
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (!validateForm(form)) return;
+      if (!form.reportValidity()) return;
       const btn = form.querySelector('[type="submit"]');
       const fd = new FormData(form);
       // honeypot: pretend success, do nothing
       if ((fd.get('_gotcha') || '').toString().trim()) {
-        setFormStatus(form, T.sent, false);
+        setFormStatus(form, 'پیام شما ثبت شد. به‌زودی با شما تماس می‌گیریم.', false);
         form.reset();
         return;
       }
@@ -800,46 +473,29 @@
       if (!fd.get('form_name')) fd.set('form_name', form.dataset.abadisForm || form.id || 'form');
 
       if (!formEndpoint) {
-        showMailtoDone(form, openMailto(form, fd));
+        openMailto(form, fd);
+        setFormStatus(form, 'برنامهٔ ایمیل شما باز شد؛ پیام بعد از ارسال از همان‌جا به دست ما می‌رسد.', false);
         return;
       }
 
       if (btn) btn.disabled = true;
-      setFormStatus(form, T.sending, false);
+      setFormStatus(form, 'در حال ارسال…', false);
       try {
-        // give up after 15 s (endpoint unreachable) and fall back to mailto
-        const ctl = typeof AbortController === 'function' ? new AbortController() : null;
-        const timer = ctl ? setTimeout(() => ctl.abort(), 15000) : 0;
         const res = await fetch(formEndpoint, {
           method: 'POST',
           body: fd,
           headers: { Accept: 'application/json' },
-          signal: ctl ? ctl.signal : undefined,
-        }).finally(() => clearTimeout(timer));
+        });
         if (!res.ok) throw new Error('HTTP ' + res.status);
-        const s = setFormStatus(form, T.sent, false);
-        s.classList.add('is-success');
-        s.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
+        setFormStatus(form, 'پیام شما ثبت شد. به‌زودی با شما تماس می‌گیریم.', false);
         form.reset();
       } catch (err) {
-        setFormStatus(form, T.serverFail, true);
-        const m = openMailto(form, fd);
-        showMailtoDone(form, m);
+        setFormStatus(form, 'ارسال از طریق سرور ممکن نشد؛ ایمیل آماده باز می‌شود.', true);
+        openMailto(form, fd);
       } finally {
         if (btn) btn.disabled = false;
       }
     });
-  });
-
-  /* careers wizard: a row added by "add row" must not inherit the error marks of the row it was cloned from */
-  document.querySelectorAll('[data-cf-add]').forEach((btn) => {
-    btn.addEventListener('click', () => setTimeout(() => {
-      const rows = btn.closest('[data-cf-list]')?.querySelectorAll('.cf-list-row');
-      const last = rows && rows[rows.length - 1];
-      if (!last || rows.length < 2) return;
-      last.querySelectorAll('.cf-field-err').forEach((x) => x.remove());
-      last.querySelectorAll('.is-invalid').forEach((x) => { x.classList.remove('is-invalid'); x.removeAttribute('aria-invalid'); });
-    }, 0));
   });
 
   /* careers list fields: clone row */
@@ -862,9 +518,7 @@
   });
 
   /* ---------- phase 2: paged lists + live search ---------- */
-  const pageLang = (document.documentElement.lang || 'fa').slice(0, 2).toLowerCase();
-  const faNum = (n) => new Intl.NumberFormat(pageLang === 'en' ? 'en-US' : pageLang === 'ar' ? 'ar' : 'fa-IR').format(n);
-  const moreLabel = pageLang === 'en' ? 'Show more' : pageLang === 'ar' ? 'عرض المزيد' : 'نمایش بیشتر';
+  const faNum = (n) => new Intl.NumberFormat('fa-IR').format(n);
   document.querySelectorAll('[data-paged]').forEach((grid) => {
     const step = parseInt(grid.dataset.paged, 10) || 12;
     let shown = step;
@@ -876,7 +530,7 @@
     let btn = null;
     if (items.length > step) {
       const wrap = document.createElement('div'); wrap.className = 'more-wrap';
-      btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn btn-ghost'; btn.textContent = moreLabel;
+      btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn btn-ghost'; btn.textContent = 'نمایش بیشتر';
       wrap.appendChild(btn); grid.after(wrap);
       btn.addEventListener('click', () => { shown += step; apply(); });
     }
@@ -892,8 +546,6 @@
         el.classList.toggle('is-hidden', hide);
         if (!hide) visible++;
       });
-      // items that just became visible must not stay at reveal opacity 0
-      requestAnimationFrame(showInView);
       if (btn) btn.parentElement.hidden = !!q || shown >= items.length;
       if (count) count.textContent = faNum(n) + ' ' + unit;
       if (empty) empty.hidden = n > 0;
@@ -1506,34 +1158,20 @@
   });
 })();
 
-/* Chat launcher is immediate; the knowledge base and chatbot.js load on first open. */
+/* Auto-mount Abadis Sales & Academy Chatbot widget across site pages */
 (function () {
-  if (document.querySelector('script[src*="chatbot.js"]') || document.querySelector('.abadis-chat-launcher')) return;
+  if (document.querySelector('script[src*="chatbot.js"]')) return;
   var cur = document.querySelector('script[src*="assets/js/site.js"]');
   var base = cur ? cur.getAttribute('src').replace(/assets\/js\/site\.js.*$/, '') : '/';
   var css = document.createElement('link');
   css.rel = 'stylesheet';
-  css.href = base + 'assets/chatbot/chatbot.css?v=20261205ltr';
+  css.href = base + 'assets/chatbot/chatbot.css?v=20261031l';
   document.head.appendChild(css);
-  var btn = document.createElement('button');
-  btn.type = 'button';
-  btn.className = 'abadis-chat-launcher';
-  btn.setAttribute('aria-label', 'گفتگو با آبادیس');
-  btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>';
-  btn.addEventListener('click', function () {
-    if (btn.dataset.loading === '1') return;
-    btn.dataset.loading = '1';
-    var s = document.createElement('script');
-    s.src = base + 'assets/chatbot/chatbot.js?v=20261205ltr';
-    s.setAttribute('data-kb', base + 'assets/data/abadis-knowledge-base.json?v=20261205ltr');
-    s.onload = function () {
-      btn.remove();
-      if (window.AbadisChat && window.AbadisChat.open) window.AbadisChat.open();
-    };
-    s.onerror = function () { btn.dataset.loading = ''; };
-    document.head.appendChild(s);
-  });
-  document.body.appendChild(btn);
+  var cb = document.createElement('script');
+  cb.src = base + 'assets/chatbot/chatbot.js?v=20261031l';
+  cb.defer = true;
+  cb.setAttribute('data-kb', base + 'assets/data/abadis-knowledge-base.json?v=20261031l');
+  document.head.appendChild(cb);
 })();
 
 /* Solutions dimension chips: scroll target under sticky header (FA/EN/AR) */
