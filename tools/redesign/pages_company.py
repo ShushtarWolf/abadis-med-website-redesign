@@ -421,11 +421,14 @@ def _img_c_public_map():
         return _IMG_C_PUBLIC
     from lib import bucket_url, load
     found = dict(_c_hash_to_live_map())
+    from lib import SITE
     for path, rec in load('wp_local_images.json').items():
         if not isinstance(rec, dict):
             continue
         src = rec.get('src', '')
         if not src.startswith('assets/img/c/') or src in found:
+            continue
+        if (SITE / src).is_file():
             continue
         p = path if str(path).startswith('/') else '/' + str(path)
         if '/wp-content/uploads/' not in p:
