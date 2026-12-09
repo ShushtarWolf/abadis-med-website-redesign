@@ -866,6 +866,8 @@
   const faNum = (n) => new Intl.NumberFormat(pageLang === 'en' ? 'en-US' : pageLang === 'ar' ? 'ar' : 'fa-IR').format(n);
   const moreLabel = pageLang === 'en' ? 'Show more' : pageLang === 'ar' ? 'عرض المزيد' : 'نمایش بیشتر';
   document.querySelectorAll('[data-paged]').forEach((grid) => {
+    /* Finalist D: #postGrid sits in a sibling section; news-finalist.js paginates it. */
+    if (grid.id === 'postGrid' && document.querySelector('[data-news-finalist]')) return;
     const step = parseInt(grid.dataset.paged, 10) || 12;
     let shown = step;
     const items = Array.from(grid.children);
