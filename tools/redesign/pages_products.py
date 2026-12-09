@@ -504,6 +504,15 @@ _SWAB_HTML = (
     'صفحه محصول جداگانه‌ای ندارد.</p>'
 )
 
+# Legacy bookmarks: …/other/#rgl and …/سایر-محصولات/#rgl → fittings (اتصالات / connections).
+_OTHER_RGL_FALLBACK = (
+    '<script>(function(){var h=location.hash;if(!h||h.toLowerCase()!=="#rgl")return;'
+    'var p=location.pathname,t=p.indexOf("/arabic/")>=0?"../الوصلات/#rgl":'
+    'p.indexOf("/en/")>=0?"../connections/#rgl":'
+    'p.indexOf("/محصولات/")>=0?"../اتصالات/#rgl":"../connectors/#rgl";'
+    'location.replace(t);})();</script>'
+)
+
 
 def _swab_item():
     return {
@@ -649,8 +658,9 @@ def write_family_page(write, slug, lang):
             + more + '\n' + _inquiry(p, lang))
     desc = f'{h1} — {lead}'
     fa_path = OUT[slug]['fa'][2] if 'fa' in OUT.get(slug, {}) else f'products/{slug}/'
+    extra_head = _OTHER_RGL_FALLBACK if slug == 'other' else ''
     write(rel, page(p, 'products', h1, desc, main, lightbox=True, lang=lang,
-                    fa_path=fa_path, canonical_path=can))
+                    fa_path=fa_path, canonical_path=can, extra_head=extra_head))
     return rel
 
 
