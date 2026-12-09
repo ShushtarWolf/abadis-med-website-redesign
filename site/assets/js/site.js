@@ -862,10 +862,20 @@
   });
 
   /* ---------- phase 2: paged lists + live search ---------- */
-  const pageLang = (document.documentElement.lang || 'fa').slice(0, 2).toLowerCase();
+  const pageLang = (() => {
+    const htmlLang = (document.documentElement.getAttribute('lang') || '').trim().slice(0, 2).toLowerCase();
+    if (htmlLang === 'en' || htmlLang === 'ar') return htmlLang;
+    const path = (location.pathname || '').toLowerCase();
+    if (path === '/en' || path.startsWith('/en/')) return 'en';
+    if (path.startsWith('/arabic/')) return 'ar';
+    return 'fa';
+  })();
   const faNum = (n) => new Intl.NumberFormat(pageLang === 'en' ? 'en-US' : pageLang === 'ar' ? 'ar' : 'fa-IR').format(n);
-  const moreLabel = pageLang === 'en' ? 'Show more' : pageLang === 'ar' ? 'عرض المزيد' : 'نمایش بیشتر';
+  const moreLabels = { en: 'Read more', ar: 'عرض المزيد', fa: 'نمایش بیشتر' };
+  const moreLabel = moreLabels[pageLang] || moreLabels.fa;
   document.querySelectorAll('[data-paged]').forEach((grid) => {
+    /* Finalist D: #postGrid sits in a sibling section; news-finalist.js paginates it. */
+    if (grid.id === 'postGrid' && document.querySelector('[data-news-finalist]')) return;
     const step = parseInt(grid.dataset.paged, 10) || 12;
     let shown = step;
     const items = Array.from(grid.children);
@@ -1506,34 +1516,20 @@
   });
 })();
 
-/* Chat launcher is immediate; the knowledge base and chatbot.js load on first open. */
+/* Auto-mount Abadis Sales & Academy Chatbot widget across site pages */
 (function () {
-  if (document.querySelector('script[src*="chatbot.js"]') || document.querySelector('.abadis-chat-launcher')) return;
+  if (document.querySelector('script[src*="chatbot.js"]')) return;
   var cur = document.querySelector('script[src*="assets/js/site.js"]');
   var base = cur ? cur.getAttribute('src').replace(/assets\/js\/site\.js.*$/, '') : '/';
   var css = document.createElement('link');
   css.rel = 'stylesheet';
   css.href = base + 'assets/chatbot/chatbot.css?v=20261205ltr';
   document.head.appendChild(css);
-  var btn = document.createElement('button');
-  btn.type = 'button';
-  btn.className = 'abadis-chat-launcher';
-  btn.setAttribute('aria-label', 'گفتگو با آبادیس');
-  btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>';
-  btn.addEventListener('click', function () {
-    if (btn.dataset.loading === '1') return;
-    btn.dataset.loading = '1';
-    var s = document.createElement('script');
-    s.src = base + 'assets/chatbot/chatbot.js?v=20261205ltr';
-    s.setAttribute('data-kb', base + 'assets/data/abadis-knowledge-base.json?v=20261205ltr');
-    s.onload = function () {
-      btn.remove();
-      if (window.AbadisChat && window.AbadisChat.open) window.AbadisChat.open();
-    };
-    s.onerror = function () { btn.dataset.loading = ''; };
-    document.head.appendChild(s);
-  });
-  document.body.appendChild(btn);
+  var cb = document.createElement('script');
+  cb.src = base + 'assets/chatbot/chatbot.js?v=20261205ltr';
+  cb.defer = true;
+  cb.setAttribute('data-kb', base + 'assets/data/abadis-knowledge-base.json?v=20261205ltr');
+  document.head.appendChild(cb);
 })();
 
 /* Solutions dimension chips: scroll target under sticky header (FA/EN/AR) */

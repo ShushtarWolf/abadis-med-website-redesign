@@ -15,9 +15,30 @@
   var feat = root.querySelector('[data-news-feature]');
   var empty = document.querySelector('[data-news-empty]');
   var lang = (document.documentElement.getAttribute('lang') || 'fa').toLowerCase();
+  var moreLabels = { en: 'Read more', ar: 'عرض المزيد', fa: 'نمایش بیشتر' };
+  var moreLabel = moreLabels[lang.indexOf('fa') === 0 ? 'fa' : lang.indexOf('ar') === 0 ? 'ar' : 'en'] || moreLabels.fa;
   var fmt = new Intl.NumberFormat(lang.indexOf('fa') === 0 ? 'fa-IR' : lang.indexOf('ar') === 0 ? 'ar-EG' : 'en-US');
 
   var state = { topic: 'all', year: 'all', format: 'all', ctype: 'all', rtime: 'all', aud: 'all' };
+  var pageStep = parseInt(grid.getAttribute('data-paged') || '0', 10) || 0;
+  var pageShown = pageStep;
+  var moreWrap = null;
+  var moreBtn = null;
+
+  if (pageStep > 0 && cards.length > pageStep) {
+    moreWrap = document.createElement('div');
+    moreWrap.className = 'more-wrap';
+    moreBtn = document.createElement('button');
+    moreBtn.type = 'button';
+    moreBtn.className = 'btn btn-ghost';
+    moreBtn.textContent = moreLabel;
+    moreWrap.appendChild(moreBtn);
+    grid.after(moreWrap);
+    moreBtn.addEventListener('click', function () {
+      pageShown += pageStep;
+      paint();
+    });
+  }
 
   function splitCsv(val) {
     if (!val) return [];
@@ -91,18 +112,26 @@
   }
 
   function paint() {
-    var shown = 0;
+    var matched = [];
     var first = null;
     cards.forEach(function (c) {
       var on = match(c);
-      c.hidden = !on;
-      if (on) {
-        shown++;
-        if (!first) first = c;
+      if (!on) {
+        c.hidden = true;
+        c.classList.remove('is-hidden');
+        return;
       }
+      c.hidden = false;
+      matched.push(c);
+      if (!first) first = c;
     });
-    if (countEl) countEl.textContent = fmt.format(shown);
-    if (empty) empty.hidden = shown > 0;
+    matched.forEach(function (c, i) {
+      c.classList.toggle('is-hidden', pageStep > 0 && i >= pageShown);
+    });
+    var total = matched.length;
+    if (countEl) countEl.textContent = fmt.format(total);
+    if (empty) empty.hidden = total > 0;
+    if (moreWrap) moreWrap.hidden = pageStep <= 0 || total <= pageShown;
     if (first) fillFeature(first);
     topicBtns.forEach(function (b) {
       b.setAttribute('aria-pressed', b.getAttribute('data-news-topic') === state.topic ? 'true' : 'false');
@@ -129,6 +158,7 @@
       b.addEventListener('click', function () {
         var v = b.getAttribute(attr);
         state[key] = (state[key] === v && v !== 'all') ? 'all' : v;
+        if (pageStep > 0) pageShown = pageStep;
         paint();
       });
     });
@@ -150,7 +180,10 @@
       state.ctype = 'all';
       state.rtime = 'all';
       state.aud = 'all';
+      if (pageStep > 0) pageShown = pageStep;
       paint();
     });
   }
+
+  paint();
 })();

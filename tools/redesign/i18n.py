@@ -166,13 +166,12 @@ NAV = {
             ('careers', 'careers/', 'فرصت‌های همکاری'),
         ]),
         ('products', 'products/#by-product', 'محصولات', [
-            ('suction-bag', 'products/suction-bag/', 'کیسه ساکشن'),
-            ('stand', 'products/stand/', 'پایه و نگهدارنده ها'),
-            ('filters', 'products/filters/', 'فیلترها'),
+            ('suction-bag', 'products/suction-bag/', 'کیسه های ساکشن'),
+            ('stand', 'products/stand/', 'پایه و نگهدارنده'),
+            ('filters', 'products/filters/', 'فیلتر'),
             ('suction-tube', 'products/suction-tube/', 'ساکشن تیوب'),
             ('canister', 'products/canister/', 'مخازن و ظروف پزشکی'),
             ('connectors', 'products/connectors/', 'اتصالات و ملزومات ساکشن'),
-            ('other', 'محصولات/', 'سایر محصولات'),
             ('oral', 'products/oral-hygiene/', 'سواب های دهانی و نگهدارنده'),
             ('waste', 'products/waste-bags/', 'کیسه های تخصصی و مدیریت پسماند'),
         ]),
@@ -198,7 +197,6 @@ NAV = {
         ('products', 'products/#by-product', 'Products', [
             ('canister', 'products/canisters/', 'Medical Canisters'),
             ('connectors', 'products/connections/', 'Connections'),
-            ('other', 'products/', 'Other Products'),
             ('waste', 'products/specialized-bags-waste-management/', 'Specialized Bags & Waste Management'),
             ('suction-tube', 'suction-tube/', 'Suction tube'),
             ('suction-bag', 'products/suction-bag/', 'Suction Bag'),
@@ -559,8 +557,6 @@ def clean_html(html: str, lang: str = 'en', prefix: str = '../') -> str:
 
     h = re.sub(r'<img\b[^>]*>', img_sub, h, flags=re.I)
     h = re.sub(r'<video\b[^>]*>\s*</video>', '', h, flags=re.I)
-    # Self-host when a built WebP already exists; otherwise keep WP src for localize_remote_images.py.
-    h = rewrite_html(h, prefix, imgw=1400, drop_missing_img=False)
     from lib import restore_recovered_media
     return restore_recovered_media(h).strip()
 

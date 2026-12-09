@@ -1,5 +1,5 @@
 /* Filters page preview — extends suction-bag-page.css. Preview only. */
-.page-filters { --flt-banner-h: 42px; }
+.page-filters { --flt-banner-h: 0px; }
 .page-filters .flt-banner {
   position: fixed;
   inset: 0 0 auto 0;
@@ -14,7 +14,7 @@
   box-shadow: 0 1px 0 rgba(6, 97, 99, .08);
 }
 @media (max-width: 700px) {
-  .page-filters { --flt-banner-h: 64px; }
+  .page-filters { --flt-banner-h: 0px; }
   .page-filters .flt-banner { font-size: 12px; padding: 6px 12px; }
 }
 /* Sit under the preview banner. Over the dark film the header stays

@@ -21,12 +21,15 @@ from layout import crumbs
 
 def patch_about():
     about(write)
+    import team_order
     jobs = [
         (ROOT / 'site/en/about-us/index.html', 'en', '../../'),
         (ROOT / 'site/arabic/من-نحن/index.html', 'ar', '../../'),
     ]
     for path, lang, prefix in jobs:
         text = path.read_text(encoding='utf-8')
+        # Keep EN/AR team as photo cards in WP order (no team-clip videos).
+        text = team_order.rebuild_i18n_team(text, lang, prefix)
         path.write_text(inject_about_motion(text, lang, prefix), encoding='utf-8')
         print('about', lang, 'ab-orbit' , 'ab-orbit-fit' in path.read_text(encoding='utf-8'))
 

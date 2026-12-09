@@ -1,8 +1,18 @@
 {
+ "/wp-content/uploads/2022/12/19-1024x880.jpg": {
+  "src": "assets/img/c/1f7f84a09df2-1600.webp",
+  "w": 1254,
+  "h": 1254
+ },
+ "/wp-content/uploads/2022/12/19.jpg": {
+  "src": "assets/img/c/1f7f84a09df2-1600.webp",
+  "w": 1254,
+  "h": 1254
+ },
  "/wp-content/uploads/2023/11/ce.jpg": {
-  "src": "assets/img/c/0d794c11fae2-1600.webp",
-  "w": 1108,
-  "h": 1523
+  "src": "assets/img/certs/cert-ce.webp",
+  "w": 1163,
+  "h": 1600
  },
  "/arabic/wp-content/uploads/2022/11/image_6487327-5-1030x578-1-edited-768x480.jpg": {
   "src": "assets/img/c/503867ffc64e-1400.webp",
@@ -1779,20 +1789,30 @@
   "w": 768,
   "h": 768
  },
+ "/wp-content/uploads/2022/12/ساکشن-دیواری-بزرگسال-1030x1030-1.jpg": {
+  "src": "assets/img/c/78d3e84b2bc2-1400.webp",
+  "w": 1400,
+  "h": 933
+ },
+ "/wp-content/uploads/2022/12/ساکشن-دیواری-بزرگسال-1030x1030-1-1024x1024.jpg": {
+  "src": "assets/img/c/78d3e84b2bc2-1400.webp",
+  "w": 1400,
+  "h": 933
+ },
  "/en/wp-content/uploads/2023/01/ساکشن-دیواری-بزرگسال-1030x1030-1-768x768-1.jpg": {
-  "src": "assets/img/c/abcd068284d9-1600.webp",
-  "w": 768,
-  "h": 768
+  "src": "assets/img/c/78d3e84b2bc2-1400.webp",
+  "w": 1400,
+  "h": 933
  },
  "/en/wp-content/uploads/2023/01/ساکشن-دیواری-بزرگسال-1030x1030-1-768x768-1-300x300.jpg": {
-  "src": "assets/img/c/abcd068284d9-1600.webp",
-  "w": 768,
-  "h": 768
+  "src": "assets/img/c/78d3e84b2bc2-1400.webp",
+  "w": 1400,
+  "h": 933
  },
  "/en/wp-content/uploads/2023/01/ساکشن-دیواری-بزرگسال-1030x1030-1-768x768-1-80x80.jpg": {
-  "src": "assets/img/c/abcd068284d9-1600.webp",
-  "w": 768,
-  "h": 768
+  "src": "assets/img/c/78d3e84b2bc2-1400.webp",
+  "w": 1400,
+  "h": 933
  },
  "/en/wp-content/uploads/2021/12/filters-catalouge-en-1-768x768.jpg": {
   "src": "assets/img/c/0b9f4203444c-1600.webp",
@@ -5593,110 +5613,5 @@
   "src": "assets/img/c/05cd7dc4938b-1400.webp",
   "w": 1200,
   "h": 628
- },
- "/en/wp-content/uploads/2026/09/abadis-abolfazl-hassanali-web.jpg": {
-  "src": "assets/img/c/81099a04dc1c-1600.webp",
-  "w": 522,
-  "h": 782
- },
- "/en/wp-content/uploads/2026/09/ChatGPT-Image-Aug-29-2026-12_10_18-PM.png": {
-  "src": "assets/img/c/b4a6d1b473ac-1600.webp",
-  "w": 1096,
-  "h": 1436
- },
- "/en/wp-content/uploads/2025/04/Abadis-Hashemian.jpg": {
-  "src": "assets/img/c/151f18f81379-1600.webp",
-  "w": 522,
-  "h": 782
- },
- "/en/wp-content/uploads/2026/09/ChatGPT-Image-Aug-29-2026-08_37_15-AM.png": {
-  "src": "assets/img/c/06bba1a394f0-1600.webp",
-  "w": 1023,
-  "h": 1537
- },
- "/en/wp-content/uploads/2026/09/mehdi-ahmadi.jpg": {
-  "src": "assets/img/c/4de777aa7700-1600.webp",
-  "w": 522,
-  "h": 782
- },
- "/en/wp-content/uploads/2026/09/نازنین-حسنعلی-آبادیس.png": {
-  "src": "assets/img/c/0384b193d292-1600.webp",
-  "w": 1024,
-  "h": 1536
- },
- "/en/wp-content/uploads/2026/09/ChatGPT-Image-Aug-29-2026-08_39_31-AM.png": {
-  "src": "assets/img/c/629f035034ec-1600.webp",
-  "w": 1024,
-  "h": 1535
- },
- "/en/wp-content/uploads/2026/09/ChatGPT-Image-Aug-29-2026-09_29_47-AM.png": {
-  "src": "assets/img/c/10bca9fc7893-1600.webp",
-  "w": 1023,
-  "h": 1537
- },
- "/en/wp-content/uploads/2026/09/ChatGPT-Image-Aug-29-2026-11_21_51-AM.png": {
-  "src": "assets/img/c/200bb73329b4-1600.webp",
-  "w": 1025,
-  "h": 1535
- },
- "/en/wp-content/uploads/2025/04/Abadis-Kokabi.jpg": {
-  "src": "assets/img/c/c12211fcb648-1600.webp",
-  "w": 522,
-  "h": 782
- },
- "/en/wp-content/uploads/2026/09/امیرعرشیا-تقوی-آبادیس.jpg": {
-  "src": "assets/img/c/d0a9e0b146d6-1600.webp",
-  "w": 522,
-  "h": 782
- },
- "/en/wp-content/uploads/2026/09/ChatGPT-Image-Aug-26-2026-11_00_46-AM.png": {
-  "src": "assets/img/c/22fe00f4722b-1600.webp",
-  "w": 1023,
-  "h": 1537
- },
- "/en/wp-content/uploads/2026/09/abadis-team-member-face-locked-web.jpg": {
-  "src": "assets/img/c/4cf9faec6292-1600.webp",
-  "w": 522,
-  "h": 782
- },
- "/en/wp-content/uploads/2026/09/ChatGPT-Image-Aug-29-2026-10_57_23-AM.png": {
-  "src": "assets/img/c/90f09acbe34e-1600.webp",
-  "w": 1025,
-  "h": 1534
- },
- "/en/wp-content/uploads/2026/09/ChatGPT-Image-Aug-29-2026-09_34_39-AM.png": {
-  "src": "assets/img/c/9a3198c3a2df-1600.webp",
-  "w": 1025,
-  "h": 1534
- },
- "/en/wp-content/uploads/2026/09/مائده-ناصری-آبادیس.png": {
-  "src": "assets/img/c/da43ea912621-1600.webp",
-  "w": 1024,
-  "h": 1536
- },
- "/en/wp-content/uploads/2026/09/ChatGPT-Image-Aug-29-2026-10_48_35-AM.png": {
-  "src": "assets/img/c/91257c2fd1af-1600.webp",
-  "w": 1024,
-  "h": 1535
- },
- "/en/wp-content/uploads/2026/09/abadis-team-face-composite-pure-white-web-1.jpg": {
-  "src": "assets/img/c/96bc3d7f7c9e-1600.webp",
-  "w": 522,
-  "h": 782
- },
- "/en/wp-content/uploads/2026/09/abadis-team-pouria-farhang-white-fade-restored.jpg": {
-  "src": "assets/img/c/0b54aaf297c5-1600.webp",
-  "w": 522,
-  "h": 782
- },
- "/en/wp-content/uploads/2026/09/abadis-team-installation-specialist-new-web.jpg": {
-  "src": "assets/img/c/9d7ab11c3ec5-1600.webp",
-  "w": 522,
-  "h": 782
- },
- "/en/wp-content/uploads/2026/09/نیلوفر-شرفی-آبادیس.png": {
-  "src": "assets/img/c/399b02e6bda2-1600.webp",
-  "w": 1024,
-  "h": 1535
  }
 }

@@ -53,7 +53,18 @@ def prepare():
 FALLBACK_THUMB = 'assets/img/post-thumb-fallback.webp'
 
 def thumb(p, post, w=640):
-    r = best_img(post.get('image'), w) if post.get('image') else None
+    r = None
+    if post.get('mode') == 'slug-html':
+        url = post.get('image') or ''
+        prefix = 'https://abadis-med.com/'
+        if url.startswith(prefix):
+            rel = url[len(prefix):]
+            for cand in (rel.replace('-1600.', f'-{w}.'), rel):
+                if (SITE / cand).is_file():
+                    r = {'src': cand, 'w': w, 'h': int(w * 3 / 4)}
+                    break
+    if not r:
+        r = best_img(post.get('image'), w) if post.get('image') else None
     if not r:   # first inline image as fallback
         for b in post['blocks']:
             srcs = [b['src']] if b['t'] == 'img' else [html.unescape(m) for m in re.findall(r'<img [^>]*src="([^"]+)"', b.get('html') or '')]
@@ -88,7 +99,17 @@ def card(p, post, from_list=True, tag='', topic='', year='', art_meta=None, news
                      f'<div class="card-sub"><time datetime="{post["date"][:10]}">{jdate(post["date"])}</time></div>')
     ph = (f'<div class="ph"><img src="{placed_src(p, r)}"{dim_attrs(r)} alt="{alt}" loading="lazy" decoding="async">{badges}</div>' if r
           else f'<div class="ph txt"><img src="{p}{FALLBACK_THUMB}" width="1280" height="720" alt="{alt}" loading="lazy">{badges}</div>')
-    href = (post['rel'].split('/', 1)[1] if from_list else p + post['rel'])
+    if from_list:
+        if post.get('mode') == 'slug-html':
+            slug_path = u.unquote(post.get('path') or u.urlsplit(post.get('url', '')).path)
+            href = ('..' + slug_path) if slug_path.startswith('/') else (p + slug_path)
+        elif post['rel'].startswith('news/'):
+            # Archive at /آخرین-اخبار/; detail pages stay /news/<id>/ (live CDN).
+            href = p + post['rel']
+        else:
+            href = post['rel'].split('/', 1)[1]
+    else:
+        href = p + post['rel']
     tag_html = f'<span class="tag">{esc(tag)}</span>' if tag else ''
     attrs = ''
     if topic:
@@ -150,7 +171,7 @@ def build(write):
             from pages_company import about_motion_tags
             h_css, m_js = about_motion_tags(p)
             extra = h_css + f'\n<link rel="stylesheet" href="{p}assets/css/news-finalist.css?v=20261028p">\n'
-            scripts = m_js + f'\n<script src="{p}assets/js/news-finalist.js?v=20261028p" defer></script>\n'
+            scripts = m_js + f'\n<script src="{p}assets/js/news-finalist.js?v=20261209a" defer></script>\n'
             write(f'{cat}/index.html', page(p, cat, LABEL[cat], lead, main, fa_path=f'{cat}/', extra_head=extra, scripts=scripts, html_attrs='data-slogan="t1"'))
         else:
             from news_topics import article_meta_for, year_bucket, jalali_year_of, article_shell, article_empty_html, article_tally, article_feature_from_card
@@ -170,11 +191,13 @@ def build(write):
             from pages_company import about_motion_tags
             h_css, m_js = about_motion_tags(p)
             extra = h_css + f'\n<link rel="stylesheet" href="{p}assets/css/news-finalist.css?v=20261028p">\n'
-            scripts = m_js + f'\n<script src="{p}assets/js/news-finalist.js?v=20261028p" defer></script>\n'
+            scripts = m_js + f'\n<script src="{p}assets/js/news-finalist.js?v=20261209a" defer></script>\n'
             write(f'{cat}/index.html', page(p, cat, LABEL[cat], lead, main, fa_path=f'{cat}/', extra_head=extra, scripts=scripts, html_attrs='data-slogan="t1"'))
         # singles
         p = '../../'
         for i, x in enumerate(items):
+            if x.get('mode') == 'slug-html':
+                continue
             r = thumb(p, x, 1200)
             first_img = next((b for b in x['blocks'] if b['t'] in ('img', 'html')), None)
             dup = bool(first_img and first_img['t'] == 'img' and x.get('image') and re.sub(r'-\d+x\d+', '', first_img['src']).rsplit('.', 1)[0] == re.sub(r'-\d+x\d+', '', x['image']).rsplit('.', 1)[0])
@@ -213,8 +236,10 @@ def build(write):
     {rel_html}
   </div></section>'''
             og = placed_src(p, r) if r else (p + FALLBACK_THUMB)
-            doc_title = f'{x["t"]} | آبادیس' if cat == 'articles' else f'{x["t"]} | {LABEL[cat]}'
-            write(f'{cat}/{x["id"]}/index.html', page(p, cat, doc_title, excerpt(x), main, og=og, lightbox='data-gallery' in body, fa_path=f'{cat}/'))
+            head_title = (x.get('seo') or {}).get('title') or x['t']
+            doc_title = f'{head_title} | آبادیس' if cat == 'articles' else f'{head_title} | {LABEL[cat]}'
+            meta_desc = (x.get('seo') or {}).get('description') or excerpt(x)
+            write(f'{cat}/{x["id"]}/index.html', page(p, cat, doc_title, meta_desc, main, og=og, lightbox='data-gallery' in body, fa_path=f'{cat}/'))
     try:
         import pages_home
         pages_home.build(write)

@@ -231,13 +231,16 @@ def render_content_page(write, lang, site_path, wp, cur_key, chip):
                 '<article class="card resume-intro"><h2>General résumé submission</h2>'
                 '<p><a class="btn btn-primary" href="#apply">General résumé / outside the current openings</a></p>'
                 '</article></div></section>') + body
+    lightbox = False
     if site_path in ('about-us/', 'من-نحن/'):
-        from pages_company import regroup_i18n_certs, apply_live_about, about_copy
+        from pages_company import regroup_i18n_certs, apply_live_about, about_copy, fix_cert_gallery_paths
         from about_motion import inject_about_motion
         body = apply_live_about(body, lang)
         body = regroup_i18n_certs(body, lang, p)
+        body = fix_cert_gallery_paths(body, p)
         body = inject_about_motion(body, lang, p)
         desc = about_copy(lang)['intro'][0]
+        lightbox = True
     if site_path == 'sdgs/' and lang == 'en':
         from pages_company import finish_sdg_html
         body = finish_sdg_html(body, 'en', p)
@@ -319,7 +322,7 @@ def render_content_page(write, lang, site_path, wp, cur_key, chip):
         extra_js = motion_js + extra_js
         html_attrs = 'data-slogan="t1"'
     html = page(p, cur_key, title, desc, main, lang=lang, fa_path=fa_path, canonical_path=can,
-                scripts=extra_js, extra_head=extra_head, html_attrs=html_attrs)
+                scripts=extra_js, extra_head=extra_head, html_attrs=html_attrs, lightbox=lightbox)
     write(rel if rel.endswith('.html') else rel + 'index.html', html)
     return rel
 
@@ -350,8 +353,13 @@ def build_posts(write, lang):
         depth = _depth(rel)
         p = _prefix(depth)
         title = strip_tags(wp.get('title', {}).get('rendered', ''))
+        yo_title = strip_tags((wp.get('yoast_head_json') or {}).get('title') or '')
+        doc_title = yo_title or title
         raw_content = wp.get('content', {}).get('rendered', '')
         desc = meta_description(title, wp.get('excerpt', {}).get('rendered', ''), raw_content, lang)
+        yo_desc = strip_tags((wp.get('yoast_head_json') or {}).get('description') or '')
+        if yo_desc:
+            desc = yo_desc
         if lang == 'en' and not re.search('[A-Za-z]', desc):
             desc = 'Abadis Medical Reservoirs (EN): ' + desc   # Persian-only EN post: keep its meta unique vs the FA article
         body = clean_html(raw_content, lang=lang, prefix=p)
@@ -367,7 +375,7 @@ def build_posts(write, lang):
         if lang == 'en':
             main = main.replace('←', '→')
         fa_path = 'news/' if lang == 'en' else 'news/'  # posts not 1:1 mapped
-        html = page(p, 'news', title, desc, main, lang=lang, fa_path=fa_path, canonical_path=root + site_path)
+        html = page(p, 'news', doc_title, desc, main, lang=lang, fa_path=fa_path, canonical_path=root + site_path)
         write(rel, html)
 
 
@@ -455,7 +463,7 @@ def _write_post_index(write, lang, site_path, cur, label, items):
         from pages_company import about_motion_tags
         h_css, m_js = about_motion_tags(p)
         extra_head = h_css + f'\n<link rel="stylesheet" href="{p}assets/css/news-finalist.css?v=20261028p">\n'
-        scripts = m_js + f'\n<script src="{p}assets/js/news-finalist.js?v=20261028p" defer></script>\n'
+        scripts = m_js + f'\n<script src="{p}assets/js/news-finalist.js?v=20261209a" defer></script>\n'
     else:
         main = f'''{page_hero(p, [(label, None)], f'<em>{esc(label)}</em>', '', lang=lang)}
   <section class="section"><div class="wrap">

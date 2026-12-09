@@ -19,7 +19,8 @@ FAMILIES = [  # slug, live path, title, hub image, local fallback image
 # Only images that verifiably show that exact product are used (family hub photo / phase-1 asset).
 FALLBACK = {
     'msk': ['https://abadis-med.com/wp-content/uploads/2022/12/AMR_4901.jpg'],
-    'sdv': ['https://abadis-med.com/wp-content/uploads/2022/12/ساکشن-دیواری-بزرگسال-1030x1030-1.jpg'],
+    # d981ab7fae6e* / abcd068284d9* are PDF/catalog compositions; use the wall-mounted product shot.
+    'sdv': ['local:assets/img/c/78d3e84b2bc2-1400.webp'],
     'paye': ['https://abadis-med.com/wp-content/uploads/2022/12/پایه-ترولی.jpg'],
     'negahdarande': ['https://abadis-med.com/wp-content/uploads/2022/12/نگهدارنده-لوله-تراشه-1030x1030-1.jpg'],
     'anti': ['local:assets/img/filters/anti-1.webp', 'local:assets/img/filters/anti-2.webp'],
@@ -27,6 +28,8 @@ FALLBACK = {
     'mot': ['local:assets/img/filters/porous-1.webp'],
     # Clean product photo of the fat-collection canister (stainless stand, 2 L ABADIS canister).
     'lipo': ['local:assets/img/canister/fat-injection.webp'],
+    # WP upload 19.jpg hashes to placeholder a75210; catalog WebP is 1f7f84a09df2.
+    'mesvak': ['local:assets/img/c/1f7f84a09df2-1600.webp'],
 }
 LOCAL_DIMS = {}
 def local_link(p, path, gid, alt, cls='', zoom='نمایش بزرگ‌تر'):
@@ -119,8 +122,15 @@ def product_block(p, it, lang='fa'):
     zoom = ZOOM.get(lang, ZOOM['fa'])
     links = []
     if not it.get('force_missing'):
-        links = [gallery_link(p, u_, gid, a or it['title'], 900, 1600, zoom=zoom) for u_, a in it['imgs']]
-        links = [l for l in links if l]
+        links = []
+        for u_, a in it['imgs']:
+            alt = a or it['title']
+            if u_.startswith('local:'):
+                links.append(local_link(p, u_[6:], gid, alt, zoom=zoom))
+            else:
+                l = gallery_link(p, u_, gid, alt, 900, 1600, zoom=zoom)
+                if l:
+                    links.append(l)
         if not links:
             for src in FALLBACK.get(gid, []):
                 if src.startswith('local:'): links.append(local_link(p, src[6:], gid, it['title'], zoom=zoom))
@@ -241,7 +251,7 @@ HUB_FAMILIES = {
     ],
     'en': [
         ('canister', 'canisters/', 'Medical Canisters', 'Suction canisters, wall suction, collection cup'),
-        ('connectors', 'connections/', 'Connections', 'Connector, valve, hose and fitting set'),
+        ('connectors', 'connections/', 'Connections', 'Connector, regulator, valve, hose and fitting set'),
         ('waste', 'specialized-bags-waste-management/', 'Specialized Bags & Waste Management', 'PVA waste bag'),
         ('suction-tube', '../suction-tube/', 'Suction tube', 'Suction Tube, Fingertip'),
         ('suction-bag', 'suction-bag/', 'Suction Bag', '1 Liter, 2 Liter, 3 Liter'),
@@ -504,12 +514,34 @@ _SWAB_HTML = (
     'صفحه محصول جداگانه‌ای ندارد.</p>'
 )
 
+# Legacy bookmarks: …/other/#rgl and …/سایر-محصولات/#rgl → fittings (اتصالات / connections).
+_OTHER_RGL_FALLBACK = (
+    '<script>(function(){var h=location.hash;if(!h||h.toLowerCase()!=="#rgl")return;'
+    'var p=location.pathname,t=p.indexOf("/arabic/")>=0?"../الوصلات/#rgl":'
+    'p.indexOf("/en/")>=0?"../connections/#rgl":'
+    'p.indexOf("/محصولات/")>=0?"../اتصالات/#rgl":"../connectors/#rgl";'
+    'location.replace(t);})();</script>'
+)
+
 
 def _swab_item():
     return {
         'id': 'swab', 'title': 'سواب دهانی', 'html': _SWAB_HTML,
         'imgs': [], 'tables': [], 'force_missing': True,
     }
+
+MESVAK_PHOTO = {
+    'fa': 'local:assets/img/c/1f7f84a09df2-1600.webp',
+    'en': 'local:assets/img/c/0e401dbe12a7-1600.webp',
+    'ar': 'local:assets/img/c/0e401dbe12a7-1600.webp',
+}
+
+
+def _apply_oral_photos(items, lang):
+    src = MESVAK_PHOTO.get(lang) or MESVAK_PHOTO['fa']
+    for it in items:
+        if it['id'] == 'mesvak':
+            it['imgs'] = [(src, it['title'])]
 
 
 def prepare_family(slug):
@@ -525,9 +557,8 @@ def prepare_family(slug):
         have = {it['id'] for it in items}
         items = items + [it for it in oth if it['id'] == 'splashvac' and it['id'] not in have]
     if slug == 'other':
-        _h, conn = family('/محصولات/اتصالات/')
-        rgl = next(it for it in conn if it['id'] == 'rgl')
-        items = [rgl] + [it for it in items if it['id'] not in ('mesvak', 'negahdarande')]
+        # Regulator (رگولاتور) belongs on اتصالات / Connections like the live FA hub, not here.
+        items = [it for it in items if it['id'] not in ('mesvak', 'negahdarande', 'rgl')]
         h1 = 'سایر محصولات'
     if slug == 'stand':
         for it in items:
@@ -555,6 +586,8 @@ def prepare_family(slug):
 
 def items_for(slug, lang):
     h1, items = prepare_family(slug)
+    if slug == 'oral':
+        _apply_oral_photos(items, lang)
     if lang == 'fa':
         return h1, items
     from product_copy import HTML, TITLES, localize_cell
@@ -650,8 +683,9 @@ def write_family_page(write, slug, lang):
             + more + '\n' + _inquiry(p, lang))
     desc = f'{h1} — {lead}'
     fa_path = OUT[slug]['fa'][2] if 'fa' in OUT.get(slug, {}) else f'products/{slug}/'
+    extra_head = _OTHER_RGL_FALLBACK if slug == 'other' else ''
     write(rel, page(p, 'products', h1, desc, main, lightbox=True, lang=lang,
-                    fa_path=fa_path, canonical_path=can))
+                    fa_path=fa_path, canonical_path=can, extra_head=extra_head))
     return rel
 
 

@@ -5,7 +5,8 @@ Idempotent and re-runnable after build.py:  python3 tools/redesign/url_migrate.p
 What it does
 1. Builds a directory map OLD -> NEW (longest-prefix; a page's non-page files and sub-pages move with it).
    - static table below (pages, products, careers, install guide ...)
-   - posts: site/articles/<id>/ and site/news/<id>/ -> /<wordpress slug>/ (data/posts.json, content/fa/*/<id>.md)
+   - articles: site/articles/<id>/ -> /<wordpress slug>/ (data/posts.json, content/fa/*/<id>.md)
+   - news singles stay at site/news/<id>/ (live host serves these; Persian slug copies often 404 on the CDN)
 2. Moves files, rewriting every reference on the way (href/src/srcset/poster/action/data-*, meta refresh,
    og:url/og:image, CSS url(), inline-script relative strings, absolute https://abadis-med.com/... URLs in
    canonical/hreflang/JSON-LD/share links, and quoted "/old/path/" strings in .js/.json/.xml).
@@ -122,11 +123,18 @@ def build_map():
     for d in sorted(page_dirs()):
         mm = re.match(r'^/(articles|news)/([^/]+)/$', d)
         if mm and d not in M:
+            if mm.group(1) == 'news':
+                continue  # keep /news/<id>/ as the shipped URL (see module doc)
             pid = mm.group(2)
             if pid in posts:
                 M[d] = posts[pid]
             elif not is_stub(os.path.join(SITE, d.strip('/'), 'index.html')):
                 unknown.append(d)
+    # Hand-published slug articles (listed from posts.json, no /articles/<id>/ page).
+    for pid, slug in posts.items():
+        legacy = f'/articles/{pid}/'
+        if legacy not in M and slug and slug != '/':
+            M[legacy] = slug
     return M, unknown
 
 M, UNKNOWN = build_map()
@@ -195,6 +203,9 @@ def check_collisions():
 
 def map_path(p):
     """site path (decoded, leading /) -> new site path"""
+    # /news/<id>/ stays on the live host; only the archive index uses /آخرین-اخبار/.
+    if re.match(r'^/news/\d+/', p or ''):
+        return p
     for k in KEYS:
         if p == k[:-1]:          # '/about' -> '/درباره-ما'
             return M[k][:-1]
@@ -478,12 +489,14 @@ def main():
                 open(fp, 'w', encoding='utf-8').write(s2)
             report['merged_canonical'].append((old, tgt))
     # A CMS post that shares a slug with a legacy import keeps the page.
-    # The legacy id stays reachable: its old /news/<id>/ and /articles/<id>/ become 301 stubs.
+    # Legacy article ids become 301 stubs to the CMS slug; news id paths stay as full pages.
     from post_slugs import resolve_slug_owners
     _, _slug_losers = resolve_slug_owners(load_post_records())
     for item in _slug_losers:
         dst = _norm_dir(item['slug'])
         for src in item['sources']:
+            if _post_id_from_old(src) and '/news/' in src:
+                continue
             src = _norm_dir(src)
             if (src.rstrip('/') or '/') == (dst.rstrip('/') or '/'):
                 continue
@@ -496,8 +509,28 @@ def main():
                 open(fp, 'w', encoding='utf-8').write(html_out)
             report['stubs'].append((src, dst))
     # manifest of every page move (lets a later build.py + url_migrate.py run overwrite its own earlier output)
-    man = dict(MANIFEST); man.update(report['moved'])
+    man = dict(MANIFEST)
+    man.update(report['moved'])
+    man = {k: v for k, v in man.items() if not re.match(r'^/news/\d+/', k)}
     json.dump(dict(sorted(man.items())), open(MANIFEST_FILE, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    # Drop mistaken /آخرین-اخبار/<id>/ copies from an older migrate that rewrote /news/<id>/.
+    for dp, dns, fns in os.walk(SITE, topdown=False):
+        rel = os.path.relpath(dp, SITE)
+        if rel == '.':
+            continue
+        parts = rel.replace(os.sep, '/').split('/')
+        if len(parts) == 2 and parts[0] == 'آخرین-اخبار' and parts[1].isdigit():
+            news_fp = os.path.join(SITE, 'news', parts[1], 'index.html')
+            if os.path.isfile(news_fp) and not is_stub(news_fp):
+                for fn in fns:
+                    try:
+                        os.remove(os.path.join(dp, fn))
+                    except OSError:
+                        pass
+                try:
+                    os.rmdir(dp)
+                except OSError:
+                    pass
     # redirect configs
     write_redirects(report)
     report['files_written'] = written
@@ -691,6 +724,23 @@ def legacy_loser_rules():
                 out.append((src, dst))
     return out
 
+def _news_id_detail_path(src):
+    """'/news/17760/' style paths: keep full pages, do not 301 to Persian slugs."""
+    key = _norm_dir(urllib.parse.unquote(src or '')).rstrip('/') or '/'
+    return bool(re.match(r'^/news/\d+$', key))
+
+def _wp_query_news_id(src):
+    """WordPress /?p=<id> for a shipped /news/<id>/ page."""
+    u = urllib.parse.unquote(src or '')
+    m = re.match(r'^/\?p=(\d+)/?$', u)
+    if not m:
+        return ''
+    pid = m.group(1)
+    fp = os.path.join(SITE, 'news', pid, 'index.html')
+    if os.path.isfile(fp) and not is_stub(fp):
+        return pid
+    return ''
+
 def write_redirects(report):
     """_redirects (Netlify/Cloudflare format) + liara_nginx.conf + redirects-nginx.conf
 
@@ -704,6 +754,10 @@ def write_redirects(report):
     # so re-apply it over the preserved block.
     src_to_dst.update(unpublished_tables(load_unpublished()))
     kept_nginx, kept_redir, kept_sources = capture_shipped_rules()
+    kept_nginx = [ln for ln in kept_nginx if not _news_id_detail_path(_rule_source_nginx(ln))]
+    kept_redir = [ln for ln in kept_redir if not _news_id_detail_path(_rule_source_redirect(ln))
+                  and not _wp_query_news_id(_rule_source_redirect(ln))]
+    kept_sources -= {k for k in kept_sources if _news_id_detail_path(k) or _wp_query_news_id(k)}
     rules = []   # (src, dst)
     seen = set()
     def add(src, dst, force=False):
@@ -752,6 +806,12 @@ def write_redirects(report):
         add(src, dst)
     for src, dst in load_seo_redirect_rows():
         add(src, dst)
+    news_dir = os.path.join(SITE, 'news')
+    if os.path.isdir(news_dir):
+        for pid in sorted(os.listdir(news_dir)):
+            fp = os.path.join(news_dir, pid, 'index.html')
+            if pid.isdigit() and os.path.isfile(fp) and not is_stub(fp):
+                add('/?p=%s' % pid, '/news/%s/' % pid, force=True)
     rules.sort(key=lambda r: r[0])
     # Unpublished slugs are written once, inside the managed block, not again above it.
     main_rules = [r for r in rules if (r[0].rstrip('/') or '/') not in src_to_dst]

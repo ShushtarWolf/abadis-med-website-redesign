@@ -10,22 +10,22 @@ found in the menus of all 82 live pages). Farsi checklist for the team: `docs/ur
 
 - live URLs: 818
 - matched (already identical): 157
-- moved to the live URL: 244 (+13 posts the live site merged into another post, kept at their own old slug with canonical to the post that replaced them)
+- moved to the live URL: 248 (+13 posts the live site merged into another post, kept at their own old slug with canonical to the post that replaced them)
 - missing (no redesign page, redirect stub + 301 to the nearest page): the archives below are now real pages
   - content not built yet: the article and manual URLs still listed under "Live pages with no redesign page"
   - live duplicates / test pages: kept as 301s (canonical is another URL, or the WordPress test post `/تست/`)
   - WordPress archives (tags, authors, categories, `_customers`, `_franchise`, `_citynmg`, `_downloadcenter`, jet-menu, `_joboffers`) and the old job-ad posts: real pages, including `/page/N/` and `/مقالات/N/` pagination
 - live 404 (ignored): 1
-- redesign-only pages (kept at their path): 130
-- archive and special pages added by `tools/redesign/pages_archives.py`: 496 (301 rules after this pass: 319)
+- redesign-only pages (kept at their path): 109
+- archive and special pages added by `tools/redesign/pages_archives.py` on this branch keep liara-test's header and footer (496 pages; 301 rules after this pass: 322)
 
 ## Archives that are real pages
 
-`python3 tools/redesign/pages_archives.py` writes a page at each live archive URL (tags, categories, authors, customers, dealers, provinces, download-centre items, menu templates, the job-ad archive) plus the eight old job-ad posts. Pagination follows the live site: `/page/N/` on archives and `/مقالات/N/`, `/آخرین-اخبار/N/`, `/en/blog/N/`, `/en/latest-news/N/`, `/arabic/الاخبار/N/`. Each new page has `noindex, nofollow`, a self canonical, and a self hreflang. FA/EN/AR alternates are added only for author slugs that exist in more than one language.
+`python3 tools/redesign/pages_archives.py` writes a page at each live archive URL plus the eight old job-ad posts. Pagination follows the live site. Each new page has `noindex, nofollow`, a self canonical, and a self hreflang. FA/EN/AR alternates are added only for author slugs that exist in more than one language.
 
 These three URLs are real pages as well:
 
-- `/محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند/` lists کیسه زباله PVA (`/solutions/waste-management-pva/`) and رسیور یکبار مصرف
+- `/محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند/` lists کیسه زباله PVA and رسیور یکبار مصرف
 - `/en/catalogue/` lists the English catalogue PDFs
 - `/en/reservoir-calculator/` serves the English calculator, with its own canonical
 
@@ -36,8 +36,6 @@ These three URLs are real pages as well:
 - `/تست/` (WordPress test post)
 - duplicate or test leaves: `/en/a1-2/`, `/en/representatives-3/`, `/en/دیگر-محصولات-2/`, `/en/فوتر/`, `/arabic/الحاسبة/`
 - `/محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند-2/` (second copy of the waste-bag category)
-
-`/arabic/articles/` has no live page (404), so it is not paginated.
 
 ## Old redesign path -> live URL
 
@@ -290,6 +288,7 @@ These three URLs are real pages as well:
 | `/news/535/` | `/گزارش-تصویری-از-حضور-آبادیس-در-نمایشگا-3/` |
 | `/news/5985/` | `/اسامی-برندگان-مسابقه-روز-پرستار-سال-1400/` |
 | `/news/6708/` | `/مصاحبه-مدیران-مخازن-طبی-آبادیس-با-مدیر/` |
+| `/news/8/` | `/ایرانمد-۱۴۰۵؛-گردهمایی-فعالان-صنعت-ت/` |
 | `/news/8008/` | `/مصاحبه-مدیران-آبادیس-با-خبرگزاری-فارس/` |
 | `/news/9013/` | `/ایران-هلث-1401/` |
 | `/news/9036/` | `/مصاحبه-مدیران-آبادیس-با-خبرگزاری-اخبا/` |
@@ -302,7 +301,7 @@ These three URLs are real pages as well:
 | `/products/oral-hygiene/` | `/محصولات/سواب-های-دهانی-و-نگهدارنده/` |
 | `/products/other/` | `/محصولات/سایر-محصولات/` |
 
-Product category **labels and order** follow the live products-page cards (FA `/محصولات/`, EN `/en/products/`, AR `/arabic/منتجات/`), not the mobile menu. The slugs in the table above are unchanged. FA and EN do not list «سایر محصولات» / Other Products on the hub; those URLs stay, because the live site still publishes them. No new category 301 was added for R-002.
+Product category labels and order follow the live products-page cards. These slugs are unchanged, and no new category 301 was added.
 | `/products/stand/` | `/محصولات/پایه/` |
 | `/products/suction-bag/` | `/محصولات/کیسه-ساکشن/` |
 | `/products/suction-tube/` | `/محصولات/ساکشن-تیوب/` |
@@ -325,7 +324,6 @@ Product category **labels and order** follow the live products-page cards (FA `/
 | `/en/what-is-an-iv-infusion-set-a-comprehensive-guide-to-types-components-applications-and-safety-standards/` | `/en/blog/` |
 | `/محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند-2/` | `/solutions/waste-management-pva/` |
 | `/از-اتاق-عمل-تا-کنترل-عفونت؛-نقش-کیسه-ساک/` | `/مقالات/` |
-| `/ایرانمد-۱۴۰۵؛-گردهمایی-فعالان-صنعت-ت/` | `/مقالات/` |
 | `/رنگبندی-کیسههای-زباله-بیمارستانی/` | `/مقالات/` |
 | `/۴-برند-تولیدکننده-کیسه-ساکشن-در-جهان-که/` | `/مقالات/` |
 
@@ -333,21 +331,11 @@ Product category **labels and order** follow the live products-page cards (FA `/
 
 - `/3d-sketches/all-products/`
 - `/3d-sketches/cad-line-sketches/`
-- `/3d-sketches/p01-cinematic/`
-- `/3d-sketches/p01-exploded/`
-- `/3d-sketches/p02-cinematic/`
-- `/3d-sketches/p03-cinematic/`
 - `/3d-sketches/p05-2l-cinematic/`
 - `/3d-sketches/p05-2l-set-cinematic/`
 - `/3d-sketches/p05-3l-cinematic/`
 - `/3d-sketches/p05-3l-set-cinematic/`
 - `/3d-sketches/p05-cinematic/`
-- `/3d-sketches/p11-cinematic/`
-- `/3d-sketches/p12-cinematic/`
-- `/3d-sketches/p14-cinematic/`
-- `/3d-sketches/p15-cinematic/`
-- `/3d-sketches/p16-cinematic/`
-- `/3d-sketches/p17-cinematic/`
 - `/academy/`
 - `/academy/_full/`
 - `/academy/login/`
@@ -360,7 +348,6 @@ Product category **labels and order** follow the live products-page cards (FA `/
 - `/arabic/customers/`
 - `/arabic/export/`
 - `/arabic/green-family-map/`
-- `/arabic/products-options/filters/`
 - `/arabic/sdgs/`
 - `/arabic/seed-slingshot/`
 - `/arabic/sustainability/`
@@ -388,7 +375,6 @@ Product category **labels and order** follow the live products-page cards (FA `/
 - `/en/academy/login/`
 - `/en/export/`
 - `/en/green-family-map/`
-- `/en/products-options/filters/`
 - `/en/seed-slingshot/`
 - `/en/solutions/`
 - `/en/solutions/airway-care/`
@@ -400,13 +386,6 @@ Product category **labels and order** follow the live products-page cards (FA `/
 - `/en/solutions/waste-management-pva/`
 - `/en/sustainability/`
 - `/export/`
-- `/factory-history/`
-- `/factory-history/14437fd4/`
-- `/factory-history/24ec345c/`
-- `/factory-history/54b6a4bd/`
-- `/factory-history/662dafe5/`
-- `/factory-history/about-candidate/`
-- `/factory-scroll-test/`
 - `/green-family-map/`
 - `/hero-options/`
 - `/hero-options/1-product/`
@@ -433,8 +412,6 @@ Product category **labels and order** follow the live products-page cards (FA `/
 - `/news-hero-options/finalist-b-media-wall/`
 - `/news-hero-options/finalist-c-d3/`
 - `/news-hero-options/finalist-d-hybrid/`
-- `/preview/suction-bag-v2/`
-- `/products-options/filters/`
 - `/seed-slingshot/`
 - `/seed-slingshot/_full/`
 - `/solutions-hero-options/`

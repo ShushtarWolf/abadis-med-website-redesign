@@ -306,7 +306,8 @@ def apply_live_about(body, lang):
         if end > a:
             body = body[:a] + intro + body[end + 4:]
     return body
-TEAM_VIDEOS = {'علیرضا حسنعلی': ('alireza', 'team-member'), 'نوید حسنعلی': ('navid', 'team-member-navid')}
+# Team cards: photos only, in the live abadis-med.com order (see team_order.py). Hamid, 2026-11-17.
+import team_order
 
 # About «مجوزها و گواهینامه‌ها»: Hamid's order. ISO, CE, export permits and
 # industrial-design filings stay inside the nearest group.
@@ -368,19 +369,147 @@ _CERT_ANCHOR = re.compile(
     re.I)
 
 
-def _local_cert_src(href, prefix):
-    """Local WebP for a certificate hotlink. Keeps the IMED export tile with the rest."""
-    from lib import local_wp_image, recovered_image
-    rec = recovered_image(href)
+_C_HASH_TO_LIVE = None
+_IMG_C_PUBLIC = None
+
+
+def _c_hash_to_live_map():
+    """Map assets/img/c/*.webp to assets/img/live/*.webp for Liara static deploy."""
+    global _C_HASH_TO_LIVE
+    if _C_HASH_TO_LIVE is not None:
+        return _C_HASH_TO_LIVE
+    from lib import SITE, load, local_wp_image
+    live_by_base = {}
+    for c in load('about_live.json').get('certs', []):
+        url, file = c.get('url'), c.get('file')
+        if url and file:
+            live_by_base[_cert_base(url)] = f'assets/img/live/{file}.webp'
+    found = {}
+    for c in load('about_live.json').get('certs', []):
+        url, file = c.get('url'), c.get('file')
+        if not url or not file:
+            continue
+        live = f'assets/img/live/{file}.webp'
+        if not (SITE / live).is_file():
+            continue
+        loc = local_wp_image(url)
+        if loc and loc.get('src', '').startswith('assets/img/c/'):
+            found[loc['src']] = live
+    wp = load('wp_local_images.json')
+    for path, rec in wp.items():
+        if not isinstance(rec, dict):
+            continue
+        src = rec.get('src', '')
+        if not src.startswith('assets/img/c/') or src in found:
+            continue
+        base = _cert_base(path)
+        live = live_by_base.get(base)
+        if not live:
+            for kb, lv in live_by_base.items():
+                if len(kb) > 4 and (kb in base or base in kb):
+                    live = lv
+                    break
+        if live and (SITE / live).is_file():
+            found[src] = live
+    _C_HASH_TO_LIVE = found
+    return found
+
+
+def _img_c_public_map():
+    """img/c WebP → same-origin live tile, else abadis-media bucket upload URL."""
+    global _IMG_C_PUBLIC
+    if _IMG_C_PUBLIC is not None:
+        return _IMG_C_PUBLIC
+    from lib import bucket_url, load
+    found = dict(_c_hash_to_live_map())
+    from lib import SITE
+    for path, rec in load('wp_local_images.json').items():
+        if not isinstance(rec, dict):
+            continue
+        src = rec.get('src', '')
+        if not src.startswith('assets/img/c/') or src in found:
+            continue
+        if (SITE / src).is_file():
+            continue
+        p = path if str(path).startswith('/') else '/' + str(path)
+        if '/wp-content/uploads/' not in p:
+            continue
+        found[src] = 'https://abadis-media.storage.iran.liara.site' + p
+    _IMG_C_PUBLIC = found
+    return found
+
+
+def _live_cert_src(href, prefix):
+    """Prefer img/live tiles (deployed on Liara); img/c often 404 on production static host."""
+    from lib import SITE, local_wp_image, recovered_image
+    if href and 'assets/img/live/' in href:
+        return href if href.startswith(('http://', 'https://', '../', './')) else (prefix or '') + href
+    if href and 'wp-content/uploads/' in href:
+        loc = local_wp_image(href)
+        if loc and loc.get('src'):
+            pub = _img_c_public_map().get(loc['src'])
+            if pub:
+                return pub if pub.startswith('http') else (prefix or '') + pub
+    if href:
+        rel = href
+        for strip in (prefix or '', '../', '../../', '../../../'):
+            if strip and rel.startswith(strip):
+                rel = rel[len(strip):]
+                break
+        if rel.startswith('assets/img/c/'):
+            pub = _img_c_public_map().get(rel)
+            if pub:
+                return pub if pub.startswith('http') else (prefix or '') + pub
+    rec = recovered_image(href) if href else None
     if rec:
         return rec['src']
-    loc = local_wp_image(href)
+    loc = local_wp_image(href) if href else None
     if loc and loc.get('src'):
         src = loc['src']
+        pub = _img_c_public_map().get(src)
+        if pub:
+            return pub if pub.startswith('http') else (prefix or '') + pub
         if src.startswith(('http://', 'https://', '//')):
             return src
         return (prefix or '') + src
     return href
+
+
+def _local_cert_src(href, prefix):
+    return _live_cert_src(href, prefix)
+
+
+def fix_cert_gallery_paths(html, prefix=''):
+    """Rewrite certificate gallery links from img/c to img/live where mapped."""
+    if 'cert-tile' not in html or 'assets/img/c/' not in html:
+        return html
+    pub_map = _img_c_public_map()
+    if not pub_map:
+        return html
+
+    def swap(rel):
+        key = rel
+        for pfx in (prefix or '', '../', '../../', '../../../', '../../../../'):
+            if pfx and key.startswith(pfx):
+                key = key[len(pfx):]
+                break
+        pub = pub_map.get(key)
+        if not pub:
+            return None
+        return pub if pub.startswith('http') else (prefix or '') + pub
+
+    def attr_repl(m):
+        val = m.group(2)
+        if 'assets/img/c/' not in val:
+            return m.group(0)
+        new = swap(val)
+        return f'{m.group(1)}{new}{m.group(3)}' if new else m.group(0)
+
+    return re.sub(
+        r'(href="|src=")([^"]+assets/img/c/[^"]+)(")',
+        attr_repl,
+        html,
+    )
 
 
 def regroup_i18n_certs(html, lang, prefix=''):
@@ -389,8 +518,10 @@ def regroup_i18n_certs(html, lang, prefix=''):
         'en': (['<h2>Certificates</h2>', '<h2>Licenses</h2>'], '<h2>Business Partners</h2>'),
         'ar': (['<h2>التراخيص</h2>', '<h2>الشهادات</h2>'], '<h2>الأعضاء</h2>'),
     }.get(lang)
-    if not spec or 'class="cert-groups"' in html:
+    if not spec:
         return html
+    if 'class="cert-groups"' in html:
+        return fix_cert_gallery_paths(html, prefix)
     heads, end = spec
     found = sorted((html.find(h), h) for h in heads if html.find(h) >= 0)
     if not found:
@@ -441,21 +572,6 @@ def regroup_i18n_certs(html, lang, prefix=''):
     for h in heads:
         new_region = new_region.replace(h, '', 1)
     return html[:start] + ''.join(parts) + new_region + html[end_i:]
-
-
-def _team_html(p, members, cls):
-    out = []
-    for m in members:
-        img = f'{p}assets/img/live/{m["file"]}.webp'
-        ph = f'<img src="{img}" alt="{esc(m["name"])} — {esc(m["role"])}" loading="lazy" decoding="async">'
-        if m['name'] in TEAM_VIDEOS:   # subtle clip: muted loop autoplay, no controls / play button
-            d, n = TEAM_VIDEOS[m['name']]; v = f'{p}assets/team-videos/{d}/{n}'
-            ph = (f'<video class="team-clip" autoplay muted loop playsinline webkit-playsinline '
-                  f'disablepictureinpicture disableremoteplayback preload="metadata" tabindex="-1" '
-                  f'poster="{v}-poster.webp" aria-label="{esc(m["name"])}">'
-                  f'<source src="{v}.webm" type="video/webm"><source src="{v}.mp4" type="video/mp4"></video>')
-        out.append(f'<div class="member"><div class="av">{ph}</div><strong>{esc(m["name"])}</strong><span>{esc(m["role"])}</span></div>')
-    return f'<div class="team-grid {cls}">{"".join(out)}</div>'
 
 
 # Live «شرکای تجاری» / Business Partners (abadis-med.com/درباره-ما/ and /en/about-us/, 2026-10-27).
@@ -848,96 +964,24 @@ def _normalize_certs(fragment, lang):
     )
 
 
-def _restore_team_clips(team_html, source):
-    """Put published team-clip videos back on the matching cards."""
-    videos = re.findall(r'<video\b[^>]*class="team-clip"[^>]*>[\s\S]*?</video>', source)
-    seen = set()
-    for video in videos:
-        lab = re.search(r'aria-label="([^"]*)"', video)
-        if not lab:
-            continue
-        name = lab.group(1)
-        if name in seen:
-            continue
-        seen.add(name)
-        team_html = re.sub(
-            rf'<img\b[^>]*alt="{re.escape(name)}[^"]*"[^>]*>',
-            video,
-            team_html,
-        )
-    return team_html
-
-
-def _elementor_team(html, heading):
-    """EN/AR on main: the Org Chart widget is the team, listed twice. Keep one card each."""
-    import html as html_lib
-    cards = []
-    seen = set()
-    for m in re.finditer(r'bdt-member-description">(.*?)</div>', html, re.S):
-        text = re.sub(r'\s+', ' ', html_lib.unescape(re.sub(r'<[^>]+>', '', m.group(1)))).strip()
-        if not text or text in seen:
-            continue
-        seen.add(text)
-        window = html[max(0, m.start() - 1800):m.start()]
-        vids = re.findall(r'<video\b[^>]*class="team-clip"[^>]*>[\s\S]*?</video>', window)
-        imgs = re.findall(r'<img\b[^>]*>', window)
-        media = ''
-        for video in reversed(vids):
-            lab = re.search(r'aria-label="([^"]*)"', video)
-            if lab and lab.group(1) and lab.group(1) in text:
-                media = video
-                break
-        if not media and imgs:
-            media = imgs[-1]
-        if not media:
-            continue
-        cards.append(f'<div class="member"><div class="av">{media}</div><strong>{esc(text)}</strong></div>')
-    if not cards:
-        return ''
-    return (
-        f'<section class="section" id="team"><div class="wrap">'
-        f'<h2 class="reveal" style="margin-bottom:20px">{esc(heading)}</h2>'
-        f'<div class="team-grid">{"".join(cards)}</div>'
-        f'</div></section>'
-    )
-
-
 def _team_block(html, lang, prefix):
     sec = _by_id(html, 'team')
     if sec.strip().startswith('<section'):
         return sec
-    heading = {'en': 'Our Team', 'ar': 'التعرف على الفريق التنفيذي'}.get(lang, 'Our Team')
-    elementor = _elementor_team(html, heading)
-    if elementor:
-        return elementor
-    try:
-        import team_order
-    except ImportError:
-        return ''
+    import team_order
     if lang == 'fa':
         return ''
-    return _restore_team_clips(team_order.i18n_section(lang, prefix), html)
+    return team_order.i18n_section(lang, prefix)
 
 
 def extract_org_chart(html):
-    """Keep an Org Chart image block when the page has one (EN on main).
-
-    The live block lists the same portraits twice (desktop and mobile). Keep one of each file.
-    """
+    """Keep an Org Chart image block when the page has one (EN on main)."""
     m = re.search(r'<h2[^>]*>\s*Org Chart\s*</h2>', html, re.I)
     if not m:
         return ''
     end = html.find('</main>', m.end())
     chunk = html[m.end():end if end > m.end() else m.end() + 12000]
-    imgs = []
-    seen = set()
-    for img in re.findall(r'<img\b[^>]*>', chunk):
-        src = re.search(r'src="([^"]+)"', img)
-        key = src.group(1) if src else img
-        if key in seen:
-            continue
-        seen.add(key)
-        imgs.append(img)
+    imgs = re.findall(r'<img\b[^>]*>', chunk)
     if not imgs:
         return ''
     cards = ''.join(f'<figure class="card reveal" style="padding:12px;margin:0">{img}</figure>' for img in imgs)
@@ -967,8 +1011,51 @@ def extract_about_blocks(html, lang, prefix):
         'memberships': memberships,
         'partners': partners,
         'team': team,
-        'org': '' if 'bdt-member-description' in html else extract_org_chart(html),
+        'org': extract_org_chart(html),
     }
+
+
+def certs_section_from_live(lang, prefix):
+    """Certificates gallery from about_live.json (same tiles as FA About)."""
+    from PIL import Image
+    d = load('about_live.json')
+    titles = {
+        'fa': ('مجوزها و گواهینامه‌ها', 'همهٔ {} مجوز، گواهینامه و تقدیرنامهٔ منتشرشده در سایت آبادیس.'),
+        'en': ('Certificates', 'All {} licences, certificates and awards published on the Abadis site.'),
+        'ar': ('التراخيص والشهادات', 'جميع التراخيص والشهادات والتقديرات المنشورة على موقع آباديس ({})'),
+    }
+    h2, lead_tpl = titles.get(lang, titles['en'])
+    grouped = {k: [] for k, _ in CERT_GROUPS.get(lang, CERT_GROUPS['en'])}
+    n = 0
+    for g, _rank, _i, c in _ordered_certs(d['certs']):
+        f = SITE / f'assets/img/live/{c["file"]}.webp'
+        if not f.exists():
+            continue
+        n += 1
+        w, h = Image.open(f).size
+        src = f'{prefix}assets/img/live/{c["file"]}.webp'
+        alt = c.get('alt') or h2
+        grouped[g].append(
+            f'<figure class="cert-item"><a class="cert-tile n3-card" href="{src}" data-gallery="certs" data-w="{w}" data-h="{h}">'
+            f'<img src="{src}" width="{w}" height="{h}" alt="{esc(alt)}" loading="lazy" decoding="async"></a>'
+            f'<figcaption>{esc(alt)}</figcaption></figure>'
+        )
+    cert_blocks = []
+    for key, label in CERT_GROUPS.get(lang, CERT_GROUPS['en']):
+        if not grouped[key]:
+            continue
+        h3 = f'<h3 lang="en">{esc(label)}</h3>' if key == 'imed' else f'<h3>{esc(label)}</h3>'
+        cert_blocks.append(f'<div class="cert-group" id="certs-{key}">{h3}<div class="cert-wall">{"".join(grouped[key])}</div></div>')
+    if not cert_blocks:
+        return ''
+    lead = lead_tpl.format(fa(n) if lang == 'fa' else str(n))
+    return (
+        f'  <section class="section" id="certs"><div class="wrap">\n'
+        f'    <h2 class="reveal" style="margin-bottom:8px">{esc(h2)}</h2>\n'
+        f'    <p class="reveal" style="margin-bottom:18px">{esc(lead)}</p>\n'
+        f'    <div class="cert-groups">{"".join(cert_blocks)}</div>\n'
+        f'  </div></section>'
+    )
 
 
 def about_main_i18n(lang, prefix, processed_body, plant_html=None):
@@ -977,11 +1064,10 @@ def about_main_i18n(lang, prefix, processed_body, plant_html=None):
     if plant_html:
         plant = plant_html
     else:
-        try:
-            plant = factory_hero.hero(prefix, lang, skip_to='#intro', section_id='plant')
-        except TypeError:
-            plant = factory_hero.hero(prefix, lang, skip_to='#intro').replace('id="intro"', 'id="plant"', 1)
+        plant = factory_hero.hero(prefix, lang, skip_to='#intro').replace('id="intro"', 'id="plant"', 1)
     blocks = extract_about_blocks(processed_body, lang, prefix)
+    if not blocks['certs'].strip():
+        blocks['certs'] = certs_section_from_live(lang, prefix)
     return about_main(lang, prefix, plant=plant, **blocks)
 
 
@@ -1007,7 +1093,7 @@ def reflow_published_about(html, lang, prefix):
 
 def about(write):
     """About page from the LIVE abadis-med.com/درباره-ما/ (data/about_live.json, fetched 2026-10-14).
-    Team order is exactly live: desktop list on desktop, mobile list on mobile (the live site has two)."""
+    Team order is exactly live (team_order.py): desktop list on desktop, mobile list on mobile (the live site has two)."""
     p = '../'; d = load('about_live.json')
     copy = about_copy('fa')
     lead = copy['intro'][0]
@@ -1033,8 +1119,8 @@ def about(write):
         cert_blocks.append(f'<div class="cert-group reveal" id="certs-{key}">{h3}<div class="cert-wall">{"".join(grouped[key])}</div></div>')
     certs_html = f'<div class="cert-groups">{"".join(cert_blocks)}</div>'
     import factory_hero
-    # This branch's factory helper has no section_id argument. The tour stays the
-    # opening and must not reuse id="intro", which is the narrative section.
+    # Factory 3D tour stays the opening (it carries the only H1). Narrative sections
+    # below it follow one order in FA, EN and AR.
     hero = factory_hero.hero(p, 'fa', skip_to='#intro').replace('id="intro"', 'id="plant"', 1)
     certs = f'''  <section class="section" id="certs"><div class="wrap">
     <h2 class="reveal" style="margin-bottom:8px">مجوزها و گواهینامه‌ها</h2>
@@ -1043,8 +1129,7 @@ def about(write):
   </div></section>'''
     team = f'''  <section class="section" id="team"><div class="wrap">
     <h2 class="reveal" style="margin-bottom:20px">آشنایی با تیم اجرایی</h2>
-    {_team_html(p, d['team']['desktop'], 'team--desktop')}
-    {_team_html(p, d['team']['mobile'], 'team--mobile')}
+    {team_order.fa_grids(p, d['team'])}
   </div></section>'''
     main = about_main(
         'fa', p,
@@ -1111,32 +1196,19 @@ def dealers_widget(lang):
         'en': {'مدیر عامل': 'Managing director', 'شماره تلفن': 'Phone', 'آدرس': 'Address', 'شرکت': 'Company'},
         'ar': {'مدیر عامل': 'المدير العام', 'شماره تلفن': 'رقم الهاتف', 'آدرس': 'العنوان', 'شرکت': 'الشركة'},
     }
-    TR = load('dealers_i18n.json') if lang != 'fa' else {}
-    def _key(s): return re.sub(r'[\s،,()]+', '', s).translate(str.maketrans('۰۱۲۳۴۵۶۷۸۹', '0123456789'))
-    IDX = {sec: {_key(fa_txt): v for fa_txt, v in (TR.get(sec) or {}).items()} for sec in ('names', 'people', 'addresses')}
-    def tr(sec, v):
-        if lang == 'fa': return v
-        hit = IDX[sec].get(_key(v))
-        out = hit[lang] if hit else v
-        return _num_text(lang, out)
-    def shown_name(d):
-        if lang != 'fa':
-            alt = (d.get('name_i18n') or {}).get(lang)
-            if alt:
-                return _num_text(lang, alt)
-        return tr('names', d['name'])
     def row(k, v):
         label = LABELS.get(lang, {}).get(k, k)
-        if 'تلفن' in k or k == 'Phone' or label in ('Phone', 'رقم الهاتف'):
+        if 'تلفن' in k or label in ('Phone', 'رقم الهاتف'):
             num = re.sub(r'[^\d۰-۹]', '', v).translate(str.maketrans('۰۱۲۳۴۵۶۷۸۹', '0123456789'))
-            v = f'<a href="tel:{num}" dir="ltr">{esc(v if lang == "fa" else _num_text(lang, num))}</a>'
-        else: v = esc(tr('people' if k == 'مدیر عامل' else 'addresses' if k == 'آدرس' else 'names', v))
+            v = f'<a href="tel:{num}" dir="ltr">{esc(v)}</a>'
+        else: v = esc(v)
         return f'<dt>{esc(label)}:</dt><dd>{v}</dd>'
     out = []
     for g in groups:
         pv, ds = g['province'], g.get('dealers') or []
         title = (g.get('title') or T['title'].format(pv)) if lang == 'fa' else T['title'].format(_pname(lang, pv))
-        ents = ''.join(f'<div class="dealer"><h3>{esc(shown_name(d))}</h3>' + (f'<dl>{"".join(row(k, v) for k, v in d.get("rows") or [])}</dl>' if d.get('rows') else '') + '</div>' for d in ds)
+        lang_attr = "" if lang == "fa" else ' lang="fa" dir="rtl"'
+        ents = ''.join(f'<div class="dealer"{lang_attr}><h3>{esc(d["name"])}</h3>' + (f'<dl>{"".join(row(k, v) for k, v in d.get("rows") or [])}</dl>' if d.get('rows') else '') + '</div>' for d in ds)
         out.append(f'<div class="card prov-group reveal" data-prov="{esc(pv)}" id="p-{esc(pv.replace(" ", "-"))}"><h2>{esc(title)}</h2>{ents}</div>')
     note = f'<p class="prov-note">{esc(T["note"])}</p>' if T['note'] else ''
     return f'''<h2 class="reveal" style="margin-bottom:16px">{esc(T["list"])}</h2>

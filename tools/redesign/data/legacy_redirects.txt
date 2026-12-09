@@ -36,8 +36,6 @@
 /product/ /products/ 301
 /product /products/ 301
 /suction-bag/ /products/suction-bag/ 301
-/محصولات/کیسه-ساکشن/ /products/suction-bag/ 301
-/محصولات/کیسه-ساکشن /products/suction-bag/ 301
 /suction-bag /products/suction-bag/ 301
 /filter/ /products/filters/ 301
 /filter /products/filters/ 301
@@ -77,8 +75,10 @@
 /cnt /products/cnt/ 301
 /shl/ /products/shl/ 301
 /shl /products/shl/ 301
-/rgl/ /products/rgl/ 301
-/rgl /products/rgl/ 301
+/rgl/ /products/connectors/#rgl 301
+/rgl /products/connectors/#rgl 301
+/products/rgl/ /products/connectors/#rgl 301
+/products/rgl /products/connectors/#rgl 301
 /shr/ /products/shr/ 301
 /shr /products/shr/ 301
 /sri/ /products/sri/ 301
