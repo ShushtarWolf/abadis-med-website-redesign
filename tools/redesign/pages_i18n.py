@@ -169,13 +169,16 @@ def render_content_page(write, lang, site_path, wp, cur_key, chip):
                 '<article class="card resume-intro"><h2>General résumé submission</h2>'
                 '<p><a class="btn btn-primary" href="#apply">General résumé / outside the current openings</a></p>'
                 '</article></div></section>') + body
+    lightbox = False
     if site_path in ('about-us/', 'من-نحن/'):
-        from pages_company import regroup_i18n_certs, apply_live_about, about_copy
+        from pages_company import regroup_i18n_certs, apply_live_about, about_copy, fix_cert_gallery_paths
         from about_motion import inject_about_motion
         body = apply_live_about(body, lang)
         body = regroup_i18n_certs(body, lang, p)
+        body = fix_cert_gallery_paths(body, p)
         body = inject_about_motion(body, lang, p)
         desc = about_copy(lang)['intro'][0]
+        lightbox = True
     if site_path == 'sdgs/' and lang == 'en':
         from pages_company import finish_sdg_html
         body = finish_sdg_html(body, 'en', p)
@@ -261,7 +264,7 @@ def render_content_page(write, lang, site_path, wp, cur_key, chip):
             extra_js = motion_js + extra_js
         html_attrs = 'data-slogan="t1"'
     html = page(p, cur_key, title, desc, main, lang=lang, fa_path=fa_path, canonical_path=can,
-                scripts=extra_js, extra_head=extra_head, html_attrs=html_attrs)
+                scripts=extra_js, extra_head=extra_head, html_attrs=html_attrs, lightbox=lightbox)
     write(rel if rel.endswith('.html') else rel + 'index.html', html)
     return rel
 

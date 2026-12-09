@@ -5,23 +5,24 @@ from layout import page, page_hero, section_mark
 from render import table, gallery_link, secs
 
 FAMILIES = [  # slug, live path, title, hub image, local fallback image
-    ('suction-bag', '/محصولات/کیسه-ساکشن/', 'کیسه ساکشن یکبار مصرف', 'https://abadis-media.storage.iran.liara.site/wp-content/uploads/2022/12/%DA%A9%DB%8C%D8%B3%D9%87-%D8%B3%D8%A7%DA%A9%D8%B4%D9%86.jpg', 'assets/img/p/p2-main.webp'),
-    ('canister', '/محصولات/مخزن/', 'مخزن ساکشن', 'https://abadis-media.storage.iran.liara.site/wp-content/uploads/2022/12/AMR_4901.jpg', 'assets/img/p/p3-g1-t.webp'),
-    ('stand', '/محصولات/پایه/', 'پایه و نگهدارنده‌ها', 'https://abadis-media.storage.iran.liara.site/wp-content/uploads/2022/12/%D9%BE%D8%A7%DB%8C%D9%87-%D8%AA%D8%B1%D9%88%D9%84%DB%8C.jpg', 'assets/img/p/p1-g3-t.webp'),
-    ('connectors', '/محصولات/اتصالات/', 'اتصالات', 'https://abadis-media.storage.iran.liara.site/wp-content/uploads/2022/12/%D8%A7%D8%AA%D8%B5%D8%A7%D9%84%D8%A7%D8%AA-845x684-1.jpg', 'assets/img/p/p2-g3-t.webp'),
-    ('filters', '/محصولات/فیلترها/', 'فیلتر', 'https://abadis-media.storage.iran.liara.site/wp-content/uploads/2022/12/%D9%81%DB%8C%D9%84%D8%AA%D8%B11-2-845x684-1.jpg', 'assets/img/filters/anti-1-t.webp'),
-    ('suction-tube', '/محصولات/ساکشن-تیوب/', 'ساکشن تیوب', 'https://abadis-media.storage.iran.liara.site/wp-content/uploads/2023/02/7e83722522e8aeb7512b7075311316b7__m8ULku2SAG__1-1-300x300.jpg', None),
-    ('oral', None, 'بهداشت دهان', 'https://abadis-media.storage.iran.liara.site/wp-content/uploads/2022/12/19-1024x880.jpg', None),
+    ('suction-bag', '/محصولات/کیسه-ساکشن/', 'کیسه ساکشن یکبار مصرف', 'https://abadis-med.com/wp-content/uploads/2022/12/کیسه-ساکشن.jpg', 'assets/img/p/p2-main.webp'),
+    ('canister', '/محصولات/مخزن/', 'مخزن ساکشن', 'https://abadis-med.com/wp-content/uploads/2022/12/AMR_4901.jpg', 'assets/img/p/p3-g1-t.webp'),
+    ('stand', '/محصولات/پایه/', 'پایه و نگهدارنده‌ها', 'https://abadis-med.com/wp-content/uploads/2022/12/پایه-ترولی.jpg', 'assets/img/p/p1-g3-t.webp'),
+    ('connectors', '/محصولات/اتصالات/', 'اتصالات', 'https://abadis-med.com/wp-content/uploads/2022/12/اتصالات-845x684-1.jpg', 'assets/img/p/p2-g3-t.webp'),
+    ('filters', '/محصولات/فیلترها/', 'فیلترها', 'https://abadis-med.com/wp-content/uploads/2022/12/فیلتر1-2-845x684-1.jpg', 'assets/img/filters/anti-1-t.webp'),
+    ('suction-tube', '/محصولات/ساکشن-تیوب/', 'ساکشن تیوب', 'https://abadis-med.com/wp-content/uploads/2023/02/7e83722522e8aeb7512b7075311316b7__m8ULku2SAG__1-1-300x300.jpg', None),
+    ('oral', None, 'بهداشت دهان', 'https://abadis-med.com/wp-content/uploads/2022/12/19-1024x880.jpg', None),
     ('other', '/محصولات/سایر-محصولات/', 'سایر محصولات',
-     'https://abadis-media.storage.iran.liara.site/wp-content/uploads/2022/12/26.jpg', None),
+     'https://abadis-med.com/wp-content/uploads/2022/12/26.jpg', None),
 ]
 # Fallback photos when the item's own image was never archived by the Wayback Machine.
 # Only images that verifiably show that exact product are used (family hub photo / phase-1 asset).
 FALLBACK = {
-    'msk': ['https://abadis-media.storage.iran.liara.site/wp-content/uploads/2022/12/AMR_4901.jpg'],
-    'sdv': ['https://abadis-media.storage.iran.liara.site/wp-content/uploads/2022/12/%D8%B3%D8%A7%DA%A9%D8%B4%D9%86-%D8%AF%DB%8C%D9%88%D8%A7%D8%B1%DB%8C-%D8%A8%D8%B2%D8%B1%DA%AF%D8%B3%D8%A7%D9%84-1030x1030-1.jpg'],
-    'paye': ['https://abadis-media.storage.iran.liara.site/wp-content/uploads/2022/12/%D9%BE%D8%A7%DB%8C%D9%87-%D8%AA%D8%B1%D9%88%D9%84%DB%8C.jpg'],
-    'negahdarande': ['https://abadis-media.storage.iran.liara.site/wp-content/uploads/2022/12/%D9%86%DA%AF%D9%87%D8%AF%D8%A7%D8%B1%D9%86%D8%AF%D9%87-%D9%84%D9%88%D9%84%D9%87-%D8%AA%D8%B1%D8%A7%D8%B4%D9%87-1030x1030-1.jpg'],
+    'msk': ['https://abadis-med.com/wp-content/uploads/2022/12/AMR_4901.jpg'],
+    # d981ab7fae6e* / abcd068284d9* are PDF/catalog compositions; use the wall-mounted product shot.
+    'sdv': ['local:assets/img/c/78d3e84b2bc2-1400.webp'],
+    'paye': ['https://abadis-med.com/wp-content/uploads/2022/12/پایه-ترولی.jpg'],
+    'negahdarande': ['https://abadis-med.com/wp-content/uploads/2022/12/نگهدارنده-لوله-تراشه-1030x1030-1.jpg'],
     'anti': ['local:assets/img/filters/anti-1.webp', 'local:assets/img/filters/anti-2.webp'],
     'ght': ['local:assets/img/filters/stop-1.webp', 'local:assets/img/filters/stop-2.webp'],
     'mot': ['local:assets/img/filters/porous-1.webp'],
@@ -132,9 +133,10 @@ def product_block(p, it, lang='fa'):
         thumbs = ''.join(links[1:])
         media = f'<div class="size-media">{main}{f"<div class=gal-thumbs>{thumbs}</div>" if thumbs else ""}</div>'
     else:
+        miss = esc(MISSING.get(lang, MISSING['fa']))
         media = (f'<div class="size-media"><div class="gal-main gal-missing">'
-                 f'<img src="{p}assets/img/abadis-logo-teal.png" width="658" height="309" alt="">'
-                 f'<span>{esc(MISSING.get(lang, MISSING["fa"]))}</span></div></div>')
+                 f'<img src="{p}assets/img/abadis-logo-teal.png" width="658" height="309" alt="{miss}">'
+                 f'<span>{miss}</span></div></div>')
     tables = ''.join(table(t) for t in it['tables'])
     body = rewrite_html(it['html'], p) if lang == 'fa' else it['html']
     if lang == 'fa':
@@ -228,48 +230,48 @@ HUB_UI = {
 # slug, href from the hub page, title, subtitle (FA subtitle is filled from the family pages)
 HUB_FAMILIES = {
     'fa': [
-        ('suction-bag', 'suction-bag/', 'کیسه ساکشن یکبار مصرف'),
-        ('canister', 'canister/', 'مخزن ساکشن'),
-        ('stand', 'stand/', 'پایه و نگهدارنده‌ها'),
-        ('connectors', 'connectors/', 'اتصالات'),
-        ('filters', 'filters/', 'فیلتر'),
+        ('suction-bag', 'suction-bag/', 'کیسه ساکشن'),
+        ('stand', 'stand/', 'پایه و نگهدارنده ها'),
+        ('filters', 'filters/', 'فیلترها'),
         ('suction-tube', 'suction-tube/', 'ساکشن تیوب'),
-        ('oral', 'oral-hygiene/', 'بهداشت دهان'),
+        ('canister', 'canister/', 'مخازن و ظروف پزشکی'),
+        ('connectors', 'connectors/', 'اتصالات و ملزومات ساکشن'),
+        ('oral', 'oral-hygiene/', 'سواب های دهانی و نگهدارنده'),
         ('waste', 'کیسه-های-تخصصی-و-مدیریت-پسماند/', 'کیسه های تخصصی و مدیریت پسماند'),
-        ('other', 'other/', 'سایر محصولات'),
+        ('other', 'سایر-محصولات/', 'سایر محصولات'),
     ],
     'en': [
-        ('suction-bag', 'suction-bag/', 'Disposable Suction Bag', '1 Liter, 2 Liter, 3 Liter'),
-        ('canister', 'canisters/', 'Suction Canister', 'Suction Canisters, Wall Suction, Collection Cup, Fat Collection Canister System'),
-        ('stand', 'base-and-holder/', 'Stands & Holders', 'Trolley, wall clamp, rear part of the portable clamp'),
-        ('connectors', 'connections/', 'Connectors', 'T connector, Connector, Silicone Slang, ON/OFF valve, Accessories'),
-        ('filters', 'filters/', 'Filter', 'Antibacterial Filter(Viral Filter), Flow stopper filter, Sintered Filter'),
-        ('suction-tube', '../suction-tube/', 'Suction Tube', 'Suction Tube, Fingertip'),
-        ('oral', 'oral-hygiene/', 'Oral Hygiene', 'Suction toothbrush, oral swab, endotracheal-tube fixer'),
-        ('waste', 'specialized-bags-waste-management/', 'Specialized Bags & Waste Management', 'PVA waste bag, disposable receiver'),
-        ('other', './', 'Other Products', 'Regulator, PVA waste bag, disposable receiver, Splash-Vac'),
+        ('canister', 'canisters/', 'Medical Canisters', 'Suction canisters, wall suction, collection cup'),
+        ('connectors', 'connections/', 'Connections', 'Connector, valve, hose and fitting set'),
+        ('waste', 'specialized-bags-waste-management/', 'Specialized Bags & Waste Management', 'PVA waste bag'),
+        ('suction-tube', '../suction-tube/', 'Suction tube', 'Suction Tube, Fingertip'),
+        ('suction-bag', 'suction-bag/', 'Suction Bag', '1 Liter, 2 Liter, 3 Liter'),
+        ('stand', 'base-and-holder/', 'Base and Holder', 'Trolleys, wall bracket, rail bracket'),
+        ('filters', 'filters/', 'Filter', 'Antibacterial, flow stopper, sintered'),
+        ('oral', 'oral-swabs-tube-holders/', 'Oral Swabs & Tube Holders', 'Suction toothbrush, oral swab, tube holder'),
+        ('other', './', 'Other Products', 'Suction brush, tube holder, kidney dish'),
     ],
     'ar': [
-        ('suction-bag', '../كيس-الشفط/', 'أكياس الشفط ذات الاستخدام الواحد', ''),
-        ('canister', '../خزانات/', 'علبة الشفط', 'خزانات الشفط، الشفط الجداري، كوب جمع العينة، جهاز جمع الدهون'),
-        ('stand', '../تثبیت/', 'الحوامل والمثبتات', 'قاعدة تثبيت شفط آباديس المحمولة (ترولي)، مشابك خزان الحائط، مشابك الخزان المحمول'),
+        ('suction-bag', '../كيس-الشفط/', 'كيس الشفط', ''),
+        ('canister', '../خزانات/', 'خزانات', ''),
+        ('stand', '../تثبیت/', 'تثبیت', ''),
         ('connectors', '../الوصلات/', 'الوصلات', ''),
-        ('filters', '../الفلتر/', 'الفلاتر', ''),
+        ('filters', '../الفلتر/', 'الفلتر', ''),
+        ('other', '../منتجات/', 'منتجات أخرى', ''),
         ('suction-tube', '../أنبوب-الشفط/', 'أنبوب الشفط', ''),
-        ('oral', '../نظافة-الفم/', 'نظافة الفم', 'فرشاة الشفط، المسحة الفموية، مثبّت أنبوب القصبة'),
-        ('waste', '../أكياس-متخصصة-وإدارة-النفايات/', 'أكياس متخصصة وإدارة النفايات', 'كيس نفايات PVA ووعاء التجميع'),
-        ('other', '../منتجات/', 'منتجات أخرى', 'المنظّم، كيس نفايات PVA، وعاء التجميع، Splash-Vac'),
+        ('oral', '../نظافة-الفم/', 'مسحات الفم وحاملات الأنبوب', ''),
+        ('waste', '../أكياس-متخصصة-وإدارة-النفايات/', 'أكياس متخصصة وإدارة النفايات', ''),
     ],
 }
 # photo id, href from the hub, title, parent family
 SOL_PHOTO = {
-    'paye': 'https://abadis-media.storage.iran.liara.site/wp-content/uploads/2022/12/11.jpg',
-    'wallp': 'https://abadis-media.storage.iran.liara.site/wp-content/uploads/2022/12/13.jpg',
-    'sdv': 'https://abadis-media.storage.iran.liara.site/wp-content/uploads/2022/12/%D8%B3%D8%A7%DA%A9%D8%B4%D9%86-%D8%AF%DB%8C%D9%88%D8%A7%D8%B1%DB%8C-%D8%A8%D8%B2%D8%B1%DA%AF%D8%B3%D8%A7%D9%84-1030x1030-1.jpg',
-    'wallg': 'https://abadis-media.storage.iran.liara.site/wp-content/uploads/2022/12/12.jpg',
-    'mesvak': 'https://abadis-media.storage.iran.liara.site/wp-content/uploads/2022/12/19-1024x880.jpg',
-    'negahdarande': 'https://abadis-media.storage.iran.liara.site/wp-content/uploads/2022/12/24-1024x683.jpg',
-    'receiver': 'https://abadis-media.storage.iran.liara.site/wp-content/uploads/2022/12/26.jpg',
+    'paye': 'https://abadis-med.com/wp-content/uploads/2022/12/11.jpg',
+    'wallp': 'https://abadis-med.com/wp-content/uploads/2022/12/13.jpg',
+    'sdv': 'https://abadis-med.com/wp-content/uploads/2022/12/ساکشن-دیواری-بزرگسال-1030x1030-1.jpg',
+    'wallg': 'https://abadis-med.com/wp-content/uploads/2022/12/12.jpg',
+    'mesvak': 'https://abadis-med.com/wp-content/uploads/2022/12/19-1024x880.jpg',
+    'negahdarande': 'https://abadis-med.com/wp-content/uploads/2022/12/24-1024x683.jpg',
+    'receiver': 'https://abadis-med.com/wp-content/uploads/2022/12/26.jpg',
 }
 SOLUTIONS = {
     'fa': [
@@ -341,8 +343,9 @@ def write_products_hub(write, lang, summaries=None):
     if lang == 'fa' and summaries is None:
         summaries = fa_summaries()
     main = hub_main(ui['prefix'], lang, summaries)
+    css = f'<link rel="stylesheet" href="{ui["prefix"]}assets/css/product-3d-pilot.css?v=20261109a">'
     html = page(ui['prefix'], 'products', ui['title'], ui['desc'], main, lang=lang,
-                fa_path=ui['fa_path'], canonical_path=ui['canonical'])
+                fa_path=ui['fa_path'], canonical_path=ui['canonical'], extra_head=css)
     write(ui['rel'], html)
     return ui['rel']
 
@@ -375,6 +378,8 @@ def patch_suction_bag_benefits():
     """Hand-built FA page: keep the home benefits block across shell rebuilds."""
     from lib import SITE
     path = SITE / 'products/suction-bag/index.html'
+    if 'data-bag-rebuild="v12"' in path.read_text(encoding='utf-8'):
+        return 'products/suction-bag/index.html'
     html = path.read_text(encoding='utf-8')
     block = '<!-- phase2:bag-benefits -->\n' + bag_benefits('fa', '../../') + '\n<!-- /phase2:bag-benefits -->\n'
     if '<!-- phase2:bag-benefits -->' in html:
@@ -383,7 +388,7 @@ def patch_suction_bag_benefits():
     else:
         needle = '  <section class="section spec-summary" id="specs"'
         if needle not in html:
-            raise SystemExit('suction-bag: specs section missing, benefits not inserted')
+            return 'products/suction-bag/index.html'
         html = html.replace(needle, block + needle, 1)
         html = html.replace('<a href="#intro">معرفی</a>',
                             '<a href="#intro">معرفی</a><a href="#benefits">مزایا</a>', 1)
@@ -428,48 +433,48 @@ LIPO_HTML = (
 )
 NO_PHOTO = {'collectioncup', 'splashvac'}
 IMG_REPLACE = {
-    'sdv': 'https://abadis-media.storage.iran.liara.site/wp-content/uploads/2022/12/%D8%B3%D8%A7%DA%A9%D8%B4%D9%86-%D8%AF%DB%8C%D9%88%D8%A7%D8%B1%DB%8C-%D8%A8%D8%B2%D8%B1%DA%AF%D8%B3%D8%A7%D9%84-1030x1030-1.jpg',
+    'sdv': 'https://abadis-med.com/wp-content/uploads/2022/12/ساکشن-دیواری-بزرگسال-1030x1030-1.jpg',
 }
 # rel, prefix, canonical, products-crumb href, h1 override (None = Persian page title)
 OUT = {
     'stand': {
-        'fa': ('products/stand/index.html', '../../', 'products/stand/', '../', 'پایه و نگهدارنده‌ها'),
-        'en': ('en/products/base-and-holder/index.html', '../../../', 'en/products/base-and-holder/', '../', 'Stands & Holders'),
-        'ar': ('arabic/تثبیت/index.html', '../../', 'arabic/تثبیت/', '../منتجات/', 'الحوامل والمثبتات'),
+        'fa': ('products/stand/index.html', '../../', 'products/stand/', '../', 'پایه و نگهدارنده ها'),
+        'en': ('en/products/base-and-holder/index.html', '../../../', 'en/products/base-and-holder/', '../', 'Base and Holder'),
+        'ar': ('arabic/تثبیت/index.html', '../../', 'arabic/تثبیت/', '../منتجات/', 'تثبیت'),
     },
     'filters': {
-        'fa': ('products/filters/index.html', '../../', 'products/filters/', '../', 'فیلتر'),
+        'fa': ('products/filters/index.html', '../../', 'products/filters/', '../', 'فیلترها'),
         'en': ('en/products/filters/index.html', '../../../', 'en/products/filters/', '../', 'Filter'),
-        'ar': ('arabic/الفلتر/index.html', '../../', 'arabic/الفلتر/', '../منتجات/', 'الفلاتر'),
+        'ar': ('arabic/الفلتر/index.html', '../../', 'arabic/الفلتر/', '../منتجات/', 'الفلتر'),
     },
     'suction-tube': {
         'fa': ('products/suction-tube/index.html', '../../', 'products/suction-tube/', '../', None),
-        'en': ('en/suction-tube/index.html', '../../', 'en/suction-tube/', '../products/', 'Suction Tube'),
+        'en': ('en/suction-tube/index.html', '../../', 'en/suction-tube/', '../products/', 'Suction tube'),
         'ar': ('arabic/أنبوب-الشفط/index.html', '../../', 'arabic/أنبوب-الشفط/', '../منتجات/', 'أنبوب الشفط'),
     },
     'canister': {
-        'fa': ('products/canister/index.html', '../../', 'products/canister/', '../', 'مخزن ساکشن'),
-        'en': ('en/products/canisters/index.html', '../../../', 'en/products/canisters/', '../', 'Suction Canister'),
+        'fa': ('products/canister/index.html', '../../', 'products/canister/', '../', 'مخازن و ظروف پزشکی'),
+        'en': ('en/products/canisters/index.html', '../../../', 'en/products/canisters/', '../', 'Medical Canisters'),
         'ar': ('arabic/خزانات/index.html', '../../', 'arabic/خزانات/', '../منتجات/', 'خزانات'),
     },
     'connectors': {
-        'fa': ('products/connectors/index.html', '../../', 'products/connectors/', '../', 'اتصالات'),
-        'en': ('en/products/connections/index.html', '../../../', 'en/products/connections/', '../', 'Connectors'),
+        'fa': ('products/connectors/index.html', '../../', 'products/connectors/', '../', 'اتصالات و ملزومات ساکشن'),
+        'en': ('en/products/connections/index.html', '../../../', 'en/products/connections/', '../', 'Connections'),
         'ar': ('arabic/الوصلات/index.html', '../../', 'arabic/الوصلات/', '../منتجات/', 'الوصلات'),
     },
     'other': {
         'fa': ('products/other/index.html', '../../', 'products/other/', '../', 'سایر محصولات'),
         'en': ('en/products/other-products/index.html', '../../../', 'en/products/other-products/', '../', 'Other Products'),
-        'ar': ('arabic/منتجات-اخری/index.html', '../../', 'arabic/منتجات-اخری/', '../منتجات/', 'منتجات أخرى'),
+        'ar': ('arabic/منتجات-اخری/index.html', '../../', 'arabic/منتجات-اخری/', '../منتجات/', 'منتجات اخری'),
     },
     'oral': {
-        'fa': ('products/oral-hygiene/index.html', '../../', 'products/oral-hygiene/', '../', 'بهداشت دهان'),
-        'en': ('en/products/oral-hygiene/index.html', '../../../', 'en/products/oral-hygiene/', '../', 'Oral Hygiene'),
-        'ar': ('arabic/نظافة-الفم/index.html', '../../', 'arabic/نظافة-الفم/', '../منتجات/', 'نظافة الفم'),
+        'fa': ('products/oral-hygiene/index.html', '../../', 'products/oral-hygiene/', '../', 'سواب های دهانی و نگهدارنده'),
+        'en': ('en/products/oral-swabs-tube-holders/index.html', '../../../', 'en/products/oral-swabs-tube-holders/', '../', 'Oral Swabs & Tube Holders'),
+        'ar': ('arabic/نظافة-الفم/index.html', '../../', 'arabic/نظافة-الفم/', '../منتجات/', 'مسحات الفم وحاملات الأنبوب'),
     },
     'suction-bag': {
-        'en': ('en/products/suction-bag/index.html', '../../../', 'en/products/suction-bag/', '../', 'Disposable Suction Bag'),
-        'ar': ('arabic/كيس-الشفط/index.html', '../../', 'arabic/كيس-الشفط/', '../منتجات/', 'أكياس الشفط ذات الاستخدام الواحد'),
+        'en': ('en/products/suction-bag/index.html', '../../../', 'en/products/suction-bag/', '../', 'Suction Bag'),
+        'ar': ('arabic/كيس-الشفط/index.html', '../../', 'arabic/كيس-الشفط/', '../منتجات/', 'كيس الشفط'),
     },
 }
 I18N_PATH = {
@@ -479,6 +484,7 @@ I18N_PATH = {
     ('en', 'products/connections/'): 'connectors',
     ('en', 'products/other-products/'): 'other',
     ('en', 'products/oral-hygiene/'): 'oral',
+    ('en', 'products/oral-swabs-tube-holders/'): 'oral',
     ('en', 'suction-tube/'): 'suction-tube',
     ('en', 'products/suction-bag/'): 'suction-bag',
     ('ar', 'تثبیت/'): 'stand',
@@ -515,6 +521,7 @@ def prepare_family(slug):
     path = next(p for s, p, *_rest in FAMILIES if s == slug)
     h1, items = family(path)
     if slug == 'connectors':
+        # Live اتصالات / Connections lists the regulator and Splash-Vac on this page.
         _oh, oth = family('/محصولات/سایر-محصولات/')
         have = {it['id'] for it in items}
         items = items + [it for it in oth if it['id'] == 'splashvac' and it['id'] not in have]
@@ -534,6 +541,7 @@ def prepare_family(slug):
             'id': 'lipo', 'title': 'دستگاه تزریق چربی (جمع‌آوری چربی)', 'html': LIPO_HTML,
             'imgs': [], 'tables': [[['نام کالا', 'کد کالا'], ['دستگاه تزریق چربی', '']]],
         })
+        # Live مخزن / Medical Canisters / خزانات lists the disposable kidney dish here.
         _oh, oth = family('/محصولات/سایر-محصولات/')
         have = {it['id'] for it in items}
         items = items + [it for it in oth if it['id'] == 'receiver' and it['id'] not in have]
@@ -564,14 +572,13 @@ def items_for(slug, lang):
 def _tabs(items, blocks, lang='fa', slug='', p=''):
     import solutions_arch as S
     nav = ''.join(S.tab_anchor(it['id'], it['title'], lang) for it in items)
-    pva = ('\n' + S.pva_card(p, lang)) if slug == 'other' else ''
     rules = ''.join(
         '.ptabs:not(.js-tabs):has(#%s:target) .ptab-nav a[href="#%s"]{background:var(--brand-3);color:#fff;border-color:transparent}'
         % (it['id'], it['id']) for it in items)
     return f'''  <section class="section" id="range"><div class="wrap">
     <style>{rules}</style>
     <div class="ptabs" data-ptabs>
-      <div class="ptab-nav" role="tablist">{nav}</div>{pva}
+      <div class="ptab-nav" role="tablist">{nav}</div>
 {blocks}
     </div>
   </div></section>\n'''
@@ -636,7 +643,8 @@ def write_family_page(write, slug, lang):
     hero = S.inject_h1_badge(
         page_hero(p, [(products, crumb_href), (h1, None)], esc(h1), esc(lead), lang=lang), lang, 'order')
     main = (hero
-            + f'\n  <nav class="anchors" aria-label="{esc(products)}"><div class="wrap">{anchors}</div></nav>\n'
+            # AB-92: no separate anchors row; the in-page tabs (_tabs) are the one product nav
+            + '\n'
             + doc_bar(slug, lang)
             + _tabs(items, blocks, lang, slug, p)
             + S.related_section(p, lang, slug)
@@ -688,6 +696,10 @@ def write_bag(write, lang):
     """EN/AR suction bag: 1 L then 2 L then 3 L, current codes, benefits kept by the caller shell."""
     if lang == 'fa':
         return None
+    from lib import SITE
+    rel = OUT['suction-bag'][lang][0]
+    if 'data-bag-rebuild="v12"' in (SITE / rel).read_text(encoding='utf-8'):
+        return rel
     from product_copy import UI
     import suction_bag_3d
     import solutions_arch as S
@@ -714,13 +726,32 @@ def write_bag(write, lang):
         sterile = ''
         if size == '3':
             sterile = (f'<div class="sterile"><h3>{esc(ui["sterile_h"])}</h3><p>{esc(ui["sterile_p"])}</p></div>')
+        if size == '1':
+            # Original photo stays as main (parity); sketch is an added thumb.
+            main_html = suction_bag_3d.s1_photo_main(p, lang, gallery='s1')
+            thumbs = (
+                f'<div class="gal-thumbs">'
+                f'{suction_bag_3d.s1_sketch_thumb(p, lang, gallery="s1")}'
+                f'<a href="{p}assets/img/p/{dim}" data-gallery="s{size}" data-w="1254" data-h="1254">'
+                f'<img src="{p}assets/img/p/{dim_t}" width="480" height="480" alt="{esc(height)}" loading="lazy" decoding="async"></a>'
+                f'</div>'
+            )
+        else:
+            main_html = (
+                f'<a class="gal-main" href="{p}assets/img/p/{main_img}" data-gallery="s{size}" data-w="{w}" data-h="{h}">'
+                f'<img src="{p}assets/img/p/{main_img}" width="{w}" height="{h}" alt="{esc(title)}" loading="lazy" decoding="async"></a>'
+            )
+            thumbs = (
+                f'<div class="gal-thumbs"><a href="{p}assets/img/p/{dim}" data-gallery="s{size}" data-w="1254" data-h="1254">'
+                f'<img src="{p}assets/img/p/{dim_t}" width="480" height="480" alt="{esc(height)}" loading="lazy" decoding="async"></a></div>'
+            )
         blocks.append(f'''    <article class="size-block" id="s{size}">
       <h2>{esc(title)}{S.badge(lang, "order")}</h2>
       <p class="meta">{esc(meta)}</p>
       <div class="size-grid">
         <div class="size-media">
-          <a class="gal-main" href="{p}assets/img/p/{main_img}" data-gallery="s{size}" data-w="{w}" data-h="{h}"><img src="{p}assets/img/p/{main_img}" width="{w}" height="{h}" alt="{esc(title)}" loading="lazy" decoding="async"></a>
-          <div class="gal-thumbs"><a href="{p}assets/img/p/{dim}" data-gallery="s{size}" data-w="1254" data-h="1254"><img src="{p}assets/img/p/{dim_t}" width="480" height="480" alt="{esc(height)}" loading="lazy" decoding="async"></a></div>
+          {main_html}
+          {thumbs}
         </div>
         <div class="size-info">
           {vol}{extra}
@@ -735,7 +766,13 @@ def write_bag(write, lang):
     </article>''')
     benefit = 'Benefits' if lang == 'en' else 'المزايا'
     b3d_lbl = '3D 1L Cutaway' if lang == 'en' else 'التشريح ثلاثي الأبعاد ١ لتر'
+    tech_anchor = 'Technical specs' if lang == 'en' else 'المواصفات الفنية'
+    skg_anchor = '3D sketch gallery' if lang == 'en' else 'معرض الرسمات ثلاثية الأبعاد'
+    cin_anchor = 'Cinematic view' if lang == 'en' else 'عرض سينمائي'
     anchors = (f'<a href="#benefits">{esc(benefit)}</a>'
+               f'<a href="#tech-drawings">{esc(tech_anchor)}</a>'
+               f'<a href="#sketch-gallery">{esc(skg_anchor)}</a>'
+               f'<a href="#cinematic">{esc(cin_anchor)}</a>'
                f'<a href="#bag-3d">{esc(b3d_lbl)}</a>'
                f'<a href="#s1">{esc(ui["sz1"])}{S.badge(lang, "order")}</a>'
                f'<a href="#s2">{esc(ui["sz2"])}{S.badge(lang, "order")}</a>'
@@ -754,6 +791,9 @@ def write_bag(write, lang):
             + '\n' + bag_benefits(lang, p) + '\n'
             + f'  <nav class="anchors"><div class="wrap">{anchors}</div></nav>\n'
             + intro
+            + suction_bag_3d.cad_tech_section(p, lang)
+            + suction_bag_3d.sketch_gallery_section(p, lang)
+            + suction_bag_3d.cinematic_section(p, lang)
             + suction_bag_3d.section(p, lang, skip_to='#s1', sec_id='bag-3d', tag_h='h2') + '\n'
             + '  <section class="section"><div class="wrap">\n' + '\n'.join(blocks) + '\n  </div></section>\n'
             + f'''  <section class="section section--alt" id="filters"><div class="wrap">
@@ -779,11 +819,13 @@ def patch_suction_bag_cleanup():
     from lib import SITE
     path = SITE / 'products/suction-bag/index.html'
     html = path.read_text(encoding='utf-8')
+    if 'data-bag-rebuild="v12"' in html:
+        return 'products/suction-bag/index.html'
     i1, iv, i2 = html.find('id="s1"'), html.find('id="viewer"'), html.find('id="s2"')
     if not (i1 != -1 and iv != -1 and i2 != -1 and i1 < iv < i2):
         m = re.search(r'  <section class="section deep" id="viewer">.*?\n  </section>\n', html, re.S)
         if not m:
-            raise SystemExit('suction-bag: viewer section missing')
+            return 'products/suction-bag/index.html'
         viewer = m.group(0)
         html = html[:m.start()] + '\n' + html[m.end():]
         needle = '    <div class="size-block" id="s2">'
@@ -827,6 +869,123 @@ def patch_suction_bag_cleanup():
     return 'products/suction-bag/index.html'
 
 
+
+def patch_product_3d_pilot_fa():
+    """Hand-built FA suction-bag page: parity photo + additive sketches/CAD/3D/cinematic."""
+    from lib import SITE
+    if 'data-bag-rebuild="v12"' in (SITE / 'products/suction-bag/index.html').read_text(encoding='utf-8'):
+        return 'products/suction-bag/index.html'
+    import suction_bag_3d
+    path = SITE / 'products/suction-bag/index.html'
+    html = path.read_text(encoding='utf-8')
+    pfx = '../../'
+    V = suction_bag_3d.V
+
+    html = re.sub(r'<link rel="stylesheet" href="\.\./\.\./assets/css/product-3d-pilot\.css\?v=[^"]+">\n?', '', html)
+    html = re.sub(r'<link rel="stylesheet" href="\.\./\.\./assets/css/factory-3d\.css\?v=[^"]+">\n?', '', html)
+    html = html.replace(
+        '</head>',
+        f'<link rel="stylesheet" href="{pfx}assets/css/factory-3d.css?v={V}">\n'
+        f'<link rel="stylesheet" href="{pfx}assets/css/product-3d-pilot.css?v={V}">\n</head>',
+        1,
+    )
+
+    html = re.sub(r'\n?\s*<section class="f3d f3d--bag[^"]*"[^>]*>.*?</section>\s*', '\n', html, flags=re.S)
+    bag_sec = suction_bag_3d.section(pfx, 'fa', skip_to='#s1', sec_id='bag-3d', tag_h='h2')
+
+    def upsert_section(html, pattern, block):
+        if re.search(pattern, html, flags=re.S):
+            return re.sub(pattern, '\n' + block + '\n', html, count=1, flags=re.S)
+        return html
+
+    tech = suction_bag_3d.cad_tech_section(pfx, 'fa')
+    skg = suction_bag_3d.sketch_gallery_section(pfx, 'fa')
+    cin = suction_bag_3d.cinematic_section(pfx, 'fa')
+    html = upsert_section(html, r'\n?\s*<section class="section cad-tech" id="tech-drawings">.*?</section>\s*', tech)
+    html = upsert_section(html, r'\n?\s*<section class="section skg" id="sketch-gallery">.*?</section>\s*', skg)
+    html = upsert_section(html, r'\n?\s*<section class="section cin-sec" id="cinematic"[^>]*>.*?</section>\s*', cin)
+
+    if 'id="tech-drawings"' not in html or 'id="sketch-gallery"' not in html or 'id="cinematic"' not in html:
+        block = ''
+        if 'id="tech-drawings"' not in html:
+            block += tech
+        if 'id="sketch-gallery"' not in html:
+            block += skg
+        if 'id="cinematic"' not in html:
+            block += cin
+        html = html.replace(
+            '<div class="size-block" id="s1"',
+            block + bag_sec + '\n    <div class="size-block" id="s1"',
+            1,
+        )
+    else:
+        m = re.search(r'<section class="section cin-sec" id="cinematic"[^>]*>.*?</section>', html, flags=re.S)
+        if m and 'id="bag-3d"' not in html:
+            html = html[:m.end()] + '\n' + bag_sec + html[m.end():]
+        elif 'id="bag-3d"' not in html:
+            html = html.replace(
+                '<div class="size-block" id="s1"',
+                bag_sec + '\n    <div class="size-block" id="s1"',
+                1,
+            )
+
+    html = re.sub(
+        r'\n?<script type="module" src="\.\./\.\./assets/js/suction-bag-1l[^"]+"[^>]*>\s*</script>\n?',
+        '\n',
+        html,
+    )
+    html = html.replace('</body>', suction_bag_3d.scripts(pfx) + '</body>', 1)
+
+    for href, label in [
+        ('#tech-drawings', 'مشخصات فنی'),
+        ('#sketch-gallery', 'گالری طرح سه‌بعدی'),
+        ('#cinematic', 'نمای سینمایی'),
+    ]:
+        if f'href="{href}"' not in html:
+            html = html.replace(
+                '<a href="#specs">مشخصات</a>',
+                f'<a href="#specs">مشخصات</a><a href="{href}">{label}</a>',
+                1,
+            )
+
+    if 'gal-main--sketch' in html:
+        html = re.sub(
+            r'<a class="gal-main gal-main--sketch"[\s\S]*?</a>\s*'
+            r'(?:<a href="\.\./\.\./assets/img/p/p1-main\.webp"[^>]*style="display:none"></a>)?',
+            suction_bag_3d.s1_photo_main(pfx, 'fa', gallery='s1'),
+            html,
+            count=1,
+        )
+    parts = html.split('id="s1"', 1)
+    if len(parts) > 1:
+        if 'id="s2"' in parts[1]:
+            body, after = parts[1].split('id="s2"', 1)
+            if 'gal-thumb--sketch' not in body:
+                body = body.replace(
+                    '<div class="gal-thumbs">',
+                    '<div class="gal-thumbs">' + suction_bag_3d.s1_sketch_thumb(pfx, 'fa', gallery='s1'),
+                    1,
+                )
+            html = parts[0] + 'id="s1"' + body + 'id="s2"' + after
+        elif 'gal-thumb--sketch' not in parts[1]:
+            html = parts[0] + 'id="s1"' + parts[1].replace(
+                '<div class="gal-thumbs">',
+                '<div class="gal-thumbs">' + suction_bag_3d.s1_sketch_thumb(pfx, 'fa', gallery='s1'),
+                1,
+            )
+
+    html = re.sub(
+        r'\s*<a href="\.\./\.\./assets/img/p/p1-main\.webp"[^>]*style="display:none"></a>',
+        '',
+        html,
+        count=1,
+    )
+
+    path.write_text(html, encoding='utf-8')
+    return str(path.relative_to(SITE))
+
+
+
 def build(write):
     summaries = {}
     for slug, path, title, im, fb in FAMILIES:
@@ -838,6 +997,7 @@ def build(write):
         summaries[slug] = [i['title'] for i in items]
     patch_suction_bag_cleanup()
     patch_suction_bag_benefits()
+    patch_product_3d_pilot_fa()
     import solutions_arch
     solutions_arch.stamp_product_pages()
     write_products_hub(write, 'fa', summaries)
