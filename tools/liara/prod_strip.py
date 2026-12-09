@@ -41,6 +41,7 @@ NON_REAL_DIRS = frozenset({
     'contact-hero-options',
     'solutions-hero-options',
     'brand',
+    'factory-history',
 })
 
 
@@ -199,8 +200,13 @@ def strip_tree(stage: str) -> int:
                 kept += 1
                 continue
             found = len(ROBOTS_RE.findall(text))
+            if found == 0:
+                if STILL_ROBOTS_RE.search(text):
+                    print(f'{rel}: unexpected robots meta (not preview noindex strip)', file=sys.stderr)
+                    return 1
+                continue
             if found != 1:
-                print(f'{rel}: expected exactly one robots meta, found {found}', file=sys.stderr)
+                print(f'{rel}: expected exactly one preview robots meta, found {found}', file=sys.stderr)
                 return 1
             new, count = ROBOTS_RE.subn('', text, count=1)
             if count != 1 or STILL_ROBOTS_RE.search(new):
