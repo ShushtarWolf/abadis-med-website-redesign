@@ -61,7 +61,18 @@ def _site_snapshot():
         digest.update(path.read_bytes())
     return tuple(names), digest.hexdigest()
 
-def _run_groups(want, posts_scoped):
+def _localize_once():
+    """One localizer process per build. python -u so each fetch line reaches the log."""
+    import subprocess
+    script = pathlib.Path(__file__).resolve().parent / 'localize_remote_images.py'
+    print('localize once')
+    subprocess.run([sys.executable, '-u', str(script)], check=True)
+
+def _run_groups(want, posts_scoped, localize):
+    built = 0
+    if posts_scoped:
+        import localize_remote_images
+        built = localize_remote_images.prefetch_post_images() or 0
     WRITTEN.clear()
     seen = set()
     for g in want:
@@ -89,6 +100,9 @@ def _run_groups(want, posts_scoped):
     # rewrite links/canonicals/hreflang/sitemap, leave redirect stubs + 301 rules at the old paths.
     import subprocess
     subprocess.run([sys.executable, str(pathlib.Path(__file__).resolve().parent / 'url_migrate.py')], check=True)
+    if localize:
+        _localize_once()
+    return built
 
 if __name__ == '__main__':
     try:
@@ -99,24 +113,35 @@ if __name__ == '__main__':
     want = sys.argv[1:] or [g for g in GROUPS if g not in ('en', 'ar')]  # full build includes i18n once
     # A posts publish must not rebuild product or company pages. EN/AR still refresh their posts.
     posts_scoped = bool(sys.argv[1:]) and set(sys.argv[1:]).issubset({'posts', 'home', 'i18n', 'archives', 'en', 'ar'})
-    if 'posts' in GROUPS: pages_posts.prepare()   # fill POST_MAP first so every page links posts internally
+    if 'posts' in GROUPS:
+        import sync_slug_articles
+        sync_slug_articles.apply()
+        pages_posts.prepare()   # fill POST_MAP first so every page links posts internally
     import pages_archives
     pages_archives.SKIP_SPECIALS = posts_scoped
     if posts_scoped:
-        # Repeat until HTML and WebP names settle so the next posts build does not
-        # change the tree. liara-test does not run localize_remote_images.py.
+        # Writes repeat until the HTML settles. The localizer runs after that,
+        # at most once, and a warm cache (nothing new to fetch) skips it.
         previous = _site_snapshot()
+        last_built = 0
         for _pass in range(1, 5):
             print(f'posts pass {_pass}')
-            _run_groups(want, posts_scoped)
+            last_built = _run_groups(want, posts_scoped, localize=False)
             current = _site_snapshot()
             if current == previous:
                 print(f'posts pass {_pass} stable')
                 break
             previous = current
+        import localize_remote_images
+        unknown = localize_remote_images.unknown_remote_srcs()
+        if last_built == 0 and not unknown:
+            print('localize skipped: cache warm, no unknown remote images')
+        else:
+            _localize_once()
+            _run_groups(want, posts_scoped, localize=False)
         from discovery import refresh_posts_sitemap
         refresh_posts_sitemap()
     else:
-        _run_groups(want, posts_scoped)
+        _run_groups(want, posts_scoped, localize=True)
     import seo_drop
     seo_drop.apply()
