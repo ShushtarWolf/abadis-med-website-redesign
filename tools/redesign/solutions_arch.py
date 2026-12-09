@@ -195,7 +195,7 @@ CATALOG = [
     dict(slug='connectors', photo='connectors',
          href=L('products/connectors/', 'products/connections/', 'الوصلات/'),
          title=L('اتصالات و ملزومات ساکشن', 'Connections', 'الوصلات'),
-         sub=L('کانکتور، شیر، سری شلنگ و اتصالات', 'Connector, valve, hose and fitting set', 'موصل، صمام، مجموعة الخراطيم والوصلات')),
+         sub=L('کانکتور، رگولاتور، شیر، سری شلنگ و اتصالات', 'Connector, regulator, valve, hose and fitting set', 'موصل، منظم، صمام، مجموعة الخراطيم والوصلات')),
     dict(slug='oral', photo='oral',
          href=L('products/oral-hygiene/', 'products/oral-swabs-tube-holders/', 'نظافة-الفم/'),
          title=L('سواب های دهانی و نگهدارنده', 'Oral Swabs & Tube Holders', 'مسحات الفم وحاملات الأنبوب'),

@@ -241,7 +241,7 @@ HUB_FAMILIES = {
     ],
     'en': [
         ('canister', 'canisters/', 'Medical Canisters', 'Suction canisters, wall suction, collection cup'),
-        ('connectors', 'connections/', 'Connections', 'Connector, valve, hose and fitting set'),
+        ('connectors', 'connections/', 'Connections', 'Connector, regulator, valve, hose and fitting set'),
         ('waste', 'specialized-bags-waste-management/', 'Specialized Bags & Waste Management', 'PVA waste bag'),
         ('suction-tube', '../suction-tube/', 'Suction tube', 'Suction Tube, Fingertip'),
         ('suction-bag', 'suction-bag/', 'Suction Bag', '1 Liter, 2 Liter, 3 Liter'),
@@ -525,9 +525,8 @@ def prepare_family(slug):
         have = {it['id'] for it in items}
         items = items + [it for it in oth if it['id'] == 'splashvac' and it['id'] not in have]
     if slug == 'other':
-        _h, conn = family('/محصولات/اتصالات/')
-        rgl = next(it for it in conn if it['id'] == 'rgl')
-        items = [rgl] + [it for it in items if it['id'] not in ('mesvak', 'negahdarande')]
+        # Regulator (رگولاتور) belongs on اتصالات / Connections like the live FA hub, not here.
+        items = [it for it in items if it['id'] not in ('mesvak', 'negahdarande', 'rgl')]
         h1 = 'سایر محصولات'
     if slug == 'stand':
         for it in items:
