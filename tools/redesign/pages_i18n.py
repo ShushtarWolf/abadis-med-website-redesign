@@ -1,6 +1,6 @@
 """Build English (/en/) and Arabic (/arabic/) pages from REST snapshots."""
 from __future__ import annotations
-import json, pathlib, re, urllib.parse as u
+import html, json, pathlib, re, urllib.parse as u
 from lib import esc, best_img, SITE
 from layout import page, page_hero, crumbs
 import i18n as i18n_mod
@@ -83,6 +83,123 @@ def _prefix(depth: int) -> str:
 
 def _slug_decode(slug: str) -> str:
     return u.unquote(slug)
+
+
+FALLBACK_THUMB = 'assets/img/post-thumb-fallback.webp'
+_FA_POSTS = None
+_CAT_OVERRIDES = None
+_LIVE_COVER_BY_HREF = None
+
+
+def _fa_posts():
+    global _FA_POSTS
+    if _FA_POSTS is None:
+        _FA_POSTS = {str(p['id']): p for p in json.load(open(DATA / 'posts.json', encoding='utf-8'))}
+    return _FA_POSTS
+
+
+def _cat_overrides():
+    global _CAT_OVERRIDES
+    if _CAT_OVERRIDES is None:
+        p = DATA / 'category_overrides.json'
+        _CAT_OVERRIDES = json.load(open(p, encoding='utf-8')) if p.is_file() else {}
+    return _CAT_OVERRIDES
+
+
+def _fa_counterpart_id(wp, lang: str) -> str | None:
+    pid = wp.get('id')
+    if pid is None:
+        return None
+    key = str(pid)
+    ov = _cat_overrides()
+    if lang == 'en':
+        mapped = ov.get('en_to_fa', {}).get(key)
+        if mapped is not None:
+            return str(mapped)
+    elif lang == 'ar':
+        mapped = ov.get('ar_to_fa', {}).get(key)
+        if mapped is not None:
+            return str(mapped)
+    return key if key in _fa_posts() else None
+
+
+def _live_cover_by_href():
+    global _LIVE_COVER_BY_HREF
+    if _LIVE_COVER_BY_HREF is not None:
+        return _LIVE_COVER_BY_HREF
+    idx = {}
+    raw = json.load(open(DATA / 'home_live_i18n.json', encoding='utf-8'))
+    for items in raw.values():
+        for it in items:
+            href = (it.get('href') or '').rstrip('/')
+            loc = it.get('local')
+            if href and loc and (SITE / f'assets/img/live/{loc}.webp').is_file():
+                idx[href] = f'assets/img/live/{loc}.webp'
+    _LIVE_COVER_BY_HREF = idx
+    return idx
+
+
+def _wp_cover_urls(wp) -> list[str]:
+    out = []
+    for o in (wp.get('yoast_head_json') or {}).get('og_image') or []:
+        if isinstance(o, dict) and o.get('url'):
+            out.append(o['url'])
+    blob = wp.get('content', {}).get('rendered') or ''
+    for src in re.findall(r'<img[^>]+src="([^"]+)"', blob, flags=re.I):
+        if 'wp-content' in src and 'gravatar' not in src:
+            out.append(html.unescape(src))
+    return out
+
+
+def _canon_upload_url(url: str) -> str:
+    return re.sub(
+        r'https?://(?:www\.)?abadis-med\.com/(?:en|arabic)/',
+        'https://abadis-med.com/',
+        url.strip(),
+    )
+
+
+def wp_post_thumb(wp, lang: str, w: int = 640):
+    """Cover image for EN/AR cards and singles: FA counterpart, then archived uploads, then live cache."""
+    from pages_posts import thumb as fa_thumb
+
+    fid = _fa_counterpart_id(wp, lang)
+    if fid:
+        fa = _fa_posts().get(fid)
+        if fa:
+            stub = {
+                'id': fa['id'],
+                't': fa['title'],
+                'image': fa.get('image'),
+                'blocks': fa.get('blocks', []),
+            }
+            r = fa_thumb('', stub, w)
+            if r:
+                return r
+    link = (wp.get('link') or '').rstrip('/')
+    live_src = _live_cover_by_href().get(link)
+    if live_src:
+        return {'src': live_src, 'w': w, 'h': max(1, round(w * 335 / 640))}
+    for url in _wp_cover_urls(wp):
+        for cand in (url, _canon_upload_url(url)):
+            r = best_img(cand, w)
+            if r:
+                return r
+    return None
+
+
+def _card_ph(p: str, wp, title: str, lang: str) -> str:
+    alt = esc(title)
+    r = wp_post_thumb(wp, lang, 640)
+    if r:
+        return (
+            f'<div class="ph"><img src="{p}{r["src"]}" width="{r["w"]}" height="{r["h"]}" '
+            f'alt="{alt}" loading="lazy" decoding="async"></div>'
+        )
+    return (
+        f'<div class="ph txt"><img src="{p}{FALLBACK_THUMB}" width="1280" height="720" '
+        f'alt="{alt}" loading="lazy"></div>'
+    )
 
 
 def load_lang_pages(lang: str):
@@ -300,17 +417,28 @@ def build_posts(write, lang):
         body = clean_html(raw_content, lang=lang, prefix=p)
         index_href = '../latest-news/' if lang == 'en' else '../الاخبار/'
         index_label = 'News' if lang == 'en' else 'الاخبار'
+        r = wp_post_thumb(wp, lang, 1200)
+        lead_img = ''
+        if r:
+            lead_img = (
+                f'<div class="lead-img"><img src="{p}{r["src"]}" width="{r["w"]}" height="{r["h"]}" '
+                f'alt="{esc(title)}" decoding="async"></div>'
+            )
         # prefer blog parent label for EN when title looks like article — keep News for simplicity
         main = f'''{page_hero(p, [(index_label, index_href), (title[:60], None)], esc(title), '', lang=lang)}
   <section class="section"><div class="wrap">
-    <article class="article prose">{body}</article>
+    <article class="article prose post-v2">
+      {lead_img}
+      {body}
+    </article>
     <div class="article-foot"><a href="{index_href}">{esc(L['back'])} ←</a></div>
   </div></section>'''
         # flip arrow for LTR via CSS; keep char
         if lang == 'en':
             main = main.replace('←', '→')
         fa_path = 'news/' if lang == 'en' else 'news/'  # posts not 1:1 mapped
-        html = page(p, 'news', title, desc, main, lang=lang, fa_path=fa_path, canonical_path=root + site_path)
+        og = (p + r['src']) if r else (p + FALLBACK_THUMB)
+        html = page(p, 'news', title, desc, main, og=og, lang=lang, fa_path=fa_path, canonical_path=root + site_path)
         write(rel, html)
 
 
@@ -346,8 +474,7 @@ def _write_post_index(write, lang, site_path, cur, label, items):
             aud_pills = ''.join(f'<span class="art-aud-tag" hidden>{esc(lbl)}</span>' for lbl in am['aud_labels'][:1])
             cards.append(
                 f'<a class="post-card reveal" href="{href}" data-name="{esc(title)}"{attrs}>'
-                f'<div class="ph txt"><img src="{p}assets/img/post-thumb-fallback.webp" width="1280" height="720" alt="{esc(title)}" loading="lazy">'
-                '</div>'
+                f'{_card_ph(p, wp, title, lang)}'
                 f'<div class="body"><div class="card-meta">{cat_badges}<span class="art-ctype-badge art-ctype-badge--{esc(am["ctype"])}">{esc(am["ctype_label"])}</span></div>'
                 f'<div class="card-sub"><span class="art-card-time">{esc(am["rtime_badge"])}</span></div>{aud_pills}'
                 f'<h3>{esc(title)}</h3><p>{esc(desc)}</p>'
@@ -367,8 +494,7 @@ def _write_post_index(write, lang, site_path, cur, label, items):
             fmt_pills = ''.join(f'<span class="news-fmt-pill">{esc(lbl)}</span>' for lbl in nm['format_labels'][:2])
             cards.append(
                 f'<a class="post-card reveal" href="{href}" data-name="{esc(title)}"{attrs}>'
-                f'<div class="ph txt"><img src="{p}assets/img/post-thumb-fallback.webp" width="1280" height="720" alt="{esc(title)}" loading="lazy">'
-                '</div>'
+                f'{_card_ph(p, wp, title, lang)}'
                 f'<div class="body"><div class="card-meta">{cat_badges}<span class="news-fmt-badge news-fmt-badge--{esc(nm["format"])}">{esc(nm["format_label"])}</span></div><div class="card-sub"></div>'
                 f'<h3>{esc(title)}</h3><p>{esc(desc)}</p>'
                 f'<span class="go">{esc(nm["card_cta"])}</span></div></a>'
@@ -376,7 +502,7 @@ def _write_post_index(write, lang, site_path, cur, label, items):
             continue
         cards.append(
             f'<a class="post-card reveal" href="{href}" data-name="{esc(title)}"{attrs}>'
-            f'<div class="ph txt"><img src="{p}assets/img/post-thumb-fallback.webp" width="1280" height="720" alt="{esc(title)}" loading="lazy"></div>'
+            f'{_card_ph(p, wp, title, lang)}'
             f'<div class="body"><h3>{esc(title)}</h3><p>{esc(desc)}</p>'
             f'<span class="go">{esc(L["read_more"])}</span></div></a>'
         )
