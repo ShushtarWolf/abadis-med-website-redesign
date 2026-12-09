@@ -53,7 +53,18 @@ def prepare():
 FALLBACK_THUMB = 'assets/img/post-thumb-fallback.webp'
 
 def thumb(p, post, w=640):
-    r = best_img(post.get('image'), w) if post.get('image') else None
+    r = None
+    if post.get('mode') == 'slug-html':
+        url = post.get('image') or ''
+        prefix = 'https://abadis-med.com/'
+        if url.startswith(prefix):
+            rel = url[len(prefix):]
+            for cand in (rel.replace('-1600.', f'-{w}.'), rel):
+                if (SITE / cand).is_file():
+                    r = {'src': cand, 'w': w, 'h': int(w * 3 / 4)}
+                    break
+    if not r:
+        r = best_img(post.get('image'), w) if post.get('image') else None
     if not r:   # first inline image as fallback
         for b in post['blocks']:
             srcs = [b['src']] if b['t'] == 'img' else [html.unescape(m) for m in re.findall(r'<img [^>]*src="([^"]+)"', b.get('html') or '')]
@@ -88,7 +99,14 @@ def card(p, post, from_list=True, tag='', topic='', year='', art_meta=None, news
                      f'<div class="card-sub"><time datetime="{post["date"][:10]}">{jdate(post["date"])}</time></div>')
     ph = (f'<div class="ph"><img src="{placed_src(p, r)}"{dim_attrs(r)} alt="{alt}" loading="lazy" decoding="async">{badges}</div>' if r
           else f'<div class="ph txt"><img src="{p}{FALLBACK_THUMB}" width="1280" height="720" alt="{alt}" loading="lazy">{badges}</div>')
-    href = (post['rel'].split('/', 1)[1] if from_list else p + post['rel'])
+    if from_list:
+        if post.get('mode') == 'slug-html':
+            slug_path = u.unquote(post.get('path') or u.urlsplit(post.get('url', '')).path)
+            href = ('..' + slug_path) if slug_path.startswith('/') else (p + slug_path)
+        else:
+            href = post['rel'].split('/', 1)[1]
+    else:
+        href = p + post['rel']
     tag_html = f'<span class="tag">{esc(tag)}</span>' if tag else ''
     attrs = ''
     if topic:
@@ -175,6 +193,8 @@ def build(write):
         # singles
         p = '../../'
         for i, x in enumerate(items):
+            if x.get('mode') == 'slug-html':
+                continue
             r = thumb(p, x, 1200)
             first_img = next((b for b in x['blocks'] if b['t'] in ('img', 'html')), None)
             dup = bool(first_img and first_img['t'] == 'img' and x.get('image') and re.sub(r'-\d+x\d+', '', first_img['src']).rsplit('.', 1)[0] == re.sub(r'-\d+x\d+', '', x['image']).rsplit('.', 1)[0])
