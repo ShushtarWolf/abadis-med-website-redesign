@@ -862,9 +862,17 @@
   });
 
   /* ---------- phase 2: paged lists + live search ---------- */
-  const pageLang = (document.documentElement.lang || 'fa').slice(0, 2).toLowerCase();
+  const pageLang = (() => {
+    const htmlLang = (document.documentElement.getAttribute('lang') || '').trim().slice(0, 2).toLowerCase();
+    if (htmlLang === 'en' || htmlLang === 'ar') return htmlLang;
+    const path = (location.pathname || '').toLowerCase();
+    if (path === '/en' || path.startsWith('/en/')) return 'en';
+    if (path.startsWith('/arabic/')) return 'ar';
+    return 'fa';
+  })();
   const faNum = (n) => new Intl.NumberFormat(pageLang === 'en' ? 'en-US' : pageLang === 'ar' ? 'ar' : 'fa-IR').format(n);
-  const moreLabel = pageLang === 'en' ? 'Show more' : pageLang === 'ar' ? 'عرض المزيد' : 'نمایش بیشتر';
+  const moreLabels = { en: 'Read more', ar: 'عرض المزيد', fa: 'نمایش بیشتر' };
+  const moreLabel = moreLabels[pageLang] || moreLabels.fa;
   document.querySelectorAll('[data-paged]').forEach((grid) => {
     const step = parseInt(grid.dataset.paged, 10) || 12;
     let shown = step;
