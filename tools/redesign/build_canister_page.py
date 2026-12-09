@@ -411,6 +411,20 @@ def main_html(lang, pfx, orig_main):
               f'aria-label="{esc(cc_alt)}"><img src="{cc_img}" width="1254" height="1254" loading="lazy" decoding="async" alt="{esc(cc_alt)}"></a>')
     arts['collectioncup'], n_cc = re.subn(r'<div class="gal-main gal-missing">.*?</div>', lambda m: cc_fig, arts['collectioncup'], count=1, flags=re.S)
     assert n_cc == 1
+    # Fat-collection / injection canister: same product photo on FA / EN / AR (local asset).
+    lipo_alt = {'fa': 'دستگاه تزریق چربی (جمع‌آوری چربی)',
+                'en': 'Fat collection canister system',
+                'ar': 'جهاز جمع الدهون (جمع الدهون)'}[lang]
+    lipo_zoom = {'fa': 'نمایش بزرگ‌تر', 'en': 'Larger view', 'ar': 'عرض أكبر'}[lang]
+    lipo_img = f'{pfx}assets/img/canister/fat-injection.webp?v={V}'
+    lipo_fig = (
+        f'<a class="gal-main" href="{lipo_img}" data-gallery="lipo" data-w="554" data-h="831" '
+        f'aria-label="{esc(lipo_zoom)}: {esc(lipo_alt)}">'
+        f'<img src="{lipo_img}" width="554" height="831" loading="lazy" decoding="async" alt="{esc(lipo_alt)}"></a>'
+    )
+    arts['lipo'], n_lipo = re.subn(
+        r'<div class="gal-main gal-missing">.*?</div>', lambda m: lipo_fig, arts['lipo'], count=1, flags=re.S)
+    assert n_lipo == 1
     tail = grab(r'(<section class="section ps-related" id="related-solutions">.*)</main>', orig_main).group(1)
     msk = arts['msk']
     msk_h2 = grab(r'<h2>.*?</h2>', msk).group(0)
