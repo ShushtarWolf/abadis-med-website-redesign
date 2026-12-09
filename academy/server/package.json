@@ -1,0 +1,14 @@
+{
+  "name": "abadis-academy-api",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Liara Node scaffold for Abadis Academy auth and hiring submissions",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {}
+}

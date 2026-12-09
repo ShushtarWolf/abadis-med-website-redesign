@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="fa-IR" dir="rtl" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>آکادمی آبادیس — آموزش، استخدام و تجربه کسب‌وکار</title>
+<meta name="description" content="پلتفرم آکادمی مخازن طبی آبادیس: پایگاه دانش منابع انسانی، بانک تجربه کسب‌وکار و مسیر استخدام.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#e8f3f3">
+<link rel="icon" href="assets/brand/img/abadis-logo-teal.svg" type="image/svg+xml">
+<script>(function(){var ok={light:1,dark:1,noir:1},t,d=document.documentElement;try{var q=new URLSearchParams(location.search).get('theme');if(q&&ok[q])localStorage.setItem('abadis-theme',q);t=localStorage.getItem('abadis-theme')}catch(e){}if(!ok[t])t='light';d.dataset.theme=t})();</script>
+<link rel="stylesheet" href="assets/brand/css/site.css">
+<link rel="stylesheet" href="assets/css/academy.css">
+</head>
+<body class="academy-page">
+<a class="skip" href="#main">پرش به محتوا</a>
+<header class="header scrolled" id="header">
+  <a class="logo on-light" href="index.html" aria-label="آکادمی آبادیس">
+    <img class="lg-light" src="assets/brand/img/abadis-logo-teal.svg" width="646" height="309" alt="آکادمی آبادیس">
+    <img class="lg-dark" src="assets/brand/img/abadis-logo-white.svg" width="646" height="309" alt="" aria-hidden="true">
+  </a>
+  <nav class="nav on-light" id="mainNav" aria-label="منوی آکادمی">
+    <a href="knowledge/">پایگاه دانش</a>
+    <a href="experience/">بانک تجربه</a>
+    <a href="hiring/apply.html">استخدام</a>
+    <a href="login.html">ورود</a>
+  </nav>
+  <button class="menu-btn on-light" type="button" aria-expanded="false" aria-controls="mainNav" aria-label="منو"><span class="mb-bars" aria-hidden="true"><i></i><i></i><i></i></span></button>
+  <span id="userbar" style="display:flex;gap:8px;align-items:center"></span>
+  <button class="theme-toggle on-light" type="button" aria-label="حالت نمایش">
+    <svg class="tt-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="currentColor"/></svg>
+  </button>
+</header>
+<main id="main">
+  <section class="ac-hero">
+    <div class="wrap">
+      <p class="ac-badge">Abadis Academy · آکادمی آبادیس</p>
+      <h1>آموزش، استخدام و تجربهٔ سازمان</h1>
+      <p class="lead">درگاه داخلی مخازن طبی آبادیس برای دستورالعمل‌های شغلی، آموزش منابع انسانی، بانک تجربهٔ کسب‌وکار و مسیر جذب نیرو. این نسخهٔ اولیه با محتوای نمونه است.</p>
+      <p class="ac-proto" id="access-denied" hidden role="status">دسترسی به این بخش برای حساب شما فعال نیست. با مدیر آکادمی یا منابع انسانی هماهنگ کنید.</p>
+      <div style="margin-top:20px;display:flex;flex-wrap:wrap;gap:12px">
+        <a class="btn btn-primary" href="login.html">ورود اعضا</a>
+        <a class="btn btn-ghost on-light" href="knowledge/">پایگاه دانش HR</a>
+      </div>
+    </div>
+  </section>
+  <section class="ac-section">
+    <div class="wrap ac-grid ac-grid--2">
+      <a class="ac-card-link" href="knowledge/">
+        <span class="ac-badge">بخش ۱</span>
+        <h3>آموزش و استخدام منابع انسانی</h3>
+        <p>دستورالعمل مکتوب و ویدیو برای هر سمت شغلی — فاز ۱ پروژه آکادمی.</p>
+      </a>
+      <a class="ac-card-link" href="experience/">
+        <span class="ac-badge">بخش ۲</span>
+        <h3>تجارب آبادیس در حوزه کسب‌وکار</h3>
+        <p>خلاصهٔ درس‌ها در حوزه‌های مالی، حقوقی و فنی (فاز ۳ — نمونهٔ اولیه).</p>
+      </a>
+      <a class="ac-card-link" href="hiring/apply.html">
+        <span class="ac-badge">فاز ۲</span>
+        <h3>درخواست همکاری و MBTI</h3>
+        <p>فرم رزومه و پرسشنامهٔ نمونه؛ مصاحبهٔ هوشمند به‌زودی.</p>
+      </a>
+      <article class="card">
+        <h3>دامنهٔ آینده</h3>
+        <p>استقرار جدا روی <span class="ltr">abadisacademy.ir</span> — ساختار پوشهٔ <code class="ltr">academy/</code> برای استقرار مستقل آماده است.</p>
+      </article>
+    </div>
+  </section>
+</main>
+<footer class="ac-foot-mini">
+  <div class="wrap">
+    <span>آکادمی آبادیس — زیرمجموعهٔ برند مخازن طبی آبادیس</span>
+    <a href="https://abadis-med.com/" rel="noopener">سایت اصلی</a>
+  </div>
+</footer>
+<script src="assets/js/auth.js" defer></script>
+<script src="assets/js/shell.js" defer data-academy-base="./"></script>
+<script defer>document.addEventListener('DOMContentLoaded',()=>{if(location.hash==='#access-denied'){const el=document.getElementById('access-denied');if(el)el.hidden=false;}AbadisAcademyShell.renderUserbar(document.getElementById('userbar'));});</script>
+</body>
+</html>

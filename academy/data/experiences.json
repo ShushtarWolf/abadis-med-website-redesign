@@ -1,0 +1,43 @@
+{
+  "categories": [
+    {
+      "id": "finance",
+      "title": "مالی",
+      "titleEn": "Finance",
+      "items": [
+        {
+          "id": "sample-finance-1",
+          "title": "نمونه — جمع‌بندی درس (مالی)",
+          "summary": "متن نمایشی برای بانک تجربه. جایگزین با خلاصهٔ واقعی تأییدشده توسط مدیریت.",
+          "status": "sample"
+        }
+      ]
+    },
+    {
+      "id": "legal",
+      "title": "حقوقی",
+      "titleEn": "Legal",
+      "items": [
+        {
+          "id": "sample-legal-1",
+          "title": "نمونه — جمع‌بندی درس (حقوقی)",
+          "summary": "قالب نمایشی؛ بدون ادعا دربارهٔ پرونده یا قرارداد واقعی.",
+          "status": "sample"
+        }
+      ]
+    },
+    {
+      "id": "engineering",
+      "title": "فنی و مهندسی",
+      "titleEn": "Engineering",
+      "items": [
+        {
+          "id": "sample-eng-1",
+          "title": "نمونه — جمع‌بندی درس (فنی)",
+          "summary": "محل درج درس‌آموخته‌های فنی تیم‌ها (نمونه).",
+          "status": "sample"
+        }
+      ]
+    }
+  ]
+}
