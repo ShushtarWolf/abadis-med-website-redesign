@@ -103,6 +103,9 @@ def card(p, post, from_list=True, tag='', topic='', year='', art_meta=None, news
         if post.get('mode') == 'slug-html':
             slug_path = u.unquote(post.get('path') or u.urlsplit(post.get('url', '')).path)
             href = ('..' + slug_path) if slug_path.startswith('/') else (p + slug_path)
+        elif post['rel'].startswith('news/'):
+            # Archive at /آخرین-اخبار/; detail pages stay /news/<id>/ (live CDN).
+            href = p + post['rel']
         else:
             href = post['rel'].split('/', 1)[1]
     else:
