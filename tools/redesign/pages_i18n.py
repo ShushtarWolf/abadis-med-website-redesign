@@ -170,10 +170,11 @@ def render_content_page(write, lang, site_path, wp, cur_key, chip):
                 '<p><a class="btn btn-primary" href="#apply">General résumé / outside the current openings</a></p>'
                 '</article></div></section>') + body
     if site_path in ('about-us/', 'من-نحن/'):
-        from pages_company import regroup_i18n_certs, apply_live_about, about_copy
+        from pages_company import regroup_i18n_certs, apply_live_about, about_copy, fix_cert_gallery_paths
         from about_motion import inject_about_motion
         body = apply_live_about(body, lang)
         body = regroup_i18n_certs(body, lang, p)
+        body = fix_cert_gallery_paths(body, p)
         body = inject_about_motion(body, lang, p)
         desc = about_copy(lang)['intro'][0]
     if site_path == 'sdgs/' and lang == 'en':
