@@ -1626,7 +1626,7 @@
     // 3. Broad "What products does Abadis have?" overview
     if (/^(محصولات|محصولات ابادیس|محصولات شرکت|لیست محصولات|سبد محصولات|چه محصولاتی دارید|چه تولید میکنید|تولیدات ابادیس|all products|what products|product list|your products|ما هي منتجات|منتجات اباديس)$/.test(q) || (/محصولات/.test(q) && q.split(' ').length <= 4 && !/کد|قیمت|گارانتی|کارتن/.test(q))) {
       var prodText = state.lang === 'en'
-        ? 'Abadis groups its catalogue in eight categories:\n1. Disposable Suction Bag\n2. Suction Canister\n3. Stands & Holders\n4. Connectors\n5. Filter\n6. Suction Tube\n7. Oral Hygiene (suction toothbrush, oral swab, endotracheal-tube fixer)\n8. Other Products (regulator, PVA waste bag, disposable receiver)'
+        ? 'Abadis groups its catalogue in eight categories:\n1. Disposable Suction Bag\n2. Suction Canister\n3. Stands & Holders\n4. Connectors (T connector, connector, silicone hose, regulator, ON/OFF valve)\n5. Filter\n6. Suction Tube\n7. Oral Hygiene (suction toothbrush, oral swab, endotracheal-tube fixer)\n8. Other Products (disposable kidney dish, Splash-Vac); PVA waste bag under Specialized Bags & Waste Management'
         : state.lang === 'ar'
         ? 'تجمع آباديس كتالوجها في ثماني فئات:\n١. أكياس الشفط ذات الاستخدام الواحد\n٢. علبة الشفط\n٣. الحوامل والمثبتات\n٤. الوصلات\n٥. الفلاتر\n٦. أنبوب الشفط\n٧. نظافة الفم (فرشاة الشفط، المسحة الفموية، مثبّت أنبوب القصبة)\n٨. منتجات أخرى (المنظّم، كيس نفايات PVA، وعاء التجميع)'
         : 'محصولات آبادیس در هشت گروه است:\n۱. کیسه ساکشن یکبار مصرف\n۲. مخزن ساکشن\n۳. پایه و نگهدارنده‌ها\n۴. اتصالات\n۵. فیلتر\n۶. ساکشن تیوب\n۷. بهداشت دهان (مسواک ساکشن، سواب دهانی، فیکسر لوله تراشه)\n۸. سایر محصولات (رگولاتور، کیسه زباله PVA، رسیور یکبار مصرف)';
