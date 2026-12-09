@@ -135,9 +135,6 @@ def build_map():
         legacy = f'/articles/{pid}/'
         if legacy not in M and slug and slug != '/':
             M[legacy] = slug
-        legacy = f'/news/{pid}/'
-        if legacy not in M and slug and slug != '/':
-            M[legacy] = slug
     return M, unknown
 
 M, UNKNOWN = build_map()
