@@ -353,8 +353,13 @@ def build_posts(write, lang):
         depth = _depth(rel)
         p = _prefix(depth)
         title = strip_tags(wp.get('title', {}).get('rendered', ''))
+        yo_title = strip_tags((wp.get('yoast_head_json') or {}).get('title') or '')
+        doc_title = yo_title or title
         raw_content = wp.get('content', {}).get('rendered', '')
         desc = meta_description(title, wp.get('excerpt', {}).get('rendered', ''), raw_content, lang)
+        yo_desc = strip_tags((wp.get('yoast_head_json') or {}).get('description') or '')
+        if yo_desc:
+            desc = yo_desc
         if lang == 'en' and not re.search('[A-Za-z]', desc):
             desc = 'Abadis Medical Reservoirs (EN): ' + desc   # Persian-only EN post: keep its meta unique vs the FA article
         body = clean_html(raw_content, lang=lang, prefix=p)
@@ -370,7 +375,7 @@ def build_posts(write, lang):
         if lang == 'en':
             main = main.replace('←', '→')
         fa_path = 'news/' if lang == 'en' else 'news/'  # posts not 1:1 mapped
-        html = page(p, 'news', title, desc, main, lang=lang, fa_path=fa_path, canonical_path=root + site_path)
+        html = page(p, 'news', doc_title, desc, main, lang=lang, fa_path=fa_path, canonical_path=root + site_path)
         write(rel, html)
 
 

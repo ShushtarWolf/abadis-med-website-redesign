@@ -213,8 +213,10 @@ def build(write):
     {rel_html}
   </div></section>'''
             og = placed_src(p, r) if r else (p + FALLBACK_THUMB)
-            doc_title = f'{x["t"]} | آبادیس' if cat == 'articles' else f'{x["t"]} | {LABEL[cat]}'
-            write(f'{cat}/{x["id"]}/index.html', page(p, cat, doc_title, excerpt(x), main, og=og, lightbox='data-gallery' in body, fa_path=f'{cat}/'))
+            head_title = (x.get('seo') or {}).get('title') or x['t']
+            doc_title = f'{head_title} | آبادیس' if cat == 'articles' else f'{head_title} | {LABEL[cat]}'
+            meta_desc = (x.get('seo') or {}).get('description') or excerpt(x)
+            write(f'{cat}/{x["id"]}/index.html', page(p, cat, doc_title, meta_desc, main, og=og, lightbox='data-gallery' in body, fa_path=f'{cat}/'))
     try:
         import pages_home
         pages_home.build(write)
