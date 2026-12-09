@@ -369,19 +369,147 @@ _CERT_ANCHOR = re.compile(
     re.I)
 
 
-def _local_cert_src(href, prefix):
-    """Local WebP for a certificate hotlink. Keeps the IMED export tile with the rest."""
-    from lib import local_wp_image, recovered_image
-    rec = recovered_image(href)
+_C_HASH_TO_LIVE = None
+_IMG_C_PUBLIC = None
+
+
+def _c_hash_to_live_map():
+    """Map assets/img/c/*.webp to assets/img/live/*.webp for Liara static deploy."""
+    global _C_HASH_TO_LIVE
+    if _C_HASH_TO_LIVE is not None:
+        return _C_HASH_TO_LIVE
+    from lib import SITE, load, local_wp_image
+    live_by_base = {}
+    for c in load('about_live.json').get('certs', []):
+        url, file = c.get('url'), c.get('file')
+        if url and file:
+            live_by_base[_cert_base(url)] = f'assets/img/live/{file}.webp'
+    found = {}
+    for c in load('about_live.json').get('certs', []):
+        url, file = c.get('url'), c.get('file')
+        if not url or not file:
+            continue
+        live = f'assets/img/live/{file}.webp'
+        if not (SITE / live).is_file():
+            continue
+        loc = local_wp_image(url)
+        if loc and loc.get('src', '').startswith('assets/img/c/'):
+            found[loc['src']] = live
+    wp = load('wp_local_images.json')
+    for path, rec in wp.items():
+        if not isinstance(rec, dict):
+            continue
+        src = rec.get('src', '')
+        if not src.startswith('assets/img/c/') or src in found:
+            continue
+        base = _cert_base(path)
+        live = live_by_base.get(base)
+        if not live:
+            for kb, lv in live_by_base.items():
+                if len(kb) > 4 and (kb in base or base in kb):
+                    live = lv
+                    break
+        if live and (SITE / live).is_file():
+            found[src] = live
+    _C_HASH_TO_LIVE = found
+    return found
+
+
+def _img_c_public_map():
+    """img/c WebP → same-origin live tile, else abadis-media bucket upload URL."""
+    global _IMG_C_PUBLIC
+    if _IMG_C_PUBLIC is not None:
+        return _IMG_C_PUBLIC
+    from lib import bucket_url, load
+    found = dict(_c_hash_to_live_map())
+    from lib import SITE
+    for path, rec in load('wp_local_images.json').items():
+        if not isinstance(rec, dict):
+            continue
+        src = rec.get('src', '')
+        if not src.startswith('assets/img/c/') or src in found:
+            continue
+        if (SITE / src).is_file():
+            continue
+        p = path if str(path).startswith('/') else '/' + str(path)
+        if '/wp-content/uploads/' not in p:
+            continue
+        found[src] = 'https://abadis-media.storage.iran.liara.site' + p
+    _IMG_C_PUBLIC = found
+    return found
+
+
+def _live_cert_src(href, prefix):
+    """Prefer img/live tiles (deployed on Liara); img/c often 404 on production static host."""
+    from lib import SITE, local_wp_image, recovered_image
+    if href and 'assets/img/live/' in href:
+        return href if href.startswith(('http://', 'https://', '../', './')) else (prefix or '') + href
+    if href and 'wp-content/uploads/' in href:
+        loc = local_wp_image(href)
+        if loc and loc.get('src'):
+            pub = _img_c_public_map().get(loc['src'])
+            if pub:
+                return pub if pub.startswith('http') else (prefix or '') + pub
+    if href:
+        rel = href
+        for strip in (prefix or '', '../', '../../', '../../../'):
+            if strip and rel.startswith(strip):
+                rel = rel[len(strip):]
+                break
+        if rel.startswith('assets/img/c/'):
+            pub = _img_c_public_map().get(rel)
+            if pub:
+                return pub if pub.startswith('http') else (prefix or '') + pub
+    rec = recovered_image(href) if href else None
     if rec:
         return rec['src']
-    loc = local_wp_image(href)
+    loc = local_wp_image(href) if href else None
     if loc and loc.get('src'):
         src = loc['src']
+        pub = _img_c_public_map().get(src)
+        if pub:
+            return pub if pub.startswith('http') else (prefix or '') + pub
         if src.startswith(('http://', 'https://', '//')):
             return src
         return (prefix or '') + src
     return href
+
+
+def _local_cert_src(href, prefix):
+    return _live_cert_src(href, prefix)
+
+
+def fix_cert_gallery_paths(html, prefix=''):
+    """Rewrite certificate gallery links from img/c to img/live where mapped."""
+    if 'cert-tile' not in html or 'assets/img/c/' not in html:
+        return html
+    pub_map = _img_c_public_map()
+    if not pub_map:
+        return html
+
+    def swap(rel):
+        key = rel
+        for pfx in (prefix or '', '../', '../../', '../../../', '../../../../'):
+            if pfx and key.startswith(pfx):
+                key = key[len(pfx):]
+                break
+        pub = pub_map.get(key)
+        if not pub:
+            return None
+        return pub if pub.startswith('http') else (prefix or '') + pub
+
+    def attr_repl(m):
+        val = m.group(2)
+        if 'assets/img/c/' not in val:
+            return m.group(0)
+        new = swap(val)
+        return f'{m.group(1)}{new}{m.group(3)}' if new else m.group(0)
+
+    return re.sub(
+        r'(href="|src=")([^"]+assets/img/c/[^"]+)(")',
+        attr_repl,
+        html,
+    )
 
 
 def regroup_i18n_certs(html, lang, prefix=''):
@@ -390,8 +518,10 @@ def regroup_i18n_certs(html, lang, prefix=''):
         'en': (['<h2>Certificates</h2>', '<h2>Licenses</h2>'], '<h2>Business Partners</h2>'),
         'ar': (['<h2>التراخيص</h2>', '<h2>الشهادات</h2>'], '<h2>الأعضاء</h2>'),
     }.get(lang)
-    if not spec or 'class="cert-groups"' in html:
+    if not spec:
         return html
+    if 'class="cert-groups"' in html:
+        return fix_cert_gallery_paths(html, prefix)
     heads, end = spec
     found = sorted((html.find(h), h) for h in heads if html.find(h) >= 0)
     if not found:
