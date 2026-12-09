@@ -1,0 +1,95 @@
+name: Deploy abadis-med (forward-only)
+description: Strip site/, write version.json, guard against rollback, deploy to Liara, smoke test.
+
+inputs:
+  site_path:
+    description: Path to site/ directory in the workspace
+    required: false
+    default: site
+  force_rollback:
+    description: Set to true to allow non-forward deploy (requires force_confirmation)
+    required: false
+    default: 'false'
+  force_confirmation:
+    description: Type ROLLBACK to confirm deliberate rollback
+    required: false
+    default: ''
+
+runs:
+  using: composite
+  steps:
+    - name: Require production branch main
+      shell: bash
+      run: |
+        if [ "${{ github.ref }}" != 'refs/heads/main' ]; then
+          echo "::error::Production deploy refused: only refs/heads/main may deploy to abadis-med (got ${{ github.ref }})."
+          exit 1
+        fi
+
+    - name: Strip production noindex / stage site
+      id: prod_strip
+      shell: bash
+      run: python3 tools/liara/prod_strip.py "${{ inputs.site_path }}"
+
+    - name: Guard production strip
+      shell: bash
+      env:
+        STAGED: ${{ steps.prod_strip.outputs.staged }}
+      run: |
+        if [ -z "${STAGED}" ] || [ ! -f "$STAGED/index.html" ]; then
+          echo "staged site is missing"
+          exit 1
+        fi
+        fail=0
+        for rel in index.html en/index.html arabic/index.html; do
+          if [ ! -f "$STAGED/$rel" ]; then
+            echo "missing $rel"
+            fail=1
+            continue
+          fi
+          if grep -q 'noindex' "$STAGED/$rel"; then
+            echo "noindex still present in $rel"
+            fail=1
+          fi
+        done
+        if grep -q 'Disallow: /' "$STAGED/robots.txt"; then
+          echo "robots.txt still contains Disallow: /"
+          fail=1
+        fi
+        exit "$fail"
+
+    - name: Write version.json into staged site
+      shell: bash
+      env:
+        STAGED: ${{ steps.prod_strip.outputs.staged }}
+      run: python3 tools/liara/write_version_json.py "$STAGED" --ref HEAD --branch main
+
+    - name: Forward-only deploy guard (live version.json)
+      shell: bash
+      env:
+        FORCE_ROLLBACK: ${{ inputs.force_rollback }}
+        FORCE_CONFIRMATION: ${{ inputs.force_confirmation }}
+      run: |
+        args=(--deploy-sha HEAD)
+        if [ "$FORCE_ROLLBACK" = 'true' ]; then
+          args+=(--force-rollback --force-confirmation "$FORCE_CONFIRMATION")
+        fi
+        python3 tools/liara/guard_deploy_forward.py "${args[@]}"
+
+    - name: Deploy abadis-med
+      shell: bash
+      env:
+        LIARA_TOKEN: ${{ env.LIARA_API_TOKEN }}
+        STAGED: ${{ steps.prod_strip.outputs.staged }}
+      run: |
+        if [ -z "$LIARA_TOKEN" ]; then
+          echo "LIARA_API_TOKEN is not set. Not deploying."
+          exit 1
+        fi
+        npm install -g @liara/cli@9
+        printf '%s\n' '{"platform":"static","app":"abadis-med","team-id":"6af9496176b2026d7493a542"}' > /tmp/abadis-med-liara.json
+        liara deploy --path "$STAGED" --app abadis-med --team-id 6af9496176b2026d7493a542 --platform static --liara-json /tmp/abadis-med-liara.json --api-token "$LIARA_TOKEN" --no-app-logs
+
+    - name: Post-deploy smoke test
+      shell: bash
+      run: bash tools/liara/smoke_prod.sh
