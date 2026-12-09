@@ -27,6 +27,8 @@ FALLBACK = {
     'mot': ['local:assets/img/filters/porous-1.webp'],
     # Clean product photo of the fat-collection canister (stainless stand, 2 L ABADIS canister).
     'lipo': ['local:assets/img/canister/fat-injection.webp'],
+    # WP upload 19.jpg hashes to placeholder a75210; catalog WebP is 1f7f84a09df2.
+    'mesvak': ['local:assets/img/c/1f7f84a09df2-1600.webp'],
 }
 LOCAL_DIMS = {}
 def local_link(p, path, gid, alt, cls='', zoom='نمایش بزرگ‌تر'):
@@ -511,6 +513,19 @@ def _swab_item():
         'imgs': [], 'tables': [], 'force_missing': True,
     }
 
+MESVAK_PHOTO = {
+    'fa': 'local:assets/img/c/1f7f84a09df2-1600.webp',
+    'en': 'local:assets/img/c/0e401dbe12a7-1600.webp',
+    'ar': 'local:assets/img/c/0e401dbe12a7-1600.webp',
+}
+
+
+def _apply_oral_photos(items, lang):
+    src = MESVAK_PHOTO.get(lang) or MESVAK_PHOTO['fa']
+    for it in items:
+        if it['id'] == 'mesvak':
+            it['imgs'] = [(src, it['title'])]
+
 
 def prepare_family(slug):
     if slug == 'oral':
@@ -555,6 +570,8 @@ def prepare_family(slug):
 
 def items_for(slug, lang):
     h1, items = prepare_family(slug)
+    if slug == 'oral':
+        _apply_oral_photos(items, lang)
     if lang == 'fa':
         return h1, items
     from product_copy import HTML, TITLES, localize_cell
