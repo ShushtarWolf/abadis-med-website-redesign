@@ -218,6 +218,18 @@ ORDER = {
 def catalog_for(lang):
     return [BY_SLUG[s] for s in ORDER[lang]]
 
+# Theme-aware 3D sketch cards for the products hub (pilot). Keys match CATALOG photo/slug.
+SKETCH_CARD = {
+    'suction-bag': 'p01',
+    'canister': 'p05',
+    'stand': 'p14',
+    'connectors': 'p17',
+    'filters': 'p11',
+    'suction-tube': 'p09',
+    'oral': 'p23',
+    'other': 'p25',
+}
+
 PHOTO = {
     'suction-bag': 'assets/img/c/611f0398754f-640.webp',
     'stand': 'assets/img/c/90d179b67447-1600.webp',
