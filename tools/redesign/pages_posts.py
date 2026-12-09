@@ -88,7 +88,9 @@ def card(p, post, from_list=True, tag='', topic='', year='', art_meta=None, news
                      f'<div class="card-sub"><time datetime="{post["date"][:10]}">{jdate(post["date"])}</time></div>')
     ph = (f'<div class="ph"><img src="{placed_src(p, r)}"{dim_attrs(r)} alt="{alt}" loading="lazy" decoding="async">{badges}</div>' if r
           else f'<div class="ph txt"><img src="{p}{FALLBACK_THUMB}" width="1280" height="720" alt="{alt}" loading="lazy">{badges}</div>')
-    href = (post['rel'].split('/', 1)[1] if from_list else p + post['rel'])
+    # News archive lives at /آخرین-اخبار/ but detail URLs must stay /news/<id>/ on the live host.
+    href = (p + post['rel'] if from_list and post['rel'].startswith('news/') else
+            (post['rel'].split('/', 1)[1] if from_list else p + post['rel']))
     tag_html = f'<span class="tag">{esc(tag)}</span>' if tag else ''
     attrs = ''
     if topic:
