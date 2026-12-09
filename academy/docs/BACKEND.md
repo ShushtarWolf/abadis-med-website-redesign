@@ -79,7 +79,7 @@ Roles enforced on every protected route server-side.
 3. For first deploy: add `SEED_DEMO_USERS=1`, deploy, then remove seed flag.
 4. Build runs `npm run migrate` automatically (`vercel.json`).
 
-`api/index.js` handles `/api/*`; static files served from `academy/`.
+`api/index.js` exports a **Web `fetch` handler** (`export function fetch`) for `/api/*` on Vercel (not the legacy Node `req, res` shape). Liara production uses `npm start` → `server/src/index.js` only. Static files served from `academy/`.
 
 ## Liara production (when approved)
 
