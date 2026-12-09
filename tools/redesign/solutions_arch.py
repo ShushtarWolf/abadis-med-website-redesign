@@ -168,18 +168,21 @@ UI = {
 }
 
 # Names and order are the live products-page cards, not the mobile menu.
+# FA https://abadis-med.com/محصولات/   EN /en/products/   AR /arabic/منتجات/
+# AR live hub once listed six core cards first; tube, oral, waste follow in FA order.
+# سایر محصولات / Other Products is a full hub family card in all three languages.
 CATALOG = [
     dict(slug='suction-bag', photo='suction-bag',
          href=L('products/suction-bag/', 'products/suction-bag/', 'كيس-الشفط/'),
-         title=L('کیسه های ساکشن', 'Suction Bag', 'كيس الشفط'),
+         title=L('کیسه ساکشن', 'Suction Bag', 'كيس الشفط'),
          sub=L('۱ لیتری، ۲ لیتری، ۳ لیتری', '1 Liter, 2 Liter, 3 Liter', '١ لتر، ٢ لتر، ٣ لتر')),
     dict(slug='stand', photo='stand',
          href=L('products/stand/', 'products/base-and-holder/', 'تثبیت/'),
-         title=L('پایه و نگهدارنده', 'Base and Holder', 'تثبیت'),
+         title=L('پایه و نگهدارنده ها', 'Base and Holder', 'تثبیت'),
          sub=L('ترولی، گیره دیواری، پشت گیره', 'Trolleys, wall bracket, rail bracket', 'ترولي، مشبك جداري، الجزء الخلفي')),
     dict(slug='filters', photo='filters',
          href=L('products/filters/', 'products/filters/', 'الفلتر/'),
-         title=L('فیلتر', 'Filter', 'الفلتر'),
+         title=L('فیلترها', 'Filter', 'الفلتر'),
          sub=L('آنتی‌باکتریال، قطع جریان، متخلخل', 'Antibacterial, flow stopper, sintered', 'مضاد للبكتيريا، قاطع التدفق، متخلخل')),
     dict(slug='suction-tube', photo='suction-tube',
          href=L('products/suction-tube/', 'suction-tube/', 'أنبوب-الشفط/'),
@@ -188,11 +191,11 @@ CATALOG = [
     dict(slug='canister', photo='canister',
          href=L('products/canister/', 'products/canisters/', 'خزانات/'),
          title=L('مخازن و ظروف پزشکی', 'Medical Canisters', 'خزانات'),
-         sub=L('مخزن، ساکشن دیواری، محفظه نمونه‌گیری، رسیور', 'Suction canisters, wall suction, collection cup, kidney dish', 'خزانات الشفط، الشفط الجداري، كوب الجمع، الوعاء الكلوي')),
+         sub=L('مخزن، ساکشن دیواری، محفظه نمونه‌گیری', 'Suction canisters, wall suction, collection cup', 'خزانات الشفط، الشفط الجداري، كوب الجمع')),
     dict(slug='connectors', photo='connectors',
          href=L('products/connectors/', 'products/connections/', 'الوصلات/'),
          title=L('اتصالات و ملزومات ساکشن', 'Connections', 'الوصلات'),
-         sub=L('کانکتور، رگولاتور، شیر، Splash-Vac', 'Connector, regulator, valve, Splash-Vac', 'موصل، منظّم، صمام، Splash-Vac')),
+         sub=L('کانکتور، شیر، سری شلنگ و اتصالات', 'Connector, valve, hose and fitting set', 'موصل، صمام، مجموعة الخراطيم والوصلات')),
     dict(slug='oral', photo='oral',
          href=L('products/oral-hygiene/', 'products/oral-swabs-tube-holders/', 'نظافة-الفم/'),
          title=L('سواب های دهانی و نگهدارنده', 'Oral Swabs & Tube Holders', 'مسحات الفم وحاملات الأنبوب'),
@@ -202,14 +205,14 @@ CATALOG = [
          title=L('کیسه های تخصصی و مدیریت پسماند', 'Specialized Bags & Waste Management', 'أكياس متخصصة وإدارة النفايات'),
          sub=L('کیسه زباله PVA', 'PVA waste bag', 'كيس نفايات PVA')),
     dict(slug='other', photo='other',
-         href=L('products/', 'products/', 'منتجات/'),
+         href=L('محصولات/', 'products/', 'منتجات/'),
          title=L('سایر محصولات', 'Other Products', 'منتجات أخرى'),
          sub=L('مسواک ساکشن، نگهدارنده، رسیور', 'Suction brush, tube holder, kidney dish', 'فرشاة الشفط، حامل الأنبوب، الوعاء الكلوي')),
 ]
 BY_SLUG = {c['slug']: c for c in CATALOG}
 ORDER = {
-    'fa': ['suction-bag', 'stand', 'filters', 'suction-tube', 'canister', 'connectors', 'oral', 'waste'],
-    'en': ['canister', 'connectors', 'waste', 'suction-tube', 'suction-bag', 'stand', 'filters', 'oral'],
+    'fa': ['suction-bag', 'stand', 'filters', 'suction-tube', 'canister', 'connectors', 'other', 'oral', 'waste'],
+    'en': ['canister', 'connectors', 'other', 'waste', 'suction-tube', 'suction-bag', 'stand', 'filters', 'oral'],
     'ar': ['suction-bag', 'canister', 'stand', 'connectors', 'filters', 'other',
            'suction-tube', 'oral', 'waste'],
 }
@@ -218,6 +221,19 @@ ORDER = {
 def catalog_for(lang):
     return [BY_SLUG[s] for s in ORDER[lang]]
 
+# Theme-aware 3D sketch cards for the products hub (pilot). Keys match CATALOG photo/slug.
+# Only families with a verified pNN mapping get a sketch; others keep PHOTO.
+SKETCH_CARD = {
+    'suction-bag': 'p01',
+    'canister': 'p05',
+    'stand': 'p14',
+    'connectors': 'p17',
+    'filters': 'p11',
+    'suction-tube': 'p09',
+    'oral': 'p23',
+    'other': 'p25',
+}
+
 PHOTO = {
     'suction-bag': 'assets/img/c/611f0398754f-640.webp',
     'stand': 'assets/img/c/90d179b67447-1600.webp',
@@ -225,7 +241,7 @@ PHOTO = {
     'suction-tube': 'assets/img/c/92b676038309-1600.webp',
     'canister': 'assets/img/c/38a87bcfaf85-1600.webp',
     'connectors': 'assets/img/c/9b6630cc8eaa-640.webp',
-    'other': 'assets/img/c/a75210c08710-1600.webp',
+    'other': 'assets/img/c/3fb9244fc73e-900.webp',
     'oral': 'assets/img/c/a75210c08710-1600.webp',
     'waste': 'assets/img/c/pva-laundry-bag-900.webp',
     'mesvak': 'assets/img/c/a75210c08710-1600.webp',
@@ -878,8 +894,31 @@ def solution_main(p, lang, sol):
 
 
 def _card(p, lang, href_, title, sub, photo, kind, badge_html=''):
+    # Content parity: keep original PHOTO; add clean sketch as secondary (hover/toggle).
     src = PHOTO.get(photo)
-    ph = (f'<div class="ph"><img src="{p}{src}" alt="" loading="lazy"></div>' if src else '')
+    photo_html = (f'<img class="ph-photo" src="{p}{src}" alt="{esc(title)}" loading="lazy" decoding="async">' if src else '')
+    pid = SKETCH_CARD.get(photo) if kind == 'product' else None
+    if pid and photo_html:
+        light = f'{p}assets/img/products/3d/{pid}-light-card.webp'
+        dark = f'{p}assets/img/products/3d/{pid}-dark-card.webp'
+        sketch = (
+            f'<span class="theme-sketch ph-sketch" aria-hidden="true">'
+            f'<img class="ts-light" src="{light}" width="640" height="640" alt="" loading="lazy" decoding="async">'
+            f'<img class="ts-dark" src="{dark}" width="640" height="640" alt="" loading="lazy" decoding="async">'
+            f'</span>'
+        )
+        ph = f'<div class="ph ph--dual">{photo_html}{sketch}</div>'
+    elif pid:
+        light = f'{p}assets/img/products/3d/{pid}-light-card.webp'
+        dark = f'{p}assets/img/products/3d/{pid}-dark-card.webp'
+        ph = (
+            f'<div class="ph ph--sketch"><span class="theme-sketch">'
+            f'<img class="ts-light" src="{light}" width="640" height="640" alt="{esc(title)}" loading="lazy" decoding="async">'
+            f'<img class="ts-dark" src="{dark}" width="640" height="640" alt="" loading="lazy" decoding="async" aria-hidden="true">'
+            f'</span></div>'
+        )
+    else:
+        ph = (f'<div class="ph">{photo_html}</div>' if photo_html else '')
     return (f'<a class="ps-card" href="{href_}">{ph}<span class="ps-card-top">{icons(p, kind)}{badge_html}</span>'
             f'<strong>{esc(title)}</strong><em>{esc(sub)}</em></a>')
 
@@ -892,15 +931,13 @@ def architecture(p, lang, default='product', layers=False):
         f'<li><a href="{sol_href(p, lang, s["slug"])}">{esc(s["title"][lang])}'
         f'{badge(lang, "future") if s["future"] else ""}</a></li>' for s in SOLS)
     overview = f'''<div class="ps-overview">
-      <article class="ps-ov"><div class="ps-ov-h">{icons(p, "product")}<h3>{esc(ui["by_p"])}</h3></div>
-        <p class="ps-kicker">{esc(ui["keep"])}</p><ul class="ps-links">{prod_links}</ul></article>
-      <article class="ps-ov ps-ov--sol"><div class="ps-ov-h">{icons(p, "solution")}<h3>{esc(ui["by_s"])}</h3></div>
-        <p class="ps-kicker">{esc(ui["new_path"])}</p><ul class="ps-links">{sol_links}</ul></article>
-    </div>
-    <p class="ps-note">{esc(ui["note"])}</p>'''
+      <article class="ps-ov"><div class="ps-ov-h">{icons(p, "product")}<h3>{esc(ui["by_p"])}</h3></div><ul class="ps-links">{prod_links}</ul></article>
+      <article class="ps-ov ps-ov--sol"><div class="ps-ov-h">{icons(p, "solution")}<h3>{esc(ui["by_s"])}</h3></div><ul class="ps-links">{sol_links}</ul></article>
+    </div>'''
+    cats = catalog_for(lang)
     prod_cards = ''.join(
         _card(p, lang, prod_href(p, lang, c['slug']), c['title'][lang], c['sub'][lang], c['photo'], 'product', badge(lang, 'order'))
-        for c in catalog_for(lang))
+        for c in cats)
     sol_cards = ''.join(
         _card(p, lang, sol_href(p, lang, s['slug']), s['title'][lang], s['sub'][lang], s['parts'][0]['photo'] or s['parts'][0]['slug'],
               'solution', badge(lang, 'future') if s['future'] else f'<span class="ps-state">{esc(ui["active"])}</span>')
@@ -916,8 +953,7 @@ def architecture(p, lang, default='product', layers=False):
       </div>
       <div class="ps-panel{" is-default" if default == "product" else ""}" id="by-product" data-ps-panel="product"{"" if default == "product" else " hidden"}>
         {legend}<div class="ps-grid">{prod_cards}</div></div>
-      <div class="ps-panel{" is-default" if default == "solution" else ""}" id="by-solution" data-ps-panel="solution"{"" if default == "solution" else " hidden"}>
-        <p class="ps-note">{esc(ui["uneven"])}</p><div class="ps-grid">{sol_cards}</div></div>
+      <div class="ps-panel{" is-default" if default == "solution" else ""}" id="by-solution" data-ps-panel="solution"{"" if default == "solution" else " hidden"}><div class="ps-grid">{sol_cards}</div></div>
     </div>'''
     layer = ''
     if layers:
@@ -974,9 +1010,10 @@ def home_section(p, lang):
     ui = UI[lang]
     hub = href(p, lang, 'solutions/' if lang != 'ar' else 'الحلول/') + '#phil'
     tease = PHIL.teaser_html(lang, hub)
+    cats = catalog_for(lang)
     prod_cards = ''.join(
         _card(p, lang, prod_href(p, lang, c['slug']), c['title'][lang], c['sub'][lang], c['photo'], 'product', badge(lang, 'order'))
-        for c in catalog_for(lang))
+        for c in cats)
     sol_cards = ''.join(
         _card(p, lang, sol_href(p, lang, s['slug']), s['title'][lang], s['sub'][lang], s['parts'][0]['photo'] or s['parts'][0]['slug'],
               'solution', badge(lang, 'future') if s['future'] else f'<span class="ps-state">{esc(ui["active"])}</span>')
@@ -989,7 +1026,7 @@ def home_section(p, lang):
         <a role="tab" id="tab-by-solution" href="#by-solution" data-ps-tab="solution" aria-selected="false" aria-controls="by-solution">{icons(p, "solution")}{esc(ui["by_s"])}</a>
       </div>
       <div class="ps-panel is-default" id="by-product" role="tabpanel" aria-labelledby="tab-by-product" data-ps-panel="product">
-        {carousel(prod_cards, len(catalog_for(lang)), ui["prev"], ui["next"], ui["rail_p"])}</div>
+        {carousel(prod_cards, len(cats), ui["prev"], ui["next"], ui["rail_p"])}</div>
       <div class="ps-panel" id="by-solution" role="tabpanel" aria-labelledby="tab-by-solution" data-ps-panel="solution" hidden>
         {carousel(sol_cards, len(SOLS), ui["prev"], ui["next"], ui["rail_s"])}</div>
       <p class="h-all">
@@ -1260,9 +1297,6 @@ def stamp_product_html(html, p, lang, slug):
     html = badge_tabs(html, lang)
     html = badge_size_links(html, lang)
     html = badge_panel_heads(html, lang)
-    if slug == 'other' and 'id="pva"' not in html:
-        html = re.sub(r'(<div class="ptab-nav" role="tablist">.*?</div>)',
-                      lambda m: m.group(1) + pva_card(p, lang), html, count=1, flags=re.S)
     if 'id="related-solutions"' not in html:
         html = html.replace('</main>', related_section(p, lang, slug) + '</main>', 1)
     return html
