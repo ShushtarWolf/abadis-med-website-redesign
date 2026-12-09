@@ -19,7 +19,8 @@ FAMILIES = [  # slug, live path, title, hub image, local fallback image
 # Only images that verifiably show that exact product are used (family hub photo / phase-1 asset).
 FALLBACK = {
     'msk': ['https://abadis-med.com/wp-content/uploads/2022/12/AMR_4901.jpg'],
-    'sdv': ['https://abadis-med.com/wp-content/uploads/2022/12/ساکشن-دیواری-بزرگسال-1030x1030-1.jpg'],
+    # d981ab7fae6e* / abcd068284d9* are PDF/catalog compositions; use the wall-mounted product shot.
+    'sdv': ['local:assets/img/c/78d3e84b2bc2-1400.webp'],
     'paye': ['https://abadis-med.com/wp-content/uploads/2022/12/پایه-ترولی.jpg'],
     'negahdarande': ['https://abadis-med.com/wp-content/uploads/2022/12/نگهدارنده-لوله-تراشه-1030x1030-1.jpg'],
     'anti': ['local:assets/img/filters/anti-1.webp', 'local:assets/img/filters/anti-2.webp'],

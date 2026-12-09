@@ -247,7 +247,7 @@ PHOTO = {
     'mesvak': 'assets/img/c/a75210c08710-1600.webp',
     'negahdarande': 'assets/img/c/d3d867132a50-1600.webp',
     'receiver': 'assets/img/c/928b52ffc716-1600.webp',
-    'sdv': 'assets/img/c/d981ab7fae6e-1600.webp',
+    'sdv': 'assets/img/c/78d3e84b2bc2-1400.webp',
     'paye': 'assets/img/c/227665fb9960-1600.webp',
     'anti': 'assets/img/filters/anti-1-t.webp',
     'rgl': 'assets/img/c/9b6630cc8eaa-640.webp',
