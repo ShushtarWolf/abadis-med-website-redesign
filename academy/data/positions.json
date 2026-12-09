@@ -1,0 +1,30 @@
+{
+  "positions": [
+    {
+      "id": "sample-qc-operator",
+      "title": "نمونه — اپراتور کنترل کیفیت",
+      "departmentId": "quality",
+      "summary": "محتوای نمایشی برای قالب دستورالعمل مکتوب و ویدیوی آموزشی. (جایگزین با محتوای واقعی از تیم منابع انسانی.)",
+      "status": "sample",
+      "instructionFile": "content/knowledge/sample-qc-operator.md",
+      "video": {
+        "src": "",
+        "poster": "",
+        "caption": "جایگاه ویدیوی آموزش روزمره — فایل self-hosted در assets/media/ قرار می‌گیرد."
+      }
+    },
+    {
+      "id": "sample-production-operator",
+      "title": "نمونه — اپراتور خط تولید",
+      "departmentId": "production",
+      "summary": "نمونهٔ دوم برای نمایش فهرست سمت‌ها؛ متن و ویدیو بعداً توسط منابع انسانی تکمیل می‌شود.",
+      "status": "sample",
+      "instructionFile": "content/knowledge/sample-production-operator.md",
+      "video": {
+        "src": "",
+        "poster": "",
+        "caption": "ویدیو هنوز آپلود نشده (نمونه)."
+      }
+    }
+  ]
+}

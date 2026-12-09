@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="fa-IR" dir="rtl" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>درخواست همکاری — آکادمی آبادیس</title>
+<meta name="robots" content="noindex, nofollow">
+<script>(function(){var t;try{t=localStorage.getItem('abadis-theme')}catch(e){}if(t)document.documentElement.dataset.theme=t})();</script>
+<link rel="stylesheet" href="../assets/brand/css/site.css">
+<link rel="stylesheet" href="../assets/css/academy.css">
+</head>
+<body class="academy-page" data-academy-root="../">
+<a class="skip" href="#main">پرش به محتوا</a>
+<header class="header scrolled" id="header">
+  <a class="logo on-light" href="../index.html"><img class="lg-light" src="../assets/brand/img/abadis-logo-teal.svg" alt=""></a>
+  <nav class="nav on-light" id="mainNav">
+    <a href="apply.html" aria-current="page">فرم درخواست</a>
+    <a href="mbti.html">MBTI (نمونه)</a>
+    <a href="interview.html">مصاحبه AI</a>
+  </nav>
+  <button class="menu-btn on-light" type="button" aria-expanded="false" aria-controls="mainNav" aria-label="منو"><span class="mb-bars"><i></i><i></i><i></i></span></button>
+  <span id="userbar" style="display:flex;gap:8px"></span>
+  <button class="theme-toggle on-light" type="button" aria-label="حالت نمایش"><svg class="tt-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="currentColor"/></svg></button>
+</header>
+<main id="main" class="ac-section">
+  <div class="wrap" style="max-width:640px">
+    <p class="ac-badge">فاز ۲ — استخدام</p>
+    <h1 style="font-weight:900;font-size:1.35rem">فرم اطلاعات فردی و رزومه</h1>
+    <p class="ac-proto">اطلاعات فرم در پایگاه دادهٔ سرور آکادمی ذخیره می‌شود.</p>
+    <form id="applyForm" class="ac-form card">
+      <label for="fullName">نام و نام خانوادگی</label>
+      <input id="fullName" name="fullName" required>
+      <label for="phone">شماره تماس</label>
+      <input id="phone" name="phone" type="tel" required class="ltr" dir="ltr">
+      <label for="email">ایمیل</label>
+      <input id="email" name="email" type="email" class="ltr" dir="ltr">
+      <label for="position">سمت مورد نظر</label>
+      <select id="position" name="position">
+        <option value="">— انتخاب —</option>
+        <option value="sample-general">درخواست عمومی (نمونه)</option>
+      </select>
+      <label for="resume">خلاصه رزومه / تجربه</label>
+      <textarea id="resume" name="resume" placeholder="متن نمایشی — فایل پیوست در نسخه بعدی"></textarea>
+      <p class="field-hint">بارگذاری فایل PDF پس از راه‌اندازی API فعال می‌شود.</p>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">ثبت نمایشی</button>
+        <a class="btn btn-ghost on-light" href="mbti.html">ادامه به MBTI</a>
+      </div>
+      <p id="applyNote" class="ac-err" hidden aria-live="polite"></p>
+    </form>
+  </div>
+</main>
+<footer class="ac-foot-mini"><div class="wrap"><a href="../index.html">آکادمی آبادیس</a></div></footer>
+<script src="../assets/js/api.js" defer></script>
+<script src="../assets/js/auth.js" defer></script>
+<script src="../assets/js/shell.js" defer></script>
+<script src="../assets/js/apply.js" defer></script>
+<script defer>document.addEventListener('DOMContentLoaded',()=>AbadisAcademyShell.renderUserbar(document.getElementById('userbar')));</script>
+</body>
+</html>

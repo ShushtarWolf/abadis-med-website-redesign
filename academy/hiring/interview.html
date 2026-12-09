@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="fa-IR" dir="rtl" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مصاحبه هوشمند — به‌زودی — آکادمی آبادیس</title>
+<meta name="robots" content="noindex, nofollow">
+<script>(function(){var t;try{t=localStorage.getItem('abadis-theme')}catch(e){}if(t)document.documentElement.dataset.theme=t})();</script>
+<link rel="stylesheet" href="../assets/brand/css/site.css">
+<link rel="stylesheet" href="../assets/css/academy.css">
+</head>
+<body class="academy-page" data-academy-root="../">
+<header class="header scrolled" id="header">
+  <a class="logo on-light" href="../index.html"><img class="lg-light" src="../assets/brand/img/abadis-logo-teal.svg" alt=""></a>
+  <nav class="nav on-light" id="mainNav">
+    <a href="apply.html">فرم درخواست</a>
+    <a href="mbti.html">MBTI</a>
+    <a href="interview.html" aria-current="page">مصاحبه AI</a>
+  </nav>
+  <button class="menu-btn on-light" type="button" aria-expanded="false" aria-controls="mainNav" aria-label="منو"><span class="mb-bars"><i></i><i></i><i></i></span></button>
+  <span id="userbar" style="display:flex;gap:8px"></span>
+  <button class="theme-toggle on-light" type="button" aria-label="حالت نمایش"><svg class="tt-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="currentColor"/></svg></button>
+</header>
+<main id="main" class="ac-section">
+  <div class="wrap">
+    <div class="ac-soon-block">
+      <p class="ac-badge" style="margin-bottom:12px">به‌زودی — Coming soon</p>
+      <h2>مصاحبهٔ هوشمند بر اساس شایستگی‌های شغلی</h2>
+      <p style="margin-top:12px;color:var(--muted);max-width:36em;margin-inline:auto">این بخش پس از تعریف فرم‌های شایستگی و اتصال سرویس هوش مصنوعی (در محیط امن سازمان) فعال می‌شود.</p>
+      <p style="margin-top:20px"><a class="btn btn-primary" href="apply.html">بازگشت به فرم درخواست</a></p>
+    </div>
+  </div>
+</main>
+<script src="../assets/js/api.js" defer></script>
+<script src="../assets/js/auth.js" defer></script>
+<script src="../assets/js/shell.js" defer></script>
+<script defer>
+document.addEventListener('DOMContentLoaded',async()=>{
+  AbadisAcademyShell.renderUserbar(document.getElementById('userbar'));
+  if(!(await window.AbadisAcademyAuth?.requireAuth('hiring'))) return;
+});
+</script>
+</body>
+</html>

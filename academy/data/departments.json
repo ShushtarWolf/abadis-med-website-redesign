@@ -1,0 +1,19 @@
+{
+  "departments": [
+    {
+      "id": "quality",
+      "title": "کنترل کیفیت",
+      "titleEn": "Quality control"
+    },
+    {
+      "id": "production",
+      "title": "تولید",
+      "titleEn": "Production"
+    },
+    {
+      "id": "hr",
+      "title": "منابع انسانی",
+      "titleEn": "Human resources"
+    }
+  ]
+}
