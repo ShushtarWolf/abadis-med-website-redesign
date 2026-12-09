@@ -31,7 +31,9 @@ check '/en/' 'Abadis'
 check '/arabic/' 'آباديس'
 
 check '/en/blog/' 'data-paged'
-check '/en/blog/' 'Read more'
+check '/en/blog/' 'news-finalist.js'
+# Load-more label is set in news-finalist.js (not static HTML).
+check '/assets/js/news-finalist.js' 'Read more'
 
 check '/arabic/articles/'
 
