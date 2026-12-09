@@ -127,6 +127,14 @@ def build_map():
                 M[d] = posts[pid]
             elif not is_stub(os.path.join(SITE, d.strip('/'), 'index.html')):
                 unknown.append(d)
+    # Hand-published slug articles (listed from posts.json, no /articles/<id>/ page).
+    for pid, slug in posts.items():
+        legacy = f'/articles/{pid}/'
+        if legacy not in M and slug and slug != '/':
+            M[legacy] = slug
+        legacy = f'/news/{pid}/'
+        if legacy not in M and slug and slug != '/':
+            M[legacy] = slug
     return M, unknown
 
 M, UNKNOWN = build_map()
