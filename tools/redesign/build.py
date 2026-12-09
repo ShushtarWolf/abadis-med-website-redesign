@@ -113,7 +113,10 @@ if __name__ == '__main__':
     want = sys.argv[1:] or [g for g in GROUPS if g not in ('en', 'ar')]  # full build includes i18n once
     # A posts publish must not rebuild product or company pages. EN/AR still refresh their posts.
     posts_scoped = bool(sys.argv[1:]) and set(sys.argv[1:]).issubset({'posts', 'home', 'i18n', 'archives', 'en', 'ar'})
-    if 'posts' in GROUPS: pages_posts.prepare()   # fill POST_MAP first so every page links posts internally
+    if 'posts' in GROUPS:
+        import sync_slug_articles
+        sync_slug_articles.apply()
+        pages_posts.prepare()   # fill POST_MAP first so every page links posts internally
     import pages_archives
     pages_archives.SKIP_SPECIALS = posts_scoped
     if posts_scoped:
