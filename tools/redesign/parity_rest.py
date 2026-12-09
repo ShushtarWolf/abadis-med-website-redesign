@@ -6,6 +6,7 @@ import re
 import shutil
 from pathlib import Path
 from parity_apply import SITE, LIVE, V, read, write, replace_main, set_meta
+import team_order
 
 ROOT = SITE.parent
 
@@ -91,12 +92,16 @@ def _videos(lang):
         'en': [('Portable', 'LiEf2'), ('Single', 'Nc7hg'), ('Series', 'Yp2bl')],
         'ar': [('محمول', 'LiEf2'), ('مفرد', 'Nc7hg'), ('متسلسل', 'Yp2bl')],
     }[lang]
+    note = {
+        'en': 'Videos are loaded from the Abadis Aparat channel.',
+        'ar': 'تُحمَّل الفيديوهات من قناة آباديس على Aparat.',
+    }[lang]
     cards = ''.join(
         f'<div class="reveal"><h2 style="font-size:1.3rem;margin-bottom:12px">{lab}</h2>'
         f'<div class="video-frame"><iframe src="https://www.aparat.com/video/video/embed/videohash/{code}/vt/frame" '
         f'title="{H.escape(lab)}" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe></div></div>'
         for lab, code in labels)
-    return f'<section class="section"><div class="wrap grid g-3" style="gap:20px">{cards}</div></section>'
+    return f'<section class="section"><div class="wrap grid g-3" style="gap:20px">{cards}</div><div class="wrap"><p class="note" style="margin-top:18px">{note}</p></div></section>'
 
 def patch_install():
     # EN hub: point the two self-links at the new subpages, in order
@@ -270,8 +275,8 @@ def _swap_photo(html, name, clip_html):
 def patch_about():
     en = SITE / 'en/about-us/index.html'
     s = read(en)
-    s, n1 = _swap_photo(s, 'Alireza Hassanali', _clip('Alireza Hassanali', 'alireza'))
-    s, n2 = _swap_photo(s, 'Navid Hassanali', _clip('Navid Hassanali', 'navid'))
+    # Team: photo cards in the live WP order, no videos (Hamid, 2026-11-17). See team_order.py.
+    s = team_order.rebuild_i18n_team(s, 'en'); n1 = n2 = 0
     if 'id="history"' not in s:
         s = s.replace('<h3>History and Background of Abadis Knowledge-Based Group</h3>',
                       '<h3 id="history">History and Background of Abadis Knowledge-Based Group</h3>', 1)
@@ -289,8 +294,7 @@ def patch_about():
 
     ar = SITE / 'arabic/من-نحن/index.html'
     s = read(ar)
-    s, n1 = _swap_photo(s, 'علیرضا حسنعلی', _clip('علیرضا حسنعلی', 'alireza'))
-    s, n2 = _swap_photo(s, 'نوید حسنعلی', _clip('نوید حسنعلی', 'navid'))
+    s = team_order.rebuild_i18n_team(s, 'ar'); n1 = n2 = 0
     if 'id="team"' not in s:
         s = s.replace('التعرف على الفريق التنفيذي', 'التعرف على الفريق التنفيذي', 1)
         s = re.sub(r'(<h2[^>]*>)(\s*التعرف على الفريق التنفيذي)', r'\1<span id="team"></span>\2', s, count=1)
@@ -483,7 +487,7 @@ def patch_articles():
         print('EN', slug, len(body))
 
 def patch_pva():
-    img = 'https://abadis-med.com/wp-content/uploads/2026/10/Premium-medical-laundry-bag-showcase.png'
+    img = 'https://abadis-media.storage.iran.liara.site/wp-content/uploads/2026/10/Premium-medical-laundry-bag-showcase.png'
     def page(lang):
         if lang == 'fa':
             return dict(

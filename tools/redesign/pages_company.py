@@ -306,7 +306,7 @@ def apply_live_about(body, lang):
         if end > a:
             body = body[:a] + intro + body[end + 4:]
     return body
-# Team cards: photos only, in the live abadis-med.com order (see team_order.py).
+# Team cards: photos only, in the live abadis-med.com order (see team_order.py). Hamid, 2026-11-17.
 import team_order
 
 # About «مجوزها و گواهینامه‌ها»: Hamid's order. ISO, CE, export permits and
@@ -834,96 +834,24 @@ def _normalize_certs(fragment, lang):
     )
 
 
-def _restore_team_clips(team_html, source):
-    """Put published team-clip videos back on the matching cards."""
-    videos = re.findall(r'<video\b[^>]*class="team-clip"[^>]*>[\s\S]*?</video>', source)
-    seen = set()
-    for video in videos:
-        lab = re.search(r'aria-label="([^"]*)"', video)
-        if not lab:
-            continue
-        name = lab.group(1)
-        if name in seen:
-            continue
-        seen.add(name)
-        team_html = re.sub(
-            rf'<img\b[^>]*alt="{re.escape(name)}[^"]*"[^>]*>',
-            video,
-            team_html,
-        )
-    return team_html
-
-
-def _elementor_team(html, heading):
-    """EN/AR on main: the Org Chart widget is the team, listed twice. Keep one card each."""
-    import html as html_lib
-    cards = []
-    seen = set()
-    for m in re.finditer(r'bdt-member-description">(.*?)</div>', html, re.S):
-        text = re.sub(r'\s+', ' ', html_lib.unescape(re.sub(r'<[^>]+>', '', m.group(1)))).strip()
-        if not text or text in seen:
-            continue
-        seen.add(text)
-        window = html[max(0, m.start() - 1800):m.start()]
-        vids = re.findall(r'<video\b[^>]*class="team-clip"[^>]*>[\s\S]*?</video>', window)
-        imgs = re.findall(r'<img\b[^>]*>', window)
-        media = ''
-        for video in reversed(vids):
-            lab = re.search(r'aria-label="([^"]*)"', video)
-            if lab and lab.group(1) and lab.group(1) in text:
-                media = video
-                break
-        if not media and imgs:
-            media = imgs[-1]
-        if not media:
-            continue
-        cards.append(f'<div class="member"><div class="av">{media}</div><strong>{esc(text)}</strong></div>')
-    if not cards:
-        return ''
-    return (
-        f'<section class="section" id="team"><div class="wrap">'
-        f'<h2 class="reveal" style="margin-bottom:20px">{esc(heading)}</h2>'
-        f'<div class="team-grid">{"".join(cards)}</div>'
-        f'</div></section>'
-    )
-
-
 def _team_block(html, lang, prefix):
     sec = _by_id(html, 'team')
     if sec.strip().startswith('<section'):
         return sec
-    heading = {'en': 'Our Team', 'ar': 'التعرف على الفريق التنفيذي'}.get(lang, 'Our Team')
-    elementor = _elementor_team(html, heading)
-    if elementor:
-        return elementor
-    try:
-        import team_order
-    except ImportError:
-        return ''
+    import team_order
     if lang == 'fa':
         return ''
-    return _restore_team_clips(team_order.i18n_section(lang, prefix), html)
+    return team_order.i18n_section(lang, prefix)
 
 
 def extract_org_chart(html):
-    """Keep an Org Chart image block when the page has one (EN on main).
-
-    The live block lists the same portraits twice (desktop and mobile). Keep one of each file.
-    """
+    """Keep an Org Chart image block when the page has one (EN on main)."""
     m = re.search(r'<h2[^>]*>\s*Org Chart\s*</h2>', html, re.I)
     if not m:
         return ''
     end = html.find('</main>', m.end())
     chunk = html[m.end():end if end > m.end() else m.end() + 12000]
-    imgs = []
-    seen = set()
-    for img in re.findall(r'<img\b[^>]*>', chunk):
-        src = re.search(r'src="([^"]+)"', img)
-        key = src.group(1) if src else img
-        if key in seen:
-            continue
-        seen.add(key)
-        imgs.append(img)
+    imgs = re.findall(r'<img\b[^>]*>', chunk)
     if not imgs:
         return ''
     cards = ''.join(f'<figure class="card reveal" style="padding:12px;margin:0">{img}</figure>' for img in imgs)
@@ -953,20 +881,14 @@ def extract_about_blocks(html, lang, prefix):
         'memberships': memberships,
         'partners': partners,
         'team': team,
-        'org': '' if 'bdt-member-description' in html else extract_org_chart(html),
+        'org': extract_org_chart(html),
     }
 
 
 def about_main_i18n(lang, prefix, processed_body, plant_html=None):
     """EN/AR About page in the same order as FA. Plant markup can be passed through."""
     import factory_hero
-    if plant_html:
-        plant = plant_html
-    else:
-        try:
-            plant = factory_hero.hero(prefix, lang, skip_to='#intro', section_id='plant')
-        except TypeError:
-            plant = factory_hero.hero(prefix, lang, skip_to='#intro').replace('id="intro"', 'id="plant"', 1)
+    plant = plant_html if plant_html else factory_hero.hero(prefix, lang, skip_to='#intro', section_id='plant')
     blocks = extract_about_blocks(processed_body, lang, prefix)
     return about_main(lang, prefix, plant=plant, **blocks)
 
@@ -1019,9 +941,9 @@ def about(write):
         cert_blocks.append(f'<div class="cert-group reveal" id="certs-{key}">{h3}<div class="cert-wall">{"".join(grouped[key])}</div></div>')
     certs_html = f'<div class="cert-groups">{"".join(cert_blocks)}</div>'
     import factory_hero
-    # This branch's factory helper has no section_id argument. The tour stays the
-    # opening and must not reuse id="intro", which is the narrative section.
-    hero = factory_hero.hero(p, 'fa', skip_to='#intro').replace('id="intro"', 'id="plant"', 1)
+    # Factory 3D tour stays the opening (it carries the only H1). Narrative sections
+    # below it follow one order in FA, EN and AR.
+    hero = factory_hero.hero(p, 'fa', skip_to='#intro', section_id='plant')
     certs = f'''  <section class="section" id="certs"><div class="wrap">
     <h2 class="reveal" style="margin-bottom:8px">مجوزها و گواهینامه‌ها</h2>
     <p class="reveal" style="margin-bottom:18px">همهٔ {fa(n)} مجوز، گواهینامه و تقدیرنامهٔ منتشرشده در سایت آبادیس.</p>
@@ -1096,32 +1018,19 @@ def dealers_widget(lang):
         'en': {'مدیر عامل': 'Managing director', 'شماره تلفن': 'Phone', 'آدرس': 'Address', 'شرکت': 'Company'},
         'ar': {'مدیر عامل': 'المدير العام', 'شماره تلفن': 'رقم الهاتف', 'آدرس': 'العنوان', 'شرکت': 'الشركة'},
     }
-    TR = load('dealers_i18n.json') if lang != 'fa' else {}
-    def _key(s): return re.sub(r'[\s،,()]+', '', s).translate(str.maketrans('۰۱۲۳۴۵۶۷۸۹', '0123456789'))
-    IDX = {sec: {_key(fa_txt): v for fa_txt, v in (TR.get(sec) or {}).items()} for sec in ('names', 'people', 'addresses')}
-    def tr(sec, v):
-        if lang == 'fa': return v
-        hit = IDX[sec].get(_key(v))
-        out = hit[lang] if hit else v
-        return _num_text(lang, out)
-    def shown_name(d):
-        if lang != 'fa':
-            alt = (d.get('name_i18n') or {}).get(lang)
-            if alt:
-                return _num_text(lang, alt)
-        return tr('names', d['name'])
     def row(k, v):
         label = LABELS.get(lang, {}).get(k, k)
-        if 'تلفن' in k or k == 'Phone' or label in ('Phone', 'رقم الهاتف'):
+        if 'تلفن' in k or label in ('Phone', 'رقم الهاتف'):
             num = re.sub(r'[^\d۰-۹]', '', v).translate(str.maketrans('۰۱۲۳۴۵۶۷۸۹', '0123456789'))
-            v = f'<a href="tel:{num}" dir="ltr">{esc(v if lang == "fa" else _num_text(lang, num))}</a>'
-        else: v = esc(tr('people' if k == 'مدیر عامل' else 'addresses' if k == 'آدرس' else 'names', v))
+            v = f'<a href="tel:{num}" dir="ltr">{esc(v)}</a>'
+        else: v = esc(v)
         return f'<dt>{esc(label)}:</dt><dd>{v}</dd>'
     out = []
     for g in groups:
         pv, ds = g['province'], g.get('dealers') or []
         title = (g.get('title') or T['title'].format(pv)) if lang == 'fa' else T['title'].format(_pname(lang, pv))
-        ents = ''.join(f'<div class="dealer"><h3>{esc(shown_name(d))}</h3>' + (f'<dl>{"".join(row(k, v) for k, v in d.get("rows") or [])}</dl>' if d.get('rows') else '') + '</div>' for d in ds)
+        lang_attr = "" if lang == "fa" else ' lang="fa" dir="rtl"'
+        ents = ''.join(f'<div class="dealer"{lang_attr}><h3>{esc(d["name"])}</h3>' + (f'<dl>{"".join(row(k, v) for k, v in d.get("rows") or [])}</dl>' if d.get('rows') else '') + '</div>' for d in ds)
         out.append(f'<div class="card prov-group reveal" data-prov="{esc(pv)}" id="p-{esc(pv.replace(" ", "-"))}"><h2>{esc(title)}</h2>{ents}</div>')
     note = f'<p class="prov-note">{esc(T["note"])}</p>' if T['note'] else ''
     return f'''<h2 class="reveal" style="margin-bottom:16px">{esc(T["list"])}</h2>

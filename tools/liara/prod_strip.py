@@ -2,11 +2,9 @@
 """Copy a static site aside and strip preview noindex before a production deploy.
 
 The source directory is not modified. Redirect stubs, option galleries, full-page
-previews, and 404.html stay as they are. Every other HTML file may already be
-indexable (0 robots metas) or still carry exactly one launch-preview noindex
-meta to remove. robots.txt allows crawling. sitemap.xml is left alone. The
-gzipped tarball of the staged site, honoring .liaraignore, must stay within
-256 MiB.
+previews, and 404.html stay as they are. Every other HTML file loses exactly one
+robots meta. robots.txt allows crawling. sitemap.xml is left alone. The gzipped
+tarball of the staged site, honoring .liaraignore, must stay within 256 MiB.
 """
 import os
 import re
@@ -23,6 +21,7 @@ ROBOTS_RE = re.compile(
     re.I,
 )
 REFRESH_RE = re.compile(r'http-equiv="refresh"', re.I)
+STILL_ROBOTS_RE = re.compile(r'name="robots"', re.I)
 NON_REAL_DIRS = frozenset({
     'why-abadis-options',
     'careers-options',
@@ -200,19 +199,12 @@ def strip_tree(stage: str) -> int:
                 kept += 1
                 continue
             found = len(ROBOTS_RE.findall(text))
-            if found == 0:
-                # Already clean of launch-preview noindex (SEO stabilize), or
-                # carries a different intentional robots meta — leave as-is.
-                continue
             if found != 1:
-                print(f'{rel}: expected 0 or 1 launch robots meta, found {found}', file=sys.stderr)
+                print(f'{rel}: expected exactly one robots meta, found {found}', file=sys.stderr)
                 return 1
             new, count = ROBOTS_RE.subn('', text, count=1)
-            if count != 1:
-                print(f'{rel}: failed to remove launch robots meta', file=sys.stderr)
-                return 1
-            if ROBOTS_RE.search(new):
-                print(f'{rel}: launch robots meta still present after removal', file=sys.stderr)
+            if count != 1 or STILL_ROBOTS_RE.search(new):
+                print(f'{rel}: robots meta still present after removal', file=sys.stderr)
                 return 1
             with open(path, 'w', encoding='utf-8', newline='') as fh:
                 fh.write(new)

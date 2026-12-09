@@ -24,7 +24,7 @@
       placeholder: 'سؤال یا نیاز بخش درمانی را بنویسید…',
       send: 'ارسال',
       close: 'بستن',
-      welcomeSales: 'سلام و وقت بخیر! خوش آمدید. درباره کیسه‌های ساکشن یکبارمصرف (۱، ۲ و ۳ لیتری)، راهکارهای بالینی هر بخش، دریافت پیش‌فاکتور یا محاسبه صرفه‌جویی بیمارستانتان هر سؤالی دارید بفرمایید.',
+      welcomeSales: 'سلام! به آبادیس خوش آمدید. من دستیار هوشمند آبادیس هستم. می‌توانم درباره محصولات، مشخصات فنی، راهنمای خرید و شرایط همکاری به شما کمک کنم. چه سؤالی دارید؟ خوشحال می‌شوم راهنمای شما باشم.',
       welcomeAcademy: 'سلام و وقت بخیر! به آکادمی آبادیس خوش آمدید. هر سؤالی درباره کنترل عفونت با ساکشن مدار بسته، عملکرد فیلتر هیدروفوبیک و پودر جاذب، یا مقالات علمی دارید بپرسید، یا «مصاحبه بالینی آکادمی» را شروع کنید.',
       bySolution: 'بر اساس راهکار',
       byProduct: 'بر اساس محصول',
@@ -69,7 +69,7 @@
       placeholder: 'Ask about a department, a volume, or a certificate…',
       send: 'Send',
       close: 'Close',
-      welcomeSales: 'Hello and welcome! I am the Abadis Medical AI Assistant. Ask me anything about our 1L/2L/3L disposable suction liners, clinical solutions, proforma quotes, or hospital savings calculations.',
+      welcomeSales: 'Hello! Welcome to Abadis. I am the Abadis smart assistant. I can help you with products, technical specifications, buying guidance and partnership terms. What would you like to ask? I will be glad to guide you.',
       welcomeAcademy: 'Hello and welcome to Abadis Academy! Ask about closed-system infection control vs. traditional glass bottles, shutoff filters, gelling powder, or start the interactive Clinical Interview.',
       bySolution: 'By solution',
       byProduct: 'By product',
@@ -114,7 +114,7 @@
       placeholder: 'اكتب سؤالًا عن القسم أو السعة أو الشهادة…',
       send: 'إرسال',
       close: 'إغلاق',
-      welcomeSales: 'ابدأ من حل سريري أو من سعة الكيس. حساب التوفير حتى ١٥٬٠٠٠ عملية ومن دون CO₂.',
+      welcomeSales: 'مرحبًا! أهلًا بكم في آباديس. أنا المساعد الذكي لآباديس. يمكنني مساعدتكم في المنتجات والمواصفات الفنية ودليل الشراء وشروط التعاون. ما سؤالكم؟ يسعدني أن أكون دليلكم.',
       welcomeAcademy: 'اسأل عن الاستخدام السريري أو النظام المغلق أو الشهادات أو إنقاذ زاغروس أو آباديس. الجواب من قاعدة المعرفة.',
       bySolution: 'حسب الحل',
       byProduct: 'حسب المنتج',
@@ -153,15 +153,15 @@
 
   var CHIPS = {
     fa: {
-      sales: ['راهکار مدیریت مایعات', 'کیسه ۲ لیتری برای ICU', 'صرفه‌جویی ۵۰۰۰ عمل'],
+      sales: [],
       academy: ['شروع مصاحبه بالینی آکادمی', 'فیلتر قطع‌کننده چه می‌کند؟', 'چرا ساکشن مدار بسته بهتر از شیشه‌ایه؟', 'ISO و IMED', 'نجات زاگرس چیست؟']
     },
     en: {
-      sales: ['Fluid management solution', '2 litre liner for ICU', 'Savings for 5000 surgeries'],
+      sales: [],
       academy: ['Start Academy clinical interview', 'Why are closed-system disposable liners better than traditional glass bottles?', 'What does the shutoff filter do?', 'ISO and IMED']
     },
     ar: {
-      sales: ['حل إدارة السوائل', 'كيس ٢ لتر لـ ICU', 'توفير ٥٠٠٠ عملية'],
+      sales: [],
       academy: ['ابدأ مقابلة الأكاديمية', 'ماذا يفعل فلتر قطع التدفق؟', 'ISO و IMED', 'ما إنقاذ زاغروس؟']
     }
   };
@@ -172,15 +172,78 @@
     { id: 'infection-waste', fa: 'کنترل آلودگی و مدیریت پسماند', en: 'Contamination Control & Waste Management', ar: 'السيطرة على التلوث وإدارة النفايات' }
   ];
   var PRODUCTS = [
-    { id: 'liners', volume: true, fa: 'کیسه ساکشن یکبار مصرف', en: 'Disposable Suction Bag', ar: 'أكياس الشفط ذات الاستخدام الواحد', blurb: { fa: 'مدل‌های ۱، ۲ و ۳ لیتری', en: '1, 2 and 3 litre models', ar: 'موديلات ١ و٢ و٣ لتر' }, page: { fa: '/products/suction-bag/', en: '/en/products/suction-bag/', ar: '/arabic/كيس-الشفط/' } },
-    { id: 'canisters', fa: 'مخزن ساکشن', en: 'Suction Canister', ar: 'علبة الشفط', blurb: { fa: 'مخازن و سیستم‌های دیواری', en: 'Canisters and wall systems', ar: 'الخزانات والأنظمة الجدارية' }, page: { fa: '/products/canister/', en: '/en/products/canisters/', ar: '/arabic/خزانات/' } },
-    { id: 'stands', fa: 'پایه و نگهدارنده‌ها', en: 'Stands & Holders', ar: 'الحوامل والمثبتات', blurb: { fa: 'ترولی، پایه و گیره‌ها', en: 'Trolley, stand and clamps', ar: 'ترولي وقاعدة ومشابك' }, page: { fa: '/products/stand/', en: '/en/products/base-and-holder/', ar: '/arabic/تثبیت/' } },
-    { id: 'connectors', fa: 'اتصالات', en: 'Connectors', ar: 'الوصلات', blurb: { fa: 'کانکتورها و شیرها', en: 'Connectors and valves', ar: 'الوصلات والصمامات' }, page: { fa: '/products/connectors/', en: '/en/products/connections/', ar: '/arabic/الوصلات/' } },
-    { id: 'filters', fa: 'فیلتر', en: 'Filter', ar: 'الفلاتر', blurb: { fa: 'انواع فیلترهای حفاظتی', en: 'Protective filter types', ar: 'أنواع الفلاتر الواقية' }, page: { fa: '/products/filters/', en: '/en/products/filters/', ar: '/arabic/الفلتر/' } },
-    { id: 'tubes', fa: 'ساکشن تیوب', en: 'Suction Tube', ar: 'أنبوب الشفط', blurb: { fa: 'لوله‌ها و رابط‌های ساکشن', en: 'Tubes and suction connectors', ar: 'الأنابيب ووصلات الشفط' }, page: { fa: '/products/suction-tube/', en: '/en/suction-tube/', ar: '/arabic/أنبوب-الشفط/' } },
-    { id: 'oral', fa: 'بهداشت دهان', en: 'Oral Hygiene', ar: 'نظافة الفم', blurb: { fa: 'مسواک ساکشن، سواب دهانی، فیکسر لوله تراشه', en: 'Suction toothbrush, oral swab, tube fixer', ar: 'فرشاة الشفط والمسحة ومثبّت الأنبوب' }, page: { fa: '/products/oral-hygiene/', en: '/en/products/oral-hygiene/', ar: '/arabic/نظافة-الفم/' } },
-    { id: 'other', fa: 'سایر محصولات', en: 'Other Products', ar: 'منتجات أخرى', blurb: { fa: 'رگولاتور، کیسه زباله PVA، رسیور یکبار مصرف', en: 'Regulator, PVA waste bag, disposable receiver', ar: 'المنظّم وكيس نفايات PVA ووعاء التجميع' }, page: { fa: '/products/other/', en: '/en/products/other-products/', ar: '/arabic/منتجات-اخری/' } }
+    { id: 'liners', volume: true, fa: 'کیسه ساکشن یکبار مصرف', en: 'Disposable Suction Bag', ar: 'أكياس الشفط ذات الاستخدام الواحد', blurb: { fa: 'مدل‌های ۱، ۲ و ۳ لیتری', en: '1, 2 and 3 litre models', ar: 'موديلات ١ و٢ و٣ لتر' }, page: { fa: '/محصولات/کیسه-ساکشن/', en: '/en/products/suction-bag/', ar: '/arabic/كيس-الشفط/' } },
+    { id: 'canisters', fa: 'مخزن ساکشن', en: 'Suction Canister', ar: 'علبة الشفط', blurb: { fa: 'مخازن و سیستم‌های دیواری', en: 'Canisters and wall systems', ar: 'الخزانات والأنظمة الجدارية' }, page: { fa: '/محصولات/مخزن/', en: '/en/products/canisters/', ar: '/arabic/خزانات/' } },
+    { id: 'stands', fa: 'پایه و نگهدارنده ها', en: 'Stands & Holders', ar: 'الحوامل والمثبتات', blurb: { fa: 'ترولی، پایه و گیره‌ها', en: 'Trolley, stand and clamps', ar: 'ترولي وقاعدة ومشابك' }, page: { fa: '/محصولات/پایه/', en: '/en/products/base-and-holder/', ar: '/arabic/تثبیت/' } },
+    { id: 'connectors', fa: 'اتصالات', en: 'Connectors', ar: 'الوصلات', blurb: { fa: 'کانکتورها و شیرها', en: 'Connectors and valves', ar: 'الوصلات والصمامات' }, page: { fa: '/محصولات/اتصالات/', en: '/en/products/connections/', ar: '/arabic/الوصلات/' } },
+    { id: 'filters', fa: 'فیلترها', en: 'Filter', ar: 'الفلاتر', blurb: { fa: 'انواع فیلترهای حفاظتی', en: 'Protective filter types', ar: 'أنواع الفلاتر الواقية' }, page: { fa: '/محصولات/فیلترها/', en: '/en/products/filters/', ar: '/arabic/الفلتر/' } },
+    { id: 'tubes', fa: 'ساکشن تیوب', en: 'Suction Tube', ar: 'أنبوب الشفط', blurb: { fa: 'لوله‌ها و رابط‌های ساکشن', en: 'Tubes and suction connectors', ar: 'الأنابيب ووصلات الشفط' }, page: { fa: '/محصولات/ساکشن-تیوب/', en: '/en/suction-tube/', ar: '/arabic/أنبوب-الشفط/' } },
+    { id: 'oral', fa: 'بهداشت دهان', en: 'Oral Hygiene', ar: 'نظافة الفم', blurb: { fa: 'مسواک ساکشن، سواب دهانی، فیکسر لوله تراشه', en: 'Suction toothbrush, oral swab, tube fixer', ar: 'فرشاة الشفط والمسحة ومثبّت الأنبوب' }, page: { fa: '/محصولات/سواب-های-دهانی-و-نگهدارنده/', en: '/en/products/oral-swabs-tube-holders/', ar: '/arabic/نظافة-الفم/' } },
   ];
+
+  /* AB-59: five quick-start buttons under the sales welcome (FA wording from the team; EN/AR equivalents). */
+  var START = [
+    { id: 'products', fa: 'آشنایی با محصولات آبادیس', en: 'About Abadis products', ar: 'التعرّف على منتجات آباديس' },
+    { id: 'catalogue', fa: 'دریافت اطلاعات فنی و کاتالوگ', en: 'Technical information and catalogues', ar: 'المعلومات الفنية والكتالوج' },
+    { id: 'price', fa: 'استعلام قیمت و شرایط خرید', en: 'Price inquiry and purchase terms', ar: 'الاستعلام عن الأسعار وشروط الشراء' },
+    { id: 'dealer', fa: 'همکاری و اخذ نمایندگی', en: 'Partnership and dealership', ar: 'التعاون والحصول على الوكالة' },
+    { id: 'experts', fa: 'ارتباط با کارشناسان آبادیس', en: 'Contact Abadis experts', ar: 'التواصل مع خبراء آباديس' }
+  ];
+  var START_PAGES = {
+    products: { fa: '/محصولات/', en: '/en/products/', ar: '/arabic/منتجات/' },
+    catalogue: { fa: '/کاتالوگ/', en: '/en/center-download/', ar: '/arabic/مركز-التنزيل/' },
+    contact: { fa: '/ارتباط-با-ما/', en: '/en/contact-us/', ar: '/arabic/اتصل-بنا/' },
+    dealers: { fa: '/لیست-نمایندگان/', en: '/en/representatives/', ar: '/arabic/قائمة-الممثلين/' },
+    careers: { fa: '/فرصت-های-همکاری/', en: '/en/collaboration-opportunities/', ar: '/arabic/careers/' }
+  };
+  var START_TEXT = {
+    fa: {
+      products: 'گروه‌های محصولات آبادیس: {list}. یکی از گروه‌ها را انتخاب کنید تا توضیح آن را ببینید، یا صفحه محصولات را باز کنید.',
+      catalogue: 'کاتالوگ‌ها و راهنماهای نصب محصولات آبادیس در مرکز دانلود به صورت PDF در دسترس است. مشخصات فنی هر محصول در صفحه همان محصول آمده است.',
+      price: 'برای استعلام قیمت و دریافت پیش‌فاکتور با واحد فروش تماس بگیرید (۰۲۱-۹۲۰۰۱۰۱۷ داخلی ۱۱) یا فرم ارتباط با ما را پر کنید. مراحل خرید: ۱) درخواست از فرم یا تماس با فروش ۲) تأیید پیش‌فاکتور ۳) واریز ۴) ارسال.',
+      dealer: 'فهرست نمایندگان فعلی آبادیس در صفحه لیست نمایندگان آمده است. برای درخواست همکاری یا اخذ نمایندگی با واحد فروش (۰۲۱-۹۲۰۰۱۰۱۷ داخلی ۱۱) یا از فرم ارتباط با ما در تماس باشید. برای همکاری شغلی، فرم صفحه فرصت‌های همکاری را پر کنید.',
+      experts: 'کارشناسان آبادیس از این راه‌ها پاسخگوی شما هستند: تلفن ۰۲۱-۹۲۰۰۱۰۱۷ (داخلی ۱۱ فروش)، واتس‌اپ، ایمیل info@abadis-med.com یا فرم ارتباط با ما.',
+      lProducts: 'صفحه محصولات', lCatalogue: 'مرکز دانلود', lContact: 'ارتباط با ما', lDealers: 'لیست نمایندگان', lCareers: 'فرصت‌های همکاری'
+    },
+    en: {
+      products: 'Abadis product groups: {list}. Pick a group to see its overview, or open the products page.',
+      catalogue: 'Abadis catalogues and installation guides are available as PDF files in the Download Center. Each product page lists its technical specifications.',
+      price: 'For prices and a proforma invoice, call sales (+98 21 92001017, extension 11) or use the contact form. Purchase steps: 1) request by form or call 2) confirm the proforma 3) pay 4) dispatch.',
+      dealer: 'Current Abadis representatives are listed on the representatives page. For partnership or dealership requests, contact sales (+98 21 92001017, extension 11) or use the contact form. For job applications, fill in the form on the collaboration opportunities page.',
+      experts: 'Abadis experts can be reached by phone at +98 21 92001017 (extension 11 for sales), on WhatsApp, by email at info@abadis-med.com, or through the contact form.',
+      lProducts: 'Products', lCatalogue: 'Download Center', lContact: 'Contact us', lDealers: 'Representatives', lCareers: 'Collaboration opportunities'
+    },
+    ar: {
+      products: 'مجموعات منتجات آباديس: {list}. اختاروا مجموعة لعرض نبذة عنها، أو افتحوا صفحة المنتجات.',
+      catalogue: 'كتالوجات وأدلة تركيب منتجات آباديس متاحة بصيغة PDF في مركز التنزيل. المواصفات الفنية لكل منتج موجودة في صفحته.',
+      price: 'للاستعلام عن الأسعار والحصول على فاتورة أولية اتصلوا بالمبيعات (+98 21 92001017، التحويلة 11) أو استخدموا نموذج الاتصال. خطوات الشراء: ١) الطلب عبر النموذج أو الاتصال ٢) اعتماد الفاتورة الأولية ٣) الدفع ٤) الشحن.',
+      dealer: 'قائمة ممثلي آباديس الحاليين في صفحة قائمة الممثلين. لطلبات التعاون أو الحصول على الوكالة اتصلوا بالمبيعات (+98 21 92001017، التحويلة 11) أو استخدموا نموذج الاتصال. للتوظيف املؤوا النموذج في صفحة فرص التعاون.',
+      experts: 'يمكنكم التواصل مع خبراء آباديس هاتفيًا على +98 21 92001017 (التحويلة 11 للمبيعات)، أو عبر واتساب، أو بالبريد info@abadis-med.com، أو من خلال نموذج الاتصال.',
+      lProducts: 'المنتجات', lCatalogue: 'مركز التنزيل', lContact: 'اتصل بنا', lDealers: 'قائمة الممثلين', lCareers: 'فرص التعاون'
+    }
+  };
+  function startLinks(keys) {
+    var T = START_TEXT[state.lang] || START_TEXT.fa;
+    var names = { products: T.lProducts, catalogue: T.lCatalogue, contact: T.lContact, dealers: T.lDealers, careers: T.lCareers };
+    return '<span class="abadis-chat-src">' + keys.map(function (k) {
+      return '<a href="' + esc(urlOf(START_PAGES[k])) + '">' + esc(names[k]) + '</a>';
+    }).join(' · ') + '</span>';
+  }
+  function answerStart(item) {
+    var T = START_TEXT[state.lang] || START_TEXT.fa;
+    var sep = state.lang === 'en' ? ', ' : '، ';
+    if (item.id === 'products') {
+      var list = PRODUCTS.map(function (p) { return p[state.lang] || p.fa; }).join(sep);
+      addMsg('bot', esc(T.products.replace('{list}', list)) + startLinks(['products']));
+      showChoices(PRODUCTS, 'product');
+      return;
+    }
+    choiceEl.textContent = '';
+    if (item.id === 'catalogue') addMsg('bot', esc(T.catalogue) + startLinks(['catalogue', 'products']));
+    else if (item.id === 'price') addMsg('bot', esc(T.price) + (ctaLine() || startLinks(['contact'])));
+    else if (item.id === 'dealer') addMsg('bot', esc(T.dealer) + startLinks(['dealers', 'contact', 'careers']));
+    else addMsg('bot', esc(T.experts) + (ctaLine() || startLinks(['contact'])));
+  }
 
   function fmt(n, lang) {
     var loc = lang === 'fa' ? 'fa-IR' : lang === 'ar' ? 'ar' : 'en-US';
@@ -221,15 +284,15 @@
   }
 
   var PAGES = {
-    about: { fa: '/about/', en: '/en/about-us/', ar: '/arabic/من-نحن/' },
-    team: { fa: '/about/#team', en: '/en/about-us/#team', ar: '/arabic/من-نحن/#team' },
-    faq: { fa: '/faq/', en: '/en/faqs/', ar: '/arabic/پرسش-های-متداول/' },
-    products: { fa: '/products/', en: '/en/products/', ar: '/arabic/منتجات/' },
-    bag3d: { fa: '/products/suction-bag/#bag-3d', en: '/en/products/suction-bag/#bag-3d', ar: '/arabic/كيس-الشفط/#bag-3d' },
-    factory: { fa: '/about/#plant', en: '/en/about-us/#plant', ar: '/arabic/من-نحن/#plant' },
+    about: { fa: '/درباره-ما/', en: '/en/about-us/', ar: '/arabic/من-نحن/' },
+    team: { fa: '/درباره-ما/#team', en: '/en/about-us/#team', ar: '/arabic/من-نحن/#team' },
+    faq: { fa: '/پرسش-های-متداول/', en: '/en/faqs/', ar: '/arabic/پرسش-های-متداول/' },
+    products: { fa: '/محصولات/', en: '/en/products/', ar: '/arabic/منتجات/' },
+    bag3d: { fa: '/محصولات/کیسه-ساکشن/#bag-3d', en: '/en/products/suction-bag/#bag-3d', ar: '/arabic/كيس-الشفط/#bag-3d' },
+    factory: { fa: '/درباره-ما/#plant', en: '/en/about-us/#plant', ar: '/arabic/من-نحن/#plant' },
     green: { fa: '/green-family-map/', en: '/en/green-family-map/', ar: '/arabic/green-family-map/' },
-    customers: { fa: '/customers/', en: '/en/our-customers/', ar: '/arabic/customers/' },
-    sdgs: { fa: '/sdgs/', en: '/en/sdgs/', ar: '/arabic/sdgs/' },
+    customers: { fa: '/مشتریان-ما/', en: '/en/our-customers/', ar: '/arabic/customers/' },
+    sdgs: { fa: '/توسعه-پایدار/', en: '/en/sdgs/', ar: '/arabic/sdgs/' },
     dial: { fa: '/dial-practical/', en: '/en/calculator/', ar: '/arabic/الحوسبة/' },
     impact: { fa: '/#impact', en: '/en/#impact', ar: '/arabic/#impact' }
   };
@@ -313,7 +376,7 @@
     panel.appendChild(chipEl);
 
     var llm = el('details', 'abadis-chat-llm');
-    llm.hidden = !demo;
+    llm.hidden = true;
     var sum = el('summary');
     llm.appendChild(sum);
     var tiers = el('div', 'abadis-chat-tiers');
@@ -461,6 +524,7 @@
   function paintChips() {
     chipEl.textContent = '';
     var list = (CHIPS[state.lang] || CHIPS.fa)[state.mode] || [];
+    chipEl.style.display = list.length ? "" : "none";
     list.forEach(function (label) {
       var b = el('button', 'abadis-chat-chip');
       b.type = 'button';
@@ -472,10 +536,123 @@
 
   function addMsg(role, html) {
     var row = el('div', 'abadis-chat-msg abadis-chat-msg--' + role);
-    row.innerHTML = html;
+    setMsgContent(row, html);
     logEl.appendChild(row);
     logEl.scrollTop = logEl.scrollHeight;
     return row;
+  }
+
+  var NUMBER_RE = /(\+\s*[0-9۰-۹٠-٩](?:[ \t\-]?[0-9۰-۹٠-٩]){6,16}|[0-9۰-۹٠-٩](?:[\-]?[0-9۰-۹٠-٩]){7,16}|(?<=(?:داخلی|تحويلة|فروش|extension|Ext\.?)\s*)[0-9۰-۹٠-٩]{1,4})/gi;
+
+  function latinDigits(value) {
+    return String(value || '')
+      .replace(/[۰-۹]/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d); })
+      .replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); });
+  }
+
+  function numberEl(raw) {
+    var bdi = document.createElement('bdi');
+    bdi.dir = 'ltr';
+    bdi.style.whiteSpace = 'nowrap';
+    bdi.style.unicodeBidi = 'isolate';
+    bdi.style.direction = 'ltr';
+    var digits = latinDigits(raw).replace(/\D/g, '');
+    var href = '';
+    if (digits.length >= 8 && digits.length <= 15) {
+      var plus = raw.trim().charAt(0) === '+';
+      if (plus || /^98\d{8,12}$/.test(digits)) {
+        var wa = digits.replace(/^00/, '');
+        if (wa.charAt(0) === '0') wa = '98' + wa.slice(1);
+        href = 'https://wa.me/' + wa;
+      } else {
+        var tel = digits;
+        if (tel.charAt(0) === '0') tel = '+98' + tel.slice(1);
+        else if (tel.indexOf('98') !== 0) tel = '+' + tel;
+        else tel = '+' + tel;
+        href = 'tel:' + tel;
+      }
+    }
+    if (href) {
+      var a = document.createElement('a');
+      a.href = href;
+      if (href.indexOf('wa.me/') === 0 || href.indexOf('https://wa.me/') === 0) {
+        a.target = '_blank';
+        a.rel = 'noopener';
+      }
+      a.textContent = raw;
+      bdi.appendChild(a);
+    } else {
+      bdi.textContent = raw;
+    }
+    return bdi;
+  }
+
+  function wrapNumbers(textNode) {
+    var text = textNode.nodeValue;
+    if (!text) return;
+    NUMBER_RE.lastIndex = 0;
+    if (!NUMBER_RE.test(text)) return;
+    NUMBER_RE.lastIndex = 0;
+    var frag = document.createDocumentFragment();
+    var last = 0;
+    var match;
+    while ((match = NUMBER_RE.exec(text))) {
+      if (match.index > last) frag.appendChild(document.createTextNode(text.slice(last, match.index)));
+      frag.appendChild(numberEl(match[0]));
+      last = match.index + match[0].length;
+    }
+    if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+    textNode.parentNode.replaceChild(frag, textNode);
+  }
+
+  function appendPlain(parent, text) {
+    String(text || '').split('\n').forEach(function (line, i) {
+      if (i) parent.appendChild(document.createElement('br'));
+      line.split(/\*\*/).forEach(function (bit, j) {
+        if (!bit) return;
+        if (j % 2 === 1) {
+          var strong = document.createElement('strong');
+          strong.textContent = bit;
+          parent.appendChild(strong);
+        } else {
+          parent.appendChild(document.createTextNode(bit));
+        }
+      });
+    });
+  }
+
+  function answerFragment(bodyText, tailHtml) {
+    var frag = document.createDocumentFragment();
+    appendPlain(frag, bodyText);
+    if (tailHtml) {
+      var holder = document.createElement('span');
+      holder.innerHTML = tailHtml;
+      while (holder.firstChild) frag.appendChild(holder.firstChild);
+    }
+    return frag;
+  }
+
+  function setMsgContent(node, content) {
+    if (content && content.nodeType) {
+      node.textContent = '';
+      node.appendChild(content);
+    } else {
+      node.innerHTML = content || '';
+    }
+    isolateNumbers(node);
+  }
+
+  function isolateNumbers(root) {
+    if (!root || !document.createTreeWalker) return;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    var nodes = [];
+    var current;
+    while ((current = walker.nextNode())) nodes.push(current);
+    nodes.forEach(function (textNode) {
+      var parent = textNode.parentNode;
+      if (!parent || (parent.closest && parent.closest('a, bdi, script, style'))) return;
+      wrapNumbers(textNode);
+    });
   }
 
   function esc(s) {
@@ -533,6 +710,10 @@
   }
 
   function onChoice(kind, item) {
+    if (kind === 'start') {
+      answerStart(item);
+      return;
+    }
     if (kind === 'path') {
       if (item.id === 'solution') {
         addMsg('bot', esc(t().pickSolution));
@@ -560,7 +741,7 @@
     if (kind === 'product') {
       state.choice = item.id;
       var page = findProductPage(item.id);
-      var href = (item.page && (item.page[state.lang] || item.page.fa)) || '/products/';
+      var href = (item.page && (item.page[state.lang] || item.page.fa)) || '/محصولات/';
       var summary = item.blurb ? textOf(item.blurb) : '';
       if (page && page.sections && page.sections.length) {
         var bits = [];
@@ -899,7 +1080,7 @@
       return {
         id: 'admin-override-' + (r.id || idx),
         section: 'admin-override',
-        url: { fa: '/about/', en: '/en/about-us/', ar: '/arabic/من-نحن/' },
+        url: { fa: '/درباره-ما/', en: '/en/about-us/', ar: '/arabic/من-نحن/' },
         text: { fa: textFa, en: textFa, ar: textFa },
         keywords: (r.topic || '') + ' ' + (r.fact || '')
       };
@@ -1088,6 +1269,56 @@
     return score;
   }
 
+  var DEALER_PROVINCES = [
+    { id: 'dealer-prov-fars', re: /فارس|شیراز|shiraz|\bfars\b/ },
+    { id: 'dealer-prov-isfahan', re: /اصفهان|isfahan/ },
+    { id: 'dealer-prov-tehran', re: /تهران|tehran/ },
+    { id: 'dealer-prov-khuzestan', re: /خوزستان|اهواز|khuzestan|ahvaz/ },
+    { id: 'dealer-prov-kerman', re: /کرمان|kerman/ },
+    { id: 'dealer-prov-khorasan-razavi', re: /خراسان رضوی|مشهد|razavi|mashhad/ },
+    { id: 'dealer-prov-east-az', re: /آذربایجان شرقی|تبریز|east azerbaijan|tabriz/ },
+    { id: 'dealer-prov-west-az', re: /آذربایجان غربی|ارومیه|west azerbaijan|urmia/ },
+    { id: 'dealer-prov-ardabil', re: /اردبیل|ardabil/ },
+    { id: 'dealer-prov-alborz', re: /البرز|کرج|alborz|karaj/ },
+    { id: 'dealer-prov-bushehr', re: /بوشهر|bushehr/ },
+    { id: 'dealer-prov-chaharmahal', re: /چهارمحال|chaharmahal/ },
+    { id: 'dealer-prov-semnan', re: /سمنان|semnan/ },
+    { id: 'dealer-prov-sistan', re: /سیستان|بلوچستان|sistan/ },
+    { id: 'dealer-prov-qazvin', re: /قزوین|qazvin/ },
+    { id: 'dealer-prov-qom', re: /(?<![\u0621-\u064A\u067E\u0686\u0698\u06AF\u06A9])قم(?![\u0621-\u064A\u067E\u0686\u0698\u06AF\u06A9])|\bqom\b/ },
+    { id: 'dealer-prov-kermanshah', re: /کرمانشاه|kermanshah/ },
+    { id: 'dealer-prov-kohgiluyeh', re: /کهگیلویه|kohgiluyeh/ },
+    { id: 'dealer-prov-gilan', re: /گیلان|رشت|gilan|rasht/ },
+    { id: 'dealer-prov-mazandaran', re: /مازندران|ساری|mazandaran|sari/ },
+    { id: 'dealer-prov-markazi', re: /مرکزی|اراک|markazi|arak/ },
+    { id: 'dealer-prov-hamadan', re: /همدان|hamadan|hamedan/ },
+    { id: 'dealer-prov-yazd', re: /یزد|yazd/ },
+    { id: 'dealer-prov-zanjan', re: /زنجان|zanjan/ },
+    { id: 'dealer-prov-golestan', re: /گلستان|گرگان|golestan|gorgan/ },
+    { id: 'dealer-prov-ilam', re: /ایلام|ilam/ },
+    { id: 'dealer-prov-north-khorasan', re: /خراسان شمالی|north khorasan/ },
+    { id: 'dealer-prov-south-khorasan', re: /خراسان جنوبی|south khorasan/ },
+    { id: 'dealer-prov-lorestan', re: /لرستان|خرم آباد|lorestan/ },
+    { id: 'dealer-prov-kurdistan', re: /کردستان|سنندج|kurdistan|sanandaj/ },
+    { id: 'dealer-prov-hormozgan', re: /هرمزگان|هرمزغان|hormozgan/ }
+  ];
+
+  function dealerProvinceId(qRaw) {
+    var found = '';
+    DEALER_PROVINCES.forEach(function (row) {
+      if (!found && row.re.test(qRaw)) found = row.id;
+    });
+    return found;
+  }
+
+  function asksOfficeHours(qRaw) {
+    return /نوروز|تعطیل|ساعات کار|ساعت کار|اسفند|فروردین|nowruz|holiday|year-end|working hours|عيد النوروز|ساعات العمل|فروردين/.test(qRaw);
+  }
+
+  function asksSalesPhone(qRaw) {
+    return /تلفن|شماره تماس|مرکز تماس|واتس|whatsapp|phone number|call centre|call center|رقم هاتف|رقم الهاتف|مركز الاتصال/.test(qRaw);
+  }
+
   function searchRanked(query, limit) {
     if (!index) return [];
     var q = tokens(query);
@@ -1100,7 +1331,7 @@
       .replace(/[أإآ]/g, 'ا');
     var asksPeopleOrNames = /اسم|اسامی|نام|کیه|کیست|چه کسانی|معرفی|کارشناس|کارشناسان|فروشنده|فروشندگان|تیم|اعضا|پرسنل|همکاران|مدیر|مدیران|مدیرعامل|رئیس|هیئت مدیره|معاون|سرپرست|حسابدار|انباردار|حسنعلی|کوکبی|محسن زاده|رعیتی|ناطقی|هاشمیان|تیموری|شرفی|رستمی|مهین دوست|احمدی|اخوان|پورحسن|ناصری|خلیلی|صالحی|قدیمی|تقوی|اسدالهی|فرهنگ|قائم پناه|seller|sales expert|sales team|account executive|who is|team|staff|ceo|manager/.test(qRaw);
     var asksSalesTeam = /فروش|بازرگانی|مشتریان|پیش فاکتور|پیشفاکتور|پشتیبانی|seller|sales|commercial|account executive/.test(qRaw);
-    var asksDealers = /نماینده|نمایندگان|نمایندگی|عامل فروش|پخش|توزیع|استان|نیک طب|نیک منش|پردیس طب|کاراطب|قنبریان|جام جم|نائل|پویا طب|مصلحی|بوشهر درمان|محبوسی|رادمان تجهیز|الاسوندی|بهپود|ترابی|جهان درمان|حاج غنی|آبیدر|طبرستان|رضازاده|پاکان طبیب|هگمتان طب|مجیدی|بهسان تجهیز|رفیعی|اصفهان|شیراز|فارس|اهواز|خوزستان|تبریز|آذربایجان|اردبیل|مشهد|خراسان|کرمان|یزد|همدان|مازندران|اراک|مرکزی|بوشهر|گیلان|زنجان|قزوین|کردستان|هرمزگان|سیستان|dealer|distributor|representative|province/.test(qRaw);
+    var asksDealers = /نماینده|نمایندگان|نمایندگی|عامل فروش|پخش|توزیع|استان|نیک طب|نیک منش|پردیس طب|کاراطب|قنبریان|جام جم|نائل|پویا طب|مصلحی|بوشهر درمان|محبوسی|رادمان تجهیز|الاسوندی|بهپود|ترابی|جهان درمان|حاج غنی|طبرستان|رضازاده|پاکان طبیب|هگمتان طب|مجیدی|بهسان تجهیز|رفیعی|اصفهان|شیراز|فارس|اهواز|خوزستان|تبریز|آذربایجان|اردبیل|مشهد|خراسان|کرمان|یزد|همدان|مازندران|اراک|مرکزی|بوشهر|گیلان|زنجان|قزوین|کردستان|هرمزگان|سیستان|dealer|distributor|representative|province/.test(qRaw);
     var asksPartners = /شریک|شرکا|شرکای تجاری|عضویت|انجمن|اتحادیه|اتاق بازرگانی|پارک فناوری|آمدال|ویراکام|گوهران|نادین|مهندسین مشاور فیلتر|ابزار درمان پرشیا|gulf innovation|goharan|virakam|تاریخچه|پیشینه|partner|membership/.test(qRaw);
     var asksExplicitNews = /خبر|اخبار|مصاحبه|نمایشگاه|کنگره|ایران هلث|ایران کلین|ایران مد|تا ثریا|عصر خانواده|تمپا|فارس|رادیو|رویداد|وبینار|news|interview|exhibition|congress/.test(qRaw);
     var asksFoundersOrStats = /نوید حسنعلی|علیرضا حسنعلی|ابوالفضل حسنعلی|میلاد پورحسن|سابقه مدیریتی|چند سال سابقه|۱۳ سال|13 سال|۱۶ سال|16 سال|بنیانگذار|هم بنیانگذار|چند بیمارستان|چند مرکز درمانی|تعداد بیمارستان|تعداد مراکز/.test(qRaw);
@@ -1138,9 +1369,15 @@
         else if (doc.chunk.id === 'sales-experts-team') score += 35;
         if (doc.chunk.id === 'faq-17' && !/مراحل خرید|چطور بخرم/.test(qRaw)) score -= 25;
       }
-      if (asksDealers) {
+      var namedDealer = dealerProvinceId(qRaw);
+      var asksAllDealers = /همه نمایند|لیست نمایند|فهرست نمایند|تمام نمایند|all dealers|all representatives|list of dealers|قائمة الممثلين|كل الممثل/.test(qRaw);
+      if (namedDealer && !asksAllDealers) {
+        if (doc.chunk.id === namedDealer) score += 160;
+      } else if (asksDealers) {
         if (doc.chunk.id === 'dealers-directory-all') score += 55;
       }
+      if (asksOfficeHours(qRaw) && doc.chunk.id === 'office-hours') score += 160;
+      else if (asksSalesPhone(qRaw) && !namedDealer && doc.chunk.id === 'contact') score += 160;
       if (asksPartners) {
         if (doc.chunk.id === 'partners-and-memberships') score += 48;
       }
@@ -1226,15 +1463,30 @@
     return '';
   }
 
+  function faqBody(hit) {
+    var body = textOf(hit.text).trim();
+    var parts = body.split(/\n+/);
+    if (parts.length >= 2 && /[?؟]\s*$/.test(parts[0]) && parts[0].length < 240) {
+      return parts.slice(1).join('\n').trim();
+    }
+    return body;
+  }
+
   function synthesize(hit) {
     state.lastHit = hit;
+    var summary = textOf(hit.summary);
+    if (summary) {
+      var summaryUrl = urlOf(hit.url);
+      return answerFragment(summary, linkLine(summaryUrl, summaryUrl) + ctaLine());
+    }
+    if (hit.section === 'faq') {
+      var faqUrl = urlOf(hit.url);
+      return answerFragment(faqBody(hit), linkLine(faqUrl, faqUrl) + ctaLine());
+    }
     var body = textOf(hit.text);
-    if (state.lang === 'fa' && hit.section === 'faq') {
-      var customFaq = composeWarmLead(hit);
-      if (customFaq) {
-        var u1 = urlOf(hit.url);
-        return fmtMd(customFaq) + linkLine(u1, u1) + ctaLine();
-      }
+    if (body.length < 800) {
+      var shortUrl = urlOf(hit.url);
+      return answerFragment(body, linkLine(shortUrl, shortUrl) + ctaLine());
     }
     var lead = composeWarmLead(hit);
     var shown = body;
@@ -1251,7 +1503,7 @@
       ? '\n\nهل ترغب في حساب التوفير السنوي لمستشفاك أو طلب فاتورة أولية؟'
       : '\n\nاگر مایل باشید می‌توانم صرفه‌جویی سالانه مرکز درمانی شما را هم محاسبه کنم یا راهنمای دریافت پیش‌فاکتور را برایتان بفرستم.';
     var url = urlOf(hit.url);
-    return fmtMd(lead + shown + tail) + linkLine(url, url) + ctaLine();
+    return answerFragment(lead + shown + tail, linkLine(url, url) + ctaLine());
   }
 
   function showQuickPrompts() {
@@ -1766,9 +2018,9 @@
         state.history.push({ role: 'user', content: query });
         state.history.push({ role: 'assistant', content: txt });
         var srcHtml = hit && hit.url ? linkLine(urlOf(hit.url), urlOf(hit.url)) : '';
-        bubble.innerHTML = fmtMd(txt) + srcHtml + ctaLine();
+        setMsgContent(bubble, answerFragment(txt, srcHtml + ctaLine()));
       } else {
-        bubble.innerHTML = fallbackHtml;
+        setMsgContent(bubble, fallbackHtml);
       }
       if (logEl) logEl.scrollTop = logEl.scrollHeight;
       showQuickPrompts();
@@ -1777,11 +2029,7 @@
       if (ctrl && ctrl.superseded) return;
       if (liveReq === ctrl) liveReq = null;
       if (liveBubble === bubble) liveBubble = null;
-      if (err && err.name === 'AbortError' && bubble.parentNode) {
-        bubble.innerHTML = fallbackHtml;
-      } else if (bubble.parentNode) {
-        bubble.innerHTML = fallbackHtml;
-      }
+      if (bubble.parentNode) setMsgContent(bubble, fallbackHtml);
       if (logEl) logEl.scrollTop = logEl.scrollHeight;
       showQuickPrompts();
     });
@@ -1947,10 +2195,18 @@
     choiceEl.textContent = '';
     addMsg('bot', esc(state.mode === 'academy' ? t().welcomeAcademy : t().welcomeSales));
     if (state.mode === 'sales') {
-      showChoices([
-        { id: 'solution', fa: t().bySolution, en: t().bySolution, ar: t().bySolution },
-        { id: 'product', fa: t().byProduct, en: t().byProduct, ar: t().byProduct }
-      ], 'path');
+      var box = el('div', 'abadis-chat-start');
+      START.forEach(function (item) {
+        var btn = el('button', 'abadis-chat-choice abadis-chat-start-btn');
+        btn.type = 'button';
+        btn.textContent = item[state.lang] || item.fa;
+        btn.addEventListener('click', function () {
+          addMsg('user', esc(item[state.lang] || item.fa));
+          answerStart(item);
+        });
+        box.appendChild(btn);
+      });
+      logEl.appendChild(box);
     }
   }
 

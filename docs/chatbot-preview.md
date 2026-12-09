@@ -4,9 +4,7 @@ Updated so each answer is a short reply, then the source link and the existing a
 
 Chunks: **451**. English and Arabic are filled on every chunk. Two video items have English and Arabic only, as before.
 
-On this preview branch, کردستان still has a dealer. Provinces with no representative: ایلام، خراسان جنوبی، خراسان شمالی، گلستان، لرستان، هرمزگان.
-
-This branch’s widget still starts an external request. The text below is the on-site answer after that request is blocked. Production does not make the request.
+On this production branch, provinces with no representative are ایلام، خراسان جنوبی، خراسان شمالی، کردستان، گلستان، لرستان، هرمزگان. Province answers in English and Arabic use the same wording as the preview representatives pages.
 
 Whitespace inside a message is collapsed to single spaces.
 

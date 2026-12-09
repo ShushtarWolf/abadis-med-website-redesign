@@ -145,6 +145,23 @@ forged.window.AbadisChat.ask('مصاحبه بالینی');
 log = await text(forged.window);
 assert(log.includes('سؤال ۱ از ۳'), 'clinical interview phrase starts the quiz');
 
+forged.window.AbadisChat.ask('نمای سه بعدی کیسه');
+const bagLink = [...forged.window.document.querySelectorAll('.abadis-chat-log a')].find((a) => (a.getAttribute('href') || '').includes('#bag-3d'));
+assert(!!bagLink, 'Persian 3D bag answer links to the bag viewer');
+assert(bagLink && bagLink.getAttribute('href').includes('#bag-3d'), 'Persian bag link uses #bag-3d');
+assert(bagLink && !bagLink.getAttribute('href').includes('#viewer'), 'Persian bag link is not #viewer');
+
+forged.window.AbadisChat.ask('نقشه خانواده سبز');
+log = text(forged.window);
+assert(log.includes('۱٬۲۴۲ بیمارستان و ۴۲ مرکز جراحی'), 'green map splits hospitals and surgery centres');
+assert(!log.includes('۱٬۲۸۴ بیمارستان و مرکز جراحی'), 'green map does not merge them as hospitals');
+
+forged.window.AbadisChat.ask('فلسفه راهکار');
+const philLinks = [...forged.window.document.querySelectorAll('.abadis-chat-log a')].map((a) => a.getAttribute('href') || '');
+const phil = philLinks.filter((h) => h.includes('/solutions/'));
+assert(phil.some((h) => h.endsWith('#phil')), 'philosophy answer links to #phil');
+assert(!phil.some((h) => h.includes('#philosophy')), 'philosophy answer does not use #philosophy');
+
 forged.window.AbadisChat.setLang('ar');
 forged.window.AbadisChat.ask('حل إدارة السوائل');
 const volumes = [...forged.window.document.querySelectorAll('.abadis-chat-choice')].map((b) => b.textContent);

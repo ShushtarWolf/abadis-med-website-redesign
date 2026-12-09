@@ -17,7 +17,7 @@ def gallery_link(p, url, group, alt='', thumbw=480, fullw=1600, cls='', zoom='')
     c = f' class="{cls}"' if cls else ''
     label = zoom or 'نمایش بزرگ‌تر'
     return (f'<a{c} href="{placed_src(p, f)}" data-gallery="{group}" data-w="{f["w"]}" data-h="{f["h"]}" aria-label="{esc(label)}{": " + esc(alt) if alt else ""}">'
-            f'<img src="{placed_src(p, t)}"{dim_attrs(t)} loading="eager" decoding="async" alt="{esc(alt)}"></a>')
+            f'<img src="{placed_src(p, t)}"{dim_attrs(t)} loading="lazy" decoding="async" alt="{esc(alt)}"></a>')
 
 def table(rows):
     if not rows: return ''
