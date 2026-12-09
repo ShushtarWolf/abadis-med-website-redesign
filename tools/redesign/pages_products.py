@@ -242,7 +242,7 @@ HUB_FAMILIES = {
     ],
     'en': [
         ('canister', 'canisters/', 'Medical Canisters', 'Suction canisters, wall suction, collection cup'),
-        ('connectors', 'connections/', 'Connections', 'Connector, valve, hose and fitting set'),
+        ('connectors', 'connections/', 'Connections', 'Connector, regulator, valve, hose and fitting set'),
         ('waste', 'specialized-bags-waste-management/', 'Specialized Bags & Waste Management', 'PVA waste bag'),
         ('suction-tube', '../suction-tube/', 'Suction tube', 'Suction Tube, Fingertip'),
         ('suction-bag', 'suction-bag/', 'Suction Bag', '1 Liter, 2 Liter, 3 Liter'),
@@ -505,6 +505,15 @@ _SWAB_HTML = (
     'صفحه محصول جداگانه‌ای ندارد.</p>'
 )
 
+# Legacy bookmarks: …/other/#rgl and …/سایر-محصولات/#rgl → fittings (اتصالات / connections).
+_OTHER_RGL_FALLBACK = (
+    '<script>(function(){var h=location.hash;if(!h||h.toLowerCase()!=="#rgl")return;'
+    'var p=location.pathname,t=p.indexOf("/arabic/")>=0?"../الوصلات/#rgl":'
+    'p.indexOf("/en/")>=0?"../connections/#rgl":'
+    'p.indexOf("/محصولات/")>=0?"../اتصالات/#rgl":"../connectors/#rgl";'
+    'location.replace(t);})();</script>'
+)
+
 
 def _swab_item():
     return {
@@ -526,9 +535,8 @@ def prepare_family(slug):
         have = {it['id'] for it in items}
         items = items + [it for it in oth if it['id'] == 'splashvac' and it['id'] not in have]
     if slug == 'other':
-        _h, conn = family('/محصولات/اتصالات/')
-        rgl = next(it for it in conn if it['id'] == 'rgl')
-        items = [rgl] + [it for it in items if it['id'] not in ('mesvak', 'negahdarande')]
+        # Regulator (رگولاتور) belongs on اتصالات / Connections like the live FA hub, not here.
+        items = [it for it in items if it['id'] not in ('mesvak', 'negahdarande', 'rgl')]
         h1 = 'سایر محصولات'
     if slug == 'stand':
         for it in items:
@@ -651,8 +659,9 @@ def write_family_page(write, slug, lang):
             + more + '\n' + _inquiry(p, lang))
     desc = f'{h1} — {lead}'
     fa_path = OUT[slug]['fa'][2] if 'fa' in OUT.get(slug, {}) else f'products/{slug}/'
+    extra_head = _OTHER_RGL_FALLBACK if slug == 'other' else ''
     write(rel, page(p, 'products', h1, desc, main, lightbox=True, lang=lang,
-                    fa_path=fa_path, canonical_path=can))
+                    fa_path=fa_path, canonical_path=can, extra_head=extra_head))
     return rel
 
 

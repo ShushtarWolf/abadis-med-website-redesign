@@ -75,8 +75,10 @@
 /cnt /products/cnt/ 301
 /shl/ /products/shl/ 301
 /shl /products/shl/ 301
-/rgl/ /products/rgl/ 301
-/rgl /products/rgl/ 301
+/rgl/ /products/connectors/#rgl 301
+/rgl /products/connectors/#rgl 301
+/products/rgl/ /products/connectors/#rgl 301
+/products/rgl /products/connectors/#rgl 301
 /shr/ /products/shr/ 301
 /shr /products/shr/ 301
 /sri/ /products/sri/ 301
