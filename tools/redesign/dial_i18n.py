@@ -130,7 +130,8 @@ def restore_frozen_jsonld():
     """
     n = 0
     for rel, block in FROZEN_LD.items():
-        path = SITE / rel
+        rel_site = rel[5:] if rel.startswith('site/') else rel
+        path = SITE / rel_site
         if not path.is_file():
             continue
         html = path.read_text(encoding='utf-8')
