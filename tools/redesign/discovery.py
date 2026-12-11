@@ -174,7 +174,12 @@ def news_id_redirects():
 
 
 def sitemap_omit(key: str) -> bool:
-    """Drop /news/<id>/ URLs that 301 to a slug, and noindex pages whose canonical is a different URL."""
+    """The sitemap lists only indexable pages that are their own canonical.
+
+    A page is omitted when its robots meta says noindex, or when its canonical
+    URL is a different path. /news/<id>/ URLs that 301 to a slug are omitted too.
+    This does not rewrite the page.
+    """
     key = _page_key(key)
     if key in news_id_redirects():
         return True
@@ -186,12 +191,12 @@ def sitemap_omit(key: str) -> bool:
     except OSError:
         return False
     rob = re.search(r'<meta name="robots" content="([^"]*)"', head)
-    if not rob or 'noindex' not in rob.group(1).lower():
-        return False
+    if rob and 'noindex' in rob.group(1).lower():
+        return True
     can = re.search(r'<link rel="canonical" href="([^"]*)"', head)
-    if not can:
-        return False
-    return _loc_key(can.group(1)) != key
+    if can and _loc_key(can.group(1)) != key:
+        return True
+    return False
 
 
 def dedupe_sitemap_text(text: str) -> str:
