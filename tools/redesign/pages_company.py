@@ -1066,7 +1066,8 @@ def about_main_i18n(lang, prefix, processed_body, plant_html=None):
     else:
         plant = factory_hero.hero(prefix, lang, skip_to='#intro').replace('id="intro"', 'id="plant"', 1)
     blocks = extract_about_blocks(processed_body, lang, prefix)
-    if not blocks['certs'].strip():
+    certs = blocks['certs']
+    if (not certs.strip()) or ('wp-content/uploads' in certs):
         blocks['certs'] = certs_section_from_live(lang, prefix)
     return about_main(lang, prefix, plant=plant, **blocks)
 

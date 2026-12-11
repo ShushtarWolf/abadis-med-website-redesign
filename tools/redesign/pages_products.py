@@ -163,7 +163,7 @@ def product_block(p, it, lang='fa'):
 def related(p, here):
     cards = []
     for slug, path, title, im, fb in FAMILIES:
-        if slug == here: continue
+        if slug == here or slug == 'other': continue
         r = best_img(im, 480) if im else None
         src = (p + r['src']) if r else (p + fb if fb else None)
         ph = f'<div class="ph"><img src="{src}" alt="" loading="lazy" decoding="async"></div>' if src else '<div class="ph txt">آبادیس</div>'
@@ -247,7 +247,6 @@ HUB_FAMILIES = {
         ('connectors', 'connectors/', 'اتصالات و ملزومات ساکشن'),
         ('oral', 'oral-hygiene/', 'سواب های دهانی و نگهدارنده'),
         ('waste', 'کیسه-های-تخصصی-و-مدیریت-پسماند/', 'کیسه های تخصصی و مدیریت پسماند'),
-        ('other', 'سایر-محصولات/', 'سایر محصولات'),
     ],
     'en': [
         ('canister', 'canisters/', 'Medical Canisters', 'Suction canisters, wall suction, collection cup'),
@@ -258,7 +257,6 @@ HUB_FAMILIES = {
         ('stand', 'base-and-holder/', 'Base and Holder', 'Trolleys, wall bracket, rail bracket'),
         ('filters', 'filters/', 'Filter', 'Antibacterial, flow stopper, sintered'),
         ('oral', 'oral-swabs-tube-holders/', 'Oral Swabs & Tube Holders', 'Suction toothbrush, oral swab, tube holder'),
-        ('other', './', 'Other Products', 'Suction brush, tube holder, kidney dish'),
     ],
     'ar': [
         ('suction-bag', '../كيس-الشفط/', 'كيس الشفط', ''),
@@ -266,7 +264,6 @@ HUB_FAMILIES = {
         ('stand', '../تثبیت/', 'تثبیت', ''),
         ('connectors', '../الوصلات/', 'الوصلات', ''),
         ('filters', '../الفلتر/', 'الفلتر', ''),
-        ('other', '../منتجات/', 'منتجات أخرى', ''),
         ('suction-tube', '../أنبوب-الشفط/', 'أنبوب الشفط', ''),
         ('oral', '../نظافة-الفم/', 'مسحات الفم وحاملات الأنبوب', ''),
         ('waste', '../أكياس-متخصصة-وإدارة-النفايات/', 'أكياس متخصصة وإدارة النفايات', ''),
@@ -290,8 +287,8 @@ SOLUTIONS = {
         ('wallg', 'stand/#wallg', 'گیره و مخزن دیواری', 'پایه و نگهدارنده'),
         ('mesvak', 'oral-hygiene/#mesvak', 'مسواک ساکشن یکبارمصرف', 'بهداشت دهان'),
         ('negahdarande', 'oral-hygiene/#negahdarande', 'نگهدارنده لوله تراشه', 'بهداشت دهان'),
-        ('receiver', 'other/#receiver', 'رسیور پزشکی یکبارمصرف', 'سایر محصولات'),
-        ('splashvac', 'other/#splashvac', 'مکش سطحی چند منظوره (Splash-Vac)', 'سایر محصولات'),
+        ('receiver', 'canister/#receiver', 'رسیور پزشکی یکبارمصرف', 'مخزن'),
+        ('splashvac', 'connectors/#splashvac', 'مکش سطحی چند منظوره (Splash-Vac)', 'اتصالات'),
     ],
     'en': [
         ('paye', 'base-and-holder/#paye', 'Trolleys', 'Base and Holder'),
@@ -300,8 +297,8 @@ SOLUTIONS = {
         ('wallg', 'base-and-holder/#wallg', 'Wall bracket', 'Base and Holder'),
         ('mesvak', 'oral-hygiene/#mesvak', 'Suction Brush', 'Oral Hygiene'),
         ('negahdarande', 'oral-hygiene/#negahdarande', 'Endotracheal Tube Holder', 'Oral Hygiene'),
-        ('receiver', 'products/#receiver', 'Disposable Kidney Dish', 'Other Products'),
-        ('splashvac', 'products/#splashvac', 'Splash-Vac', 'Other Products'),
+        ('receiver', 'canisters/#receiver', 'Disposable Kidney Dish', 'Medical Canisters'),
+        ('splashvac', 'connections/#splashvac', 'Splash-Vac', 'Connections'),
     ],
     'ar': [
         ('paye', '../تثبیت/#paye', 'قاعدة تثبيت شفط آباديس المحمولة (ترولي)', 'تثبیت'),
@@ -310,8 +307,8 @@ SOLUTIONS = {
         ('wallg', '../تثبیت/#wallg', 'مشابك خزان الحائط', 'تثبیت'),
         ('mesvak', '../نظافة-الفم/#mesvak', 'فرشاة أسنان الشفط ذات الاستعمال الواحد', 'نظافة الفم'),
         ('negahdarande', '../نظافة-الفم/#negahdarande', 'حامل أنبوب القصبة الهوائية', 'نظافة الفم'),
-        ('receiver', '../منتجات/#receiver', 'وعاء كلوي للاستعمال الواحد', 'منتجات أخرى'),
-        ('splashvac', '../منتجات/#splashvac', 'Splash-Vac', 'منتجات أخرى'),
+        ('receiver', '../خزانات/#receiver', 'وعاء كلوي للاستعمال الواحد', 'خزانات'),
+        ('splashvac', '../الوصلات/#splashvac', 'Splash-Vac', 'الوصلات'),
     ],
 }
 
@@ -510,8 +507,40 @@ _FA_UI = dict(products='محصولات', specs='کاتالوگ', more_a='سای�
 
 
 _SWAB_HTML = (
-    '<p>سواب دهانی در اجزای راهکار ایمنی و مراقبت از راه هوایی آمده است و متناسب با وضعیت توسعه و عرضه، '
-    'صفحه محصول جداگانه‌ای ندارد.</p>'
+    '<p>سواب دهانی اسفنجی یکبار مصرف، ابزاری برای پاک‌سازی ملایم فضای دهان و کمک به مراقبت از لثه‌ها، زبان و مخاط دهان است. '
+    'این محصول با سر اسفنجی و دسته باریک، انجام مراقبت دهانی را برای بیماران و افرادی که به کمک مراقب نیاز دارند، تسهیل می‌کند.</p>'
+    '<h3>ویژگی‌ها و کاربردها</h3><ul>'
+    '<li>سر اسفنجی برای پاک‌سازی ملایم فضای دهان.</li>'
+    '<li>دسته باریک برای سهولت هدایت توسط مراقب.</li>'
+    '<li>کمک به جمع‌آوری بقایای سطحی و تجمعات مخاطی.</li>'
+    '<li>کاربرد در مراقبت دهانی بیماران بستری و افراد نیازمند کمک.</li>'
+    '<li>کمک به توزیع محلول‌های مجاز مراقبت دهانی، مطابق دستورالعمل.</li>'
+    '</ul>'
+)
+_SUCTION_SWAB_HTML = (
+    '<p>سواب ساکشن دهانی اسفنجی یکبار مصرف، ابزاری برای پاک‌سازی ملایم دهان و کمک به تخلیه هم‌زمان بزاق، ترشحات و مایعات اضافی است. '
+    'این محصول با ترکیب سر اسفنجی و مسیر مکش، مراقبت دهانی بیمارانی را که به کمک پرستار یا مراقب نیاز دارند، تسهیل می‌کند.</p>'
+    '<h3>ویژگی‌ها و کاربردها</h3><ul>'
+    '<li>ترکیب پاک‌سازی اسفنجی با قابلیت مکش مایعات دهان.</li>'
+    '<li>کمک به جمع‌آوری بزاق و ترشحات هنگام مراقبت.</li>'
+    '<li>قابل استفاده در برنامه مراقبت دهانی بیماران بستری، طبق ارزیابی کادر درمان.</li>'
+    '<li>مناسب برای مراقبت از افرادی که در انجام مستقل بهداشت دهان محدودیت دارند.</li>'
+    '<li>یکبار مصرف و بدون نیاز به شست‌وشو برای استفاده مجدد.</li>'
+    '</ul>'
+)
+_MESVAK_USES_HTML = (
+    '<h3>موارد مصرف:</h3><ul>'
+    '<li>مراقبت بهداشت دهان بیماران بستری در بیمارستان.</li>'
+    '<li>مراقبت از بیمارانی که برای مسواک‌زدن به کمک نیاز دارند.</li>'
+    '<li>مراقبت دهانی بیماران بخش مراقبت‌های ویژه، با تشخیص کادر درمان.</li>'
+    '<li>مراقبت از بیماران دارای محدودیت حرکتی یا ناتوانی در خارج‌کردن مایعات دهان.</li>'
+    '</ul>'
+)
+_TUBE_SPEC_HTML = (
+    '<h3>مشخصات محصول و لوله های تراشه ای که می توان از آنها استفاده کرد.</h3>'
+    '<p>طراحی شده برای مطابقت با لوله‌های تراشه، که قطر داخلی (I.D) آنها در محدوده‌ی 0/6 تا 0/9میلی متر '
+    'و قطر خارجی (O.D) در محدوده‌ی ۸/۷ میلی متر تا ۱۲/۷ میلی متر می‌باشد. لطفا توجه نمایید که لوله‌های تراشه '
+    'مطابق با محدوده‌های فیکسر (نگهدارنده لوله تراشه) هستند.</p>'
 )
 
 # Legacy bookmarks: …/other/#rgl and …/سایر-محصولات/#rgl → fittings (اتصالات / connections).
@@ -526,8 +555,17 @@ _OTHER_RGL_FALLBACK = (
 
 def _swab_item():
     return {
-        'id': 'swab', 'title': 'سواب دهانی', 'html': _SWAB_HTML,
-        'imgs': [], 'tables': [], 'force_missing': True,
+        'id': 'swab', 'title': 'سواب دهانی اسفنجی یکبار مصرف', 'html': _SWAB_HTML,
+        'imgs': [('local:assets/img/c/4f30157f05fc-1600.webp', 'سواب دهانی اسفنجی یکبار مصرف')],
+        'tables': [[['نام کالا', 'کد کالا'], ['سواب دهانی اسفنجی یکبار مصرف', '040703']]],
+    }
+
+
+def _suction_swab_item():
+    return {
+        'id': 'suction-swab', 'title': 'سواب ساکشن دهانی اسفنجی یکبار مصرف', 'html': _SUCTION_SWAB_HTML,
+        'imgs': [('local:assets/img/c/ae8596db02db-1600.webp', 'سواب ساکشن دهانی اسفنجی یکبار مصرف')],
+        'tables': [[['نام کالا', 'کد کالا'], ['سواب ساکشن دهانی اسفنجی یکبار مصرف', '040704']]],
     }
 
 MESVAK_PHOTO = {
@@ -548,7 +586,19 @@ def prepare_family(slug):
     if slug == 'oral':
         _h, items = family('/محصولات/سایر-محصولات/')
         by = {it['id']: it for it in items}
-        return 'بهداشت دهان', [by['mesvak'], _swab_item(), by['negahdarande']]
+        mesvak = by['mesvak']
+        if 'موارد مصرف' not in (mesvak.get('html') or ''):
+            mesvak['html'] = (mesvak.get('html') or '') + _MESVAK_USES_HTML
+        tables = mesvak.setdefault('tables', [])
+        if not any('040702' in str(row) for t in tables for row in t):
+            tables.append([['نام کالا', 'کد کالا'], ['مسواک ساکشن یکبار مصرف', '040702']])
+        holder = by['negahdarande']
+        if 'I.D' not in (holder.get('html') or '') and '۰/۶' not in (holder.get('html') or '') and '0/6' not in (holder.get('html') or ''):
+            holder['html'] = (holder.get('html') or '') + _TUBE_SPEC_HTML
+        ht = holder.setdefault('tables', [])
+        if not any('040701' in str(row) for t in ht for row in t):
+            ht.append([['نام کالا', 'کد کالا'], ['نگهدارنده لوله تراشه', '040701']])
+        return 'بهداشت دهان', [mesvak, _swab_item(), _suction_swab_item(), holder]
     path = next(p for s, p, *_rest in FAMILIES if s == slug)
     h1, items = family(path)
     if slug == 'connectors':
@@ -624,7 +674,7 @@ def _related_i18n(p, here, lang):
     srcs = family_src(p)
     cards = []
     for slug, _path, _title, _im, _fb in FAMILIES:
-        if slug == here: continue
+        if slug == here or slug == 'other': continue
         href = p + OUT[slug][lang][2]
         src = srcs.get(slug)
         ph = f'<div class="ph"><img src="{src}" alt="" loading="lazy" decoding="async"></div>' if src else '<div class="ph txt">Abadis</div>'
@@ -652,6 +702,10 @@ def _inquiry(p, lang):
 
 
 def write_family_page(write, slug, lang):
+    # AB-90: the Other Products group page stays removed. Receiver and Splash-Vac
+    # live on the canister and connections pages. A rebuild must not recreate the stub.
+    if slug == 'other':
+        return None
     if slug == 'suction-bag':
         return write_bag(write, lang)
     rel, p, can, crumb_href, h1_over = OUT[slug][lang]

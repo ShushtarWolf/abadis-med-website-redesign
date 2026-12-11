@@ -24,7 +24,7 @@ def table(rows):
     head, *body = rows
     th = ''.join(f'<th>{esc(c)}</th>' for c in head)
     tb = ''.join('<tr>' + ''.join(f'<td>{esc(c)}</td>' for c in r) + '</tr>' for r in body)
-    return f'<div class="table-wrap"><table><thead><tr>{th}</tr></thead><tbody>{tb}</tbody></table></div>'
+    return f'<div class="table-scroll table-wrap" tabindex="0"><table><thead><tr>{th}</tr></thead><tbody>{tb}</tbody></table></div>'
 
 def aparat(code, title):
     return (f'<div class="video-frame"><iframe src="https://www.aparat.com/video/video/embed/videohash/{code}/vt/frame" '

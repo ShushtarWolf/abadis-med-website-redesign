@@ -1,0 +1,52 @@
+[
+  {
+    "slug": "who-guidelines-for-surgical-suction-infection-control-safety-and-best-practices",
+    "html": "<a class=\"post-card reveal\" href=\"../../en/who-guidelines-for-surgical-suction-infection-control-safety-and-best-practices/\" data-name=\"WHO Guidelines for Surgical Suction: Infection Control, Safety, and Best Practices\" data-topic=\"infection_safety\" data-year=\"1405\" data-cats=\"infection_safety\" data-ctype=\"research\" data-rtime=\"deep\" data-aud=\"clinical_staff\" data-audiences=\"clinical_staff,infection_specialists,biomed_specialists\"><div class=\"ph\"><img src=\"../../assets/img/articles/who-guidelines-for-surgical-suction-infection-control-safety-and-best-practices/nurse-preparing-disposable-suction-liner-beside-graduated-canister-operating-room-640.webp\" width=\"640\" height=\"360\" alt=\"WHO Guidelines for Surgical Suction: Infection Control, Safety, and Best Practices\" loading=\"lazy\" decoding=\"async\"></div><div class=\"body\"><div class=\"card-meta\"><span class=\"art-card-badge\">Infection Control &amp; Patient Safety</span><span class=\"art-ctype-badge art-ctype-badge--research\">Research</span></div><div class=\"card-sub\"><span class=\"art-card-time\">18 min read</span></div><span class=\"art-aud-tag\" hidden>Clinical Staff</span><h3>WHO Guidelines for Surgical Suction: Infection Control, Safety, and Best Practices</h3><p>Surgical suction is an essential component of modern operating rooms, intensive care units, emergency departments, and other healthcare environments. It…</p><span class=\"go\">Read scientific article</span></div></a>",
+    "pair": [
+      [
+        "infection_safety"
+      ],
+      "1405",
+      "research",
+      [
+        "clinical_staff",
+        "infection_specialists",
+        "biomed_specialists"
+      ]
+    ]
+  },
+  {
+    "slug": "the-complete-guide-to-disposable-medical-suction-systems",
+    "html": "<a class=\"post-card reveal\" href=\"../../en/the-complete-guide-to-disposable-medical-suction-systems/\" data-name=\"The Complete Guide to Disposable Medical Suction Systems\" data-topic=\"medical_equipment\" data-cats=\"medical_equipment\" data-ctype=\"buying_guide\" data-year=\"1405\" data-rtime=\"deep\" data-aud=\"clinical_staff\" data-audiences=\"clinical_staff,biomed_specialists,procurement\"><div class=\"ph\"><img src=\"../../assets/img/articles/the-complete-guide-to-disposable-medical-suction-systems/wall-mounted-surgical-suction-canister-system-operating-room-640.webp\" width=\"640\" height=\"360\" alt=\"The Complete Guide to Disposable Medical Suction Systems\" loading=\"lazy\" decoding=\"async\"></div><div class=\"body\"><div class=\"card-meta\"><span class=\"art-card-badge\">Medical Equipment &amp; Supplies</span><span class=\"art-ctype-badge art-ctype-badge--buying_guide\">Buying Guide</span></div><div class=\"card-sub\"><span class=\"art-card-time\">17 min read</span></div><span class=\"art-aud-tag\" hidden>Clinical Staff</span><h3>The Complete Guide to Disposable Medical Suction Systems</h3><p>The management of blood, secretions, and other fluids in healthcare environments plays an important role in patient safety, medical equipment performance, and…</p><span class=\"go\">Read scientific article</span></div></a>",
+    "pair": [
+      [
+        "medical_equipment"
+      ],
+      "1405",
+      "buying_guide",
+      [
+        "clinical_staff",
+        "biomed_specialists",
+        "procurement"
+      ]
+    ]
+  },
+  {
+    "slug": "suction-pressure-drop-causes-solutions",
+    "html": "<a class=\"post-card reveal\" href=\"../suction-pressure-drop-causes-solutions/\" data-name=\"Suction Pressure Drop: Causes, Troubleshooting, and the Role of Proper Filter Selection\" data-topic=\"infection_safety\" data-year=\"1405\" data-cats=\"infection_safety,medical_equipment,abadis_products\" data-ctype=\"educational\" data-rtime=\"deep\" data-aud=\"clinical_staff\" data-audiences=\"clinical_staff,infection_specialists,biomed_specialists\">\n <div class=\"ph\">\n  <img loading=\"lazy\" src=\"../../assets/img/articles/suction-pressure-drop-causes-solutions/abadis-hydrophobic-and-porous-suction-filters-electrocautery-smoke-control-en-640.webp\" width=\"640\" height=\"480\" alt=\"Suction Pressure Drop: Causes, Troubleshooting, and the Role of Proper Filter Selection\" decoding=\"async\"/>\n </div>\n <div class=\"body\">\n  <div class=\"card-meta\">\n   <span class=\"art-card-badge\">Infection Control &amp; Patient Safety</span>\n   <span class=\"art-ctype-badge art-ctype-badge--educational\">Educational</span>\n  </div>\n  <div class=\"card-sub\">\n   <time datetime=\"2026-11-30\">30 Nov 2026</time>\n   <span class=\"art-card-time\">12 min read</span>\n  </div>\n  <span class=\"art-aud-tag\" hidden=\"\">Clinical Staff</span>\n  <h3>Suction Pressure Drop: Causes, Troubleshooting, and the Role of Proper Filter Selection</h3>\n  <p>A drop in suction pressure is a common problem in hospitals, operating rooms, intensive care units and other healthcare facilities. Reduced…</p>\n  <span class=\"go\">Read the full article</span>\n </div>\n</a>",
+    "pair": [
+      [
+        "infection_safety",
+        "medical_equipment",
+        "abadis_products"
+      ],
+      "1405",
+      "educational",
+      [
+        "clinical_staff",
+        "infection_specialists",
+        "biomed_specialists"
+      ]
+    ]
+  }
+]

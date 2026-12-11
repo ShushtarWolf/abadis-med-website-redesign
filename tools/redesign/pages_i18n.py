@@ -89,8 +89,47 @@ def load_lang_pages(lang: str):
     return json.load(open(DATA / f'{lang}_pages.json', encoding='utf-8'))
 
 
+def _en_listing_extras():
+    """WHO, Complete Guide, and Pressure Drop stay on the EN blog and articles indexes.
+
+    Their pages are hand-published. A posts rebuild must not drop the cards.
+    """
+    fp = DATA / 'en_article_extras.json'
+    if not fp.is_file():
+        return [], []
+    try:
+        rows = json.loads(fp.read_text(encoding='utf-8'))
+    except (OSError, json.JSONDecodeError):
+        return [], []
+    cards, pairs = [], []
+    for row in rows:
+        html = row.get('html') or ''
+        if html:
+            cards.append(html)
+        pair = row.get('pair')
+        if isinstance(pair, list) and pair:
+            pairs.append(tuple(pair))
+    return cards, pairs
+
+
 def load_lang_posts(lang: str):
-    return json.load(open(DATA / f'{lang}_posts.json', encoding='utf-8'))
+    posts = json.load(open(DATA / f'{lang}_posts.json', encoding='utf-8'))
+    blocked = set()
+    fp = DATA / 'unpublished-posts.json'
+    if fp.is_file():
+        try:
+            data = json.loads(fp.read_text(encoding='utf-8'))
+        except (OSError, json.JSONDecodeError):
+            data = {}
+        for post in data.get('posts') or []:
+            if post.get('locale') not in (None, '', lang):
+                continue
+            slug = str(post.get('slug') or '').strip('/')
+            if slug:
+                blocked.add(slug)
+    if not blocked:
+        return posts
+    return [p for p in posts if str(p.get('slug') or '').strip('/') not in blocked]
 
 
 FALLBACK_THUMB = 'assets/img/post-thumb-fallback.webp'
@@ -187,11 +226,11 @@ def calc_widget(lang):
     <div class="qf-field"><label for="ci-cur">{esc(T['cur'])}</label><select id="ci-cur"><option value="none">{esc(T['none'])}</option><option value="IRT">{esc(T['irt'])}</option><option value="custom">{esc(T['custom'])}</option></select></div>
     <div class="qf-field" id="ci-unit-row" hidden><label for="ci-unit">{esc(T['unit'])}</label><input id="ci-unit" type="number" min="0" step="any" inputmode="decimal"><label for="ci-code">{esc(T['code'])}</label><input id="ci-code" type="text" maxlength="3" autocomplete="off"></div>
   </div>
-  <table class="spec-table" style="margin-top:16px" aria-live="polite"><tbody>
+  <div class="table-scroll" tabindex="0"><table class="spec-table" style="margin-top:16px" aria-live="polite"><tbody>
     <tr><th scope="row">{esc(T['water'])}</th><td id="ci-water">0</td></tr>
     <tr id="ci-cost-row" hidden><th scope="row">{esc(T['cost'])}</th><td id="ci-cost">0</td></tr>
     <tr><th scope="row">{esc(T['hours'])}</th><td id="ci-hours">0</td></tr>
-  </tbody></table>
+  </tbody></table></div>
 </div>'''
 
 
@@ -449,6 +488,12 @@ def _write_post_index(write, lang, site_path, cur, label, items):
             f'<div class="body"><h3>{esc(title)}</h3><p>{esc(desc)}</p>'
             f'<span class="go">{esc(L["read_more"])}</span></div></a>'
         )
+    if lang == 'en' and cur == 'articles':
+        extra_cards, extra_pairs = _en_listing_extras()
+        have = ''.join(cards)
+        extra_cards = [c for c in extra_cards if c.split('href="', 1)[-1][:48] not in have]
+        cards = extra_cards + cards
+        pairs = extra_pairs + pairs
     fa = 'news/' if 'news' in site_path or 'اخبار' in site_path or 'latest' in site_path else 'articles/'
     extra_head = ''
     scripts = ''

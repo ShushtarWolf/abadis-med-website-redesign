@@ -715,6 +715,36 @@ def rewrite_html(h, p, imgw=1000, drop_missing_img=True):
     h = re.sub(r'<figure class="wp-block-embed[^"]*">\s*<div class="wp-block-embed__wrapper">\s*(https?://[^\s<]+)\s*</div>\s*</figure>', embed_sub, h, flags=re.S)
     # R-004 / AB-76: wide WordPress tables scroll sideways on phones
     h = re.sub(r'<figure class="wp-block-table(?![^"]*table-scroll)', '<figure class="wp-block-table table-scroll', h)
+    h = wrap_bare_tables(h)
+    h = collapse_section_asset_prefixes(h)
     return restore_recovered_media(h)
+
+
+def wrap_bare_tables(h):
+    """R-004: a wide table scrolls sideways on a phone. Already-wrapped tables stay as they are."""
+    if not h or '<table' not in h:
+        return h
+
+    def repl(m):
+        pre = h[max(0, m.start() - 160):m.start()]
+        if any(mark in pre for mark in ('table-scroll', 'table-wrap', 'code-table')):
+            return m.group(0)
+        return '<div class="table-scroll" tabindex="0">' + m.group(0) + '</div>'
+
+    return re.sub(r'<table\b[^>]*>[\s\S]*?</table>', repl, h)
+
+
+def collapse_section_asset_prefixes(h):
+    """A posts rebuild once resolved ../assets/ from /مقالات/<slug>/ and wrote ../مقالات/assets/.
+
+    Those files live in site/assets/. Keep the same number of ../ steps.
+    """
+    if not h or ('مقالات/assets/' not in h and 'آخرین-اخبار/assets/' not in h):
+        return h
+
+    def repl(m):
+        return '../' * m.group(0).count('../') + 'assets/'
+
+    return re.sub(r'(?:\.\./)+(?:مقالات|آخرین-اخبار)/assets/', repl, h)
 
 def strip_tags(h): return re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', h or ''))).strip()

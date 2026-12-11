@@ -201,6 +201,18 @@ def check_collisions():
                 continue
             sys.exit(f'target exists: {old} -> {new} (a different page already lives there)')
 
+def collapse_nested_assets(p):
+    """Image refs that resolved under /مقالات/assets/ or /آخرین-اخبار/assets/ are site/assets/."""
+    if not p:
+        return p
+    for seg in ('/مقالات/assets/', '/آخرین-اخبار/assets/'):
+        if seg in p:
+            tail = 'assets/' + p.split(seg, 1)[1]
+            if os.path.isfile(os.path.join(SITE, tail)):
+                return '/' + tail
+    return p
+
+
 def map_path(p):
     """site path (decoded, leading /) -> new site path"""
     # /news/<id>/ stays on the live host; only the archive index uses /آخرین-اخبار/.
@@ -251,7 +263,7 @@ def _fix_ref(ref, old_dir, new_dir):
         host = sp.netloc.lower()
         if host not in HOSTS: return raw
         path = urllib.parse.unquote(sp.path) or '/'
-        np = map_path(path)
+        np = collapse_nested_assets(map_path(path))
         if np == path: return raw
         tail = r[len(r.split('?')[0].split('#')[0]):]
         pre = r[:r.index(sp.netloc) + len(sp.netloc)]
@@ -262,12 +274,12 @@ def _fix_ref(ref, old_dir, new_dir):
         return raw
     dec = urllib.parse.unquote(pathpart)
     if dec.startswith('/'):
-        np = map_path(dec)
+        np = collapse_nested_assets(map_path(dec))
         return raw if np == dec else np + tail
     full = urllib.parse.urljoin(old_dir, dec)
     if full.startswith('/..') or '/../' in full:
         return raw
-    np = map_path(full)
+    np = collapse_nested_assets(map_path(full))
     if np == full and old_dir == new_dir:
         return raw
     if not full.startswith('/'): return raw

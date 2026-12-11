@@ -20,7 +20,7 @@ HERE = Path(__file__).resolve().parent
 DATA = HERE / 'data'
 SITE = HERE.parent.parent / 'site'
 ORIGIN = 'https://abadis-med.com'
-DEFAULT_OG = ORIGIN + '/assets/img/og-image.jpg'
+DEFAULT_OG = ORIGIN + '/assets/img/og-image.jpg?v=20261211'
 OLD_SUFFIX = ' | مقالات — مخازن طبی آبادیس'
 NEW_SUFFIX = ' | آبادیس'
 HANDOFF = Path(os.environ.get('ABADIS_SEO_HANDOFF', '/cursor/stores/bot/handoff/seo-drop'))

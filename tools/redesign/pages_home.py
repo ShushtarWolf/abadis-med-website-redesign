@@ -655,6 +655,96 @@ def impact_section():
   </section>'''
 
 
+# Strategic collaboration — Goharan Gostar Nadin × Abadis. FA copy is the 1 Dec wording.
+# The logo is the local derivative of the archived Group-2.jpg (picture() / best_img). Never a hotlink.
+_COLLAB_GOHARAN_IMG = 'https://abadis-med.com/wp-content/uploads/2022/12/Group-2.jpg'
+COLLAB = {
+    'fa': {
+        'aria': 'همکاری راهبردی گوهران گستر نادین و مخازن طبی آبادیس',
+        'eb': 'همکاری راهبردی',
+        'h2': 'همکاری راهبردی گوهران گستر نادین و مخازن طبی آبادیس',
+        'sub': 'از مهندسی مواد تا کاربرد پزشکی',
+        'body': (
+            'گوهران گستر نادین (GXPORE) و مخازن طبی آبادیس از اردیبهشت ۱۴۰۰ در توسعه محصولات پزشکی، '
+            'تحقیق‌وتوسعه و تبادل دانش فنی همکاری می‌کنند. در چارچوب این همکاری، عرضه فیلتر کیسه ساکشن، '
+            'فیلتر دیالیز و کیسه لاندری زیست‌تخریب‌پذیر در حوزه پزشکی به‌صورت انحصاری از طریق آبادیس انجام می‌شود.'
+        ),
+        'img_alt': 'گوهران گستر نادین',
+        'href': 'https://goharangostar.com/fa/',
+        'link': 'وب‌سایت گوهران گستر نادین',
+    },
+    'en': {
+        'aria': 'Strategic collaboration between Goharan Gostar Nadin and Abadis Medical Reservoirs',
+        'eb': 'Strategic collaboration',
+        'h2': 'Strategic Collaboration between Goharan Gostar Nadin and Abadis Medical Reservoirs',
+        'sub': 'From materials engineering to medical application',
+        'body': (
+            'Goharan Gostar Nadin (GXPORE) and Abadis Medical Reservoirs have collaborated since Ordibehesht 1400 '
+            'on medical product development, research and development, and technical knowledge exchange. '
+            'Under this collaboration, supply of suction bag filters, dialysis filters, and biodegradable laundry '
+            'bags in the medical field is carried out exclusively through Abadis.'
+        ),
+        'img_alt': 'Goharan Gostar Nadin',
+        'href': 'https://goharangostar.com/',
+        'link': 'Goharan Gostar Nadin website',
+    },
+    'ar': {
+        'aria': 'التعاون الاستراتيجي بين گوهران گستر نادين ومخازن طبية آباديس',
+        'eb': 'التعاون الاستراتيجي',
+        'h2': 'التعاون الاستراتيجي بين گوهران گستر نادين ومخازن طبية آباديس',
+        'sub': 'من هندسة المواد إلى التطبيق الطبي',
+        'body': (
+            'تتعاون شركة گوهران گستر نادين (GXPORE) ومخازن طبية آباديس منذ أرديبهشت ١٤٠٠ في تطوير المنتجات الطبية '
+            'والبحث والتطوير وتبادل المعرفة الفنية. وفي إطار هذا التعاون، يتم توفير فلاتر أكياس الشفط وفلاتر '
+            'غسيل الكلى وأكياس الغسيل القابلة للتحلل الحيوي في المجال الطبي حصرياً عبر آباديس.'
+        ),
+        'img_alt': 'گوهران گستر نادين',
+        'href': 'https://goharangostar.com/',
+        'link': 'موقع گوهران گستر نادين',
+    },
+}
+
+
+def strategic_collaboration_section(lang='fa', prefix=''):
+    """Goharan × Abadis, after About. FA/EN/AR, as on PR #236, with the approved FA copy."""
+    c = COLLAB[lang]
+    arrow = ' ←' if lang in ('fa', 'ar') else ' →'
+    pic = picture(prefix, _COLLAB_GOHARAN_IMG, c['img_alt'], 600)
+    link = (
+        f'<a class="more-link" href="{esc(c["href"])}" target="_blank" rel="noopener">'
+        f'{esc(c["link"])}{arrow}</a>'
+    )
+    if pic and 'abadis-med.com/wp-content' not in pic and 'www.abadis-med.com' not in pic:
+        side = (
+            f'<figure class="reveal">'
+            f'<div class="card partner reveal n3-card" style="max-width:22rem;margin-inline:auto">'
+            f'<div class="logo-box">{pic}</div></div>'
+            f'<p style="margin-top:14px;text-align:center">{link}</p></figure>'
+        )
+        return f'''  <section class="section section--alt" id="strategic-collaboration" aria-label="{esc(c["aria"])}">
+    <div class="wrap split">
+      <div class="reveal">
+        <p class="eyebrow">{esc(c['eb'])}</p>
+        <h2>{esc(c['h2'])}</h2>
+        <p class="why-lead">{esc(c['sub'])}</p>
+        <div class="prose" style="margin-top:14px"><p style="text-align:justify">{esc(c['body'])}</p></div>
+      </div>
+      {side}
+    </div>
+  </section>'''
+    return f'''  <section class="section section--alt" id="strategic-collaboration" aria-label="{esc(c["aria"])}">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="eyebrow">{esc(c['eb'])}</p>
+        <h2>{esc(c['h2'])}</h2>
+        <p class="why-lead">{esc(c['sub'])}</p>
+      </div>
+      <div class="prose reveal" style="max-width:46rem"><p style="text-align:justify">{esc(c['body'])}</p>
+        <p style="margin-top:14px">{link}</p></div>
+    </div>
+  </section>'''
+
+
 WHY_SUMMARY_TITLE = 'اثر آبادیس، از محصول تا خدمات'
 WHY_SUMMARY_BODY = (
     'آبادیس با طراحی و تولید تجهیزات مصرفی پزشکی و ارائه آموزش و پشتیبانی، همراه مراکز درمانی است. '
@@ -775,6 +865,7 @@ def build(write):
     main = '\n'.join([
         fingerprint_hero.hero('', 'fa'),
         about_v2(),
+        strategic_collaboration_section('fa', ''),
         products_v2(),
         impact_section(),
         why_v2(),

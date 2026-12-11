@@ -230,7 +230,6 @@ NAV = {
             ('stand', 'تثبیت/', 'تثبیت'),
             ('connectors', 'الوصلات/', 'الوصلات'),
             ('filters', 'الفلتر/', 'الفلتر'),
-            ('other', 'منتجات/', 'منتجات أخرى'),
             ('suction-tube', 'أنبوب-الشفط/', 'أنبوب الشفط'),
             ('oral', 'نظافة-الفم/', 'مسحات الفم وحاملات الأنبوب'),
             ('waste', 'أكياس-متخصصة-وإدارة-النفايات/', 'أكياس متخصصة وإدارة النفايات'),
@@ -298,7 +297,6 @@ SECONDARY = {
         ('faq', 'پرسش-های-متداول/', 'الأسئلة الشائعة'),
         ('install', 'دليل-التركيب/', 'دليل التركيب'),
         ('calculator', 'الحوسبة/', 'حاسبة التوفير'),
-        ('products_other', 'منتجات/', 'منتجات أخرى'),
         ('suction', 'كيس-الشفط/', 'كيس الشفط'),
         ('experiences', 'academy/', 'أكاديمية آباديس'),
         ('zagros', 'csr/', 'إنقاذ زاغروس'),
@@ -514,6 +512,18 @@ def clean_html(html: str, lang: str = 'en', prefix: str = '../') -> str:
     h = html
     from lib import localize_abadis_upload_urls
     h = localize_abadis_upload_urls(h, prefix)
+    # R-010 / R-011 / R-013: Aparat's embed is a script tag. Turn it into an iframe
+    # before scripts are stripped, so an AR posts rebuild keeps the video.
+    def _aparat_iframe(m):
+        code = m.group(1)
+        return (f'<div class="video-frame"><iframe src="https://www.aparat.com/video/video/embed/videohash/{code}/vt/frame" '
+                f'title="Aparat" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe></div>')
+    h = re.sub(
+        r'<script\b[^>]*\bsrc=["\']https://www\.aparat\.com/embed/([^?"\']+)[^"\']*["\'][^>]*>\s*</script>',
+        _aparat_iframe,
+        h,
+        flags=re.I,
+    )
     h = re.sub(r'<script\b[^>]*>.*?</script>', '', h, flags=re.S | re.I)
     h = re.sub(r'<style\b[^>]*>.*?</style>', '', h, flags=re.S | re.I)
     h = re.sub(r'<noscript\b[^>]*>.*?</noscript>', '', h, flags=re.S | re.I)

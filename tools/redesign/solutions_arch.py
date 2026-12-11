@@ -210,7 +210,7 @@ BY_SLUG = {c['slug']: c for c in CATALOG}
 ORDER = {
     'fa': ['suction-bag', 'stand', 'filters', 'suction-tube', 'canister', 'connectors', 'oral', 'waste'],
     'en': ['canister', 'connectors', 'waste', 'suction-tube', 'suction-bag', 'stand', 'filters', 'oral'],
-    'ar': ['suction-bag', 'canister', 'stand', 'connectors', 'filters', 'other',
+    'ar': ['suction-bag', 'canister', 'stand', 'connectors', 'filters',
            'suction-tube', 'oral', 'waste'],
 }
 
@@ -303,7 +303,7 @@ CONTACT = L('contact/', 'contact-us/', 'اتصل-بنا/')
 def status_for(tab_id):
     if tab_id == 'splashvac':
         return 'soon'
-    if tab_id in ('swab', 'pva'):
+    if tab_id == 'pva':
         return 'rnd'
     return 'order'
 
