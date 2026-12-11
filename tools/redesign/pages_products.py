@@ -1,6 +1,6 @@
 """Products hub + six product family pages (suction bag page is hand-built and kept)."""
 import re
-from lib import PAGES, esc, strip_tags, best_img, rewrite_html
+from lib import PAGES, SITE, esc, strip_tags, best_img, rewrite_html
 from layout import page, page_hero, section_mark
 from render import table, gallery_link, secs
 
@@ -568,14 +568,74 @@ def _suction_swab_item():
         'tables': [[['نام کالا', 'کد کالا'], ['سواب ساکشن دهانی اسفنجی یکبار مصرف', '040704']]],
     }
 
+# Catalog photos with the «به‌زودی» / Coming soon pill painted out.
+# A rebuild must keep these files; do not put the pill back on 040702.
 MESVAK_PHOTO = {
     'fa': 'local:assets/img/c/1f7f84a09df2-1600.webp',
     'en': 'local:assets/img/c/0e401dbe12a7-1600.webp',
     'ar': 'local:assets/img/c/0e401dbe12a7-1600.webp',
 }
+_MESVAK_WEBP = (
+    'assets/img/c/1f7f84a09df2-1600.webp',
+    'assets/img/c/1f7f84a09df2-900.webp',
+    'assets/img/c/0e401dbe12a7-1600.webp',
+    'assets/img/c/0e401dbe12a7-900.webp',
+)
+
+
+def strip_mesvak_coming_soon(path=None):
+    """Paint out the teal coming-soon pill in the top-left of the 040702 photos.
+
+    Other product photos are not opened. Pillow is optional: the committed
+    WebP is already clean, and this only rewrites a file that still has the pill.
+    """
+    try:
+        from PIL import Image
+    except ImportError:
+        return 0
+    paths = [SITE / path] if path else [SITE / rel for rel in _MESVAK_WEBP]
+    n = 0
+    for dest in paths:
+        if not dest.is_file():
+            continue
+        im = Image.open(dest).convert('RGB')
+        w, h = im.size
+        px = im.load()
+        x_lim, y_lim = int(w * 0.45), int(h * 0.28)
+        hits = []
+        for y in range(y_lim):
+            for x in range(x_lim):
+                r, g, b = px[x, y]
+                if g > r + 20 and b > r + 10 and g > 60 and b > 60:
+                    hits.append((x, y))
+        if len(hits) < 500:
+            continue
+        rows = {}
+        for x, y in hits:
+            rows.setdefault(y, []).append(x)
+        mask = set()
+        for y, row in rows.items():
+            for x in range(min(row), max(row) + 1):
+                mask.add((x, y))
+        dil = set()
+        for x, y in mask:
+            for dy in range(-3, 4):
+                yy = y + dy
+                if yy < 0 or yy >= h:
+                    continue
+                for dx in range(-3, 4):
+                    xx = x + dx
+                    if 0 <= xx < w:
+                        dil.add((xx, yy))
+        for x, y in dil:
+            px[x, y] = (253, 253, 253)
+        im.save(dest, 'WEBP', quality=95, method=6)
+        n += 1
+    return n
 
 
 def _apply_oral_photos(items, lang):
+    strip_mesvak_coming_soon()
     src = MESVAK_PHOTO.get(lang) or MESVAK_PHOTO['fa']
     for it in items:
         if it['id'] == 'mesvak':

@@ -123,3 +123,9 @@ if __name__ == '__main__':
         _run_groups(want, posts_scoped)
     import seo_drop
     seo_drop.apply()
+    # Hand-published articles and the EN/AR calculators are not rewritten by
+    # page(). Re-apply the current nav and the approved dial after every build.
+    from dial_i18n import ensure_dial_calculators
+    from nav_refresh import refresh_stale_navs
+    ensure_dial_calculators()
+    refresh_stale_navs()

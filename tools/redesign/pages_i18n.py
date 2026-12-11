@@ -289,11 +289,11 @@ def render_content_page(write, lang, site_path, wp, cur_key, chip):
                 'We believe that industrial development holds true value only when it promotes public health, contributes to the conservation of natural resources, reduces environmental impacts, and encourages a culture of responsible consumption.')
     extra_js = ''
     if site_path in ('calculator/', 'الحوسبة/'):
-        body = calc_widget(lang)
-        desc = {'en': 'Estimate the water, washing and disinfection cost and staff time a facility saves with Abadis disposable suction bags.',
-                'ar': 'احسب تقديرياً توفير الماء وتكلفة الغسيل والتعقيم ووقت الكادر عند استخدام أكياس الشفط آباديس ذات الاستخدام الواحد.'}[lang]
-        title = {'en': 'Savings Calculator', 'ar': 'حاسبة التوفير'}[lang]
-        extra_js = f'<script src="{p}assets/js/calc-i18n.js" defer></script>\n'
+        # Approved dial (f74c11d4e), not the cost-currency form. Patch the
+        # existing page so a rebuild does not rewrite its head.
+        from dial_i18n import ensure_dial_calculators
+        ensure_dial_calculators()
+        return rel
     if site_path in ('representatives/', 'قائمة-الممثلين/'):
         from pages_company import dealers_widget, intl_reps_widget
         # Same Iran-province map as the FA page, then the country list already on EN/AR.
