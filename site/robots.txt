@@ -1,6 +1,5 @@
-# Preview build. TODO(launch): allow crawling and confirm the Sitemap URL
-# after the site is published on https://abadis-med.com/.
+# Production — indexable. Set ABADIS_INDEXABLE=0 for a preview build.
 User-agent: *
-Disallow: /
+Allow: /
 
 Sitemap: https://abadis-med.com/sitemap.xml
