@@ -26,13 +26,13 @@ Question: تفاوت سوند نلاتون با سوند فولی چیست؟
 
 Question: تلفن فروش آبادیس چیست؟
 
-مرکز تماس و فروش آبادیس ۰۲۱۹۲۰۰۱۰۱۷ است و داخلی فروش ۱۱ است. واتس‌اپ +۹۸۹۱۰۰۱۴۵۸۰۹ است.منبع: /ارتباط-با-ما/درخواست پیش‌فاکتور · کاتالوگ · تماس با فروش · واتس‌اپ
+مرکز تماس و فروش آبادیس ۰۲۱۹۲۰۰۱۰۱۷ است. واتس‌اپ +۹۸۹۱۰۰۱۴۵۸۰۹ است.منبع: /ارتباط-با-ما/درخواست پیش‌فاکتور · کاتالوگ · تماس با فروش · واتس‌اپ
 
 ### Dealer: Hormozgan (no representative)
 
 Question: نماینده استان هرمزگان کیست؟
 
-در استان هرمزگان نماینده فروش ثبت نشده است. برای خرید با مرکز تماس و فروش ۰۲۱۹۲۰۰۱۰۱۷ (داخلی ۱۱) یا واتس‌اپ +۹۸۹۱۰۰۱۴۵۸۰۹ تماس بگیرید.منبع: /لیست-نمایندگان/درخواست پیش‌فاکتور · کاتالوگ · تماس با فروش · واتس‌اپ
+در استان هرمزگان نماینده فروش ثبت نشده است. برای خرید با مرکز تماس و فروش ۰۲۱۹۲۰۰۱۰۱۷ یا واتس‌اپ +۹۸۹۱۰۰۱۴۵۸۰۹ تماس بگیرید.منبع: /لیست-نمایندگان/درخواست پیش‌فاکتور · کاتالوگ · تماس با فروش · واتس‌اپ
 
 ### Dealer: Fars
 
@@ -64,13 +64,13 @@ The most important difference between these two catheters is the presence of a b
 
 Question: What is the Abadis sales phone number?
 
-The Abadis call centre and sales number is 02192001017, and the sales extension is 11. WhatsApp is +989100145809.Source: /en/contact-us/Request a quote · Catalogue · Call sales · WhatsApp
+The Abadis call centre and sales number is 02192001017. WhatsApp is +989100145809.Source: /en/contact-us/Request a quote · Catalogue · Call sales · WhatsApp
 
 ### Dealer: Hormozgan (no representative)
 
 Question: Who is the Abadis representative in Hormozgan?
 
-Hormozgan has no sales representative. For an order, call the head-office call centre and sales line on 02192001017 (extension 11) or WhatsApp +989100145809.Source: /en/representatives/Request a quote · Catalogue · Call sales · WhatsApp
+Hormozgan has no sales representative. For an order, call the head-office call centre and sales line on 02192001017 or WhatsApp +989100145809.Source: /en/representatives/Request a quote · Catalogue · Call sales · WhatsApp
 
 ### Dealer: Fars
 
@@ -102,13 +102,13 @@ Question: ما الفرق بين قسطرة نلاتون وقسطرة فولي؟
 
 Question: ما رقم هاتف مبيعات آباديس؟
 
-رقم مركز الاتصال والمبيعات في آباديس هو ٠٢١٩٢٠٠١٠١٧، وتحويلة المبيعات ١١. واتساب هو +٩٨٩١٠٠١٤٥٨٠٩.المصدر: /arabic/اتصل-بنا/طلب عرض سعر · الكتالوج · اتصال بالمبيعات · واتساب
+رقم مركز الاتصال والمبيعات في آباديس هو ٠٢١٩٢٠٠١٠١٧. واتساب هو +٩٨٩١٠٠١٤٥٨٠٩.المصدر: /arabic/اتصل-بنا/طلب عرض سعر · الكتالوج · اتصال بالمبيعات · واتساب
 
 ### Dealer: Hormozgan (no representative)
 
 Question: من ممثل آباديس في هرمزغان؟
 
-لا يوجد ممثل مبيعات في هرمزغان. للطلب، اتصلوا بمركز الاتصال والمبيعات في المكتب الرئيسي على ٠٢١٩٢٠٠١٠١٧ (تحويلة ١١) أو واتساب +٩٨٩١٠٠١٤٥٨٠٩.المصدر: /arabic/قائمة-الممثلين/طلب عرض سعر · الكتالوج · اتصال بالمبيعات · واتساب
+لا يوجد ممثل مبيعات في هرمزغان. للطلب، اتصلوا بمركز الاتصال والمبيعات في المكتب الرئيسي على ٠٢١٩٢٠٠١٠١٧ أو واتساب +٩٨٩١٠٠١٤٥٨٠٩.المصدر: /arabic/قائمة-الممثلين/طلب عرض سعر · الكتالوج · اتصال بالمبيعات · واتساب
 
 ### Dealer: Fars
 

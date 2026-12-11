@@ -557,15 +557,15 @@ HOURS_URL = {
 }
 
 PHONE_FA = (
-    'مرکز تماس و فروش آبادیس ۰۲۱۹۲۰۰۱۰۱۷ است و داخلی فروش ۱۱ است. '
+    'مرکز تماس و فروش آبادیس ۰۲۱۹۲۰۰۱۰۱۷ است. '
     'واتس‌اپ +۹۸۹۱۰۰۱۴۵۸۰۹ است.'
 )
 PHONE_EN = (
-    'The Abadis call centre and sales number is 02192001017, and the sales extension is 11. '
+    'The Abadis call centre and sales number is 02192001017. '
     'WhatsApp is +989100145809.'
 )
 PHONE_AR = (
-    'رقم مركز الاتصال والمبيعات في آباديس هو ٠٢١٩٢٠٠١٠١٧، وتحويلة المبيعات ١١. '
+    'رقم مركز الاتصال والمبيعات في آباديس هو ٠٢١٩٢٠٠١٠١٧. '
     'واتساب هو +٩٨٩١٠٠١٤٥٨٠٩.'
 )
 HOURS_FA = (
@@ -682,15 +682,15 @@ def dealer_answer(province: str, fa_rows, en_rows, ar_rows) -> tuple[str, str, s
     if not fa_rows and not en_rows and not ar_rows:
         fa = (
             f'در استان {province} نماینده فروش ثبت نشده است. '
-            'برای خرید با مرکز تماس و فروش ۰۲۱۹۲۰۰۱۰۱۷ (داخلی ۱۱) یا واتس‌اپ +۹۸۹۱۰۰۱۴۵۸۰۹ تماس بگیرید.'
+            'برای خرید با مرکز تماس و فروش ۰۲۱۹۲۰۰۱۰۱۷ یا واتس‌اپ +۹۸۹۱۰۰۱۴۵۸۰۹ تماس بگیرید.'
         )
         en = (
             f'{en_name} has no sales representative. '
-            'For an order, call the head-office call centre and sales line on 02192001017 (extension 11) or WhatsApp +989100145809.'
+            'For an order, call the head-office call centre and sales line on 02192001017 or WhatsApp +989100145809.'
         )
         ar = (
             f'لا يوجد ممثل مبيعات في {ar_name}. '
-            'للطلب، اتصلوا بمركز الاتصال والمبيعات في المكتب الرئيسي على 02192001017 (تحويلة 11) أو واتساب +989100145809.'
+            'للطلب، اتصلوا بمركز الاتصال والمبيعات في المكتب الرئيسي على 02192001017 أو واتساب +989100145809.'
         )
         return finish_langs(province, fa, en, ar, False)
 
@@ -814,6 +814,15 @@ def curate_short_answers(kb: dict) -> list:
 
 
 def trim_contact_dump(value: str) -> str:
+    import sys
+    from pathlib import Path
+
+    tools_dir = Path(__file__).resolve().parent
+    if str(tools_dir) not in sys.path:
+        sys.path.insert(0, str(tools_dir))
+    from strip_phone_extensions import strip_extensions
+
+    value = strip_extensions(value)
     value = value.replace('با ما در ارتباط\nباشید...', 'با ما در ارتباط باشید.')
     value = value.replace('با ما در ارتباط\nباشید', 'با ما در ارتباط باشید')
     social = {
