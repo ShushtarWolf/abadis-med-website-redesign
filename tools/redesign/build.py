@@ -85,6 +85,11 @@ def _run_groups(want, posts_scoped):
     # SEO post-process (JSON-LD, alt text, canonical, self-hosted docs, 404, Liara nginx config)
     import seo_postprocess
     seo_postprocess.main(list(WRITTEN) if posts_scoped else None)
+    # Refresh stale navs before URL migration so the new menu is rewritten
+    # onto the live Persian slugs (a refresh after migrate leaves /about/ and
+    # /products/waste-bags/, which 301 or 404).
+    from nav_refresh import refresh_stale_navs
+    refresh_stale_navs()
     # Live-identical URLs: move generated pages to the abadis-med.com paths (FA Persian slugs, /en/, /arabic/),
     # rewrite links/canonicals/hreflang/sitemap, leave redirect stubs + 301 rules at the old paths.
     import subprocess
@@ -123,9 +128,8 @@ if __name__ == '__main__':
         _run_groups(want, posts_scoped)
     import seo_drop
     seo_drop.apply()
-    # Hand-published articles and the EN/AR calculators are not rewritten by
-    # page(). Re-apply the current nav and the approved dial after every build.
-    from dial_i18n import ensure_dial_calculators
-    from nav_refresh import refresh_stale_navs
+    # Dial pages keep their head. Re-apply the approved dial and the JS cache
+    # bust after migration, when the live paths exist.
+    from dial_i18n import ensure_dial_calculators, ensure_dial_cache
     ensure_dial_calculators()
-    refresh_stale_navs()
+    ensure_dial_cache()

@@ -46,8 +46,11 @@ def _assets(css, js):
     (OUT / 'abadis-common.js').write_text((SRC / 'common' / 'abadis-common.js').read_text(encoding='utf-8'), encoding='utf-8')
     (OUT / 'dial-practical.js').write_text('/* generated from site/dial-practical/index.html inline script (ShushtarWolf) */\n' + js, encoding='utf-8')
 
+DIAL_V = '20261211a'
+
 def scripts(p):
-    return f'<script src="{p}assets/dial/abadis-common.js"></script>\n<script src="{p}assets/dial/dial-practical.js" defer></script>\n'
+    return (f'<script src="{p}assets/dial/abadis-common.js?v={DIAL_V}"></script>\n'
+            f'<script src="{p}assets/dial/dial-practical.js?v={DIAL_V}" defer></script>\n')
 
 def head(p):
     return f'<link rel="stylesheet" href="{p}assets/dial/dial.css">'

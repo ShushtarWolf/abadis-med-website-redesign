@@ -79,6 +79,23 @@ def _assets(html):
     return html
 
 
+def ensure_dial_cache():
+    """nginx caches /assets/dial/*.js for a year. Every reference needs ?v=."""
+    n = 0
+    for path in SITE.rglob('*.html'):
+        html = path.read_text(encoding='utf-8')
+        new = re.sub(
+            r'(src="[^"]*assets/dial/(?:abadis-common|dial-practical)\.js)(?:\?[^"]*)?(")',
+            rf'\1?v={DIAL_V}\2',
+            html,
+        )
+        if new != html:
+            path.write_text(new, encoding='utf-8')
+            n += 1
+    print(f'dial_i18n: cache-bust on {n} page(s)')
+    return n
+
+
 def ensure_dial_calculators():
     """Put the dial back on the three language pages. Idempotent."""
     n = 0

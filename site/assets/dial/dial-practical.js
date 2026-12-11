@@ -15,8 +15,8 @@
         hintB: 'Step 2: set the number of ICU|CCU beds by turning the dial or typing a number',
         sumBeds: (a, b, w, c, h) => 'With <b>' + a + '</b> operating-room beds and <b>' + b + '</b> ICU|CCU beds: about <b>' + w + '</b> litres of water, <b>' + c + '</b> toman in washing and disinfection, and <b>' + h + '</b> hours of staff time.',
         emptyBeds: 'Turn the dial or type the number of beds.',
-        confirm: (n) => 'Save ' + n + ' operating-room beds and continue to step 2',
-        editBeds: 'Change the number of operating-room beds',
+        confirm: (n) => 'Save ' + n + ' operating-room beds and continue to step 2 →',
+        editBeds: '↑ Change the number of operating-room beds',
       };
       if (lang === 'ar') return {
         tubs: (n) => '≈ <b>' + n + '</b> حوض استحمام سعة ٢٠٠ لتر (تقريبي)',
@@ -29,8 +29,8 @@
         hintB: 'الخطوة ٢: اضبط عدد أسرة ICU|CCU بتدوير القرص أو بكتابة الرقم',
         sumBeds: (a, b, w, c, h) => 'مع <b>' + a + '</b> سرير غرفة عمليات و<b>' + b + '</b> سرير ICU|CCU: نحو <b>' + w + '</b> لتراً من الماء، و<b>' + c + '</b> تومان لتكلفة الغسيل والتعقيم، و<b>' + h + '</b> ساعة من وقت الكادر.',
         emptyBeds: 'أدر القرص أو اكتب عدد الأسرة.',
-        confirm: (n) => 'تثبيت ' + n + ' سرير غرفة عمليات والانتقال إلى الخطوة ٢',
-        editBeds: 'تغيير عدد أسرة غرفة العمليات',
+        confirm: (n) => 'تثبيت ' + n + ' سرير غرفة عمليات والانتقال إلى الخطوة ٢ ←',
+        editBeds: '↑ تغيير عدد أسرة غرفة العمليات',
       };
       return {
         tubs: (n) => '≈ <b>' + n + '</b> وان حمام ۲۰۰ لیتری (تقریبی)',
