@@ -130,6 +130,7 @@ if __name__ == '__main__':
     seo_drop.apply()
     # Dial pages keep their head. Re-apply the approved dial and the JS cache
     # bust after migration, when the live paths exist.
-    from dial_i18n import ensure_dial_calculators, ensure_dial_cache
+    from dial_i18n import ensure_dial_calculators, ensure_dial_cache, restore_frozen_jsonld
     ensure_dial_calculators()
     ensure_dial_cache()
+    restore_frozen_jsonld()

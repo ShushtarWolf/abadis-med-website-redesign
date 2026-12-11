@@ -115,3 +115,39 @@ def ensure_dial_calculators():
         n += 1
     print(f'dial_i18n: {n} calculator page(s)')
     return n
+
+
+FROZEN_LD = {
+    "site/en/calculator/index.html": "<script type=\"application/ld+json\" data-abadis-ld>{\"@context\": \"https://schema.org\", \"@graph\": [{\"@type\": \"Organization\", \"@id\": \"https://abadis-med.com/#organization\", \"name\": \"Abadis Medical Reservoirs\", \"alternateName\": \"Abadis Med\", \"url\": \"https://abadis-med.com/en/\", \"logo\": \"https://abadis-med.com/assets/img/abadis-logo-teal.png\", \"description\": \"Knowledge-based manufacturer of disposable suction liner bags and infection-control supplies\", \"telephone\": \"+982192001017\", \"sameAs\": [\"https://www.instagram.com/abadis.med/\", \"https://www.linkedin.com/company/abadis-medical-co/\", \"https://www.aparat.com/abadismed\", \"https://t.me/abadis_med\"]}, {\"@type\": \"BreadcrumbList\", \"itemListElement\": [{\"@type\": \"ListItem\", \"position\": 1, \"name\": \"Home\", \"item\": \"https://abadis-med.com/en/\"}, {\"@type\": \"ListItem\", \"position\": 2, \"name\": \"Abadis Medical Reservoirs\", \"item\": \"https://abadis-med.com/en/calculator/\"}]}]}</script>\n",
+    "site/en/reservoir-calculator/index.html": "<script type=\"application/ld+json\" data-abadis-ld>{\"@context\": \"https://schema.org\", \"@graph\": [{\"@type\": \"Organization\", \"@id\": \"https://abadis-med.com/#organization\", \"name\": \"Abadis Medical Reservoirs\", \"alternateName\": \"Abadis Med\", \"url\": \"https://abadis-med.com/en/\", \"logo\": \"https://abadis-med.com/assets/img/abadis-logo-teal.png\", \"description\": \"Knowledge-based manufacturer of disposable suction liner bags and infection-control supplies\", \"telephone\": \"+982192001017\", \"sameAs\": [\"https://www.instagram.com/abadis.med/\", \"https://www.linkedin.com/company/abadis-medical-co/\", \"https://www.aparat.com/abadismed\", \"https://t.me/abadis_med\"]}, {\"@type\": \"BreadcrumbList\", \"itemListElement\": [{\"@type\": \"ListItem\", \"position\": 1, \"name\": \"Home\", \"item\": \"https://abadis-med.com/en/\"}, {\"@type\": \"ListItem\", \"position\": 2, \"name\": \"Abadis Medical Reservoirs\", \"item\": \"https://abadis-med.com/en/reservoir-calculator/\"}]}]}</script>\n",
+    "site/arabic/الحوسبة/index.html": "<script type=\"application/ld+json\" data-abadis-ld>{\"@context\": \"https://schema.org\", \"@graph\": [{\"@type\": \"Organization\", \"@id\": \"https://abadis-med.com/#organization\", \"name\": \"خزانات طبي آباديس\", \"alternateName\": \"Abadis Med\", \"url\": \"https://abadis-med.com/arabic/\", \"logo\": \"https://abadis-med.com/assets/img/abadis-logo-teal.png\", \"description\": \"شركة قائمة على المعرفة لتصنيع أكياس الشفط أحادية الاستخدام ومستلزمات مكافحة العدوى\", \"telephone\": \"+982192001017\", \"sameAs\": [\"https://www.instagram.com/abadis.med/\", \"https://www.linkedin.com/company/abadis-medical-co/\", \"https://www.aparat.com/abadismed\", \"https://t.me/abadis_med\"]}, {\"@type\": \"BreadcrumbList\", \"itemListElement\": [{\"@type\": \"ListItem\", \"position\": 1, \"name\": \"الرئيسية\", \"item\": \"https://abadis-med.com/arabic/\"}, {\"@type\": \"ListItem\", \"position\": 2, \"name\": \"خزانات طبي آباديس\", \"item\": \"https://abadis-med.com/arabic/الحوسبة/\"}]}]}</script>\n",
+    "site/افت-فشار-دستگاه-ساکشن-دلایل-کاهش-قدرت-مکش-و-راهکارهای-رفع-آن-با-انتخاب-فیلتر-مناسب/index.html": "<script type=\"application/ld+json\" data-abadis-ld>{\"@context\": \"https://schema.org\", \"@graph\": [{\"@type\": \"Organization\", \"@id\": \"https://abadis-med.com/#organization\", \"name\": \"مخازن طبی آبادیس\", \"alternateName\": \"Abadis Med\", \"url\": \"https://abadis-med.com/\", \"logo\": \"https://abadis-med.com/assets/img/abadis-logo-teal.png\", \"description\": \"شرکت دانش‌بنیان تولیدکننده کیسه ساکشن یکبارمصرف و ملزومات کنترل عفونت\", \"telephone\": \"+982192001017\", \"sameAs\": [\"https://www.instagram.com/abadis.med/\", \"https://www.linkedin.com/company/abadis-medical-co/\", \"https://www.aparat.com/abadismed\", \"https://t.me/abadis_med\"]}, {\"@type\": \"Article\", \"headline\": \"افت فشار دستگاه ساکشن؛ دلایل کاهش قدرت مکش و راهکارهای رفع آن با انتخاب فیلتر مناسب\", \"url\": \"https://abadis-med.com/افت-فشار-دستگاه-ساکشن-دلایل-کاهش-قدرت-مکش-و-راهکارهای-رفع-آن-با-انتخاب-فیلتر-مناسب/\", \"mainEntityOfPage\": \"https://abadis-med.com/افت-فشار-دستگاه-ساکشن-دلایل-کاهش-قدرت-مکش-و-راهکارهای-رفع-آن-با-انتخاب-فیلتر-مناسب/\", \"inLanguage\": \"fa\", \"author\": {\"@id\": \"https://abadis-med.com/#organization\"}, \"publisher\": {\"@id\": \"https://abadis-med.com/#organization\"}, \"image\": \"https://abadis-med.com/assets/img/articles/suction-pressure-drop-causes-solutions/abadis-hydrophobic-and-porous-suction-filters-electrocautery-smoke-control-fa-1600.webp\"}, {\"@type\": \"BreadcrumbList\", \"itemListElement\": [{\"@type\": \"ListItem\", \"position\": 1, \"name\": \"خانه\", \"item\": \"https://abadis-med.com/\"}, {\"@type\": \"ListItem\", \"position\": 2, \"name\": \"مقالات\", \"item\": \"https://abadis-med.com/مقالات/\"}, {\"@type\": \"ListItem\", \"position\": 3, \"name\": \"افت فشار دستگاه ساکشن؛ دلایل کاهش قدرت مکش و راهکارهای رفع آن با انتخاب فیلتر مناسب\", \"item\": \"https://abadis-med.com/افت-فشار-دستگاه-ساکشن-دلایل-کاهش-قدرت-مکش-و-راهکارهای-رفع-آن-با-انتخاب-فیلتر-مناسب/\"}]}]}</script>\n",
+}
+
+def restore_frozen_jsonld():
+    """A full rebuild regenerates JSON-LD and drops breadcrumbs the dial pages do not mark up.
+    Put the committed blocks back so canonical SEO on these pages does not drift.
+    """
+    n = 0
+    for rel, block in FROZEN_LD.items():
+        path = SITE / rel
+        if not path.is_file():
+            continue
+        html = path.read_text(encoding='utf-8')
+        html2 = re.sub(
+            r'<script type="application/ld\+json" data-abadis-ld>.*?</script>\n?',
+            '',
+            html,
+            count=1,
+            flags=re.S,
+        )
+        needle = '<link rel="stylesheet" href="../../assets/dial/dial.css'
+        if needle in html2:
+            html2 = html2.replace(needle, block + needle, 1)
+        else:
+            html2 = html2.replace('</head>', block + '</head>', 1)
+        if html2 != html:
+            path.write_text(html2, encoding='utf-8')
+            n += 1
+    print(f'dial_i18n: restored JSON-LD on {n} page(s)')
+    return n
