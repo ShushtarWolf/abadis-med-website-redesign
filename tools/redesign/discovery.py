@@ -221,18 +221,34 @@ def refresh_posts_sitemap():
     return len(added)
 
 
+def write_robots():
+    """Write robots.txt from INDEXABLE. Idempotent."""
+    if INDEXABLE:
+        robots = (
+            '# Production — indexable. Set ABADIS_INDEXABLE=0 for a preview build.\n'
+            'User-agent: *\n'
+            'Allow: /\n'
+            '\n'
+            f'Sitemap: {SITE_ORIGIN}/sitemap.xml\n'
+        )
+        label = 'allow'
+    else:
+        robots = (
+            '# Preview build — not for production. ABADIS_INDEXABLE=0\n'
+            'User-agent: *\n'
+            'Disallow: /\n'
+            '\n'
+            f'Sitemap: {SITE_ORIGIN}/sitemap.xml\n'
+        )
+        label = 'disallow'
+    (SITE / 'robots.txt').write_text(robots, encoding='utf-8')
+    print('robots.txt ' + label)
+    return label
+
+
 def write_sitemap_and_robots():
     write_sitemap()
-    robots = (
-        '# Preview build. TODO(launch): allow crawling and confirm the Sitemap URL\n'
-        '# after the site is published on https://abadis-med.com/.\n'
-        'User-agent: *\n'
-        'Disallow: /\n'
-        '\n'
-        'Sitemap: https://abadis-med.com/sitemap.xml\n'
-    )
-    (SITE / 'robots.txt').write_text(robots, encoding='utf-8')
-    print('robots.txt disallow')
+    write_robots()
 
 
 if __name__ == '__main__':
