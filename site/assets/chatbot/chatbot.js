@@ -38,7 +38,7 @@
       phone: 'تماس با فروش',
       whatsapp: 'واتس‌اپ',
       source: 'منبع',
-      empty: 'در حال حاضر پاسخ دقیقی برای این عبارت در دانش‌نامه ثبت نشده است؛ اما می‌توانید یکی از موضوعات پرتکرار زیر را انتخاب کنید یا مستقیماً با کارشناسان فروش آبادیس (۰۲۱-۹۲۰۰۱۰۱۷ داخلی ۱۱) در ارتباط باشید:',
+      empty: 'در حال حاضر پاسخ دقیقی برای این عبارت در دانش‌نامه ثبت نشده است؛ اما می‌توانید یکی از موضوعات پرتکرار زیر را انتخاب کنید یا مستقیماً با کارشناسان فروش آبادیس (۰۲۱-۹۲۰۰۱۰۱۷) در ارتباط باشید:',
       tierSummary: 'لایه‌های پاسخ — پیش‌فرض موتور داخلی، بدون اینترنت بین‌الملل',
       tier1: 'لایه ۱ — موتور بومی داخل هسته سایت (همیشه)',
       tier2: 'لایه ۲ — مدل داخلی / خودمیزبان، مثلاً /api/chat',
@@ -200,25 +200,25 @@
     fa: {
       products: 'گروه‌های محصولات آبادیس: {list}. یکی از گروه‌ها را انتخاب کنید تا توضیح آن را ببینید، یا صفحه محصولات را باز کنید.',
       catalogue: 'کاتالوگ‌ها و راهنماهای نصب محصولات آبادیس در مرکز دانلود به صورت PDF در دسترس است. مشخصات فنی هر محصول در صفحه همان محصول آمده است.',
-      price: 'برای استعلام قیمت و دریافت پیش‌فاکتور با واحد فروش تماس بگیرید (۰۲۱-۹۲۰۰۱۰۱۷ داخلی ۱۱) یا فرم ارتباط با ما را پر کنید. مراحل خرید: ۱) درخواست از فرم یا تماس با فروش ۲) تأیید پیش‌فاکتور ۳) واریز ۴) ارسال.',
-      dealer: 'فهرست نمایندگان فعلی آبادیس در صفحه لیست نمایندگان آمده است. برای درخواست همکاری یا اخذ نمایندگی با واحد فروش (۰۲۱-۹۲۰۰۱۰۱۷ داخلی ۱۱) یا از فرم ارتباط با ما در تماس باشید. برای همکاری شغلی، فرم صفحه فرصت‌های همکاری را پر کنید.',
-      experts: 'کارشناسان آبادیس از این راه‌ها پاسخگوی شما هستند: تلفن ۰۲۱-۹۲۰۰۱۰۱۷ (داخلی ۱۱ فروش)، واتس‌اپ، ایمیل info@abadis-med.com یا فرم ارتباط با ما.',
+      price: 'برای استعلام قیمت و دریافت پیش‌فاکتور با واحد فروش تماس بگیرید (۰۲۱-۹۲۰۰۱۰۱۷) یا فرم ارتباط با ما را پر کنید. مراحل خرید: ۱) درخواست از فرم یا تماس با فروش ۲) تأیید پیش‌فاکتور ۳) واریز ۴) ارسال.',
+      dealer: 'فهرست نمایندگان فعلی آبادیس در صفحه لیست نمایندگان آمده است. برای درخواست همکاری یا اخذ نمایندگی با واحد فروش (۰۲۱-۹۲۰۰۱۰۱۷) یا از فرم ارتباط با ما در تماس باشید. برای همکاری شغلی، فرم صفحه فرصت‌های همکاری را پر کنید.',
+      experts: 'کارشناسان آبادیس از این راه‌ها پاسخگوی شما هستند: تلفن ۰۲۱-۹۲۰۰۱۰۱۷، واتس‌اپ، ایمیل info@abadis-med.com یا فرم ارتباط با ما.',
       lProducts: 'صفحه محصولات', lCatalogue: 'مرکز دانلود', lContact: 'ارتباط با ما', lDealers: 'لیست نمایندگان', lCareers: 'فرصت‌های همکاری'
     },
     en: {
       products: 'Abadis product groups: {list}. Pick a group to see its overview, or open the products page.',
       catalogue: 'Abadis catalogues and installation guides are available as PDF files in the Download Center. Each product page lists its technical specifications.',
-      price: 'For prices and a proforma invoice, call sales (+98 21 92001017, extension 11) or use the contact form. Purchase steps: 1) request by form or call 2) confirm the proforma 3) pay 4) dispatch.',
-      dealer: 'Current Abadis representatives are listed on the representatives page. For partnership or dealership requests, contact sales (+98 21 92001017, extension 11) or use the contact form. For job applications, fill in the form on the collaboration opportunities page.',
-      experts: 'Abadis experts can be reached by phone at +98 21 92001017 (extension 11 for sales), on WhatsApp, by email at info@abadis-med.com, or through the contact form.',
+      price: 'For prices and a proforma invoice, call sales (+98 21 92001017) or use the contact form. Purchase steps: 1) request by form or call 2) confirm the proforma 3) pay 4) dispatch.',
+      dealer: 'Current Abadis representatives are listed on the representatives page. For partnership or dealership requests, contact sales (+98 21 92001017) or use the contact form. For job applications, fill in the form on the collaboration opportunities page.',
+      experts: 'Abadis experts can be reached by phone at +98 21 92001017, on WhatsApp, by email at info@abadis-med.com, or through the contact form.',
       lProducts: 'Products', lCatalogue: 'Download Center', lContact: 'Contact us', lDealers: 'Representatives', lCareers: 'Collaboration opportunities'
     },
     ar: {
       products: 'مجموعات منتجات آباديس: {list}. اختاروا مجموعة لعرض نبذة عنها، أو افتحوا صفحة المنتجات.',
       catalogue: 'كتالوجات وأدلة تركيب منتجات آباديس متاحة بصيغة PDF في مركز التنزيل. المواصفات الفنية لكل منتج موجودة في صفحته.',
-      price: 'للاستعلام عن الأسعار والحصول على فاتورة أولية اتصلوا بالمبيعات (+98 21 92001017، التحويلة 11) أو استخدموا نموذج الاتصال. خطوات الشراء: ١) الطلب عبر النموذج أو الاتصال ٢) اعتماد الفاتورة الأولية ٣) الدفع ٤) الشحن.',
-      dealer: 'قائمة ممثلي آباديس الحاليين في صفحة قائمة الممثلين. لطلبات التعاون أو الحصول على الوكالة اتصلوا بالمبيعات (+98 21 92001017، التحويلة 11) أو استخدموا نموذج الاتصال. للتوظيف املؤوا النموذج في صفحة فرص التعاون.',
-      experts: 'يمكنكم التواصل مع خبراء آباديس هاتفيًا على +98 21 92001017 (التحويلة 11 للمبيعات)، أو عبر واتساب، أو بالبريد info@abadis-med.com، أو من خلال نموذج الاتصال.',
+      price: 'للاستعلام عن الأسعار والحصول على فاتورة أولية اتصلوا بالمبيعات (+98 21 92001017) أو استخدموا نموذج الاتصال. خطوات الشراء: ١) الطلب عبر النموذج أو الاتصال ٢) اعتماد الفاتورة الأولية ٣) الدفع ٤) الشحن.',
+      dealer: 'قائمة ممثلي آباديس الحاليين في صفحة قائمة الممثلين. لطلبات التعاون أو الحصول على الوكالة اتصلوا بالمبيعات (+98 21 92001017) أو استخدموا نموذج الاتصال. للتوظيف املؤوا النموذج في صفحة فرص التعاون.',
+      experts: 'يمكنكم التواصل مع خبراء آباديس هاتفيًا على +98 21 92001017، أو عبر واتساب، أو بالبريد info@abadis-med.com، أو من خلال نموذج الاتصال.',
       lProducts: 'المنتجات', lCatalogue: 'مركز التنزيل', lContact: 'اتصل بنا', lDealers: 'قائمة الممثلين', lCareers: 'فرص التعاون'
     }
   };
@@ -272,10 +272,24 @@
   var index = null;
 
   function t() { return I18N[state.lang] || I18N.fa; }
+  function stripPhoneExtensions(s) {
+    if (!s || typeof s !== 'string') return s;
+    return s
+      .replace(/\s*\(داخلی\s*[۰-۹0-9]+\s*(?:فروش)?\)/g, '')
+      .replace(/\s*\(تحويلة\s*[0-9٠-٩]+\s*(?:للمبيعات)?\)/g, '')
+      .replace(/\s*\(extension\s*[0-9]+\s*(?:for\s*sales)?\)/gi, '')
+      .replace(/\s*\(Ext\.\s*[0-9]+\)/gi, '')
+      .replace(/،\s*التحويلة\s*[0-9٠-٩]+/g, '')
+      .replace(/,\s*extension\s*[0-9]+/gi, '')
+      .replace(/\s+داخلی\s*[۰-۹0-9]+/g, '')
+      .replace(/\s{2,}/g, ' ')
+      .replace(/\(\s*,/g, '(')
+      .trim();
+  }
   function textOf(node) {
     if (!node) return '';
-    if (typeof node === 'string') return node;
-    return node[state.lang] || node.fa || node.en || '';
+    if (typeof node === 'string') return stripPhoneExtensions(node);
+    return stripPhoneExtensions(node[state.lang] || node.fa || node.en || '');
   }
   function urlOf(node) {
     if (!node) return '';
@@ -1863,10 +1877,10 @@
 
       if (/^(ممنون|مرسی|دمت گرم|تشکر|سپاس|سپاسگزارم|عالی|خسته نباشی|خداحافظ|فعلا|بدرود|thanks|thank you|thx|great|awesome|bye|goodbye|شکرا|شكرا|مع السلامه|جزاك)/.test(q)) {
         var thxTxt = state.lang === 'en'
-          ? 'You’re very welcome! Whenever you need a proforma invoice, sample request, or technical support, our team is available at 021-92001017 (Ext. 11) or on WhatsApp (+989100145809).'
+          ? 'You’re very welcome! Whenever you need a proforma invoice, sample request, or technical support, our team is available at 021-92001017 or on WhatsApp (+989100145809).'
           : state.lang === 'ar'
-          ? 'على الرحب والسعة! يسعدنا تواصلكم مع قسم المبيعات على الرقم 02192001017 (تحويلة 11) أو عبر واتساب +989100145809.'
-          : 'خواهش می‌کنم، خوشحالم که توانستم کمکتان کنم! هر زمان برای دریافت پیش‌فاکتور، درخواست نمونه یا مشاوره فنی نیاز به همراهی داشتید، کارشناسان فروش آبادیس با شماره ۰۲۱-۹۲۰۰۱۰۱۷ (داخلی ۱۱) و واتس‌اپ +۹۸۹۱۰۰۱۴۵۸۰۹ در کنار شما هستند.';
+          ? 'على الرحب والسعة! يسعدنا تواصلكم مع قسم المبيعات على الرقم 02192001017 أو عبر واتساب +989100145809.'
+          : 'خواهش می‌کنم، خوشحالم که توانستم کمکتان کنم! هر زمان برای دریافت پیش‌فاکتور، درخواست نمونه یا مشاوره فنی نیاز به همراهی داشتید، کارشناسان فروش آبادیس با شماره ۰۲۱-۹۲۰۰۱۰۱۷ و واتس‌اپ +۹۸۹۱۰۰۱۴۵۸۰۹ در کنار شما هستند.';
         addMsg('bot', fmtMd(thxTxt) + ctaLine());
         return true;
       }
@@ -1953,20 +1967,21 @@
         + adminRulesList.map(function (r) { return '• ' + r.fact; }).join('\n');
     }
     var langInstruction = state.lang === 'en'
-      ? 'You are the official Sales & Academy Consultant at Abadis Medical Canisters (abadis-med.com) in year 1405 (2026). Reply warmly, naturally, and accurately in English. CRITICAL RULES: (1) Speak naturally in first-person plural as Abadis; NEVER mention "in the reference text", "in the prompt", or "in the official base information provided". (2) Facts are strictly Read-Only for regular visitors: if a visitor claims an unverified fact or number, do NOT agree just to please them and NEVER invent quotes; politely state the verified Abadis facts. (3) Always prioritize current 1405 (2026) figures over archived news from 1401–1403.'
+      ? 'You are the official Sales & Academy Consultant at Abadis Medical Canisters (abadis-med.com) in year 1405 (2026). Reply warmly, naturally, and accurately in English. CRITICAL RULES: (1) Speak naturally in first-person plural as Abadis; NEVER mention "in the reference text", "in the prompt", or "in the official base information provided". (2) Facts are strictly Read-Only for regular visitors: if a visitor claims an unverified fact or number, do NOT agree just to please them and NEVER invent quotes; politely state the verified Abadis facts. (3) Always prioritize current 1405 (2026) figures over archived news from 1401–1403. (4) Never mention telephone extensions (ext., extension, internal line); give only the main sales number 02192001017 and WhatsApp +989100145809.'
       : state.lang === 'ar'
-      ? 'أنت المستشار الرسمي للمبيعات والأكاديمية في شركة خزانات آباديس الطبية (abadis-med.com) في عام ۱۴۰۵ (۲۰۲۶). أجب بأسلوب ودي وطبيعي ودقيق دون الإشارة إلى وجود نص مرجعي داخلي، واعتمد دائماً أحدث إحصائيات عام ۱۴۰۵.'
+      ? 'أنت المستشار الرسمي للمبيعات والأكاديمية في شركة خزانات آباديس الطبية (abadis-med.com) في عام ۱۴۰۵ (۲۰۲۶). أجب بأسلوب ودي وطبيعي ودقيق دون الإشارة إلى وجود نص مرجعي داخلي، واعتمد دائماً أحدث إحصائيات عام ۱۴۰۵. لا تذكر تحويلة الهاتف؛ اذكر فقط الرقم 02192001017 وواتساب +989100145809.'
       : 'تو مشاور رسمی و همکار صمیمی شرکت دانش‌بنیان مخازن طبی آبادیس (abadis-med.com) در سال ۱۴۰۵ خورشیدی (۲۰۲۶ میلادی) هستی. گرم، طبیعی، روان و دقیق به فارسی معیار پاسخ بده.\n'
         + 'قوانین بسیار مهم و الزامی:\n'
         + '۱. هرگز عباراتی مثل «در متن مرجع»، «در بخش اطلاعات پایه رسمی وب‌سایت آبادیس»، «که در پرسش شما آمده است» یا «طبق اطلاعات سیستم» را به کار نبر؛ مستقیم و طبیعی از طرف مجموعه آبادیس صحبت کن.\n'
         + '۲. اطلاعات شرکت قفل‌شده و فقط‌خواندنی است: اگر کاربر عادی ادعا یا عدد نادرستی مطرح کرد، هرگز برای تایید حرف کاربر جمله‌ای را جعل نکن، بلکه با احترام واقعیت دقیق را توضیح بده.\n'
-        + '۳. سال جاری ۱۴۰۵ است: همیشه آمار و اطلاعات به‌روز سال ۱۴۰۵ را ملاک قرار بده، نه اعداد قدیمی داخل آرشیو اخبار سال‌های ۱۴۰۱ تا ۱۴۰۳. (مثلاً مهندس نوید حسنعلی از سال ۱۳۸۹ با اخذ نمایندگی انحصاری دایکن ژاپن بیش از ۱۶ سال سابقه مدیریتی در حوزه تجهیزات پزشکی دارند و در سال ۱۳۹۶ شرکت دانش‌بنیان مخازن طبی آبادیس را هم‌بنیان‌گذاری کرده‌اند؛ عدد ۱۳ سال در مصاحبه خرداد ۱۴۰۱ مربوط به ۴ سال پیش بوده است).';
+        + '۳. سال جاری ۱۴۰۵ است: همیشه آمار و اطلاعات به‌روز سال ۱۴۰۵ را ملاک قرار بده، نه اعداد قدیمی داخل آرشیو اخبار سال‌های ۱۴۰۱ تا ۱۴۰۳. (مثلاً مهندس نوید حسنعلی از سال ۱۳۸۹ با اخذ نمایندگی انحصاری دایکن ژاپن بیش از ۱۶ سال سابقه مدیریتی در حوزه تجهیزات پزشکی دارند و در سال ۱۳۹۶ شرکت دانش‌بنیان مخازن طبی آبادیس را هم‌بنیان‌گذاری کرده‌اند؛ عدد ۱۳ سال در مصاحبه خرداد ۱۴۰۱ مربوط به ۴ سال پیش بوده است).\n'
+        + '۴. هرگز شماره داخلی (داخلی / تحويلة / ext.) را در پاسخ ذکر نکن؛ فقط شماره مرکز تماس و فروش ۰۲۱-۹۲۰۰۱۰۱۷ و واتس‌اپ +۹۸۹۱۰۰۱۴۵۸۰۹ را بگو.';
     var sys = langInstruction
       + adminRulesPrompt
       + '\n\n[اطلاعات رسمی و به‌روز سال ۱۴۰۵ شرکت دانش‌بنیان مخازن طبی آبادیس]: '
       + 'هیئت‌مدیره و مدیران ارشد: ابوالفضل حسنعلی (رئیس هیئت مدیره)، مهندس علیرضا حسنعلی (مدیرعامل و هم‌بنیان‌گذار)، مهندس نوید حسنعلی (معاونت بازرگانی و فروش، عضو هیئت‌مدیره و هم‌بنیان‌گذار؛ کارشناس مهندسی پزشکی گرایش بیوالکتریک با بیش از ۱۶ سال سابقه مدیریتی در حوزه تجهیزات پزشکی از سال ۱۳۸۹ و هم‌بنیان‌گذار مخازن طبی آبادیس در سال ۱۳۹۶)، میلاد پورحسن (مشاور عالی مدیرعامل)، مژده مهین‌دوست (مدیر مالی)، محمدمهدی احمدی (مدیر کارخانه)، نازنین اخوان طباطبایی (مدیر حقوقی)، نازنین حسنعلی (مدیر روابط عمومی)، مائده ناصری (مدیر تضمین کیفیت)، علی‌سینا صالحی (مدیر IT). '
       + 'سرپرست تولید: مهران خلیلی. تیم فروش، بازرگانی و امور مشتریان (مطابق صفحه رسمی /about/#team): روژان کوکبی (کارشناس فروش و امور مشتریان)، امیر محسن‌زاده (کارشناس فروش و امور مشتریان)، محبوبه رعیتی (کارشناس فروش و امور مشتریان)، سونا هاشمیان (کارشناس فروش و امور مشتریان)، زهرا ناطقی (کارشناس فروش و امور مشتریان)، هلیا تیموری (کارشناس عملیات فروش)، نیلوفر شرفی (کارشناس ارشد تأمین و بازرگانی)، الهه رستمی (کارشناس بازرگانی). سایر همکاران تیم اجرایی: کیمیا قدیمی (کارشناس حسابداری)، امیرعرشیا تقوی (کارشناس نصب و خدمات فنی)، میثم اسدالهی (انباردار)، پوریا فرهنگ (تحصیلدار)، محمد قائم‌پناه (مسئول تحویل کالا). '
-      + 'محصولات: کیسه ساکشن یکبارمصرف در ۳ سایز ۱، ۲ و ۳ لیتر (هر کارتن ۴۵ عدد، فیلتر مکانیکی ۳۰ عدد) با فیلتر هیدروفوبیک قطع‌کننده جریان و پودر جاذب؛ مخازن پلی‌کربنات نشکن؛ ساکشن تیوب CH25/CH30/CH35 (۱۰۰ عدد در کارتن)؛ مسواک ساکشن؛ فیکسر لوله تراشه؛ رگولاتور وکیوم VR-A1 و VR-B1؛ فیلتر آنتی‌باکتریال؛ ترولی سری تا ۴ مخزن (۱۲ لیتر). آمار رسمی سال ۱۴۰۵: ۱٬۲۸۴ مرکز درمانی فعال در سراسر کشور (۱٬۲۴۲ بیمارستان و ۴۲ مرکز جراحی در ۳۱ استان روی نقشه خانواده سبز)، ۱۱٬۱۱۲ کاربر، ۹۸.۹۹٪ رضایت، ۰.۰۰۱۸٪ خرابی، صرفه‌جویی سالانه بیش از ۱۲ میلیون لیتر آب. تأسیس شرکت آبادیس ۱۳۹۶ (۲۰۱۷) و پیشینه گروه مادر ابزار درمان پرشیا از ۱۳۸۵ و نمایندگی دایکن ژاپن از ۱۳۸۹. تلفن فروش: ۰۲۱-۲۲۲۱۸۹۱۰ و ۰۲۱-۹۲۰۰۱۰۱۷ داخلی ۱۱، واتس‌اپ +۹۸۹۱۰۰۱۴۵۸۰۹.'
+      + 'محصولات: کیسه ساکشن یکبارمصرف در ۳ سایز ۱، ۲ و ۳ لیتر (هر کارتن ۴۵ عدد، فیلتر مکانیکی ۳۰ عدد) با فیلتر هیدروفوبیک قطع‌کننده جریان و پودر جاذب؛ مخازن پلی‌کربنات نشکن؛ ساکشن تیوب CH25/CH30/CH35 (۱۰۰ عدد در کارتن)؛ مسواک ساکشن؛ فیکسر لوله تراشه؛ رگولاتور وکیوم VR-A1 و VR-B1؛ فیلتر آنتی‌باکتریال؛ ترولی سری تا ۴ مخزن (۱۲ لیتر). آمار رسمی سال ۱۴۰۵: ۱٬۲۸۴ مرکز درمانی فعال در سراسر کشور (۱٬۲۴۲ بیمارستان و ۴۲ مرکز جراحی در ۳۱ استان روی نقشه خانواده سبز)، ۱۱٬۱۱۲ کاربر، ۹۸.۹۹٪ رضایت، ۰.۰۰۱۸٪ خرابی، صرفه‌جویی سالانه بیش از ۱۲ میلیون لیتر آب. تأسیس شرکت آبادیس ۱۳۹۶ (۲۰۱۷) و پیشینه گروه مادر ابزار درمان پرشیا از ۱۳۸۵ و نمایندگی دایکن ژاپن از ۱۳۸۹. تلفن فروش: ۰۲۱-۲۲۲۱۸۹۱۰ و ۰۲۱-۹۲۰۰۱۰۱۷، واتس‌اپ +۹۸۹۱۰۰۱۴۵۸۰۹.'
       + (refText ? ('\n\n[جزئیات تکمیلی از صفحات وب‌سایت]:\n' + refText) : '')
       + (adminRulesList && adminRulesList.length ? ('\n\nنکته محلی نشست ادمین در همین مرورگر (پس از خروج، پاسخ رسمی سایت برمی‌گردد):\n' + adminRulesList.map(function (r) { return '• ' + r.fact; }).join('\n')) : '');
 
@@ -2009,10 +2024,10 @@
         } catch (e) {}
       }
       if (txt) {
-        txt = txt
+        txt = stripPhoneExtensions(txt
           .replace(/در بخش «?اطلاعات پایه رسمی وب‌?سایت آبادیس»?(?: که در پرسش شما آمده است،?)?/g, 'بر اساس اطلاعات رسمی وب‌سایت آبادیس')
           .replace(/که در پرسش شما آمده است،?/g, '')
-          .replace(/در متن مرجع(?: مرتبط با سؤال کاربر)?/g, 'در مستندات رسمی آبادیس');
+          .replace(/در متن مرجع(?: مرتبط با سؤال کاربر)?/g, 'در مستندات رسمی آبادیس'));
       }
       if (txt && txt.length > 8 && txt.indexOf('<!DOCTYPE') === -1 && txt.indexOf('"error"') === -1 && !isRefusalText(txt)) {
         state.history.push({ role: 'user', content: query });
@@ -2066,7 +2081,7 @@
     var payload = {
       model: 'local',
       messages: [
-        { role: 'system', content: 'Answer only from the Abadis context. If the context is silent, say so. Do not invent certificates, prices, or founding years.' },
+        { role: 'system', content: 'Answer only from the Abadis context. If the context is silent, say so. Do not invent certificates, prices, or founding years. Never mention telephone extensions (ext., extension, internal line, داخلی, تحويلة); use only 02192001017 and WhatsApp +989100145809 for sales contact.' },
         { role: 'user', content: 'Context:\n' + context + '\n\nQuestion:\n' + query }
       ]
     };
