@@ -230,7 +230,6 @@ NAV = {
             ('stand', 'تثبیت/', 'تثبیت'),
             ('connectors', 'الوصلات/', 'الوصلات'),
             ('filters', 'الفلتر/', 'الفلتر'),
-            ('other', 'منتجات/', 'منتجات أخرى'),
             ('suction-tube', 'أنبوب-الشفط/', 'أنبوب الشفط'),
             ('oral', 'نظافة-الفم/', 'مسحات الفم وحاملات الأنبوب'),
             ('waste', 'أكياس-متخصصة-وإدارة-النفايات/', 'أكياس متخصصة وإدارة النفايات'),
@@ -298,7 +297,6 @@ SECONDARY = {
         ('faq', 'پرسش-های-متداول/', 'الأسئلة الشائعة'),
         ('install', 'دليل-التركيب/', 'دليل التركيب'),
         ('calculator', 'الحوسبة/', 'حاسبة التوفير'),
-        ('products_other', 'منتجات/', 'منتجات أخرى'),
         ('suction', 'كيس-الشفط/', 'كيس الشفط'),
         ('experiences', 'academy/', 'أكاديمية آباديس'),
         ('zagros', 'csr/', 'إنقاذ زاغروس'),
@@ -514,6 +512,18 @@ def clean_html(html: str, lang: str = 'en', prefix: str = '../') -> str:
     h = html
     from lib import localize_abadis_upload_urls
     h = localize_abadis_upload_urls(h, prefix)
+    # R-010 / R-011 / R-013: Aparat's embed is a script tag. Turn it into an iframe
+    # before scripts are stripped, so an AR posts rebuild keeps the video.
+    def _aparat_iframe(m):
+        code = m.group(1)
+        return (f'<div class="video-frame"><iframe src="https://www.aparat.com/video/video/embed/videohash/{code}/vt/frame" '
+                f'title="Aparat" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe></div>')
+    h = re.sub(
+        r'<script\b[^>]*\bsrc=["\']https://www\.aparat\.com/embed/([^?"\']+)[^"\']*["\'][^>]*>\s*</script>',
+        _aparat_iframe,
+        h,
+        flags=re.I,
+    )
     h = re.sub(r'<script\b[^>]*>.*?</script>', '', h, flags=re.S | re.I)
     h = re.sub(r'<style\b[^>]*>.*?</style>', '', h, flags=re.S | re.I)
     h = re.sub(r'<noscript\b[^>]*>.*?</noscript>', '', h, flags=re.S | re.I)
@@ -718,6 +728,96 @@ def hreflang_tags(fa_path: str, p: str = '', canonical_path=None) -> str:
         f'<link rel="alternate" hreflang="{hl}" href="{href}">'
         for hl, href in hreflang_links(path)
     )
+
+
+# Alternates as shipped at f74c11d4e. These pages lost them after that commit.
+# Suction-bag's English alternate is the same URL that commit published.
+# The maintenance article had no alternates there; these match its English pair.
+RESTORE_HREFLANG = {
+    'academy/': (
+        '<link rel="alternate" hreflang="fa-IR" href="https://abadis-med.com/academy/">\n'
+        '<link rel="alternate" hreflang="en" href="https://abadis-med.com/en/academy/">\n'
+        '<link rel="alternate" hreflang="ar" href="https://abadis-med.com/arabic/academy/">\n'
+        '<link rel="alternate" hreflang="x-default" href="https://abadis-med.com/academy/">'
+    ),
+    'en/academy/': (
+        '<link rel="alternate" hreflang="fa-IR" href="https://abadis-med.com/academy/">\n'
+        '<link rel="alternate" hreflang="en" href="https://abadis-med.com/en/academy/">\n'
+        '<link rel="alternate" hreflang="ar" href="https://abadis-med.com/arabic/academy/">\n'
+        '<link rel="alternate" hreflang="x-default" href="https://abadis-med.com/academy/">'
+    ),
+    'arabic/academy/': (
+        '<link rel="alternate" hreflang="fa-IR" href="https://abadis-med.com/academy/">\n'
+        '<link rel="alternate" hreflang="en" href="https://abadis-med.com/en/academy/">\n'
+        '<link rel="alternate" hreflang="ar" href="https://abadis-med.com/arabic/academy/">\n'
+        '<link rel="alternate" hreflang="x-default" href="https://abadis-med.com/academy/">'
+    ),
+    'contact/': (
+        '<link rel="alternate" hreflang="fa-IR" href="https://abadis-med.com/contact/">\n'
+        '<link rel="alternate" hreflang="en" href="https://abadis-med.com/en/contact-us/">\n'
+        '<link rel="alternate" hreflang="ar" href="https://abadis-med.com/arabic/اتصل-بنا/">\n'
+        '<link rel="alternate" hreflang="x-default" href="https://abadis-med.com/contact/">'
+    ),
+    'products/suction-bag/': (
+        '<link rel="alternate" hreflang="fa-IR" href="https://abadis-med.com/products/suction-bag/">\n'
+        '<link rel="alternate" hreflang="en" href="https://abadis-med.com/products/suction-bag/">\n'
+        '<link rel="alternate" hreflang="ar" href="https://abadis-med.com/arabic/كيس-الشفط/">\n'
+        '<link rel="alternate" hreflang="x-default" href="https://abadis-med.com/products/suction-bag/">'
+    ),
+    'ضدعفونی-و-نگهداری-دستگاه-ساکشن-بیمارستانی-راهکارهای-افزایش-طول-عمر-دستگاه/': (
+        '<link rel="alternate" hreflang="fa-IR" href="https://abadis-med.com/ضدعفونی-و-نگهداری-دستگاه-ساکشن-بیمارستانی-راهکارهای-افزایش-طول-عمر-دستگاه/">\n'
+        '<link rel="alternate" hreflang="en" href="https://abadis-med.com/en/suction-machine-maintenance-disinfection/">\n'
+        '<link rel="alternate" hreflang="x-default" href="https://abadis-med.com/ضدعفونی-و-نگهداری-دستگاه-ساکشن-بیمارستانی-راهکارهای-افزایش-طول-عمر-دستگاه/">'
+    ),
+    'محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند/': (
+        '<link rel="alternate" hreflang="fa-IR" href="https://abadis-med.com/محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند/">\n'
+        '<link rel="alternate" hreflang="en" href="https://abadis-med.com/en/products/specialized-bags-waste-management/">\n'
+        '<link rel="alternate" hreflang="ar" href="https://abadis-med.com/arabic/أكياس-متخصصة-وإدارة-النفايات/">\n'
+        '<link rel="alternate" hreflang="x-default" href="https://abadis-med.com/محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند/">'
+    ),
+    'en/products/specialized-bags-waste-management/': (
+        '<link rel="alternate" hreflang="fa-IR" href="https://abadis-med.com/محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند/">\n'
+        '<link rel="alternate" hreflang="en" href="https://abadis-med.com/en/products/specialized-bags-waste-management/">\n'
+        '<link rel="alternate" hreflang="ar" href="https://abadis-med.com/arabic/أكياس-متخصصة-وإدارة-النفايات/">\n'
+        '<link rel="alternate" hreflang="x-default" href="https://abadis-med.com/محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند/">'
+    ),
+    'arabic/أكياس-متخصصة-وإدارة-النفايات/': (
+        '<link rel="alternate" hreflang="fa-IR" href="https://abadis-med.com/محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند/">\n'
+        '<link rel="alternate" hreflang="en" href="https://abadis-med.com/en/products/specialized-bags-waste-management/">\n'
+        '<link rel="alternate" hreflang="ar" href="https://abadis-med.com/arabic/أكياس-متخصصة-وإدارة-النفايات/">\n'
+        '<link rel="alternate" hreflang="x-default" href="https://abadis-med.com/محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند/">'
+    ),
+}
+
+
+def _restore_key(rel: str) -> str:
+    rel = (rel or '').replace('\\', '/').strip()
+    if rel.startswith('/'):
+        rel = rel[1:]
+    if rel.endswith('index.html'):
+        rel = rel[:-len('index.html')]
+    rel = rel.strip('/')
+    return (rel + '/') if rel else ''
+
+
+def restore_hreflang_html(html: str, rel: str) -> str:
+    """Put the f74c11d4e alternates back. Does not change the canonical."""
+    block = RESTORE_HREFLANG.get(_restore_key(rel))
+    if not block or block in html:
+        return html
+    html = re.sub(
+        r'[ \t]*<link rel="alternate" hreflang="[^"]*" href="[^"]*"\s*/?>\n?',
+        '',
+        html,
+    )
+    if re.search(r'<link rel="canonical" href="[^"]*">', html):
+        return re.sub(
+            r'(<link rel="canonical" href="[^"]*">)',
+            r'\1\n' + block,
+            html,
+            count=1,
+        )
+    return html.replace('</head>', block + '\n</head>', 1)
 
 
 def fa_path_from_site_rel(rel: str) -> str:

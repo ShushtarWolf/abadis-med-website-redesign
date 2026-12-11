@@ -197,7 +197,7 @@ def build(write):
   <section class="section"><div class="wrap export-grid">
     <div class="reveal">
       <h2>{esc(L['facts_h'])}</h2>
-      <table class="spec-table export-facts"><tbody>{rows}</tbody></table>
+      <div class="table-scroll" tabindex="0"><table class="spec-table export-facts"><tbody>{rows}</tbody></table></div>
       <p style="margin-top:16px"><a class="btn btn-primary" href="{CATALOGUE_FA}" target="_blank" rel="noopener">{esc(L['dl'])}</a> <a class="btn btn-ghost" href="{p}{L['dl_href']}" style="margin-inline-start:8px">{esc(L['dl'])}</a></p>
       <h2 style="margin-top:28px">{esc(L['contact_h'])}</h2>
       <p style="margin:0 0 12px;color:var(--muted)">{esc(L['contact_note'])}</p>

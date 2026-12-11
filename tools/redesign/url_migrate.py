@@ -201,6 +201,18 @@ def check_collisions():
                 continue
             sys.exit(f'target exists: {old} -> {new} (a different page already lives there)')
 
+def collapse_nested_assets(p):
+    """Image refs that resolved under /مقالات/assets/ or /آخرین-اخبار/assets/ are site/assets/."""
+    if not p:
+        return p
+    for seg in ('/مقالات/assets/', '/آخرین-اخبار/assets/'):
+        if seg in p:
+            tail = 'assets/' + p.split(seg, 1)[1]
+            if os.path.isfile(os.path.join(SITE, tail)):
+                return '/' + tail
+    return p
+
+
 def map_path(p):
     """site path (decoded, leading /) -> new site path"""
     # /news/<id>/ stays on the live host; only the archive index uses /آخرین-اخبار/.
@@ -251,7 +263,7 @@ def _fix_ref(ref, old_dir, new_dir):
         host = sp.netloc.lower()
         if host not in HOSTS: return raw
         path = urllib.parse.unquote(sp.path) or '/'
-        np = map_path(path)
+        np = collapse_nested_assets(map_path(path))
         if np == path: return raw
         tail = r[len(r.split('?')[0].split('#')[0]):]
         pre = r[:r.index(sp.netloc) + len(sp.netloc)]
@@ -262,12 +274,12 @@ def _fix_ref(ref, old_dir, new_dir):
         return raw
     dec = urllib.parse.unquote(pathpart)
     if dec.startswith('/'):
-        np = map_path(dec)
+        np = collapse_nested_assets(map_path(dec))
         return raw if np == dec else np + tail
     full = urllib.parse.urljoin(old_dir, dec)
     if full.startswith('/..') or '/../' in full:
         return raw
-    np = map_path(full)
+    np = collapse_nested_assets(map_path(full))
     if np == full and old_dir == new_dir:
         return raw
     if not full.startswith('/'): return raw
@@ -463,7 +475,10 @@ def main():
             os.rmdir(dp)
     # alias stubs for live URLs with no redesign page
     aliases = json.load(open(os.path.join(DATA, 'url_aliases.json'), encoding='utf-8'))
+    unpub_src = {k.rstrip('/') for k in unpublished_tables(load_unpublished())}
     for src, info in aliases.items():
+        if _norm_dir(src).rstrip('/') in unpub_src:
+            continue
         tgt = info['to'] if isinstance(info, dict) else info
         tgt_path, tail = split_ref(tgt)
         tgt = map_path(tgt_path) + tail
@@ -495,6 +510,8 @@ def main():
     for item in _slug_losers:
         dst = _norm_dir(item['slug'])
         for src in item['sources']:
+            if _norm_dir(src).rstrip('/') in unpub_src:
+                continue
             if _post_id_from_old(src) and '/news/' in src:
                 continue
             src = _norm_dir(src)
@@ -725,9 +742,40 @@ def legacy_loser_rules():
     return out
 
 def _news_id_detail_path(src):
-    """'/news/17760/' style paths: keep full pages, do not 301 to Persian slugs."""
+    """'/news/<id>/' — these 301 to the Persian slug, matching liara_nginx.conf."""
     key = _norm_dir(urllib.parse.unquote(src or '')).rstrip('/') or '/'
     return bool(re.match(r'^/news/\d+$', key))
+
+def _append_missing_news_redirects(nginx_lines, redir_lines):
+    """Copy /news/<id>/ 301s that exist only in liara into the _redirects lines."""
+    have = {_rule_source_redirect(ln) for ln in redir_lines}
+    added = []
+    for ln in nginx_lines:
+        src = _rule_source_nginx(ln)
+        if not _news_id_detail_path(src) or src in have:
+            continue
+        m = re.search(r'"https://\$host([^"]*)"', ln)
+        if not m:
+            continue
+        dest = m.group(1)
+        if not dest.endswith('/'):
+            dest += '/'
+        added.append(f'{src}/ {dest} 301')
+        added.append(f'{src} {dest} 301')
+        have.add(src)
+    return redir_lines + added
+
+def _collapse_one_hop(text):
+    """/products/other/ and ?p=4405 must land on the final URL, not a deleted stub."""
+    if not text:
+        return text
+    text = text.replace(' /en/new-products-makhazen-tebi-abadis/', ' /en/latest-news/')
+    text = text.replace('https://$host/en/new-products-makhazen-tebi-abadis/', 'https://$host/en/latest-news/')
+    text = text.replace(
+        'rewrite "^/products/other/?$" "https://$host/%D9%85%D8%AD%D8%B5%D9%88%D9%84%D8%A7%D8%AA/%D8%B3%D8%A7%DB%8C%D8%B1-%D9%85%D8%AD%D8%B5%D9%88%D9%84%D8%A7%D8%AA/" permanent;',
+        'rewrite "^/products/other/?$" "https://$host/%D9%85%D8%AD%D8%B5%D9%88%D9%84%D8%A7%D8%AA/" permanent;',
+    )
+    return text
 
 def _wp_query_news_id(src):
     """WordPress /?p=<id> for a shipped /news/<id>/ page."""
@@ -754,10 +802,13 @@ def write_redirects(report):
     # so re-apply it over the preserved block.
     src_to_dst.update(unpublished_tables(load_unpublished()))
     kept_nginx, kept_redir, kept_sources = capture_shipped_rules()
-    kept_nginx = [ln for ln in kept_nginx if not _news_id_detail_path(_rule_source_nginx(ln))]
-    kept_redir = [ln for ln in kept_redir if not _news_id_detail_path(_rule_source_redirect(ln))
-                  and not _wp_query_news_id(_rule_source_redirect(ln))]
-    kept_sources -= {k for k in kept_sources if _news_id_detail_path(k) or _wp_query_news_id(k)}
+    kept_redir = _append_missing_news_redirects(kept_nginx, kept_redir)
+    for ln in kept_redir:
+        src = _rule_source_redirect(ln)
+        if src:
+            kept_sources.add(src)
+    kept_redir = [ln for ln in kept_redir if not _wp_query_news_id(_rule_source_redirect(ln))]
+    kept_sources -= {k for k in kept_sources if _wp_query_news_id(k)}
     rules = []   # (src, dst)
     seen = set()
     def add(src, dst, force=False):
@@ -869,6 +920,8 @@ def write_redirects(report):
             fh.write(UNPUB_END + '\n')
         elif saved_redir_block:
             fh.write(saved_redir_block)
+    redir_out = _collapse_one_hop(_read(redir_path))
+    open(redir_path, 'w', encoding='utf-8').write(redir_out)
     kept_nginx = [ln for ln in kept_nginx if _rule_source_nginx(ln) not in src_to_dst]
     kept_redir = [ln for ln in kept_redir if _rule_source_redirect(ln) not in src_to_dst]
     fresh_nginx = [ln for ln in emit_nginx(main_rules) if _rule_source_nginx(ln) not in kept_sources]
@@ -893,6 +946,7 @@ def write_redirects(report):
             text += '\n'.join(fresh_nginx) + '\n'
         text = _fill_unpub_block(text, held_nginx)
         text = _force_https_redirects(text)
+        text = _collapse_one_hop(text)
         open(nginx_path, 'w', encoding='utf-8').write(text)
         nginx = kept_nginx + fresh_nginx
     else:
@@ -922,6 +976,7 @@ def write_redirects(report):
     elif saved_plain_block:
         plain += '\n' + saved_plain_block
     plain = _force_https_redirects(plain)
+    plain = _collapse_one_hop(plain)
     open(plain_path, 'w', encoding='utf-8').write(plain)
     # Upload locations and ?p= / ?page_id= tables are not rewrite lines.
     # Keep them on the plain-nginx copy whenever liara_nginx.conf has the block.
@@ -960,8 +1015,13 @@ def write_redirects(report):
             fp = os.path.join(SITE, p.strip('/'), 'index.html')
             if key in excluded or (os.path.isfile(fp) and is_stub(fp)) or not os.path.isfile(fp):
                 return ''
+            from discovery import sitemap_omit
+            if sitemap_omit(key):
+                return ''
             return m.group(0)
         s = re.sub(r'[ \t]*<url>.*?</url>\n?', keep, s, flags=re.S)
+        from discovery import dedupe_sitemap_text
+        s = dedupe_sitemap_text(s)
         # sitemap URLs must be ASCII (RFC 3986): percent-encode every path
         def encu(m):
             sp = urllib.parse.urlsplit(html.unescape(m.group(2)))

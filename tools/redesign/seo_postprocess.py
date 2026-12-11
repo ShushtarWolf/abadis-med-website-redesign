@@ -71,7 +71,22 @@ def crumbs(s, url):
             items.append((strip_tags(p), url))
     return items
 
+LD_SNIPPET = {
+    'محصولات/فیلترها/index.html': 'ld-fa-filters.html',
+    'محصولات/مخزن/index.html': 'ld-fa-canister.html',
+}
+
+
 def jsonld(s, rel):
+    snippet = LD_SNIPPET.get(rel.replace('\\', '/'))
+    if snippet:
+        fp = os.path.join(os.path.dirname(__file__), 'data', snippet)
+        if os.path.isfile(fp):
+            block = open(fp, encoding='utf-8').read().strip() + '\n'
+            s = re.sub(r'<script type="application/ld\+json"[^>]*>.*?</script>\n?', '', s, flags=re.S)
+            if 'price' in block.lower() or 'offer' in block.lower():
+                raise SystemExit('product JSON-LD must not carry a price: ' + rel)
+            return s.replace('</head>', block + '</head>', 1)
     lang = lang_of(s)
     url = page_url(rel)
     name, desc = ORG[lang]
@@ -221,6 +236,8 @@ def make_404():
     s = re.sub(r'<main id="main">.*?</main>', lambda m: NOT_FOUND_MAIN, s, flags=re.S)
     s = re.sub(r'<title>.*?</title>', '<title>صفحه پیدا نشد (۴۰۴) | مخازن طبی آبادیس</title>', s, count=1, flags=re.S)
     s = re.sub(r'<meta name="robots" content="[^"]*">', '<meta name="robots" content="noindex, follow">', s)
+    if 'name="robots"' not in s:
+        s = s.replace('</title>', '</title>\n<meta name="robots" content="noindex, follow">', 1)
     s = re.sub(r'<link rel="(canonical|alternate)"[^>]*>\n?', '', s)
     s = re.sub(r'<meta property="og:url"[^>]*>\n?', '', s)
     s = re.sub(r'<script type="application/ld\+json" data-abadis-ld>.*?</script>\n?', '', s, flags=re.S)
@@ -253,6 +270,8 @@ def main(only_rels=None):
             s = fix_canonical(s, rel)
             if rel != '404.html':
                 s = jsonld(s, rel); stats['ld'] += 1
+                from i18n import restore_hreflang_html
+                s = restore_hreflang_html(s, rel)
             s = fix_alts(s)
             s = lazy_images(s)
             from seo_drop import _eager_lead

@@ -163,7 +163,7 @@ def product_block(p, it, lang='fa'):
 def related(p, here):
     cards = []
     for slug, path, title, im, fb in FAMILIES:
-        if slug == here: continue
+        if slug == here or slug == 'other': continue
         r = best_img(im, 480) if im else None
         src = (p + r['src']) if r else (p + fb if fb else None)
         ph = f'<div class="ph"><img src="{src}" alt="" loading="lazy" decoding="async"></div>' if src else '<div class="ph txt">آبادیس</div>'
@@ -247,7 +247,6 @@ HUB_FAMILIES = {
         ('connectors', 'connectors/', 'اتصالات و ملزومات ساکشن'),
         ('oral', 'oral-hygiene/', 'سواب های دهانی و نگهدارنده'),
         ('waste', 'کیسه-های-تخصصی-و-مدیریت-پسماند/', 'کیسه های تخصصی و مدیریت پسماند'),
-        ('other', 'سایر-محصولات/', 'سایر محصولات'),
     ],
     'en': [
         ('canister', 'canisters/', 'Medical Canisters', 'Suction canisters, wall suction, collection cup'),
@@ -258,7 +257,6 @@ HUB_FAMILIES = {
         ('stand', 'base-and-holder/', 'Base and Holder', 'Trolleys, wall bracket, rail bracket'),
         ('filters', 'filters/', 'Filter', 'Antibacterial, flow stopper, sintered'),
         ('oral', 'oral-swabs-tube-holders/', 'Oral Swabs & Tube Holders', 'Suction toothbrush, oral swab, tube holder'),
-        ('other', './', 'Other Products', 'Suction brush, tube holder, kidney dish'),
     ],
     'ar': [
         ('suction-bag', '../كيس-الشفط/', 'كيس الشفط', ''),
@@ -266,7 +264,6 @@ HUB_FAMILIES = {
         ('stand', '../تثبیت/', 'تثبیت', ''),
         ('connectors', '../الوصلات/', 'الوصلات', ''),
         ('filters', '../الفلتر/', 'الفلتر', ''),
-        ('other', '../منتجات/', 'منتجات أخرى', ''),
         ('suction-tube', '../أنبوب-الشفط/', 'أنبوب الشفط', ''),
         ('oral', '../نظافة-الفم/', 'مسحات الفم وحاملات الأنبوب', ''),
         ('waste', '../أكياس-متخصصة-وإدارة-النفايات/', 'أكياس متخصصة وإدارة النفايات', ''),
@@ -290,8 +287,8 @@ SOLUTIONS = {
         ('wallg', 'stand/#wallg', 'گیره و مخزن دیواری', 'پایه و نگهدارنده'),
         ('mesvak', 'oral-hygiene/#mesvak', 'مسواک ساکشن یکبارمصرف', 'بهداشت دهان'),
         ('negahdarande', 'oral-hygiene/#negahdarande', 'نگهدارنده لوله تراشه', 'بهداشت دهان'),
-        ('receiver', 'other/#receiver', 'رسیور پزشکی یکبارمصرف', 'سایر محصولات'),
-        ('splashvac', 'other/#splashvac', 'مکش سطحی چند منظوره (Splash-Vac)', 'سایر محصولات'),
+        ('receiver', 'canister/#receiver', 'رسیور پزشکی یکبارمصرف', 'مخزن'),
+        ('splashvac', 'connectors/#splashvac', 'مکش سطحی چند منظوره (Splash-Vac)', 'اتصالات'),
     ],
     'en': [
         ('paye', 'base-and-holder/#paye', 'Trolleys', 'Base and Holder'),
@@ -300,8 +297,8 @@ SOLUTIONS = {
         ('wallg', 'base-and-holder/#wallg', 'Wall bracket', 'Base and Holder'),
         ('mesvak', 'oral-hygiene/#mesvak', 'Suction Brush', 'Oral Hygiene'),
         ('negahdarande', 'oral-hygiene/#negahdarande', 'Endotracheal Tube Holder', 'Oral Hygiene'),
-        ('receiver', 'products/#receiver', 'Disposable Kidney Dish', 'Other Products'),
-        ('splashvac', 'products/#splashvac', 'Splash-Vac', 'Other Products'),
+        ('receiver', 'canisters/#receiver', 'Disposable Kidney Dish', 'Medical Canisters'),
+        ('splashvac', 'connections/#splashvac', 'Splash-Vac', 'Connections'),
     ],
     'ar': [
         ('paye', '../تثبیت/#paye', 'قاعدة تثبيت شفط آباديس المحمولة (ترولي)', 'تثبیت'),
@@ -310,8 +307,8 @@ SOLUTIONS = {
         ('wallg', '../تثبیت/#wallg', 'مشابك خزان الحائط', 'تثبیت'),
         ('mesvak', '../نظافة-الفم/#mesvak', 'فرشاة أسنان الشفط ذات الاستعمال الواحد', 'نظافة الفم'),
         ('negahdarande', '../نظافة-الفم/#negahdarande', 'حامل أنبوب القصبة الهوائية', 'نظافة الفم'),
-        ('receiver', '../منتجات/#receiver', 'وعاء كلوي للاستعمال الواحد', 'منتجات أخرى'),
-        ('splashvac', '../منتجات/#splashvac', 'Splash-Vac', 'منتجات أخرى'),
+        ('receiver', '../خزانات/#receiver', 'وعاء كلوي للاستعمال الواحد', 'خزانات'),
+        ('splashvac', '../الوصلات/#splashvac', 'Splash-Vac', 'الوصلات'),
     ],
 }
 
@@ -510,8 +507,40 @@ _FA_UI = dict(products='محصولات', specs='کاتالوگ', more_a='سای�
 
 
 _SWAB_HTML = (
-    '<p>سواب دهانی در اجزای راهکار ایمنی و مراقبت از راه هوایی آمده است و متناسب با وضعیت توسعه و عرضه، '
-    'صفحه محصول جداگانه‌ای ندارد.</p>'
+    '<p>سواب دهانی اسفنجی یکبار مصرف، ابزاری برای پاک‌سازی ملایم فضای دهان و کمک به مراقبت از لثه‌ها، زبان و مخاط دهان است. '
+    'این محصول با سر اسفنجی و دسته باریک، انجام مراقبت دهانی را برای بیماران و افرادی که به کمک مراقب نیاز دارند، تسهیل می‌کند.</p>'
+    '<h3>ویژگی‌ها و کاربردها</h3><ul>'
+    '<li>سر اسفنجی برای پاک‌سازی ملایم فضای دهان.</li>'
+    '<li>دسته باریک برای سهولت هدایت توسط مراقب.</li>'
+    '<li>کمک به جمع‌آوری بقایای سطحی و تجمعات مخاطی.</li>'
+    '<li>کاربرد در مراقبت دهانی بیماران بستری و افراد نیازمند کمک.</li>'
+    '<li>کمک به توزیع محلول‌های مجاز مراقبت دهانی، مطابق دستورالعمل.</li>'
+    '</ul>'
+)
+_SUCTION_SWAB_HTML = (
+    '<p>سواب ساکشن دهانی اسفنجی یکبار مصرف، ابزاری برای پاک‌سازی ملایم دهان و کمک به تخلیه هم‌زمان بزاق، ترشحات و مایعات اضافی است. '
+    'این محصول با ترکیب سر اسفنجی و مسیر مکش، مراقبت دهانی بیمارانی را که به کمک پرستار یا مراقب نیاز دارند، تسهیل می‌کند.</p>'
+    '<h3>ویژگی‌ها و کاربردها</h3><ul>'
+    '<li>ترکیب پاک‌سازی اسفنجی با قابلیت مکش مایعات دهان.</li>'
+    '<li>کمک به جمع‌آوری بزاق و ترشحات هنگام مراقبت.</li>'
+    '<li>قابل استفاده در برنامه مراقبت دهانی بیماران بستری، طبق ارزیابی کادر درمان.</li>'
+    '<li>مناسب برای مراقبت از افرادی که در انجام مستقل بهداشت دهان محدودیت دارند.</li>'
+    '<li>یکبار مصرف و بدون نیاز به شست‌وشو برای استفاده مجدد.</li>'
+    '</ul>'
+)
+_MESVAK_USES_HTML = (
+    '<h3>موارد مصرف:</h3><ul>'
+    '<li>مراقبت بهداشت دهان بیماران بستری در بیمارستان.</li>'
+    '<li>مراقبت از بیمارانی که برای مسواک‌زدن به کمک نیاز دارند.</li>'
+    '<li>مراقبت دهانی بیماران بخش مراقبت‌های ویژه، با تشخیص کادر درمان.</li>'
+    '<li>مراقبت از بیماران دارای محدودیت حرکتی یا ناتوانی در خارج‌کردن مایعات دهان.</li>'
+    '</ul>'
+)
+_TUBE_SPEC_HTML = (
+    '<h3>مشخصات محصول و لوله های تراشه ای که می توان از آنها استفاده کرد.</h3>'
+    '<p>طراحی شده برای مطابقت با لوله‌های تراشه، که قطر داخلی (I.D) آنها در محدوده‌ی 0/6 تا 0/9میلی متر '
+    'و قطر خارجی (O.D) در محدوده‌ی ۸/۷ میلی متر تا ۱۲/۷ میلی متر می‌باشد. لطفا توجه نمایید که لوله‌های تراشه '
+    'مطابق با محدوده‌های فیکسر (نگهدارنده لوله تراشه) هستند.</p>'
 )
 
 # Legacy bookmarks: …/other/#rgl and …/سایر-محصولات/#rgl → fittings (اتصالات / connections).
@@ -526,8 +555,17 @@ _OTHER_RGL_FALLBACK = (
 
 def _swab_item():
     return {
-        'id': 'swab', 'title': 'سواب دهانی', 'html': _SWAB_HTML,
-        'imgs': [], 'tables': [], 'force_missing': True,
+        'id': 'swab', 'title': 'سواب دهانی اسفنجی یکبار مصرف', 'html': _SWAB_HTML,
+        'imgs': [('local:assets/img/c/4f30157f05fc-1600.webp', 'سواب دهانی اسفنجی یکبار مصرف')],
+        'tables': [[['نام کالا', 'کد کالا'], ['سواب دهانی اسفنجی یکبار مصرف', '040703']]],
+    }
+
+
+def _suction_swab_item():
+    return {
+        'id': 'suction-swab', 'title': 'سواب ساکشن دهانی اسفنجی یکبار مصرف', 'html': _SUCTION_SWAB_HTML,
+        'imgs': [('local:assets/img/c/ae8596db02db-1600.webp', 'سواب ساکشن دهانی اسفنجی یکبار مصرف')],
+        'tables': [[['نام کالا', 'کد کالا'], ['سواب ساکشن دهانی اسفنجی یکبار مصرف', '040704']]],
     }
 
 MESVAK_PHOTO = {
@@ -548,7 +586,19 @@ def prepare_family(slug):
     if slug == 'oral':
         _h, items = family('/محصولات/سایر-محصولات/')
         by = {it['id']: it for it in items}
-        return 'بهداشت دهان', [by['mesvak'], _swab_item(), by['negahdarande']]
+        mesvak = by['mesvak']
+        if 'موارد مصرف' not in (mesvak.get('html') or ''):
+            mesvak['html'] = (mesvak.get('html') or '') + _MESVAK_USES_HTML
+        tables = mesvak.setdefault('tables', [])
+        if not any('040702' in str(row) for t in tables for row in t):
+            tables.append([['نام کالا', 'کد کالا'], ['مسواک ساکشن یکبار مصرف', '040702']])
+        holder = by['negahdarande']
+        if 'I.D' not in (holder.get('html') or '') and '۰/۶' not in (holder.get('html') or '') and '0/6' not in (holder.get('html') or ''):
+            holder['html'] = (holder.get('html') or '') + _TUBE_SPEC_HTML
+        ht = holder.setdefault('tables', [])
+        if not any('040701' in str(row) for t in ht for row in t):
+            ht.append([['نام کالا', 'کد کالا'], ['نگهدارنده لوله تراشه', '040701']])
+        return 'بهداشت دهان', [mesvak, _swab_item(), _suction_swab_item(), holder]
     path = next(p for s, p, *_rest in FAMILIES if s == slug)
     h1, items = family(path)
     if slug == 'connectors':
@@ -624,7 +674,7 @@ def _related_i18n(p, here, lang):
     srcs = family_src(p)
     cards = []
     for slug, _path, _title, _im, _fb in FAMILIES:
-        if slug == here: continue
+        if slug == here or slug == 'other': continue
         href = p + OUT[slug][lang][2]
         src = srcs.get(slug)
         ph = f'<div class="ph"><img src="{src}" alt="" loading="lazy" decoding="async"></div>' if src else '<div class="ph txt">Abadis</div>'
@@ -652,6 +702,10 @@ def _inquiry(p, lang):
 
 
 def write_family_page(write, slug, lang):
+    # AB-90: the Other Products group page stays removed. Receiver and Splash-Vac
+    # live on the canister and connections pages. A rebuild must not recreate the stub.
+    if slug == 'other':
+        return None
     if slug == 'suction-bag':
         return write_bag(write, lang)
     rel, p, can, crumb_href, h1_over = OUT[slug][lang]
@@ -689,162 +743,16 @@ def write_family_page(write, slug, lang):
     return rel
 
 
-def _bag_table(lang, size, p):
-    from product_copy import BAG_ROWS, UI
-    ui = UI[lang]
-    rows = BAG_ROWS[size]
-    sterile = any(r[5] is not None for r in rows)
-    heads = [ui['code'], ui['irc'], ui['size'], ui['ftype'], ui['powder']]
-    if sterile:
-        heads.append(ui['sterile'])
-    heads.append(ui['lid'])
-    body = []
-    for code, irc, sz, kind, powder, ster, lid in rows:
-        yes = '<span class="yn-yes"></span>'
-        cells = [code, irc or '—', ui[sz], ui[kind], yes if powder else '×']
-        if sterile:
-            cells.append('—' if ster is None else (yes if ster else '×'))
-        alt = ui['lid_' + lid]
-        cells.append(f'<img class="lid" src="{p}assets/img/p/lid-{lid}.webp" width="50" height="20" alt="{esc(alt)}">')
-        tds = ''.join(f'<td>{c if c.startswith("<") else esc(c)}</td>' for c in cells)
-        body.append(f'<tr>{tds}</tr>')
-    th = ''.join(f'<th>{esc(h)}</th>' for h in heads)
-    return f'<div class="table-wrap"><table><thead><tr>{th}</tr></thead><tbody>{"".join(body)}</tbody></table></div>'
-
-
-def _bag_uses(lang, size, p):
-    from product_copy import BAG_USES, UI
-    ui = UI[lang]
-    idx = 2 if lang == 'en' else 3
-    bits = []
-    for icon, _fa, en, ar in BAG_USES[size]:
-        label = en if lang == 'en' else ar
-        bits.append(
-            f'<div class="use"><span class="use-ic" style="--ic:url(\'{p}assets/img/use/{icon}.webp\')">'
-            f'<img src="{p}assets/img/use/{icon}.webp" width="100" height="100" loading="lazy" alt=""></span>{esc(label)}</div>')
-    return f'<h3 class="uses-h">{esc(ui["use"])}</h3><div class="uses">{"".join(bits)}</div>'
-
-
 def write_bag(write, lang):
-    """EN/AR suction bag: 1 L then 2 L then 3 L, current codes, benefits kept by the caller shell."""
+    """EN and AR suction-bag pages use the approved cinematic layout from 6 Dec.
+
+    The generic family template is not this page. SEO tags already on the file stay.
+    """
     if lang == 'fa':
         return None
-    from lib import SITE
-    rel = OUT['suction-bag'][lang][0]
-    if 'data-bag-rebuild="v12"' in (SITE / rel).read_text(encoding='utf-8'):
-        return rel
-    from product_copy import UI
-    import suction_bag_3d
-    import solutions_arch as S
-    ui = UI[lang]
-    rel, p, can, crumb_href, h1 = OUT['suction-bag'][lang]
-    filters = '../filters/' if lang == 'en' else '../الفلتر/'
-    guide = '../../installation-manual/' if lang == 'en' else '../دليل-التركيب/'
-    downloads = '../../center-download/' if lang == 'en' else '../مركز-التنزيل/'
-    cat = 'https://abadis-media.storage.iran.liara.site/wp-content/uploads/2022/12/suction-bag-catalog-Fa.pdf'
-    if lang == 'en':
-        cat = 'https://abadis-media.storage.iran.liara.site/en/wp-content/uploads/2021/12/suction-bag-catalog-En.pdf'
-    media = {
-        '1': ('p1-main.webp', 900, 900, 'p1-g5.webp', 'p1-g5-t.webp', '11 cm', '15.5 cm', '57.5 × 42.5 × 44'),
-        '2': ('p2-main.webp', 900, 900, 'p2-g4.webp', 'p2-g4-t.webp', '11 cm', '24.5 cm', '57.5 × 42.5 × 44'),
-        '3': ('p3-main.webp', 561, 900, 'p3-g5.webp', 'p3-g5-t.webp', '11 cm', '39 cm', '49 × 49 × 49'),
-    }
-    blocks = []
-    for size, (main_img, w, h, dim, dim_t, dia, height, carton) in media.items():
-        title = ui['s' + size]
-        meta = ui['s' + size + 'm']
-        spec = ui['spec3'] if size == '3' else (ui['intro'] if size == '1' else ui['spec2'])
-        extra = f'<p class="note">{esc(ui["note3"])}</p>' if size == '3' else ''
-        vol = f'<p class="note"><strong>{esc(ui["vol"])}:</strong> {esc(ui["one_l"])}</p>' if size == '1' else ''
-        sterile = ''
-        if size == '3':
-            sterile = (f'<div class="sterile"><h3>{esc(ui["sterile_h"])}</h3><p>{esc(ui["sterile_p"])}</p></div>')
-        if size == '1':
-            # Original photo stays as main (parity); sketch is an added thumb.
-            main_html = suction_bag_3d.s1_photo_main(p, lang, gallery='s1')
-            thumbs = (
-                f'<div class="gal-thumbs">'
-                f'{suction_bag_3d.s1_sketch_thumb(p, lang, gallery="s1")}'
-                f'<a href="{p}assets/img/p/{dim}" data-gallery="s{size}" data-w="1254" data-h="1254">'
-                f'<img src="{p}assets/img/p/{dim_t}" width="480" height="480" alt="{esc(height)}" loading="lazy" decoding="async"></a>'
-                f'</div>'
-            )
-        else:
-            main_html = (
-                f'<a class="gal-main" href="{p}assets/img/p/{main_img}" data-gallery="s{size}" data-w="{w}" data-h="{h}">'
-                f'<img src="{p}assets/img/p/{main_img}" width="{w}" height="{h}" alt="{esc(title)}" loading="lazy" decoding="async"></a>'
-            )
-            thumbs = (
-                f'<div class="gal-thumbs"><a href="{p}assets/img/p/{dim}" data-gallery="s{size}" data-w="1254" data-h="1254">'
-                f'<img src="{p}assets/img/p/{dim_t}" width="480" height="480" alt="{esc(height)}" loading="lazy" decoding="async"></a></div>'
-            )
-        blocks.append(f'''    <article class="size-block" id="s{size}">
-      <h2>{esc(title)}{S.badge(lang, "order")}</h2>
-      <p class="meta">{esc(meta)}</p>
-      <div class="size-grid">
-        <div class="size-media">
-          {main_html}
-          {thumbs}
-        </div>
-        <div class="size-info">
-          {vol}{extra}
-          <div class="dims"><span>{esc(ui["d_d"])}: {esc(dia)}</span><span>{esc(ui["d_h"])}: {esc(height)}</span><span>{esc(ui["d_c"])}: {esc(ui["pcs"])}</span><span>{esc(ui["d_cd"])}: {esc(carton)}</span></div>
-          <p class="meta-line">{esc(spec)}</p>
-          <p class="note"><a href="{filters}">{esc(ui["filters_a"])}</a></p>
-        </div>
-      </div>
-      {_bag_table(lang, size, p)}
-      {sterile}
-      {_bag_uses(lang, size, p)}
-    </article>''')
-    benefit = 'Benefits' if lang == 'en' else 'المزايا'
-    b3d_lbl = '3D 1L Cutaway' if lang == 'en' else 'التشريح ثلاثي الأبعاد ١ لتر'
-    tech_anchor = 'Technical specs' if lang == 'en' else 'المواصفات الفنية'
-    skg_anchor = '3D sketch gallery' if lang == 'en' else 'معرض الرسمات ثلاثية الأبعاد'
-    cin_anchor = 'Cinematic view' if lang == 'en' else 'عرض سينمائي'
-    anchors = (f'<a href="#benefits">{esc(benefit)}</a>'
-               f'<a href="#tech-drawings">{esc(tech_anchor)}</a>'
-               f'<a href="#sketch-gallery">{esc(skg_anchor)}</a>'
-               f'<a href="#cinematic">{esc(cin_anchor)}</a>'
-               f'<a href="#bag-3d">{esc(b3d_lbl)}</a>'
-               f'<a href="#s1">{esc(ui["sz1"])}{S.badge(lang, "order")}</a>'
-               f'<a href="#s2">{esc(ui["sz2"])}{S.badge(lang, "order")}</a>'
-               f'<a href="#s3">{esc(ui["sz3"])}{S.badge(lang, "order")}</a>'
-               f'<a href="{filters}">{esc(ui["filters_h"])}</a><a href="#pack">{esc(ui["pack_h"])}</a>')
-    intro = f'''  <section class="section" id="intro"><div class="wrap">
-    <div class="section-head"><h2>{esc(ui["intro_h"])}</h2></div>
-    <div class="card prose"><p>{esc(ui["intro"])}</p><p>{esc(ui["intro2"])}</p><p>{esc(ui["intro3"])}</p></div>
-    <div class="grid g-3">
-      <article class="card"><h3>{esc(ui["v1"])}</h3><p>{esc(ui["v1p"])}</p></article>
-      <article class="card"><h3>{esc(ui["v2"])}</h3><p>{esc(ui["v2p"])}</p></article>
-      <article class="card"><h3>{esc(ui["v3"])}</h3><p>{esc(ui["v3p"])}</p></article>
-    </div>
-  </div></section>'''
-    main = (S.inject_h1_badge(page_hero(p, [(ui['products'], crumb_href), (h1, None)], esc(h1), esc(ui['bag_lead']), lang=lang), lang, 'order')
-            + '\n' + bag_benefits(lang, p) + '\n'
-            + f'  <nav class="anchors"><div class="wrap">{anchors}</div></nav>\n'
-            + intro
-            + suction_bag_3d.cad_tech_section(p, lang)
-            + suction_bag_3d.sketch_gallery_section(p, lang)
-            + suction_bag_3d.cinematic_section(p, lang)
-            + suction_bag_3d.section(p, lang, skip_to='#s1', sec_id='bag-3d', tag_h='h2') + '\n'
-            + '  <section class="section"><div class="wrap">\n' + '\n'.join(blocks) + '\n  </div></section>\n'
-            + f'''  <section class="section section--alt" id="filters"><div class="wrap">
-    <h2>{esc(ui["filters_h"])}</h2>
-    <p>{esc(ui["filters_p"])}</p>
-    <div class="doc-links"><a href="{filters}">{esc(ui["filters_a"])}</a></div>
-  </div></section>
-  <section class="section" id="pack"><div class="wrap">
-    <h2>{esc(ui["pack_h"])}</h2>
-    <p>{esc(ui["pack_p"])}</p>
-    <div class="doc-links"><a href="{esc(cat)}" target="_blank" rel="noopener" data-track="catalogue_download">{esc(ui["cat"])}</a><a href="{guide}">{esc(ui["guide"])}</a><a href="{downloads}">{esc(ui["downloads"])}</a></div>
-  </div></section>\n'''
-            + S.related_section(p, lang, 'suction-bag')
-            + _inquiry(p, lang))
-    write(rel, page(p, 'products', h1, ui['bag_desc'], main, lightbox=True, lang=lang,
-                    fa_path='products/suction-bag/', canonical_path=can,
-                    extra_head=suction_bag_3d.head(p), scripts=suction_bag_3d.scripts(p)))
-    return rel
+    from build_suction_bag_page import rebuild
+    rebuild(lang, preserve_seo=True)
+    return OUT['suction-bag'][lang][0]
 
 
 def patch_suction_bag_cleanup():

@@ -35,7 +35,7 @@ NAV_CARET = '<svg class="nav-caret" viewBox="0 0 12 12" width="12" height="12" a
 
 def _absolute_og(p, og):
     """og:image is always https://abadis-med.com/... . `p` is the relative prefix to the site root."""
-    url = og or (p + 'assets/img/og-image.jpg')
+    url = og or (p + 'assets/img/og-image.jpg?v=20261211')
     if url.startswith('http://'):
         return 'https://' + url[len('http://'):]
     if url.startswith('https://'):

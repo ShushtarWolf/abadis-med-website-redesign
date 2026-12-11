@@ -148,12 +148,94 @@ def _id_stub(key: str, idx: pathlib.Path) -> bool:
     return False
 
 
+_NEWS_301 = None
+
+
+def news_id_redirects():
+    """'/news/<id>/' keys that liara_nginx.conf 301s to another URL."""
+    global _NEWS_301
+    if _NEWS_301 is not None:
+        return _NEWS_301
+    out = {}
+    fp = SITE / 'liara_nginx.conf'
+    if fp.is_file():
+        text = fp.read_text(encoding='utf-8')
+        for m in re.finditer(
+            r'^rewrite "\^/news/(\d+)/\?\$" "https://\$host([^"]*)" permanent;',
+            text,
+            re.M,
+        ):
+            key = 'news/' + m.group(1) + '/'
+            dest = unicodedata.normalize('NFC', unquote(m.group(2)))
+            if _page_key(dest) != key:
+                out[key] = dest
+    _NEWS_301 = out
+    return out
+
+
+def sitemap_omit(key: str) -> bool:
+    """The sitemap lists only indexable pages that are their own canonical.
+
+    A page is omitted when its robots meta says noindex, or when its canonical
+    URL is a different path. /news/<id>/ URLs that 301 to a slug are omitted too.
+    This does not rewrite the page.
+    """
+    key = _page_key(key)
+    if key in news_id_redirects():
+        return True
+    idx = SITE / 'index.html' if key == '' else SITE / key.rstrip('/') / 'index.html'
+    if not idx.is_file():
+        return False
+    try:
+        head = idx.read_text(encoding='utf-8', errors='ignore').split('</head>', 1)[0]
+    except OSError:
+        return False
+    rob = re.search(r'<meta name="robots" content="([^"]*)"', head)
+    if rob and 'noindex' in rob.group(1).lower():
+        return True
+    can = re.search(r'<link rel="canonical" href="([^"]*)"', head)
+    if can and _loc_key(can.group(1)) != key:
+        return True
+    return False
+
+
+def dedupe_sitemap_text(text: str) -> str:
+    """Keep one <url> per <loc>. Prefer the copy with the most hreflang links."""
+    matches = list(re.finditer(r'[ \t]*<url>\s*[\s\S]*?</url>\n?', text))
+    best = {}
+    for i, m in enumerate(matches):
+        loc = re.search(r'<loc>([^<]+)</loc>', m.group(0))
+        if not loc:
+            continue
+        key = _loc_key(loc.group(1))
+        score = m.group(0).count('xhtml:link')
+        if key not in best or score > best[key][0]:
+            best[key] = (score, i)
+    drop = set()
+    for i, m in enumerate(matches):
+        loc = re.search(r'<loc>([^<]+)</loc>', m.group(0))
+        if not loc:
+            continue
+        if best[_loc_key(loc.group(1))][1] != i:
+            drop.add(i)
+    if not drop:
+        return text
+    parts = []
+    last = 0
+    for i, m in enumerate(matches):
+        if i in drop:
+            parts.append(text[last:m.start()])
+            last = m.end()
+    parts.append(text[last:])
+    return ''.join(parts)
+
+
 def write_sitemap():
     """Rewrite sitemap.xml from the pages on disk. Does not touch robots.txt."""
     urls = []
     excluded = sitemap_excluded()
     for path in public_pages():
-        if _page_key(path) in excluded:
+        if _page_key(path) in excluded or sitemap_omit(path):
             continue
         links = hreflang_links(path)
         alt = ''
@@ -195,7 +277,7 @@ def refresh_posts_sitemap():
             return block
         key = _loc_key(loc.group(1))
         idx = SITE / 'index.html' if key == '' else SITE / key.rstrip('/') / 'index.html'
-        if key in blocked or key in excluded or not idx.is_file() or _id_stub(key, idx):
+        if key in blocked or key in excluded or sitemap_omit(key) or not idx.is_file() or _id_stub(key, idx):
             removed += 1
             return ''
         return block
@@ -209,12 +291,13 @@ def refresh_posts_sitemap():
         if key in seen or key in blocked or key in excluded:
             continue
         idx = SITE / key.rstrip('/') / 'index.html'
-        if not idx.is_file() or _is_stub(idx):
+        if not idx.is_file() or _is_stub(idx) or sitemap_omit(key):
             continue
         added.append('  <url><loc>' + _xml_loc(key) + '</loc></url>\n')
         seen.add(key)
     if added:
         updated = updated.replace('</urlset>', ''.join(added) + '</urlset>', 1)
+    updated = dedupe_sitemap_text(updated)
     if updated != text:
         sm.write_text(updated, encoding='utf-8')
     print('sitemap posts +' + str(len(added)) + ' -' + str(removed))

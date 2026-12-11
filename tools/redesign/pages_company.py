@@ -1066,7 +1066,8 @@ def about_main_i18n(lang, prefix, processed_body, plant_html=None):
     else:
         plant = factory_hero.hero(prefix, lang, skip_to='#intro').replace('id="intro"', 'id="plant"', 1)
     blocks = extract_about_blocks(processed_body, lang, prefix)
-    if not blocks['certs'].strip():
+    certs = blocks['certs']
+    if (not certs.strip()) or ('wp-content/uploads' in certs):
         blocks['certs'] = certs_section_from_live(lang, prefix)
     return about_main(lang, prefix, plant=plant, **blocks)
 
@@ -1966,7 +1967,8 @@ def experiences(write):
     for rel, p, lang, fa_path in specs:
         t = AC_COPY[lang]
         main = _academy_main(p, lang, stories)
-        html = page(p, 'experiences', t['h1'], t['lead'], main, lang=lang, fa_path='academy/')
+        can = {'fa': 'academy/', 'en': 'en/academy/', 'ar': 'arabic/academy/'}[lang]
+        html = page(p, 'experiences', t['h1'], t['lead'], main, lang=lang, fa_path='academy/', canonical_path=can)
         html = re.sub(r'<main id="main">\s*<main id="main">', '<main id="main">', html).replace('</main>\n</main>', '</main>')
         write(rel, _academy_shell(html, p, lang))
         login = (f'<!doctype html><html lang="{lang}"><head><meta charset="utf-8">'

@@ -208,10 +208,10 @@ UI = {
         still_alt='کیسه ساکشن ۲ لیتری آبادیس، درب فیروزه‌ای نشسته روی لبه کیسه',
     ),
     'en': dict(
-        h1='Disposable Suction Bag',
+        h1='Suction Bag',
         title='Disposable Suction Bag — Abadis Medical Reservoirs',
         desc='The Abadis disposable suction bag is a safe and hygienic solution for collecting body fluids and secretions in hospitals, ambulances and treatment centres.',
-        crumb=('Home', '../../../en/', 'Products', '../', 'Disposable Suction Bag'),
+        crumb=('Home', '../../../en/', 'Products', '../', 'Suction Bag'),
         quote='Request quote', quote_href='../../contact-us/',
         specs='Specifications', pause='Pause or play motion',
         intro_h='Abadis disposable suction bag',
@@ -1301,7 +1301,7 @@ def glance_i18n(lang, pfx):
     return (
         f'<section class="bag-block bag-glance" id="specs"><div class="wrap">'
         f'<h2>{esc(h)}</h2>'
-        f'<table class="pack-table glance-table"><tbody>{body}</tbody></table>'
+        f'<div class="table-scroll" tabindex="0"><table class="pack-table glance-table"><tbody>{body}</tbody></table></div>'
         f'</div></section>'
     )
 
@@ -1357,7 +1357,7 @@ def glance_block(lang, pfx):
     return (
         f'<section class="bag-block bag-glance" id="specs"><div class="wrap">'
         f'<h2>مشخصات در یک نگاه</h2>'
-        f'<table class="pack-table glance-table"><tbody>{"".join(body)}</tbody></table>'
+        f'<div class="table-scroll" tabindex="0"><table class="pack-table glance-table"><tbody>{"".join(body)}</tbody></table></div>'
         f'</div></section>'
     )
 
@@ -1464,7 +1464,21 @@ def main_html(lang, pfx):
         f'{export}'
         f'<a class="btn-ghost" href="{ui["guide_href"]}">{esc(ui["guide"])}</a>'
         f'</div></div></div></section>'
+        f'{_approved_related(lang)}'
         f'</main>'
+    )
+
+
+def _approved_related(lang):
+    """Second related row as published on the 6 Dec suction-bag page."""
+    if lang != 'en':
+        return ''
+    return (
+        '<section class="section ps-related" id="related-solutions"><div class="wrap">'
+        '<h2>Related solutions</h2><div class="ps-pills">'
+        '<a href="../../../en/solutions/fluid-management/">'
+        'Hospital Fluid &amp; Secretion Management</a>'
+        '</div></div></section>'
     )
 
 
@@ -1485,20 +1499,26 @@ def retitle(html, lang):
     return html
 
 
-def rebuild(lang):
+def rebuild(lang, preserve_seo=False):
+    """Replace the page body with the approved cinematic layout.
+
+    preserve_seo keeps the current title, description, canonical, hreflang and JSON-LD.
+    """
     rel, pfx = PAGES[lang]
     path = SITE / rel
     html_s = path.read_text(encoding='utf-8')
-    html_s = retitle(html_s, lang)
-    html_s = html_s.replace(
-        'Abadis disposable suction bags: 1, 2 and 3 litres, with the current product codes.',
-        UI['en']['desc'],
-    )
+    if not preserve_seo:
+        html_s = retitle(html_s, lang)
+        html_s = html_s.replace(
+            'Abadis disposable suction bags: 1, 2 and 3 litres, with the current product codes.',
+            UI['en']['desc'],
+        )
     html_s = re.sub(r'\n?<link rel="stylesheet" href="[^"]+/(?:factory-3d|product-3d-pilot|suction-bag-apple)\.css[^"]*">', '', html_s)
     html_s = re.sub(r'suction-bag-page\.css\?v=[^"]+', f'suction-bag-page.css?v={V}', html_s)
     html_s = re.sub(r'suction-bag-ui\.js\?v=[^"]+', f'suction-bag-ui.js?v={V}', html_s)
     html_s = re.sub(r'p02-cinematic-page\.js\?v=[^"]+', f'p02-cinematic-page.js?v={V}', html_s)
-    html_s = patch_jsonld(html_s, lang)
+    if not preserve_seo:
+        html_s = patch_jsonld(html_s, lang)
     if 'ABADIS_BAG_FILM_HEADER' not in html_s:
         html_s = html_s.replace('</head>', '<script>window.ABADIS_BAG_FILM_HEADER=true;</script>\n</head>', 1)
     if 'suction-bag-page.css' not in html_s:

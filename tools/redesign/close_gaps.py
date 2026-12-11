@@ -982,6 +982,28 @@ def add_catalogues():
                 at = et.find('<footer')
             et = et[:at] + column + '\n' + et[at:]
         en_cards_note.append({'lang': 'en', 'file': name, 'title': title, 'bytes_in': before, 'bytes_out': after})
+    # Approved redesign cards the live WordPress download centre does not list.
+    for title, cover, pdf in (
+        ('Fat Injection Device', 'assets/img/c/f34d4d810cc8-800.webp',
+         'https://abadis-media.storage.iran.liara.site/en/wp-content/uploads/2026/11/Abadis_Fat_Injection_Catalog_EN-1.pdf'),
+        ('Oral Suction Foam Swab', 'assets/img/c/778587e79110-800.webp',
+         'https://abadis-media.storage.iran.liara.site/en/wp-content/uploads/2026/11/Abadis_Disposable_Oral_Suction_Swab_Catalog_EN-1.pdf'),
+    ):
+        if title in et:
+            continue
+        column = (
+            '<div data-element_type="column"><div><div data-element_type="widget"><div>'
+            f'<img width="800" height="800" src="../../{cover}" alt="{esc(title)}" loading="lazy">'
+            '</div></div><div data-element_type="widget"><div><h2>' + esc(title) + '</h2></div></div>'
+            '<div data-element_type="widget"><div><div>'
+            f'<a href="{esc(pdf)}" target="_blank" role="button"><span><span>Download Catalogue</span></span></a>'
+            '</div></div></div></div></div>'
+        )
+        at = et.find('</main>')
+        if at < 0:
+            at = et.find('<footer')
+        et = et[:at] + column + '\n' + et[at:]
+        en_cards_note.append({'lang': 'en', 'file': pdf.rsplit('/', 1)[-1], 'title': title, 'bytes_in': 0, 'bytes_out': 0})
     efp.write_text(et, encoding='utf-8')
     saved.extend(en_cards_note)
     return saved
