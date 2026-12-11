@@ -743,162 +743,16 @@ def write_family_page(write, slug, lang):
     return rel
 
 
-def _bag_table(lang, size, p):
-    from product_copy import BAG_ROWS, UI
-    ui = UI[lang]
-    rows = BAG_ROWS[size]
-    sterile = any(r[5] is not None for r in rows)
-    heads = [ui['code'], ui['irc'], ui['size'], ui['ftype'], ui['powder']]
-    if sterile:
-        heads.append(ui['sterile'])
-    heads.append(ui['lid'])
-    body = []
-    for code, irc, sz, kind, powder, ster, lid in rows:
-        yes = '<span class="yn-yes"></span>'
-        cells = [code, irc or '—', ui[sz], ui[kind], yes if powder else '×']
-        if sterile:
-            cells.append('—' if ster is None else (yes if ster else '×'))
-        alt = ui['lid_' + lid]
-        cells.append(f'<img class="lid" src="{p}assets/img/p/lid-{lid}.webp" width="50" height="20" alt="{esc(alt)}">')
-        tds = ''.join(f'<td>{c if c.startswith("<") else esc(c)}</td>' for c in cells)
-        body.append(f'<tr>{tds}</tr>')
-    th = ''.join(f'<th>{esc(h)}</th>' for h in heads)
-    return f'<div class="table-wrap"><table><thead><tr>{th}</tr></thead><tbody>{"".join(body)}</tbody></table></div>'
-
-
-def _bag_uses(lang, size, p):
-    from product_copy import BAG_USES, UI
-    ui = UI[lang]
-    idx = 2 if lang == 'en' else 3
-    bits = []
-    for icon, _fa, en, ar in BAG_USES[size]:
-        label = en if lang == 'en' else ar
-        bits.append(
-            f'<div class="use"><span class="use-ic" style="--ic:url(\'{p}assets/img/use/{icon}.webp\')">'
-            f'<img src="{p}assets/img/use/{icon}.webp" width="100" height="100" loading="lazy" alt=""></span>{esc(label)}</div>')
-    return f'<h3 class="uses-h">{esc(ui["use"])}</h3><div class="uses">{"".join(bits)}</div>'
-
-
 def write_bag(write, lang):
-    """EN/AR suction bag: 1 L then 2 L then 3 L, current codes, benefits kept by the caller shell."""
+    """EN and AR suction-bag pages use the approved cinematic layout from 6 Dec.
+
+    The generic family template is not this page. SEO tags already on the file stay.
+    """
     if lang == 'fa':
         return None
-    from lib import SITE
-    rel = OUT['suction-bag'][lang][0]
-    if 'data-bag-rebuild="v12"' in (SITE / rel).read_text(encoding='utf-8'):
-        return rel
-    from product_copy import UI
-    import suction_bag_3d
-    import solutions_arch as S
-    ui = UI[lang]
-    rel, p, can, crumb_href, h1 = OUT['suction-bag'][lang]
-    filters = '../filters/' if lang == 'en' else '../الفلتر/'
-    guide = '../../installation-manual/' if lang == 'en' else '../دليل-التركيب/'
-    downloads = '../../center-download/' if lang == 'en' else '../مركز-التنزيل/'
-    cat = 'https://abadis-media.storage.iran.liara.site/wp-content/uploads/2022/12/suction-bag-catalog-Fa.pdf'
-    if lang == 'en':
-        cat = 'https://abadis-media.storage.iran.liara.site/en/wp-content/uploads/2021/12/suction-bag-catalog-En.pdf'
-    media = {
-        '1': ('p1-main.webp', 900, 900, 'p1-g5.webp', 'p1-g5-t.webp', '11 cm', '15.5 cm', '57.5 × 42.5 × 44'),
-        '2': ('p2-main.webp', 900, 900, 'p2-g4.webp', 'p2-g4-t.webp', '11 cm', '24.5 cm', '57.5 × 42.5 × 44'),
-        '3': ('p3-main.webp', 561, 900, 'p3-g5.webp', 'p3-g5-t.webp', '11 cm', '39 cm', '49 × 49 × 49'),
-    }
-    blocks = []
-    for size, (main_img, w, h, dim, dim_t, dia, height, carton) in media.items():
-        title = ui['s' + size]
-        meta = ui['s' + size + 'm']
-        spec = ui['spec3'] if size == '3' else (ui['intro'] if size == '1' else ui['spec2'])
-        extra = f'<p class="note">{esc(ui["note3"])}</p>' if size == '3' else ''
-        vol = f'<p class="note"><strong>{esc(ui["vol"])}:</strong> {esc(ui["one_l"])}</p>' if size == '1' else ''
-        sterile = ''
-        if size == '3':
-            sterile = (f'<div class="sterile"><h3>{esc(ui["sterile_h"])}</h3><p>{esc(ui["sterile_p"])}</p></div>')
-        if size == '1':
-            # Original photo stays as main (parity); sketch is an added thumb.
-            main_html = suction_bag_3d.s1_photo_main(p, lang, gallery='s1')
-            thumbs = (
-                f'<div class="gal-thumbs">'
-                f'{suction_bag_3d.s1_sketch_thumb(p, lang, gallery="s1")}'
-                f'<a href="{p}assets/img/p/{dim}" data-gallery="s{size}" data-w="1254" data-h="1254">'
-                f'<img src="{p}assets/img/p/{dim_t}" width="480" height="480" alt="{esc(height)}" loading="lazy" decoding="async"></a>'
-                f'</div>'
-            )
-        else:
-            main_html = (
-                f'<a class="gal-main" href="{p}assets/img/p/{main_img}" data-gallery="s{size}" data-w="{w}" data-h="{h}">'
-                f'<img src="{p}assets/img/p/{main_img}" width="{w}" height="{h}" alt="{esc(title)}" loading="lazy" decoding="async"></a>'
-            )
-            thumbs = (
-                f'<div class="gal-thumbs"><a href="{p}assets/img/p/{dim}" data-gallery="s{size}" data-w="1254" data-h="1254">'
-                f'<img src="{p}assets/img/p/{dim_t}" width="480" height="480" alt="{esc(height)}" loading="lazy" decoding="async"></a></div>'
-            )
-        blocks.append(f'''    <article class="size-block" id="s{size}">
-      <h2>{esc(title)}{S.badge(lang, "order")}</h2>
-      <p class="meta">{esc(meta)}</p>
-      <div class="size-grid">
-        <div class="size-media">
-          {main_html}
-          {thumbs}
-        </div>
-        <div class="size-info">
-          {vol}{extra}
-          <div class="dims"><span>{esc(ui["d_d"])}: {esc(dia)}</span><span>{esc(ui["d_h"])}: {esc(height)}</span><span>{esc(ui["d_c"])}: {esc(ui["pcs"])}</span><span>{esc(ui["d_cd"])}: {esc(carton)}</span></div>
-          <p class="meta-line">{esc(spec)}</p>
-          <p class="note"><a href="{filters}">{esc(ui["filters_a"])}</a></p>
-        </div>
-      </div>
-      {_bag_table(lang, size, p)}
-      {sterile}
-      {_bag_uses(lang, size, p)}
-    </article>''')
-    benefit = 'Benefits' if lang == 'en' else 'المزايا'
-    b3d_lbl = '3D 1L Cutaway' if lang == 'en' else 'التشريح ثلاثي الأبعاد ١ لتر'
-    tech_anchor = 'Technical specs' if lang == 'en' else 'المواصفات الفنية'
-    skg_anchor = '3D sketch gallery' if lang == 'en' else 'معرض الرسمات ثلاثية الأبعاد'
-    cin_anchor = 'Cinematic view' if lang == 'en' else 'عرض سينمائي'
-    anchors = (f'<a href="#benefits">{esc(benefit)}</a>'
-               f'<a href="#tech-drawings">{esc(tech_anchor)}</a>'
-               f'<a href="#sketch-gallery">{esc(skg_anchor)}</a>'
-               f'<a href="#cinematic">{esc(cin_anchor)}</a>'
-               f'<a href="#bag-3d">{esc(b3d_lbl)}</a>'
-               f'<a href="#s1">{esc(ui["sz1"])}{S.badge(lang, "order")}</a>'
-               f'<a href="#s2">{esc(ui["sz2"])}{S.badge(lang, "order")}</a>'
-               f'<a href="#s3">{esc(ui["sz3"])}{S.badge(lang, "order")}</a>'
-               f'<a href="{filters}">{esc(ui["filters_h"])}</a><a href="#pack">{esc(ui["pack_h"])}</a>')
-    intro = f'''  <section class="section" id="intro"><div class="wrap">
-    <div class="section-head"><h2>{esc(ui["intro_h"])}</h2></div>
-    <div class="card prose"><p>{esc(ui["intro"])}</p><p>{esc(ui["intro2"])}</p><p>{esc(ui["intro3"])}</p></div>
-    <div class="grid g-3">
-      <article class="card"><h3>{esc(ui["v1"])}</h3><p>{esc(ui["v1p"])}</p></article>
-      <article class="card"><h3>{esc(ui["v2"])}</h3><p>{esc(ui["v2p"])}</p></article>
-      <article class="card"><h3>{esc(ui["v3"])}</h3><p>{esc(ui["v3p"])}</p></article>
-    </div>
-  </div></section>'''
-    main = (S.inject_h1_badge(page_hero(p, [(ui['products'], crumb_href), (h1, None)], esc(h1), esc(ui['bag_lead']), lang=lang), lang, 'order')
-            + '\n' + bag_benefits(lang, p) + '\n'
-            + f'  <nav class="anchors"><div class="wrap">{anchors}</div></nav>\n'
-            + intro
-            + suction_bag_3d.cad_tech_section(p, lang)
-            + suction_bag_3d.sketch_gallery_section(p, lang)
-            + suction_bag_3d.cinematic_section(p, lang)
-            + suction_bag_3d.section(p, lang, skip_to='#s1', sec_id='bag-3d', tag_h='h2') + '\n'
-            + '  <section class="section"><div class="wrap">\n' + '\n'.join(blocks) + '\n  </div></section>\n'
-            + f'''  <section class="section section--alt" id="filters"><div class="wrap">
-    <h2>{esc(ui["filters_h"])}</h2>
-    <p>{esc(ui["filters_p"])}</p>
-    <div class="doc-links"><a href="{filters}">{esc(ui["filters_a"])}</a></div>
-  </div></section>
-  <section class="section" id="pack"><div class="wrap">
-    <h2>{esc(ui["pack_h"])}</h2>
-    <p>{esc(ui["pack_p"])}</p>
-    <div class="doc-links"><a href="{esc(cat)}" target="_blank" rel="noopener" data-track="catalogue_download">{esc(ui["cat"])}</a><a href="{guide}">{esc(ui["guide"])}</a><a href="{downloads}">{esc(ui["downloads"])}</a></div>
-  </div></section>\n'''
-            + S.related_section(p, lang, 'suction-bag')
-            + _inquiry(p, lang))
-    write(rel, page(p, 'products', h1, ui['bag_desc'], main, lightbox=True, lang=lang,
-                    fa_path='products/suction-bag/', canonical_path=can,
-                    extra_head=suction_bag_3d.head(p), scripts=suction_bag_3d.scripts(p)))
-    return rel
+    from build_suction_bag_page import rebuild
+    rebuild(lang, preserve_seo=True)
+    return OUT['suction-bag'][lang][0]
 
 
 def patch_suction_bag_cleanup():
