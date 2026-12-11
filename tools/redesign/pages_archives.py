@@ -479,6 +479,11 @@ class Builder:
         self.stats.append((kind, lang, site_path))
 
     def head_extra(self, site_path, lang, prefix):
+        from i18n import RESTORE_HREFLANG, _restore_key
+        restored = RESTORE_HREFLANG.get(_restore_key(site_path))
+        if restored:
+            css = prefix + CSS
+            return '<link rel="stylesheet" href="%s">\n%s\n' % (css, restored)
         code = {'fa': 'fa-IR', 'en': 'en', 'ar': 'ar'}[lang]
         href = canonical_href(site_path)
         alts = [(code, href)]

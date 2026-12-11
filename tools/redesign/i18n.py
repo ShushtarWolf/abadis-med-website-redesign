@@ -730,6 +730,96 @@ def hreflang_tags(fa_path: str, p: str = '', canonical_path=None) -> str:
     )
 
 
+# Alternates as shipped at f74c11d4e. These pages lost them after that commit.
+# Suction-bag's English alternate is the same URL that commit published.
+# The maintenance article had no alternates there; these match its English pair.
+RESTORE_HREFLANG = {
+    'academy/': (
+        '<link rel="alternate" hreflang="fa-IR" href="https://abadis-med.com/academy/">\n'
+        '<link rel="alternate" hreflang="en" href="https://abadis-med.com/en/academy/">\n'
+        '<link rel="alternate" hreflang="ar" href="https://abadis-med.com/arabic/academy/">\n'
+        '<link rel="alternate" hreflang="x-default" href="https://abadis-med.com/academy/">'
+    ),
+    'en/academy/': (
+        '<link rel="alternate" hreflang="fa-IR" href="https://abadis-med.com/academy/">\n'
+        '<link rel="alternate" hreflang="en" href="https://abadis-med.com/en/academy/">\n'
+        '<link rel="alternate" hreflang="ar" href="https://abadis-med.com/arabic/academy/">\n'
+        '<link rel="alternate" hreflang="x-default" href="https://abadis-med.com/academy/">'
+    ),
+    'arabic/academy/': (
+        '<link rel="alternate" hreflang="fa-IR" href="https://abadis-med.com/academy/">\n'
+        '<link rel="alternate" hreflang="en" href="https://abadis-med.com/en/academy/">\n'
+        '<link rel="alternate" hreflang="ar" href="https://abadis-med.com/arabic/academy/">\n'
+        '<link rel="alternate" hreflang="x-default" href="https://abadis-med.com/academy/">'
+    ),
+    'contact/': (
+        '<link rel="alternate" hreflang="fa-IR" href="https://abadis-med.com/contact/">\n'
+        '<link rel="alternate" hreflang="en" href="https://abadis-med.com/en/contact-us/">\n'
+        '<link rel="alternate" hreflang="ar" href="https://abadis-med.com/arabic/اتصل-بنا/">\n'
+        '<link rel="alternate" hreflang="x-default" href="https://abadis-med.com/contact/">'
+    ),
+    'products/suction-bag/': (
+        '<link rel="alternate" hreflang="fa-IR" href="https://abadis-med.com/products/suction-bag/">\n'
+        '<link rel="alternate" hreflang="en" href="https://abadis-med.com/products/suction-bag/">\n'
+        '<link rel="alternate" hreflang="ar" href="https://abadis-med.com/arabic/كيس-الشفط/">\n'
+        '<link rel="alternate" hreflang="x-default" href="https://abadis-med.com/products/suction-bag/">'
+    ),
+    'ضدعفونی-و-نگهداری-دستگاه-ساکشن-بیمارستانی-راهکارهای-افزایش-طول-عمر-دستگاه/': (
+        '<link rel="alternate" hreflang="fa-IR" href="https://abadis-med.com/ضدعفونی-و-نگهداری-دستگاه-ساکشن-بیمارستانی-راهکارهای-افزایش-طول-عمر-دستگاه/">\n'
+        '<link rel="alternate" hreflang="en" href="https://abadis-med.com/en/suction-machine-maintenance-disinfection/">\n'
+        '<link rel="alternate" hreflang="x-default" href="https://abadis-med.com/ضدعفونی-و-نگهداری-دستگاه-ساکشن-بیمارستانی-راهکارهای-افزایش-طول-عمر-دستگاه/">'
+    ),
+    'محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند/': (
+        '<link rel="alternate" hreflang="fa-IR" href="https://abadis-med.com/محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند/">\n'
+        '<link rel="alternate" hreflang="en" href="https://abadis-med.com/en/products/specialized-bags-waste-management/">\n'
+        '<link rel="alternate" hreflang="ar" href="https://abadis-med.com/arabic/أكياس-متخصصة-وإدارة-النفايات/">\n'
+        '<link rel="alternate" hreflang="x-default" href="https://abadis-med.com/محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند/">'
+    ),
+    'en/products/specialized-bags-waste-management/': (
+        '<link rel="alternate" hreflang="fa-IR" href="https://abadis-med.com/محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند/">\n'
+        '<link rel="alternate" hreflang="en" href="https://abadis-med.com/en/products/specialized-bags-waste-management/">\n'
+        '<link rel="alternate" hreflang="ar" href="https://abadis-med.com/arabic/أكياس-متخصصة-وإدارة-النفايات/">\n'
+        '<link rel="alternate" hreflang="x-default" href="https://abadis-med.com/محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند/">'
+    ),
+    'arabic/أكياس-متخصصة-وإدارة-النفايات/': (
+        '<link rel="alternate" hreflang="fa-IR" href="https://abadis-med.com/محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند/">\n'
+        '<link rel="alternate" hreflang="en" href="https://abadis-med.com/en/products/specialized-bags-waste-management/">\n'
+        '<link rel="alternate" hreflang="ar" href="https://abadis-med.com/arabic/أكياس-متخصصة-وإدارة-النفايات/">\n'
+        '<link rel="alternate" hreflang="x-default" href="https://abadis-med.com/محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند/">'
+    ),
+}
+
+
+def _restore_key(rel: str) -> str:
+    rel = (rel or '').replace('\\', '/').strip()
+    if rel.startswith('/'):
+        rel = rel[1:]
+    if rel.endswith('index.html'):
+        rel = rel[:-len('index.html')]
+    rel = rel.strip('/')
+    return (rel + '/') if rel else ''
+
+
+def restore_hreflang_html(html: str, rel: str) -> str:
+    """Put the f74c11d4e alternates back. Does not change the canonical."""
+    block = RESTORE_HREFLANG.get(_restore_key(rel))
+    if not block or block in html:
+        return html
+    html = re.sub(
+        r'[ \t]*<link rel="alternate" hreflang="[^"]*" href="[^"]*"\s*/?>\n?',
+        '',
+        html,
+    )
+    if re.search(r'<link rel="canonical" href="[^"]*">', html):
+        return re.sub(
+            r'(<link rel="canonical" href="[^"]*">)',
+            r'\1\n' + block,
+            html,
+            count=1,
+        )
+    return html.replace('</head>', block + '\n</head>', 1)
+
+
 def fa_path_from_site_rel(rel: str) -> str:
     """Best-effort FA path key for a generated page relative path."""
     rel = rel.replace('\\', '/').lstrip('./')

@@ -17,12 +17,14 @@ def csr_block(lang):
     end = s.find('</main>', start) + len('</main>')
     block = s[start:end]
     block = apply_pairs(block, CSR[lang])
+    # Deepen depth-1 relatives before prefixing img/. Doing it after turns
+    # src="../../مسئولیت-اجتماعی/ into src="../../../مسئولیت-اجتماعی/.
+    block = block.replace('href="../', 'href="../../')
+    block = block.replace('src="../', 'src="../../')
     block = block.replace('data-img-base="img/hero/"', f'data-img-base="{CSR_BASE}img/hero/"')
     block = block.replace('src="img/', f'src="{CSR_BASE}img/')
     block = block.replace('srcset="img/', f'srcset="{CSR_BASE}img/')
     block = block.replace(', img/', f', {CSR_BASE}img/')
-    block = block.replace('href="../', 'href="../../')
-    block = block.replace('src="../', 'src="../../')
     return block
 
 def patch_csr():

@@ -145,6 +145,21 @@ def patch_install():
     a = read(ar_hub)
     a = a.replace('دلیل الترکیب', 'دليل التركيب').replace('على على', 'على')
     write(ar_hub, a)
+    # The hub description is scraped body text and comes out in Persian.
+    # f74c11d4e was the same mix, so this is the Arabic equivalent of that text.
+    ar_install_desc = (
+        'دليل تركيب خزانات آباديس الطبية: التثبيت على القاعدة المحمولة '
+        'من المرحلة الأولى إلى المرحلة الخامسة، والتثبيت على الجهاز المحمول.'
+    )
+    set_meta(ar_hub, 'دليل التركيب — خزانات طبي آباديس', ar_install_desc)
+    t = read(ar_hub)
+    t = re.sub(
+        r'(<meta name="twitter:description" content=")[^"]*"',
+        r'\1' + ar_install_desc.replace('"', '') + '"',
+        t,
+        count=1,
+    )
+    write(ar_hub, t)
     for slug, title, desc, body, h1 in (
         ('تركيب-الخزانات', 'تركيب الخزانات — خزانات طبي آباديس',
          'كيفية تركيب خزانات الشفط آباديس على قاعدة محمولة وكونسول وقاعدة ترولي.', None, 'تركيب الخزانات'),

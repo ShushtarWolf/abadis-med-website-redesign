@@ -114,6 +114,11 @@
     "en": null,
     "ar": null
   },
+  "academy/": {
+    "fa": "academy/",
+    "en": "en/academy/",
+    "ar": "arabic/academy/"
+  },
   "export/": {
     "en": "en/export/",
     "ar": "arabic/export/"
