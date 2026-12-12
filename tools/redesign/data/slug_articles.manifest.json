@@ -19,12 +19,5 @@
     "date": "2026-11-30T08:00:00+00:00",
     "cats": ["infection_safety", "medical_equipment", "abadis_products"],
     "ctype": "educational"
-  },
-  {
-    "id": "20095",
-    "site_dir": "ضدعفونی-و-نگهداری-دستگاه-ساکشن-بیمارستانی-راهکارهای-افزایش-طول-عمر-دستگاه",
-    "date": "2026-11-30T08:00:00+00:00",
-    "cats": ["infection_safety", "medical_equipment", "abadis_products"],
-    "ctype": "educational"
   }
 ]

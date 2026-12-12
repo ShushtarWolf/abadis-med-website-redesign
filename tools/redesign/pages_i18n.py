@@ -418,7 +418,11 @@ def build_posts(write, lang):
         if lang == 'en':
             main = main.replace('←', '→')
         fa_path = 'news/' if lang == 'en' else 'news/'  # posts not 1:1 mapped
-        html = page(p, 'news', doc_title, desc, main, lang=lang, fa_path=fa_path, canonical_path=root + site_path)
+        cover = wp_post_image(wp, w=1200, lang=lang)
+        og = placed_src(p, cover) if cover else None
+        html = page(
+            p, 'news', doc_title, desc, main, og=og, lang=lang, fa_path=fa_path, canonical_path=root + site_path,
+        )
         write(rel, html)
 
 
