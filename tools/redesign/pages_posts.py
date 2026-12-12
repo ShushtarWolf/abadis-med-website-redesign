@@ -58,10 +58,16 @@ def thumb(p, post, w=640):
         url = post.get('image') or ''
         prefix = 'https://abadis-med.com/'
         if url.startswith(prefix):
-            rel = url[len(prefix):]
+            rel = url[len(prefix):].split('?', 1)[0]
             for cand in (rel.replace('-1600.', f'-{w}.'), rel):
                 if (SITE / cand).is_file():
-                    r = {'src': cand, 'w': w, 'h': int(w * 3 / 4)}
+                    try:
+                        from PIL import Image
+                        with Image.open(SITE / cand) as im:
+                            iw, ih = im.size
+                    except Exception:
+                        iw, ih = w, int(w * 3 / 4)
+                    r = {'src': cand, 'w': iw, 'h': ih}
                     break
     if not r:
         r = best_img(post.get('image'), w) if post.get('image') else None
