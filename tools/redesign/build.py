@@ -134,3 +134,7 @@ if __name__ == '__main__':
     ensure_dial_calculators()
     ensure_dial_cache()
     restore_frozen_jsonld()
+    # After migration the live article paths exist. Display-only unless
+    # article_ratings.VOTE_ENDPOINT is set.
+    import article_ratings
+    article_ratings.apply()

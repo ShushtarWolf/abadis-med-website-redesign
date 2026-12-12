@@ -231,12 +231,15 @@ def build(write):
                      f'<a href="https://www.linkedin.com/sharing/share-offsite/?url={url}" target="_blank" rel="noopener">لینکدین</a>'
                      f'<button type="button" onclick="navigator.clipboard&&navigator.clipboard.writeText(location.href);this.textContent=\'کپی شد\'">کپی پیوند</button></div>')
             rel_html = (f'<section class="related"><h2>مطالب مرتبط</h2><div class="post-grid">{"".join(card(p, y, False) for y in related)}</div></section>') if related else ''
+            from article_ratings import widget_block
+            rate = widget_block(x.get('url') or '')
+            rate_html = ('\n' + rate) if rate else ''
             main = f'''{page_hero(p, [(LABEL[cat], '../'), (x['t'][:60] + ('…' if len(x['t']) > 60 else ''), None)], esc(x['t']), '', meta)}
   <section class="section"><div class="wrap">
     <article class="article prose post-v2">
       {lead_img}
       {body}
-    </article>
+    </article>{rate_html}
     <div class="article-foot post-v2"><span>تاریخ انتشار: {jdate(x['date'])}</span>{share}<a href="../">بازگشت به {LABEL[cat]}</a></div>
     {nav}
     {rel_html}

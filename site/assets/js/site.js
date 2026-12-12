@@ -1565,3 +1565,39 @@
     go(); setTimeout(function () { var d = target.getBoundingClientRect().top - hdrOffset(); if (Math.abs(d) > 6) go(); }, 650);
   });
 })();
+
+/* Article votes. Display-only pages have no [data-vote-endpoint], so this
+   returns before any listener or request. The endpoint comes from
+   tools/redesign/article_ratings.py VOTE_ENDPOINT. */
+(function () {
+  var box = document.querySelector('.art-rate[data-vote-endpoint]');
+  if (!box) return;
+  var endpoint = (box.getAttribute('data-vote-endpoint') || '').replace(/^\s+|\s+$/g, '');
+  if (!endpoint) return;
+  var status = box.querySelector('.art-rate-status');
+  var buttons = box.querySelectorAll('button[data-vote]');
+  if (!buttons.length) return;
+  var busy = false;
+  function say(text) { if (status) status.textContent = text; }
+  Array.prototype.forEach.call(buttons, function (btn) {
+    btn.addEventListener('click', function () {
+      if (busy) return;
+      var rating = Number(btn.getAttribute('data-vote'));
+      if (!rating) return;
+      busy = true;
+      Array.prototype.forEach.call(buttons, function (b) { b.disabled = true; });
+      fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({ url: location.pathname, rating: rating })
+      }).then(function (res) {
+        if (!res.ok) throw new Error('status');
+        say('رأی شما ثبت شد');
+      }).catch(function () {
+        busy = false;
+        Array.prototype.forEach.call(buttons, function (b) { b.disabled = false; });
+        say('ثبت امتیاز انجام نشد');
+      });
+    });
+  });
+})();

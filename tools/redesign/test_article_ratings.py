@@ -1,0 +1,115 @@
+"""Shown ratings are the valid rows of the live list, and stay display-only."""
+import json
+import re
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import article_ratings as ar
+
+ROOT = Path(__file__).resolve().parents[2]
+SITE = ROOT / 'site'
+DATA = json.loads((ROOT / 'tools/redesign/data/article_ratings.json').read_text(encoding='utf-8'))
+
+
+class ArticleRatingsTest(unittest.TestCase):
+    def test_only_the_live_group(self):
+        self.assertEqual(ar.VOTE_ENDPOINT, '')
+        self.assertEqual(len(DATA['ratings']), 104)
+        self.assertEqual(len(ar.ratings_by_path()), 101)
+        self.assertFalse(ar.rating_is_shown(0, 4))
+        self.assertFalse(ar.rating_is_shown(3, 0.5))
+        self.assertFalse(ar.rating_is_shown(3, 5.01))
+        self.assertTrue(ar.rating_is_shown(1, 1))
+        self.assertTrue(ar.rating_is_shown(2, 5))
+        skipped = {item['path'] for item in ar.skipped_ratings()}
+        self.assertEqual(skipped, {
+            '/تصفیه-فاضلاب-بیمارستانی/',
+            '/فیلتر-های-متخلخل-در-صنعت-پزشکی/',
+            '/کاربرد-pvc-مدیکال-گرید-در-تولید-لوله-ساکش/',
+        })
+        for path in skipped:
+            self.assertIsNone(ar.lookup(path))
+        for row in DATA['redirected_old_posts']:
+            self.assertIsNone(ar.lookup(row['old_url']))
+        for row in DATA['no_live_page']:
+            self.assertIsNone(ar.lookup(row['old_url']))
+        bag = ar.lookup('/کیسه-ساکشن-چیست/')
+        self.assertEqual(bag['votes'], 254)
+        self.assertEqual(bag['avg'], 4.81)
+
+    def test_display_only_markup_and_schema(self):
+        rec = ar.lookup('/کیسه-ساکشن-چیست/')
+        html = ar.render_widget(rec)
+        self.assertNotIn('<button', html)
+        self.assertNotIn('data-vote-endpoint', html)
+        self.assertNotIn('fetch(', html)
+        self.assertNotIn('kk-star', html.lower())
+        self.assertNotIn('wordpress', html.lower())
+        self.assertIn('۲۵۴ رأی', html)
+        self.assertIn('۴٫۸۱', html)
+        self.assertIn('dir="rtl"', html)
+        self.assertIn('lang="fa"', html)
+        on = ar.render_widget(rec, endpoint='https://example.test/vote')
+        self.assertIn('data-vote-endpoint="https://example.test/vote"', on)
+        self.assertEqual(on.count('<button'), 5)
+        self.assertNotIn('example.test', html)
+        agg = ar.aggregate_dict(rec)
+        self.assertEqual(list(agg), ['@type', 'ratingValue', 'ratingCount', 'bestRating', 'worstRating'])
+        self.assertEqual(agg['@type'], 'AggregateRating')
+        self.assertEqual(agg['ratingValue'], 4.81)
+        self.assertEqual(agg['ratingCount'], 254)
+        self.assertEqual(agg['bestRating'], 5)
+        self.assertEqual(agg['worstRating'], 1)
+        self.assertNotIn('price', json.dumps(agg).lower())
+
+    def test_site_pages(self):
+        before = {
+            'index': (SITE / 'index.html').read_bytes(),
+            'sitemap': (SITE / 'sitemap.xml').read_bytes(),
+            'redirects': (SITE / '_redirects').read_bytes(),
+            'robots': (SITE / 'robots.txt').read_bytes(),
+            'nginx': (SITE / 'liara_nginx.conf').read_bytes(),
+        }
+        self.assertEqual(ar.apply(), 101)
+        self.assertEqual((SITE / 'index.html').read_bytes(), before['index'])
+        self.assertEqual((SITE / 'sitemap.xml').read_bytes(), before['sitemap'])
+        self.assertEqual((SITE / '_redirects').read_bytes(), before['redirects'])
+        self.assertEqual((SITE / 'robots.txt').read_bytes(), before['robots'])
+        self.assertEqual((SITE / 'liara_nginx.conf').read_bytes(), before['nginx'])
+        pages = list(SITE.rglob('*.html'))
+        rated = [p for p in pages if 'aggregateRating' in p.read_text(encoding='utf-8')]
+        widgets = [p for p in pages if 'class="art-rate"' in p.read_text(encoding='utf-8')]
+        self.assertEqual(len(rated), 101)
+        self.assertEqual(len(widgets), 101)
+        for slug in (
+            'تصفیه-فاضلاب-بیمارستانی',
+            'فیلتر-های-متخلخل-در-صنعت-پزشکی',
+            'کاربرد-pvc-مدیکال-گرید-در-تولید-لوله-ساکش',
+        ):
+            page = (SITE / slug / 'index.html').read_text(encoding='utf-8')
+            self.assertNotIn('art-rate', page)
+            self.assertNotIn('aggregateRating', page)
+            self.assertIn('site.css?v=20261205e', page)
+            self.assertIn('site.js?v=20261205ltr', page)
+        bag = (SITE / 'کیسه-ساکشن-چیست' / 'index.html').read_text(encoding='utf-8')
+        block = re.search(r'<!-- art-rate -->.*?<!-- /art-rate -->', bag, re.S).group(0)
+        self.assertNotIn('<button', block)
+        self.assertNotIn('data-vote-endpoint', block)
+        self.assertIn('site.css?v=20261212r', bag)
+        self.assertIn('site.js?v=20261212r', bag)
+        data = json.loads(re.search(
+            r'<script type="application/ld\+json" data-abadis-ld>(.*?)</script>', bag, re.S).group(1))
+        node = next(n for n in data['@graph'] if n.get('@type') == 'Article')
+        self.assertEqual(node['aggregateRating'], ar.aggregate_dict(ar.lookup('/کیسه-ساکشن-چیست/')))
+        tag = (SITE / 'tag' / 'کیسه-ساکشن-چیست' / 'index.html').read_text(encoding='utf-8')
+        self.assertNotIn('art-rate', tag)
+        self.assertNotIn('aggregateRating', tag)
+        # A second pass does not rewrite the page.
+        again = ar.apply_html(bag, ar.lookup('/کیسه-ساکشن-چیست/'))
+        self.assertEqual(again, bag)
+
+
+if __name__ == '__main__':
+    unittest.main()
