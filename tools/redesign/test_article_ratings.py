@@ -1,4 +1,8 @@
-"""Shown ratings are the valid rows of the live list, and stay display-only."""
+"""Shown ratings are the valid rows of the live list.
+
+The committed widget posts to VOTE_ENDPOINT. Passing endpoint='' still
+renders the display-only stars.
+"""
 import json
 import re
 import sys
@@ -15,7 +19,7 @@ DATA = json.loads((ROOT / 'tools/redesign/data/article_ratings.json').read_text(
 
 class ArticleRatingsTest(unittest.TestCase):
     def test_only_the_live_group(self):
-        self.assertEqual(ar.VOTE_ENDPOINT, '')
+        self.assertEqual(ar.VOTE_ENDPOINT, 'https://abadis-ratings.liara.run')
         self.assertEqual(len(DATA['ratings']), 104)
         self.assertEqual(len(ar.ratings_by_path()), 101)
         self.assertFalse(ar.rating_is_shown(0, 4))
@@ -41,7 +45,7 @@ class ArticleRatingsTest(unittest.TestCase):
 
     def test_display_only_markup_and_schema(self):
         rec = ar.lookup('/کیسه-ساکشن-چیست/')
-        html = ar.render_widget(rec)
+        html = ar.render_widget(rec, endpoint='')
         self.assertNotIn('<button', html)
         self.assertNotIn('data-vote-endpoint', html)
         self.assertNotIn('fetch(', html)
@@ -51,6 +55,10 @@ class ArticleRatingsTest(unittest.TestCase):
         self.assertIn('۴٫۸۱', html)
         self.assertIn('dir="rtl"', html)
         self.assertIn('lang="fa"', html)
+        live = ar.render_widget(rec)
+        self.assertIn('data-vote-endpoint="https://abadis-ratings.liara.run"', live)
+        self.assertEqual(live.count('<button'), 5)
+        self.assertNotIn('fetch(', live)
         on = ar.render_widget(rec, endpoint='https://ratings.example.test')
         self.assertIn('data-vote-endpoint="https://ratings.example.test"', on)
         self.assertEqual(on.count('<button'), 5)
@@ -99,10 +107,13 @@ class ArticleRatingsTest(unittest.TestCase):
         self.assertEqual((SITE / 'robots.txt').read_bytes(), before['robots'])
         self.assertEqual((SITE / 'liara_nginx.conf').read_bytes(), before['nginx'])
         pages = list(SITE.rglob('*.html'))
-        rated = [p for p in pages if 'aggregateRating' in p.read_text(encoding='utf-8')]
-        widgets = [p for p in pages if 'class="art-rate"' in p.read_text(encoding='utf-8')]
+        texts = {p: p.read_text(encoding='utf-8') for p in pages}
+        rated = [p for p, text in texts.items() if 'aggregateRating' in text]
+        widgets = [p for p, text in texts.items() if 'class="art-rate"' in text]
+        endpoints = [p for p, text in texts.items() if 'data-vote-endpoint="https://abadis-ratings.liara.run"' in text]
         self.assertEqual(len(rated), 101)
         self.assertEqual(len(widgets), 101)
+        self.assertEqual(set(endpoints), set(widgets))
         for slug in (
             'تصفیه-فاضلاب-بیمارستانی',
             'فیلتر-های-متخلخل-در-صنعت-پزشکی',
@@ -115,8 +126,9 @@ class ArticleRatingsTest(unittest.TestCase):
             self.assertIn('site.js?v=20261205ltr', page)
         bag = (SITE / 'کیسه-ساکشن-چیست' / 'index.html').read_text(encoding='utf-8')
         block = re.search(r'<!-- art-rate -->.*?<!-- /art-rate -->', bag, re.S).group(0)
-        self.assertNotIn('<button', block)
-        self.assertNotIn('data-vote-endpoint', block)
+        self.assertEqual(block.count('<button'), 5)
+        self.assertIn('data-vote-endpoint="https://abadis-ratings.liara.run"', block)
+        self.assertNotIn('price', block.lower())
         self.assertIn('site.css?v=20261212v', bag)
         self.assertIn('site.js?v=20261212v', bag)
         data = json.loads(re.search(

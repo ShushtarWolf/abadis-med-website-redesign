@@ -12,8 +12,8 @@ then calls ``GET /ratings/:slug`` and ``POST /vote``. There is no build-time
 request.
 
 ``site/liara_nginx.conf`` and ``site/redirects-nginx.conf`` do not send a
-Content-Security-Policy. If one is added when voting is on, ``connect-src``
-must include this origin. Leave CSP unchanged while the origin is empty.
+Content-Security-Policy. If one is added, ``connect-src`` must include this
+origin. This module does not add a CSP.
 
 Run: python3 tools/redesign/article_ratings.py
 ``build.py`` calls ``apply()`` after URL migration so the live paths match.
@@ -28,14 +28,12 @@ import urllib.parse
 from pathlib import Path
 
 # API origin for live votes. Empty string keeps the widget display-only.
-# Set this to the origin only, for example https://<app>.liara.run, with no
-# path and no trailing slash, then regenerate. Browsers call
-# GET /ratings/:slug and POST /vote on that origin. Do not call it at build time.
+# Browsers call GET /ratings/:slug and POST /vote on this origin.
+# Do not call it at build time. No path and no trailing slash.
 #
-# The nginx configs under site/ do not send Content-Security-Policy. When this
-# is set and a CSP is added, connect-src must include this origin. Do not add
-# that directive while this string is empty.
-VOTE_ENDPOINT = ''
+# The nginx configs under site/ do not send Content-Security-Policy.
+# If a CSP is added, connect-src must include this origin. Do not add one here.
+VOTE_ENDPOINT = 'https://abadis-ratings.liara.run'
 
 # Cache-bust for site.css and site.js on pages that received the widget.
 ASSET_VERSION = '20261212v'
