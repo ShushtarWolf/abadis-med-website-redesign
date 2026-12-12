@@ -557,15 +557,15 @@ HOURS_URL = {
 }
 
 PHONE_FA = (
-    'مرکز تماس و فروش آبادیس ۰۲۱۹۲۰۰۱۰۱۷ است و داخلی فروش ۱۱ است. '
+    'مرکز تماس و فروش آبادیس ۰۲۱۹۲۰۰۱۰۱۷ است. '
     'واتس‌اپ +۹۸۹۱۰۰۱۴۵۸۰۹ است.'
 )
 PHONE_EN = (
-    'The Abadis call centre and sales number is 02192001017, and the sales extension is 11. '
+    'The Abadis call centre and sales number is 02192001017. '
     'WhatsApp is +989100145809.'
 )
 PHONE_AR = (
-    'رقم مركز الاتصال والمبيعات في آباديس هو ٠٢١٩٢٠٠١٠١٧، وتحويلة المبيعات ١١. '
+    'رقم مركز الاتصال والمبيعات في آباديس هو ٠٢١٩٢٠٠١٠١٧. '
     'واتساب هو +٩٨٩١٠٠١٤٥٨٠٩.'
 )
 HOURS_FA = (
@@ -656,6 +656,91 @@ def digits(text: str, lang: str) -> str:
     return text
 
 
+_EXT_DIGITS = r'[0-9۰-۹٠-٩]+'
+# Latin alternatives carry their own case flag. A file-wide IGNORECASE flag
+# makes Python drop Arabic yeh from the class, so those letters never match.
+_EXT_WORD = r'(?:داخل[یي]|(?:ال)?تحو[یي]ل[ةه]|(?i:extension|ext\.?))'
+
+
+def strip_extension_phrase(text: str) -> str:
+    """Drop telephone-extension mentions. Keep the main number and WhatsApp."""
+    if not text:
+        return text
+    s = text
+    s = re.sub(r'\s+و\s+داخلی\s+فروش\s*' + _EXT_DIGITS + r'\s+است', '', s)
+    s = re.sub(r',?\s+and the sales extension is\s*' + _EXT_DIGITS, '', s, flags=re.I)
+    s = re.sub(r'،?\s*و\s*تحو[یي]ل[ةه]\s*المبيعات\s*' + _EXT_DIGITS, '', s)
+    s = re.sub(
+        r'[ \t]*\(\s*' + _EXT_WORD + r'\s*' + _EXT_DIGITS
+        + r'(?:\s+(?:فروش|for\s+sales|للمبيعات))?\s*\)',
+        '',
+        s,
+    )
+    s = re.sub(
+        r'(?:،|,)\s*(?:'
+        r'فروش\s+داخل[یي]\s*' + _EXT_DIGITS
+        + r'|(?i:sales\s+extension\s*)' + _EXT_DIGITS
+        + r'|المبيعات\s+التحو[یي]ل[ةه]\s*' + _EXT_DIGITS
+        + r'|داخل[یي]\s*' + _EXT_DIGITS
+        + r'|(?i:extension\s*)' + _EXT_DIGITS
+        + r'|(?i:ext\.?\s*)' + _EXT_DIGITS
+        + r'|(?:ال)?تحو[یي]ل[ةه]\s*' + _EXT_DIGITS
+        + r')',
+        '',
+        s,
+    )
+    s = re.sub(r'\n?[ \t]*\|[ \t]*' + _EXT_WORD + r'\s*' + _EXT_DIGITS, '', s)
+    s = re.sub(
+        r'(?<=[0-9۰-۹٠-٩])[ \t]+' + _EXT_WORD + r'\s*' + _EXT_DIGITS
+        + r'(?:[ \t]+(?:فروش|for\s+sales|للمبيعات))?',
+        '',
+        s,
+    )
+    s = re.sub(r'داخل[یي][ \t]*' + _EXT_DIGITS + r'(?:[ \t]+' + _EXT_DIGITS + r'){1,6}', '', s)
+    s = re.sub(r'،[ \t]*داخلی‌ها', '', s)
+    if s == text:
+        return text
+    s = re.sub(r'[ \t]{2,}', ' ', s)
+    s = re.sub(r'،[ \t]*،', '،', s)
+    s = re.sub(r',[ \t]*,', ',', s)
+    s = re.sub(r'\(\s*\)', '', s)
+    s = re.sub(r'\n{3,}', '\n\n', s)
+    return s
+
+
+_MARKET_SPLITS = (
+    ' (۷۸٪ سهم بازار خصوصی و ۶۳٪ سهم بازار دولتی)',
+    ' (78% private sector share and 63% public sector share)',
+    ' (٧٨٪ في القطاع الخاص و٦٣٪ في القطاع الحكومي)',
+)
+
+
+def strip_market_split(text: str) -> str:
+    """Drop the private/public market-share parenthetical. The ~90% share stays."""
+    if not text:
+        return text
+    for phrase in _MARKET_SPLITS:
+        text = text.replace(phrase, '')
+    return text
+
+
+def strip_extension_mentions(node):
+    """Remove extension numbers from assistant knowledge. Phone and WhatsApp stay."""
+    if isinstance(node, dict):
+        ext = node.get('extensions')
+        if isinstance(ext, dict) and set(ext) <= {'management', 'sales', 'finance'}:
+            del node['extensions']
+        for key, value in list(node.items()):
+            if isinstance(value, str):
+                node[key] = strip_market_split(strip_extension_phrase(value))
+            else:
+                strip_extension_mentions(value)
+    elif isinstance(node, list):
+        for item in node:
+            strip_extension_mentions(item)
+    return node
+
+
 def ar_letters(text: str) -> str:
     """Persian-only letters do not belong in an Arabic sentence."""
     return (text or '').translate(str.maketrans({'پ': 'ب', 'چ': 'تش', 'ژ': 'ج', 'گ': 'ك', 'ک': 'ك', 'ی': 'ي'}))
@@ -682,15 +767,15 @@ def dealer_answer(province: str, fa_rows, en_rows, ar_rows) -> tuple[str, str, s
     if not fa_rows and not en_rows and not ar_rows:
         fa = (
             f'در استان {province} نماینده فروش ثبت نشده است. '
-            'برای خرید با مرکز تماس و فروش ۰۲۱۹۲۰۰۱۰۱۷ (داخلی ۱۱) یا واتس‌اپ +۹۸۹۱۰۰۱۴۵۸۰۹ تماس بگیرید.'
+            'برای خرید با مرکز تماس و فروش ۰۲۱۹۲۰۰۱۰۱۷ یا واتس‌اپ +۹۸۹۱۰۰۱۴۵۸۰۹ تماس بگیرید.'
         )
         en = (
             f'{en_name} has no sales representative. '
-            'For an order, call the head-office call centre and sales line on 02192001017 (extension 11) or WhatsApp +989100145809.'
+            'For an order, call the head-office call centre and sales line on 02192001017 or WhatsApp +989100145809.'
         )
         ar = (
             f'لا يوجد ممثل مبيعات في {ar_name}. '
-            'للطلب، اتصلوا بمركز الاتصال والمبيعات في المكتب الرئيسي على 02192001017 (تحويلة 11) أو واتساب +989100145809.'
+            'للطلب، اتصلوا بمركز الاتصال والمبيعات في المكتب الرئيسي على 02192001017 أو واتساب +989100145809.'
         )
         return finish_langs(province, fa, en, ar, False)
 
@@ -913,6 +998,7 @@ def build_candidate(kb: dict) -> tuple[dict, dict]:
     fix_other_products(candidate)
     added.extend(curate_short_answers(candidate))
     fix_source_urls(candidate)
+    strip_extension_mentions(candidate)
     by_section: dict[str, list[str]] = {}
     for item in added:
         by_section.setdefault(item['section'], []).append(item['id'])
@@ -1002,6 +1088,25 @@ def self_test() -> int:
     other = next((page for page in first.get('product_pages') or [] if page.get('id') == 'other'), None)
     if other:
         check(other.get('url', {}).get('fa') == ORAL['fa'], 'other-products record points at the oral swabs page')
+    candidate_blob = json.dumps(first, ensure_ascii=False)
+    check(
+        re.search(
+            r'\(داخل[یي]\s*[0-9۰-۹٠-٩]|فروش داخل[یي]\s*[0-9۰-۹٠-٩]|تحو[یي]ل[ةه]\s*[0-9٠-٩0-9]|(?i:extension\s+[0-9]|Ext\.\s*[0-9]|sales extension)',
+            candidate_blob,
+        ) is None,
+        'candidate knowledge names no telephone extension',
+    )
+    ilam = next((item for item in first['chunks'] if item.get('id') == 'dealer-prov-ilam'), None)
+    if ilam:
+        ilam_fa = (ilam.get('text') or {}).get('fa') or ''
+        check('۰۲۱۹۲۰۰۱۰۱۷' in ilam_fa and '۹۱۰۰۱۴۵۸۰۹' in ilam_fa and 'داخلی' not in ilam_fa, 'Ilam answer keeps the phone and WhatsApp only')
+    check(
+        '۷۸٪ سهم بازار خصوصی' not in candidate_blob
+        and '78% private sector share' not in candidate_blob
+        and '٧٨٪ في القطاع الخاص و٦٣٪' not in candidate_blob,
+        'candidate drops the private/public market-share split',
+    )
+    check('حدود ۹۰ درصدی' in candidate_blob and '90% share' in candidate_blob, 'the about-90-percent share remains')
     if failed:
         print(failed, 'failed')
         return 1
