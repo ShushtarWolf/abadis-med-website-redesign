@@ -10,6 +10,17 @@
       "مأموریت آبادیس، ارائه راهکارها و محصولات تخصصی برای مدیریت بهینه مایعات و ترشحات، مدیریت هوشمند و بهینه ضایعات و زباله‌های بیمارستانی، کمک به جلوگیری از انتشار عفونت‌ها و ارتقای ایمنی و کارایی مراکز درمانی است.",
       "آبادیس با نگاهی علمی و بهره‌گیری از فناوری‌های پیشرفته، نوآوری مستمر، مدیریت هوشمند و سرمایه انسانی متخصص، توسعه راهکارهای پایدار را با هدف حفاظت از سلامت بیماران و کادر درمان، کاهش هزینه‌های عملیاتی، صرفه‌جویی در منابع و حفاظت از محیط زیست دنبال می‌کند."
     ],
+    "mission_after": {
+      "lead": "در آبادیس، با الهام از نگاه جوزف شومپیتر، نوآوری را در پنج مسیر دنبال می‌کنیم:",
+      "items": [
+        "نوآوری با طراحی محصولات جدید",
+        "نوآوری به‌کارگیری روش‌های نوین تولید",
+        "نوآوری در یافتن منابع تازه برای تأمین مواد و قطعات",
+        "نوآوری برای ورود به بازارهای جدید",
+        "نوآوری با ایجاد شیوه‌های نوین و مدرن نرم‌افزاری و سخت‌افزاری برای سازمان‌دهی فعالیت‌ها و همکاری با شرکای صنعتی"
+      ],
+      "close": "هدف ما از این نوآوری‌ها، حفاظت از سلامت بیماران و کادر درمان، کاهش هزینه‌های مراکز درمانی و مصرف مسئولانه‌تر منابع است."
+    },
     "vision_h": "چشم‌انداز ما",
     "vision": [
       "چشم‌انداز آبادیس، حفظ جایگاه پیشگام و پیشرو در صنعت تجهیزات پزشکی ایران و تبدیل‌شدن به یکی از توسعه‌دهندگان برجسته راهکارهای تخصصی مراقبت بیمارستانی در بازارهای منطقه‌ای و بین‌المللی است.",
@@ -99,6 +110,17 @@
       "The mission of Abadis Medical is to provide specialized products and solutions for efficient hospital fluid and secretion management, intelligent and optimized medical waste management, preventing the spread of infections, and enhancing healthcare safety and operational efficiency.",
       "Through scientific expertise, advanced technologies, continuous innovation, intelligent management, and skilled human capital, Abadis is committed to developing sustainable solutions that protect patients and healthcare professionals, reduce operational costs, conserve resources, and safeguard the environment."
     ],
+    "mission_after": {
+      "lead": "At Abadis, inspired by Joseph Schumpeter’s view, we pursue innovation along five paths:",
+      "items": [
+        "Innovation through the design of new products",
+        "Innovation through the application of new production methods",
+        "Innovation in finding new sources of supply for materials and parts",
+        "Innovation for entering new markets",
+        "Innovation by creating new and modern software and hardware methods for organizing activities and collaborating with industrial partners"
+      ],
+      "close": "Our aim in these innovations is to protect the health of patients and healthcare staff, reduce the costs of healthcare centers, and use resources more responsibly."
+    },
     "vision_h": "Our Vision:",
     "vision": [
       "The vision of Abadis Medical is to maintain its pioneering and leading position in Iran’s medical device industry while becoming a recognized developer of specialized healthcare solutions in regional and international markets.",
@@ -188,6 +210,17 @@
       "تتمثل رسالة آباديس الطبية في تقديم منتجات وحلول متخصصة للإدارة الفعّالة للسوائل والإفرازات في المستشفيات، والإدارة الذكية والمثلى للنفايات الطبية، والمساعدة في منع انتشار العدوى، وتعزيز سلامة الرعاية الصحية وكفاءتها التشغيلية.",
       "ومن خلال الخبرة العلمية والتقنيات المتقدمة والابتكار المستمر والإدارة الذكية وكوادرها البشرية المتخصصة، تلتزم آباديس بتطوير حلول مستدامة تسهم في حماية المرضى والعاملين في القطاع الصحي، وخفض التكاليف التشغيلية، وترشيد استهلاك الموارد، والحفاظ على البيئة."
     ],
+    "mission_after": {
+      "lead": "في آباديس، واستلهاماً من نظرة جوزيف شومبيتر، نسعى إلى الابتكار عبر خمسة مسارات:",
+      "items": [
+        "الابتكار من خلال تصميم منتجات جديدة",
+        "الابتكار من خلال اعتماد أساليب إنتاج حديثة",
+        "الابتكار في إيجاد مصادر جديدة لتوريد المواد والقطع",
+        "الابتكار من أجل دخول أسواق جديدة",
+        "الابتكار من خلال إيجاد أساليب حديثة ومعاصرة في البرمجيات والأجهزة لتنظيم الأنشطة والتعاون مع الشركاء الصناعيين"
+      ],
+      "close": "ويتمثل هدفنا من هذه الابتكارات في حماية صحة المرضى والكادر الطبي، وخفض تكاليف المراكز العلاجية، واستهلاك الموارد على نحو أكثر مسؤولية."
+    },
     "vision_h": "رؤيتنا:",
     "vision": [
       "تتمثل رؤية آباديس في الحفاظ على مكانتها السبّاقة والريادية في صناعة الأجهزة والمستلزمات الطبية في إيران، وأن تصبح إحدى الشركات البارزة في تطوير الحلول المتخصصة للرعاية الصحية في الأسواق الإقليمية والدولية.",
