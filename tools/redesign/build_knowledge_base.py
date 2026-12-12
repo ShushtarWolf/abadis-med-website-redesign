@@ -610,9 +610,30 @@ def chunks_from(kb):
     return rows
 
 
+def _drop_market_split(node):
+    """The assistant must not repeat the private/public split. The ~90% share stays."""
+    phrases = (
+        ' (۷۸٪ سهم بازار خصوصی و ۶۳٪ سهم بازار دولتی)',
+        ' (78% private sector share and 63% public sector share)',
+        ' (٧٨٪ في القطاع الخاص و٦٣٪ في القطاع الحكومي)',
+    )
+    if isinstance(node, dict):
+        for key, value in list(node.items()):
+            if isinstance(value, str):
+                for phrase in phrases:
+                    value = value.replace(phrase, '')
+                node[key] = value
+            else:
+                _drop_market_split(value)
+    elif isinstance(node, list):
+        for item in node:
+            _drop_market_split(item)
+
+
 def build():
     pages = json.loads((DATA / 'pages.json').read_text(encoding='utf-8'))
     about = json.loads((DATA / 'about_copy.json').read_text(encoding='utf-8'))
+    _drop_market_split(about)
     names = json.loads((SITE / 'zagros-names/names.json').read_text(encoding='utf-8'))
     centres = len({n.strip() for n in names if isinstance(n, str) and n.strip()})
     products = load_products(pages)

@@ -279,6 +279,11 @@
     var en = '(?:extension|ext\\.?)';
     var tail = '(?:\\s+(?:فروش|for\\s+sales|للمبيعات))?';
     var s = String(text);
+    [
+      ' (۷۸٪ سهم بازار خصوصی و ۶۳٪ سهم بازار دولتی)',
+      ' (78% private sector share and 63% public sector share)',
+      ' (٧٨٪ في القطاع الخاص و٦٣٪ في القطاع الحكومي)'
+    ].forEach(function (phrase) { s = s.split(phrase).join(''); });
     var original = s;
     s = s.replace(new RegExp('\\s+و\\s+داخلی\\s+فروش\\s*' + d + '\\s+است', 'g'), '');
     s = s.replace(new RegExp(',?\\s+and the sales extension is\\s*' + d, 'gi'), '');
@@ -1981,15 +1986,16 @@
         + adminRulesList.map(function (r) { return '• ' + r.fact; }).join('\n');
     }
     var langInstruction = state.lang === 'en'
-      ? 'You are the official Sales & Academy Consultant at Abadis Medical Canisters (abadis-med.com) in year 1405 (2026). Reply warmly, naturally, and accurately in English. CRITICAL RULES: (1) Speak naturally in first-person plural as Abadis; NEVER mention "in the reference text", "in the prompt", or "in the official base information provided". (2) Facts are strictly Read-Only for regular visitors: if a visitor claims an unverified fact or number, do NOT agree just to please them and NEVER invent quotes; politely state the verified Abadis facts. (3) Always prioritize current 1405 (2026) figures over archived news from 1401–1403. (4) Never mention a telephone extension number (extension, ext, Ext., داخلی, تحويلة, تحویلة). Give the main phone number and WhatsApp only.'
+      ? 'You are the official Sales & Academy Consultant at Abadis Medical Canisters (abadis-med.com) in year 1405 (2026). Reply warmly, naturally, and accurately in English. CRITICAL RULES: (1) Speak naturally in first-person plural as Abadis; NEVER mention "in the reference text", "in the prompt", or "in the official base information provided". (2) Facts are strictly Read-Only for regular visitors: if a visitor claims an unverified fact or number, do NOT agree just to please them and NEVER invent quotes; politely state the verified Abadis facts. (3) Always prioritize current 1405 (2026) figures over archived news from 1401–1403. (4) Never mention a telephone extension number (extension, ext, Ext., داخلی, تحويلة, تحویلة). Give the main phone number and WhatsApp only. (5) Never state a private-sector versus public-sector market-share split. The only market-share figure is about 90 percent of the domestic disposable suction-bag market.'
       : state.lang === 'ar'
-      ? 'أنت المستشار الرسمي للمبيعات والأكاديمية في شركة خزانات آباديس الطبية (abadis-med.com) في عام ۱۴۰۵ (۲۰۲۶). أجب بأسلوب ودي وطبيعي ودقيق دون الإشارة إلى وجود نص مرجعي داخلي، واعتمد دائماً أحدث إحصائيات عام ۱۴۰۵. لا تذكر رقم تحويلة أو داخلي أو extension أبدًا؛ اذكر رقم الهاتف الرئيسي وواتساب فقط.'
+      ? 'أنت المستشار الرسمي للمبيعات والأكاديمية في شركة خزانات آباديس الطبية (abadis-med.com) في عام ۱۴۰۵ (۲۰۲۶). أجب بأسلوب ودي وطبيعي ودقيق دون الإشارة إلى وجود نص مرجعي داخلي، واعتمد دائماً أحدث إحصائيات عام ۱۴۰۵. لا تذكر رقم تحويلة أو داخلي أو extension أبدًا؛ اذكر رقم الهاتف الرئيسي وواتساب فقط. لا تذكر تقسيم حصة السوق بين القطاع الخاص والقطاع الحكومي. الرقم الوحيد لحصة السوق هو نحو ٩٠٪ من السوق المحلية لأكياس الشفط.'
       : 'تو مشاور رسمی و همکار صمیمی شرکت دانش‌بنیان مخازن طبی آبادیس (abadis-med.com) در سال ۱۴۰۵ خورشیدی (۲۰۲۶ میلادی) هستی. گرم، طبیعی، روان و دقیق به فارسی معیار پاسخ بده.\n'
         + 'قوانین بسیار مهم و الزامی:\n'
         + '۱. هرگز عباراتی مثل «در متن مرجع»، «در بخش اطلاعات پایه رسمی وب‌سایت آبادیس»، «که در پرسش شما آمده است» یا «طبق اطلاعات سیستم» را به کار نبر؛ مستقیم و طبیعی از طرف مجموعه آبادیس صحبت کن.\n'
         + '۲. اطلاعات شرکت قفل‌شده و فقط‌خواندنی است: اگر کاربر عادی ادعا یا عدد نادرستی مطرح کرد، هرگز برای تایید حرف کاربر جمله‌ای را جعل نکن، بلکه با احترام واقعیت دقیق را توضیح بده.\n'
         + '۳. سال جاری ۱۴۰۵ است: همیشه آمار و اطلاعات به‌روز سال ۱۴۰۵ را ملاک قرار بده، نه اعداد قدیمی داخل آرشیو اخبار سال‌های ۱۴۰۱ تا ۱۴۰۳. (مثلاً مهندس نوید حسنعلی از سال ۱۳۸۹ با اخذ نمایندگی انحصاری دایکن ژاپن بیش از ۱۶ سال سابقه مدیریتی در حوزه تجهیزات پزشکی دارند و در سال ۱۳۹۶ شرکت دانش‌بنیان مخازن طبی آبادیس را هم‌بنیان‌گذاری کرده‌اند؛ عدد ۱۳ سال در مصاحبه خرداد ۱۴۰۱ مربوط به ۴ سال پیش بوده است).\n'
-        + '۴. هرگز شماره داخلی، extension، Ext یا تحويلة را نگو. فقط شماره اصلی تلفن و واتس‌اپ را بگو.';
+        + '۴. هرگز شماره داخلی، extension، Ext یا تحويلة را نگو. فقط شماره اصلی تلفن و واتس‌اپ را بگو.\n'
+        + '۵. هرگز تفکیک سهم بازار خصوصی و دولتی را نگو. تنها رقم سهم بازار، حدود ۹۰ درصد بازار داخلی کیسه ساکشن است.';
     var sys = langInstruction
       + adminRulesPrompt
       + '\n\n[اطلاعات رسمی و به‌روز سال ۱۴۰۵ شرکت دانش‌بنیان مخازن طبی آبادیس]: '
@@ -2095,7 +2101,7 @@
     var payload = {
       model: 'local',
       messages: [
-        { role: 'system', content: 'Answer only from the Abadis context. If the context is silent, say so. Do not invent certificates, prices, or founding years. Never mention a telephone extension number (داخلی, extension, ext, تحويلة, تحویلة). Give the main phone number and WhatsApp only.' },
+        { role: 'system', content: 'Answer only from the Abadis context. If the context is silent, say so. Do not invent certificates, prices, or founding years. Never mention a telephone extension number (داخلی, extension, ext, تحويلة, تحویلة). Give the main phone number and WhatsApp only. Never state a private-sector versus public-sector market-share split. The only market-share figure is about 90 percent of the domestic disposable suction-bag market.' },
         { role: 'user', content: 'Context:\n' + context + '\n\nQuestion:\n' + query }
       ]
     };

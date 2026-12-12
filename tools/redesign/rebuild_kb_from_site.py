@@ -708,6 +708,22 @@ def strip_extension_phrase(text: str) -> str:
     return s
 
 
+_MARKET_SPLITS = (
+    ' (۷۸٪ سهم بازار خصوصی و ۶۳٪ سهم بازار دولتی)',
+    ' (78% private sector share and 63% public sector share)',
+    ' (٧٨٪ في القطاع الخاص و٦٣٪ في القطاع الحكومي)',
+)
+
+
+def strip_market_split(text: str) -> str:
+    """Drop the private/public market-share parenthetical. The ~90% share stays."""
+    if not text:
+        return text
+    for phrase in _MARKET_SPLITS:
+        text = text.replace(phrase, '')
+    return text
+
+
 def strip_extension_mentions(node):
     """Remove extension numbers from assistant knowledge. Phone and WhatsApp stay."""
     if isinstance(node, dict):
@@ -716,7 +732,7 @@ def strip_extension_mentions(node):
             del node['extensions']
         for key, value in list(node.items()):
             if isinstance(value, str):
-                node[key] = strip_extension_phrase(value)
+                node[key] = strip_market_split(strip_extension_phrase(value))
             else:
                 strip_extension_mentions(value)
     elif isinstance(node, list):
@@ -1084,6 +1100,13 @@ def self_test() -> int:
     if ilam:
         ilam_fa = (ilam.get('text') or {}).get('fa') or ''
         check('۰۲۱۹۲۰۰۱۰۱۷' in ilam_fa and '۹۱۰۰۱۴۵۸۰۹' in ilam_fa and 'داخلی' not in ilam_fa, 'Ilam answer keeps the phone and WhatsApp only')
+    check(
+        '۷۸٪ سهم بازار خصوصی' not in candidate_blob
+        and '78% private sector share' not in candidate_blob
+        and '٧٨٪ في القطاع الخاص و٦٣٪' not in candidate_blob,
+        'candidate drops the private/public market-share split',
+    )
+    check('حدود ۹۰ درصدی' in candidate_blob and '90% share' in candidate_blob, 'the about-90-percent share remains')
     if failed:
         print(failed, 'failed')
         return 1
