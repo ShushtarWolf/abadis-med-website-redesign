@@ -1,8 +1,9 @@
-"""Native star ratings for the 104 live articles.
+"""Native star ratings for live articles with a valid stored average.
 
 Reads only the ``ratings`` list in ``data/article_ratings.json``.
 ``redirected_old_posts`` and ``no_live_page`` are never shown and never
-added to schema.
+added to schema. A count below 1, or an average outside 1 to 5, is skipped
+the same way: no widget and no AggregateRating.
 
 Voting is off unless ``VOTE_ENDPOINT`` is a non-empty URL. Empty means the
 widget is display-only: no vote buttons and no request. Set that one value
@@ -26,6 +27,9 @@ VOTE_ENDPOINT = ''
 
 # Cache-bust for site.css and site.js on pages that received the widget.
 ASSET_VERSION = '20261212r'
+# Query on pages with no widget. Same strings as layout.py.
+UNRATED_CSS = '20261205e'
+UNRATED_JS = '20261205ltr'
 
 ROOT = Path(__file__).resolve().parent
 DATA_PATH = ROOT / 'data' / 'article_ratings.json'
@@ -38,6 +42,7 @@ _LD_RE = re.compile(
     re.S,
 )
 _BY_PATH = None
+_SKIPPED = None
 
 
 def norm_path(url):
@@ -52,31 +57,52 @@ def norm_path(url):
     return path
 
 
+def rating_is_shown(votes, avg):
+    """True only for a real count of at least 1 and an average from 1 to 5."""
+    if isinstance(votes, bool) or not isinstance(votes, int) or votes < 1:
+        return False
+    if isinstance(avg, bool) or not isinstance(avg, (int, float)):
+        return False
+    if avg < 1 or avg > 5:
+        return False
+    return True
+
+
 def _load():
     data = json.loads(DATA_PATH.read_text(encoding='utf-8'))
     rows = data.get('ratings')
     if not isinstance(rows, list) or len(rows) != 104:
         raise SystemExit('article ratings: expected 104 live articles in ratings')
     out = {}
+    skipped = []
     for row in rows:
         path = norm_path(row.get('url') or '')
         votes = row.get('votes')
         avg = row.get('avg')
-        if path in out:
+        if path in out or any(item['path'] == path for item in skipped):
             raise SystemExit('article ratings: duplicate path ' + path)
-        if not isinstance(votes, int) or votes < 1:
-            raise SystemExit('article ratings: bad vote count for ' + path)
-        if isinstance(avg, bool) or not isinstance(avg, (int, float)):
-            raise SystemExit('article ratings: bad average for ' + path)
+        if not rating_is_shown(votes, avg):
+            skipped.append({'path': path, 'votes': votes, 'avg': avg})
+            continue
         out[path] = {'votes': votes, 'avg': float(avg), 'sum': row.get('sum')}
-    return out
+    return out, skipped
+
+
+def _ensure():
+    global _BY_PATH, _SKIPPED
+    if _BY_PATH is None:
+        _BY_PATH, _SKIPPED = _load()
 
 
 def ratings_by_path():
-    global _BY_PATH
-    if _BY_PATH is None:
-        _BY_PATH = _load()
+    _ensure()
     return _BY_PATH
+
+
+def skipped_ratings():
+    """Source rows with a count below 1 or an average outside 1 to 5. Not shown."""
+    _ensure()
+    return _SKIPPED
 
 
 def lookup(url):
@@ -123,9 +149,8 @@ def _star_svg(cls):
 
 
 def _fills(avg):
-    """Five fills from the right. The graphic stops at 5 even if the stored average is higher."""
-    capped = min(5.0, max(0.0, float(avg)))
-    return [max(0.0, min(1.0, capped - i)) for i in range(5)]
+    """Five fills from the right for an average already inside 1 to 5."""
+    return [max(0.0, min(1.0, float(avg) - i)) for i in range(5)]
 
 
 def _stars(avg):
@@ -255,8 +280,39 @@ def apply_html(text, rec, endpoint=None):
     return text
 
 
+def strip_rating(text):
+    """Remove a previously written widget and AggregateRating. Leave every other byte."""
+    text = re.sub(r'\n[ \t]*<!-- art-rate -->.*?<!-- /art-rate -->', '', text, count=1, flags=re.S)
+    match = _LD_RE.search(text)
+    if match:
+        try:
+            data = json.loads(match.group(2))
+        except json.JSONDecodeError:
+            data = None
+        graph = data.get('@graph') if isinstance(data, dict) else None
+        nodes = graph if isinstance(graph, list) else ([data] if isinstance(data, dict) else [])
+        changed = False
+        for node in nodes:
+            if isinstance(node, dict) and node.get('@type') in ARTICLE_TYPES and 'aggregateRating' in node:
+                node.pop('aggregateRating')
+                changed = True
+                break
+        if changed:
+            blob = json.dumps(data, ensure_ascii=False).replace('</', '<\\/')
+            text = text[:match.start(2)] + blob + text[match.end(2):]
+    text = text.replace(
+        f'assets/css/site.css?v={ASSET_VERSION}',
+        f'assets/css/site.css?v={UNRATED_CSS}',
+    )
+    text = text.replace(
+        f'assets/js/site.js?v={ASSET_VERSION}',
+        f'assets/js/site.js?v={UNRATED_JS}',
+    )
+    return text
+
+
 def apply():
-    """Write the widget and AggregateRating onto the 104 live article pages."""
+    """Write the widget and AggregateRating onto articles with a valid rating."""
     site = ROOT.parent.parent / 'site'
     rows = ratings_by_path()
     written = 0
@@ -269,7 +325,16 @@ def apply():
         if updated != original:
             fp.write_text(updated, encoding='utf-8')
             written += 1
-    print(f'article ratings: {len(rows)} live articles, {written} pages written')
+    for item in skipped_ratings():
+        fp = site / item['path'].strip('/') / 'index.html'
+        if not fp.is_file():
+            continue
+        original = fp.read_text(encoding='utf-8')
+        updated = strip_rating(original)
+        if updated != original:
+            fp.write_text(updated, encoding='utf-8')
+            written += 1
+    print(f'article ratings: {len(rows)} shown, {len(skipped_ratings())} skipped, {written} pages written')
     return len(rows)
 
 

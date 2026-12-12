@@ -1,4 +1,4 @@
-"""Live article ratings stay on the 104-page ratings list and stay display-only."""
+"""Shown ratings are the valid rows of the live list, and stay display-only."""
 import json
 import re
 import sys
@@ -16,10 +16,21 @@ DATA = json.loads((ROOT / 'tools/redesign/data/article_ratings.json').read_text(
 class ArticleRatingsTest(unittest.TestCase):
     def test_only_the_live_group(self):
         self.assertEqual(ar.VOTE_ENDPOINT, '')
-        self.assertEqual(len(ar.ratings_by_path()), 104)
         self.assertEqual(len(DATA['ratings']), 104)
-        live = {ar.norm_path(row['url']) for row in DATA['ratings']}
-        self.assertEqual(set(ar.ratings_by_path()), live)
+        self.assertEqual(len(ar.ratings_by_path()), 101)
+        self.assertFalse(ar.rating_is_shown(0, 4))
+        self.assertFalse(ar.rating_is_shown(3, 0.5))
+        self.assertFalse(ar.rating_is_shown(3, 5.01))
+        self.assertTrue(ar.rating_is_shown(1, 1))
+        self.assertTrue(ar.rating_is_shown(2, 5))
+        skipped = {item['path'] for item in ar.skipped_ratings()}
+        self.assertEqual(skipped, {
+            '/تصفیه-فاضلاب-بیمارستانی/',
+            '/فیلتر-های-متخلخل-در-صنعت-پزشکی/',
+            '/کاربرد-pvc-مدیکال-گرید-در-تولید-لوله-ساکش/',
+        })
+        for path in skipped:
+            self.assertIsNone(ar.lookup(path))
         for row in DATA['redirected_old_posts']:
             self.assertIsNone(ar.lookup(row['old_url']))
         for row in DATA['no_live_page']:
@@ -61,7 +72,7 @@ class ArticleRatingsTest(unittest.TestCase):
             'robots': (SITE / 'robots.txt').read_bytes(),
             'nginx': (SITE / 'liara_nginx.conf').read_bytes(),
         }
-        self.assertEqual(ar.apply(), 104)
+        self.assertEqual(ar.apply(), 101)
         self.assertEqual((SITE / 'index.html').read_bytes(), before['index'])
         self.assertEqual((SITE / 'sitemap.xml').read_bytes(), before['sitemap'])
         self.assertEqual((SITE / '_redirects').read_bytes(), before['redirects'])
@@ -70,8 +81,18 @@ class ArticleRatingsTest(unittest.TestCase):
         pages = list(SITE.rglob('*.html'))
         rated = [p for p in pages if 'aggregateRating' in p.read_text(encoding='utf-8')]
         widgets = [p for p in pages if 'class="art-rate"' in p.read_text(encoding='utf-8')]
-        self.assertEqual(len(rated), 104)
-        self.assertEqual(len(widgets), 104)
+        self.assertEqual(len(rated), 101)
+        self.assertEqual(len(widgets), 101)
+        for slug in (
+            'تصفیه-فاضلاب-بیمارستانی',
+            'فیلتر-های-متخلخل-در-صنعت-پزشکی',
+            'کاربرد-pvc-مدیکال-گرید-در-تولید-لوله-ساکش',
+        ):
+            page = (SITE / slug / 'index.html').read_text(encoding='utf-8')
+            self.assertNotIn('art-rate', page)
+            self.assertNotIn('aggregateRating', page)
+            self.assertIn('site.css?v=20261205e', page)
+            self.assertIn('site.js?v=20261205ltr', page)
         bag = (SITE / 'کیسه-ساکشن-چیست' / 'index.html').read_text(encoding='utf-8')
         block = re.search(r'<!-- art-rate -->.*?<!-- /art-rate -->', bag, re.S).group(0)
         self.assertNotIn('<button', block)
