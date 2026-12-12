@@ -1567,37 +1567,174 @@
 })();
 
 /* Article votes. Display-only pages have no [data-vote-endpoint], so this
-   returns before any listener or request. The endpoint comes from
-   tools/redesign/article_ratings.py VOTE_ENDPOINT. */
+   returns before any listener or request. VOTE_ENDPOINT is the API origin
+   (tools/redesign/article_ratings.py): GET /ratings/:slug, POST /vote. */
 (function () {
   var box = document.querySelector('.art-rate[data-vote-endpoint]');
   if (!box) return;
-  var endpoint = (box.getAttribute('data-vote-endpoint') || '').replace(/^\s+|\s+$/g, '');
-  if (!endpoint) return;
-  var status = box.querySelector('.art-rate-status');
   var buttons = box.querySelectorAll('button[data-vote]');
-  if (!buttons.length) return;
+  var endpoint = (box.getAttribute('data-vote-endpoint') || '').replace(/^\s+|\s+$/g, '').replace(/\/+$/, '');
+  var allowed = /^https:\/\//.test(endpoint) || /^http:\/\/(127\.0\.0\.1|localhost)(:|\/|$)/.test(endpoint);
+  if (!endpoint || !allowed || !buttons.length) {
+    showStatic();
+    return;
+  }
+  var status = box.querySelector('.art-rate-status');
   var busy = false;
-  function say(text) { if (status) status.textContent = text; }
-  Array.prototype.forEach.call(buttons, function (btn) {
-    btn.addEventListener('click', function () {
-      if (busy) return;
-      var rating = Number(btn.getAttribute('data-vote'));
-      if (!rating) return;
-      busy = true;
-      Array.prototype.forEach.call(buttons, function (b) { b.disabled = true; });
-      fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify({ url: location.pathname, rating: rating })
-      }).then(function (res) {
-        if (!res.ok) throw new Error('status');
-        say('رأی شما ثبت شد');
-      }).catch(function () {
-        busy = false;
-        Array.prototype.forEach.call(buttons, function (b) { b.disabled = false; });
-        say('ثبت امتیاز انجام نشد');
-      });
+  var locked = false;
+
+  function say(text) { if (status) status.textContent = text || ''; }
+  function faDigits(value) {
+    return String(value).replace(/[0-9]/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'.charAt(Number(d)); });
+  }
+  function formatAvg(n) {
+    var rounded = Math.round(Number(n) * 100) / 100;
+    if (!isFinite(rounded)) return '';
+    var t = rounded.toFixed(2);
+    if (/\.00$/.test(t)) t = t.slice(0, -1);
+    else if (/0$/.test(t)) t = t.slice(0, -1);
+    return faDigits(t).replace('.', '\u066b');
+  }
+  function formatCount(n) {
+    var grouped = String(Math.round(Number(n))).replace(/\B(?=(\d{3})+(?!\d))/g, '\u066c');
+    return faDigits(grouped);
+  }
+  function paint(avg, count) {
+    var strong = box.querySelector('.art-rate-score strong');
+    var countEl = box.querySelector('.art-rate-count');
+    if (strong) strong.textContent = formatAvg(avg);
+    if (countEl) countEl.textContent = formatCount(count) + ' رأی';
+    var stars = box.querySelectorAll('.art-rate-star');
+    for (var i = 0; i < stars.length; i++) {
+      var fill = Number(avg) - i;
+      if (fill < 0) fill = 0;
+      if (fill > 1) fill = 1;
+      var fg = stars[i].querySelector('.art-rate-fg');
+      if (!fg) continue;
+      if (fill <= 0) { fg.style.display = 'none'; continue; }
+      fg.style.display = '';
+      if (fill >= 0.999) {
+        fg.style.webkitClipPath = '';
+        fg.style.clipPath = '';
+      } else {
+        var left = ((1 - fill) * 100).toFixed(2).replace(/0+$/, '').replace(/\.$/, '');
+        var clip = 'inset(0 0 0 ' + left + '%)';
+        fg.style.webkitClipPath = clip;
+        fg.style.clipPath = clip;
+      }
+    }
+  }
+  function showStatic() {
+    box.classList.remove('is-live');
+    box.classList.add('is-static');
+    say('');
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].setAttribute('aria-disabled', 'true');
+      buttons[i].setAttribute('tabindex', '-1');
+    }
+  }
+  function enable() {
+    box.classList.remove('is-static');
+    box.classList.add('is-live');
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].setAttribute('aria-disabled', 'false');
+      buttons[i].setAttribute('tabindex', i === 0 ? '0' : '-1');
+    }
+  }
+  function lock() {
+    locked = true;
+    box.classList.add('is-done');
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].setAttribute('aria-disabled', 'true');
+      buttons[i].setAttribute('tabindex', '-1');
+    }
+  }
+  function focusStar(index) {
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].setAttribute('tabindex', i === index ? '0' : '-1');
+    }
+    buttons[index].focus();
+  }
+  function pageSlug() {
+    var path = location.pathname || '';
+    try { path = decodeURIComponent(path); } catch (e) {}
+    return path.replace(/^\/+|\/+$/g, '');
+  }
+  function fetchTimeout(url, options) {
+    var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 3000);
+    var opts = options || {};
+    opts.credentials = 'include';
+    if (ctrl) opts.signal = ctrl.signal;
+    return fetch(url, opts).then(function (res) {
+      clearTimeout(timer);
+      return res;
+    }, function (err) {
+      clearTimeout(timer);
+      throw err;
     });
+  }
+  function vote(btn) {
+    if (busy || locked || !box.classList.contains('is-live')) return;
+    if (btn.getAttribute('aria-disabled') === 'true') return;
+    var stars = Number(btn.getAttribute('data-vote'));
+    if (stars < 1 || stars > 5 || stars !== Math.round(stars)) return;
+    busy = true;
+    fetchTimeout(endpoint + '/vote', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({ url: location.pathname, stars: stars })
+    }).then(function (res) {
+      if (res.status === 429) {
+        busy = false;
+        say('لطفاً کمی بعد دوباره تلاش کنید');
+        return null;
+      }
+      if (!res.ok) throw new Error('status');
+      return res.json();
+    }).then(function (data) {
+      if (!data) return;
+      if (typeof data.average !== 'number' || typeof data.count !== 'number') throw new Error('shape');
+      paint(data.average, data.count);
+      say(data.already ? 'پیش‌تر رأی داده‌اید' : 'رأی شما ثبت شد');
+      busy = false;
+      lock();
+    }).catch(function () {
+      busy = false;
+      say('ثبت امتیاز انجام نشد');
+    });
+  }
+
+  box.addEventListener('keydown', function (e) {
+    if (!box.classList.contains('is-live') || locked) return;
+    var key = e.key;
+    if (key !== 'ArrowLeft' && key !== 'ArrowRight' && key !== 'ArrowUp' && key !== 'ArrowDown' && key !== 'Home' && key !== 'End') return;
+    var list = Array.prototype.slice.call(buttons);
+    var current = list.indexOf(document.activeElement);
+    if (current < 0) current = 0;
+    var next = current;
+    if (key === 'ArrowLeft' || key === 'ArrowUp') next = Math.min(list.length - 1, current + 1);
+    else if (key === 'ArrowRight' || key === 'ArrowDown') next = Math.max(0, current - 1);
+    else if (key === 'Home') next = 0;
+    else if (key === 'End') next = list.length - 1;
+    e.preventDefault();
+    focusStar(next);
+  });
+  Array.prototype.forEach.call(buttons, function (btn) {
+    btn.addEventListener('click', function () { vote(btn); });
+  });
+
+  fetchTimeout(endpoint + '/ratings/' + encodeURIComponent(pageSlug()), {
+    method: 'GET',
+    headers: { 'Accept': 'application/json' }
+  }).then(function (res) {
+    if (!res.ok) throw new Error('status');
+    return res.json();
+  }).then(function (data) {
+    if (!data || typeof data.average !== 'number' || typeof data.count !== 'number') throw new Error('shape');
+    paint(data.average, data.count);
+    enable();
+  }).catch(function () {
+    showStatic();
   });
 })();
