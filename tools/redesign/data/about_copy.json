@@ -10,6 +10,17 @@
       "مأموریت آبادیس، ارائه راهکارها و محصولات تخصصی برای مدیریت بهینه مایعات و ترشحات، مدیریت هوشمند و بهینه ضایعات و زباله‌های بیمارستانی، کمک به جلوگیری از انتشار عفونت‌ها و ارتقای ایمنی و کارایی مراکز درمانی است.",
       "آبادیس با نگاهی علمی و بهره‌گیری از فناوری‌های پیشرفته، نوآوری مستمر، مدیریت هوشمند و سرمایه انسانی متخصص، توسعه راهکارهای پایدار را با هدف حفاظت از سلامت بیماران و کادر درمان، کاهش هزینه‌های عملیاتی، صرفه‌جویی در منابع و حفاظت از محیط زیست دنبال می‌کند."
     ],
+    "mission_after": {
+      "lead": "در آبادیس، با الهام از نگاه جوزف شومپیتر، نوآوری را در پنج مسیر دنبال می‌کنیم:",
+      "items": [
+        "نوآوری با طراحی محصولات جدید",
+        "نوآوری به‌کارگیری روش‌های نوین تولید",
+        "نوآوری در یافتن منابع تازه برای تأمین مواد و قطعات",
+        "نوآوری برای ورود به بازارهای جدید",
+        "نوآوری با ایجاد شیوه‌های نوین و مدرن نرم‌افزاری و سخت‌افزاری برای سازمان‌دهی فعالیت‌ها و همکاری با شرکای صنعتی"
+      ],
+      "close": "هدف ما از این نوآوری‌ها، حفاظت از سلامت بیماران و کادر درمان، کاهش هزینه‌های مراکز درمانی و مصرف مسئولانه‌تر منابع است."
+    },
     "vision_h": "چشم‌انداز ما",
     "vision": [
       "چشم‌انداز آبادیس، حفظ جایگاه پیشگام و پیشرو در صنعت تجهیزات پزشکی ایران و تبدیل‌شدن به یکی از توسعه‌دهندگان برجسته راهکارهای تخصصی مراقبت بیمارستانی در بازارهای منطقه‌ای و بین‌المللی است.",
@@ -26,7 +37,7 @@
     "achieve_h": "دستاوردها و توانمندی‌ها",
     "achieve": [
       "آبادیس به‌عنوان نخستین و بزرگ‌ترین تولیدکننده کیسه ساکشن یک‌بارمصرف در ایران، با اتکا به سوابق مجوزهای تولید وزارت صنعت، معدن و تجارت، توان تولید واقعی و حضور گسترده در بازار، جایگاهی ممتاز در صنعت تجهیزات پزشکی کشور به دست آورده است.",
-      "امروز آبادیس با سهم حدود ۹۰ درصدی از بازار داخلی کیسه ساکشن (۷۸٪ سهم بازار خصوصی و ۶۳٪ سهم بازار دولتی)، پوشش سراسری در هر ۳۱ استان کشور و عرضه سبد متنوع محصولات خود به ۱٬۲۸۴ مرکز درمانی فعال (۱٬۲۴۲ بیمارستان و ۴۲ مرکز جراحی)، نقشی پیشرو در توسعه سیستم‌های ساکشن بیمارستانی ایفا می‌کند.",
+      "امروز آبادیس با سهم حدود ۹۰ درصدی از بازار داخلی کیسه ساکشن، پوشش سراسری در هر ۳۱ استان کشور و عرضه سبد متنوع محصولات خود به ۱٬۲۸۴ مرکز درمانی فعال (۱٬۲۴۲ بیمارستان و ۴۲ مرکز جراحی)، نقشی پیشرو در توسعه سیستم‌های ساکشن بیمارستانی ایفا می‌کند.",
       "تکمیل سیستم ساکشن با محصولاتی شامل کیسه ساکشن، ساکشن تیوب، انواع فیلتر، مخازن، رگولاتورها، پایه و ترولی، اتصالات و تجهیزات جانبی، از مهم‌ترین دستاوردهای این مجموعه است.",
       "زیرساخت‌های مدرن تولید، سیستم‌های کنترل کیفیت، شبکه نمایندگان، توسعه صادرات و سرمایه انسانی متخصص آبادیس، پشتوانه رشد و پیشرفت این شرکت هستند.",
       "آبادیس همچنین با بهره‌گیری از هوشمندی کسب‌وکار، هوش تجاری (BI)، تحلیل داده‌ها و توسعه کاربردهای هوش مصنوعی (AI)، در مسیر مدیریت و سازماندهی هوشمندتر، افزایش بهره‌وری و تصمیم‌گیری دقیق‌تر حرکت می‌کند."
@@ -99,6 +110,17 @@
       "The mission of Abadis Medical is to provide specialized products and solutions for efficient hospital fluid and secretion management, intelligent and optimized medical waste management, preventing the spread of infections, and enhancing healthcare safety and operational efficiency.",
       "Through scientific expertise, advanced technologies, continuous innovation, intelligent management, and skilled human capital, Abadis is committed to developing sustainable solutions that protect patients and healthcare professionals, reduce operational costs, conserve resources, and safeguard the environment."
     ],
+    "mission_after": {
+      "lead": "At Abadis, inspired by Joseph Schumpeter’s view, we pursue innovation along five paths:",
+      "items": [
+        "Innovation through the design of new products",
+        "Innovation through the application of new production methods",
+        "Innovation in finding new sources of supply for materials and parts",
+        "Innovation for entering new markets",
+        "Innovation by creating new and modern software and hardware methods for organizing activities and collaborating with industrial partners"
+      ],
+      "close": "Our aim in these innovations is to protect the health of patients and healthcare staff, reduce the costs of healthcare centers, and use resources more responsibly."
+    },
     "vision_h": "Our Vision:",
     "vision": [
       "The vision of Abadis Medical is to maintain its pioneering and leading position in Iran’s medical device industry while becoming a recognized developer of specialized healthcare solutions in regional and international markets.",
@@ -115,7 +137,7 @@
     "achieve_h": "Achievements & Capabilities:",
     "achieve": [
       "As Iran’s first and largest manufacturer of disposable suction bags, Abadis Medical has established a distinguished position in the medical device industry, supported by its manufacturing licensing history with Iran’s Ministry of Industry, Mine and Trade, actual production capabilities, and extensive market presence.",
-      "Today, Abadis holds an estimated 90% share of Iran’s domestic disposable suction bag market (78% private sector share and 63% public sector share), maintains nationwide sales coverage across all 31 provinces, and supplies its diverse product portfolio to 1,284 active healthcare centers (1,242 hospitals and 42 surgery centers), playing a leading role in the development of hospital suction systems.",
+      "Today, Abadis holds an estimated 90% share of Iran’s domestic disposable suction bag market, maintains nationwide sales coverage across all 31 provinces, and supplies its diverse product portfolio to 1,284 active healthcare centers (1,242 hospitals and 42 surgery centers), playing a leading role in the development of hospital suction systems.",
       "The company’s comprehensive suction system portfolio includes disposable suction bags, suction tubing, various types of filters, canisters, vacuum regulators, stands, trolleys, connectors, and related accessories.",
       "Modern manufacturing infrastructure, quality control systems, an established distribution network, expanding export operations, and Abadis’ skilled human capital form the foundation of the company’s continuous growth and progress.",
       "Abadis also leverages Business Intelligence (BI), data analytics, and emerging Artificial Intelligence (AI) applications to support smarter management, more efficient operations, greater productivity, and more informed decision-making."
@@ -188,6 +210,17 @@
       "تتمثل رسالة آباديس الطبية في تقديم منتجات وحلول متخصصة للإدارة الفعّالة للسوائل والإفرازات في المستشفيات، والإدارة الذكية والمثلى للنفايات الطبية، والمساعدة في منع انتشار العدوى، وتعزيز سلامة الرعاية الصحية وكفاءتها التشغيلية.",
       "ومن خلال الخبرة العلمية والتقنيات المتقدمة والابتكار المستمر والإدارة الذكية وكوادرها البشرية المتخصصة، تلتزم آباديس بتطوير حلول مستدامة تسهم في حماية المرضى والعاملين في القطاع الصحي، وخفض التكاليف التشغيلية، وترشيد استهلاك الموارد، والحفاظ على البيئة."
     ],
+    "mission_after": {
+      "lead": "في آباديس، واستلهاماً من نظرة جوزيف شومبيتر، نسعى إلى الابتكار عبر خمسة مسارات:",
+      "items": [
+        "الابتكار من خلال تصميم منتجات جديدة",
+        "الابتكار من خلال اعتماد أساليب إنتاج حديثة",
+        "الابتكار في إيجاد مصادر جديدة لتوريد المواد والقطع",
+        "الابتكار من أجل دخول أسواق جديدة",
+        "الابتكار من خلال إيجاد أساليب حديثة ومعاصرة في البرمجيات والأجهزة لتنظيم الأنشطة والتعاون مع الشركاء الصناعيين"
+      ],
+      "close": "ويتمثل هدفنا من هذه الابتكارات في حماية صحة المرضى والكادر الطبي، وخفض تكاليف المراكز العلاجية، واستهلاك الموارد على نحو أكثر مسؤولية."
+    },
     "vision_h": "رؤيتنا:",
     "vision": [
       "تتمثل رؤية آباديس في الحفاظ على مكانتها السبّاقة والريادية في صناعة الأجهزة والمستلزمات الطبية في إيران، وأن تصبح إحدى الشركات البارزة في تطوير الحلول المتخصصة للرعاية الصحية في الأسواق الإقليمية والدولية.",
@@ -204,7 +237,7 @@
     "achieve_h": "إنجازاتنا وقدراتنا:",
     "achieve": [
       "بصفتها أول وأكبر شركة مصنّعة لأكياس الشفط الطبية ذات الاستخدام الواحد في إيران، حققت آباديس مكانة متميزة في صناعة الأجهزة والمستلزمات الطبية، مستندةً إلى سجل تراخيص التصنيع الصادرة عن وزارة الصناعة والمناجم والتجارة الإيرانية، وقدراتها الإنتاجية الفعلية، وحضورها الواسع في السوق.",
-      "واليوم، تستحوذ آباديس على حصة تُقدّر بنحو ٩٠٪ من السوق المحلية الإيرانية لأكياس الشفط ذات الاستخدام الواحد (٧٨٪ في القطاع الخاص و٦٣٪ في القطاع الحكومي)، وتغطي مبيعاتها جميع المحافظات الـ ٣١، وتوفر مجموعتها المتنوعة من المنتجات لـ ١٬٢٨٤ مركزاً علاجياً نشطاً (١٬٢٤٢ مستشفى و٤٢ مركز جراحة)، مما يعزز دورها الريادي في تطوير أنظمة الشفط الطبي للمستشفيات.",
+      "واليوم، تستحوذ آباديس على حصة تُقدّر بنحو ٩٠٪ من السوق المحلية الإيرانية لأكياس الشفط ذات الاستخدام الواحد، وتغطي مبيعاتها جميع المحافظات الـ ٣١، وتوفر مجموعتها المتنوعة من المنتجات لـ ١٬٢٨٤ مركزاً علاجياً نشطاً (١٬٢٤٢ مستشفى و٤٢ مركز جراحة)، مما يعزز دورها الريادي في تطوير أنظمة الشفط الطبي للمستشفيات.",
       "وتشمل مجموعة منتجات الشركة المتكاملة أكياس الشفط الطبية ذات الاستخدام الواحد، وأنابيب الشفط، وأنواع الفلاتر المختلفة، وحاويات تجميع السوائل، ومنظّمات التفريغ، والحوامل والعربات المتنقلة، والوصلات والملحقات ذات الصلة.",
       "وتشكّل البنية التحتية الحديثة للتصنيع، وأنظمة مراقبة الجودة، وشبكة التوزيع المعتمدة، والتوسع في الأنشطة التصديرية، إلى جانب الكوادر البشرية المتخصصة في آباديس، الأساس المتين لنمو الشركة وتقدمها المستمر.",
       "كما توظّف آباديس تقنيات ذكاء الأعمال (BI)، وتحليل البيانات، وتعمل على تطوير تطبيقات الذكاء الاصطناعي (AI)، بهدف تعزيز الإدارة الذكية، وتحسين تنظيم العمليات، ورفع الإنتاجية، ودعم اتخاذ القرارات المبنية على البيانات."
