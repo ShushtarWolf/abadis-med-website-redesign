@@ -19,32 +19,34 @@ Through `https://abadis-med.com/rating/` the browser and the API are the same si
 
 ## Client IP
 
-Liara's edge appends the address it accepted onto `X-Forwarded-For`. abadis-med's nginx, for `/rating/` only, appends `$proxy_add_x_forwarded_for` (that same list, plus the address that connected to nginx) and sets `X-Real-IP` to `$remote_addr`.
+Do this check on the first production votes, before treating the buckets as correct. Set `IP_BUCKET_DEBUG=1`, reload, vote from two different networks, read the log, then set it back to unset. The line is:
 
-On the private-network hop that address is Liara's edge inside the platform, not the visitor. Using it as the bucket would put every visitor in one rate-limit key. The app therefore does not trust a private `X-Real-IP` from that hop. It trusts a public `X-Real-IP` only when the hop count itself landed on a private address (the nginx `real_ip` module would already have put the visitor in `$remote_addr`).
+`rating-ip bucket=<8 hex> hops=… via=proxy|direct xff_n=… chosen_private=0|1 xri_public=0|1 xri_match=0|1`
 
-`TRUSTED_PROXY_HOPS` is the hop count for that `/rating/` path. Unset means 2:
+It is a hash prefix. It does not contain the raw IP.
 
-1. Liara's edge in front of the static site appends the visitor.
-2. abadis-med nginx appends `$remote_addr`.
+| What you see | What it means | What to do |
+|---|---|---|
+| `via=proxy`, `hops=3`, `chosen_private=0`, two networks, two buckets | The visitor was selected. | Leave `TRUSTED_PROXY_HOPS` unset or set to `3`. Turn the debug flag off. |
+| `via=proxy`, `hops=3`, `chosen_private=1`, one bucket for every visitor | The hop count is short. The bucket is a platform address. | Set `TRUSTED_PROXY_HOPS=4`, reload, and repeat. Stop when buckets differ and `chosen_private=0`. |
+| `via=proxy`, `hops=3`, `chosen_private=0`, one bucket for every visitor | A shared public address was selected (the edge). The platform nginx did not append. | Set `TRUSTED_PROXY_HOPS=2`, reload, and repeat until buckets differ and `chosen_private=0`. |
+| `via=direct` on `/rating/` traffic | `Host` was not `abadis-ratings`, so the public-host count (1) was used. | The ratings platform nginx rewrote `Host`. Set `TRUSTED_PROXY_HOPS_PUBLIC` to the count that produces distinct buckets and `chosen_private=0`, then repeat. |
+| `xri_public=0` with distinct buckets | Expected. `X-Real-IP` is a private platform address, and the visitor came from `X-Forwarded-For`. | No change. |
+| `xri_match=1` with distinct buckets | `X-Real-IP` is already the visitor and agrees with the hop count. | No change. |
 
-The visitor is the address two places from the right. A forged prefix further left is ignored. If a private ingress also sits in front of `abadis-ratings` (unlikely for the bare app hostname; likely if traffic enters through the public `liara.run` router), that adds a third append and 2 would select the edge instead of the visitor. Set `TRUSTED_PROXY_HOPS=3` only after the check below shows one shared bucket.
+`TRUSTED_PROXY_HOPS` is the hop count for `/rating/` only. Unset means **3**. The chain is:
 
-The public `abadis-ratings.liara.run` host still has one Liara edge. It keeps hop count 1 even when `TRUSTED_PROXY_HOPS=2`, so a forged prefix cannot choose the bucket there. Override that with `TRUSTED_PROXY_HOPS_PUBLIC` only if you have measured a different chain. Leave it unset.
+1. Liara's edge in front of abadis-med appends the visitor onto `X-Forwarded-For`.
+2. abadis-med nginx appends `$remote_addr` (`$proxy_add_x_forwarded_for`) and sets `X-Real-IP` to that same address. On this hop it is the edge, not the visitor.
+3. Liara's platform nginx on port 80, in front of gunicorn, receives that private-network connection. Liara's Flask guide counts one reverse proxy (`ProxyFix` `x_for=1`), and the nginx configs Liara publishes append with `$proxy_add_x_forwarded_for` and set `X-Real-IP` to `$remote_addr`. That appends the address this nginx accepted (abadis-med's nginx) and replaces `X-Real-IP` with it. Liara does not publish the platform file itself, so this third append is the documented pattern, confirmed only by the port-80 health check (port 8000 is closed from the private network).
 
-A request is the site proxy when `Host` is `abadis-ratings` (the value nginx sets) and the socket address is on the private network. The public host keeps its own hostname, so the two chains stay apart. If an extra router rewrites `Host` back to the public name, the log below shows `via=direct` for `/rating/` traffic.
+The visitor is three places from the right. A forged prefix further left is ignored. A private `X-Real-IP` is not the bucket. A public `X-Real-IP` is used only when the hop count landed on a private address.
 
-If the panel still has `TRUSTED_PROXY_HOPS=1` from the first deploy, change it to `2` or delete it. Leaving `1` selects the appended edge address and every visitor shares one bucket.
+The public `abadis-ratings.liara.run` host still has one Liara proxy in front of gunicorn. It keeps hop count 1 even when `TRUSTED_PROXY_HOPS=3`. Override that with `TRUSTED_PROXY_HOPS_PUBLIC` only after the log shows `via=direct`. Leave it unset otherwise.
 
-### Check it in production
+A request is the site proxy when `Host` is `abadis-ratings` (the value abadis-med nginx sets) and the socket address is on the private network. If the platform nginx forwards that `Host`, the two chains stay apart.
 
-Set `IP_BUCKET_DEBUG=1` on the ratings app, reload, and vote from two networks. The log line is `rating-ip bucket=<8 hex> hops=… via=proxy|direct xff_n=… chosen_private=0|1 xri_public=0|1 xri_match=0|1`. It does not contain the raw IP.
-
-- Two visitors should have two different `bucket` values, `via=proxy`, `hops=2`, `chosen_private=0`.
-- `chosen_private=1` on every line means the hop count is too low and the bucket is a platform address. Raise `TRUSTED_PROXY_HOPS`.
-- `xri_match=1` together with distinct buckets means `X-Real-IP` is already the visitor (real-ip on the static nginx) and it agrees with the hop count.
-- `xri_public=0` and distinct buckets is the expected case for this nginx block: `X-Real-IP` is the private edge, and the visitor came from `X-Forwarded-For`.
-- Turn `IP_BUCKET_DEBUG` off after the check.
+If the panel still has `TRUSTED_PROXY_HOPS=1` or `2` from an earlier deploy, set it to `3` or delete it, then run the check above. `1` or `2` selects an appended platform address and every visitor shares one bucket.
 
 JSON responses are `application/json` and `Cache-Control: no-store`. The nginx location also sends `no-store` and `X-Robots-Tag: noindex, nofollow`. Same-origin pages do not need CORS. `ALLOWED_ORIGINS` (default `https://abadis-med.com`) still echoes that origin on credentialed responses, which a same-origin browser ignores. Any other `Origin` is 403 and gets no `Access-Control-Allow-Origin` header.
 
@@ -55,9 +57,9 @@ JSON responses are `application/json` and `Cache-Control: no-store`. The nginx l
 | `DATABASE_URL` | Managed Postgres connection string | `postgres://USER:PASSWORD@HOST:5432/DBNAME` |
 | `IP_HASH_SECRET` | HMAC key for visitor IP hashes. At least 16 characters. | `replace-with-a-long-random-string` |
 | `ALLOWED_ORIGINS` | Comma-separated browser origins. Default `https://abadis-med.com`. Harmless for same-origin `/rating/`. | `https://abadis-med.com` |
-| `PORT` | HTTP port. Liara sets this from `liara.json`. Private-network callers use this port. | `8000` |
+| `PORT` | Port gunicorn listens on. Liara's platform nginx publishes the app on port 80 and proxies to this port. Other apps on the private network use port 80. | `8000` |
 | `RATE_PER_MIN` | `POST /vote` limit per hashed IP. Default 10. | `10` |
-| `TRUSTED_PROXY_HOPS` | Hop count for the `/rating/` proxy only. Unset means 2. Set `2`. Do not leave `1`. | `2` |
+| `TRUSTED_PROXY_HOPS` | Hop count for the `/rating/` proxy only. Unset means 3. Set `3`, or delete a leftover `1` or `2`. | `3` |
 | `TRUSTED_PROXY_HOPS_PUBLIC` | Hop count for `abadis-ratings.liara.run`. Unset means 1. Leave unset. | |
 | `IP_BUCKET_DEBUG` | `1` logs a short hash bucket and no raw IP. Leave unset after checking. | |
 
@@ -113,6 +115,6 @@ A person does this. Do not run it from the change that added this folder.
 
 `python3 tools/redesign/article_ratings.py` (or `build.py`, which calls the same `apply()`) writes `data-vote-endpoint` on the 101 rated articles. The JSON-LD `AggregateRating` stays the numbers from `article_ratings.json`. There is no build-time request.
 
-Deploy this API before the static site that points at `/rating/`. The API has to be the build that counts two hops, or every visitor shares one bucket. Set `TRUSTED_PROXY_HOPS=2` (or delete a leftover `1`) in the Liara panel. Leave `ALLOWED_ORIGINS` as `https://abadis-med.com`. Do not change `IP_HASH_SECRET` or `DATABASE_URL`. No new variable is required beyond `TRUSTED_PROXY_HOPS` if that panel value is still `1`. `IP_BUCKET_DEBUG` is optional and temporary.
+Deploy this API before the static site that points at `/rating/`. The API has to be the build that counts three hops, or every visitor shares one bucket. Set `TRUSTED_PROXY_HOPS=3` (or delete a leftover `1` or `2`) in the Liara panel. Leave `ALLOWED_ORIGINS` as `https://abadis-med.com`. Do not change `IP_HASH_SECRET` or `DATABASE_URL`. Set `IP_BUCKET_DEBUG=1` for the first votes from two networks, read the table above, then remove it.
 
 Each rated page fetches `GET /rating/ratings/<slug>` (3 second timeout) and, if that succeeds, the stars accept a tap, click, or keyboard vote. A failed or timed-out load leaves the built numbers on screen and does not enable voting. After a vote the average, the count, and a short Persian line update. A repeat vote says the visitor has already voted. If `site.js` or `site.css` changed, bump `ASSET_VERSION` in `article_ratings.py` before regenerating so browsers fetch the new files.

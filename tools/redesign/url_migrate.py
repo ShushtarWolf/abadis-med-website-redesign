@@ -789,16 +789,16 @@ def _wp_query_news_id(src):
         return pid
     return ''
 
-# Same-origin proxy for the ratings API. Liara's private network is
-# http://<app-id>:<listen-port>. The listen port is services/ratings-api/liara.json
-# (8000), not 80. 127.0.0.11 is Docker's DNS inside the static container.
-# ipv6=off avoids an AAAA answer when nothing is listening on IPv6.
+# Same-origin proxy for the ratings API. On the private network the app
+# name answers on port 80, which is Liara's platform nginx. Gunicorn listens
+# on 8000 (liara.json) and that port is not reachable from another app.
+# 127.0.0.11 is Docker's DNS. ipv6=off avoids an AAAA answer with nothing listening.
 RATING_LOCATION = """\
 location ^~ /rating/ {
   resolver 127.0.0.11 valid=30s ipv6=off;
   set $ratings_upstream abadis-ratings;
   rewrite ^/rating/(.*)$ /$1 break;
-  proxy_pass http://$ratings_upstream:8000;
+  proxy_pass http://$ratings_upstream:80;
   proxy_http_version 1.1;
   proxy_set_header Host abadis-ratings;
   proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;

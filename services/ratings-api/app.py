@@ -54,14 +54,16 @@ def rate_limit():
 def proxy_hops(via_site_proxy):
     """Hop count for this request.
 
-    ``TRUSTED_PROXY_HOPS`` applies only to the same-origin /rating/ proxy
-    (default 2: Liara's edge for abadis-med, then abadis-med nginx).
-    The public liara.run host stays at 1 unless ``TRUSTED_PROXY_HOPS_PUBLIC``
-    is set, so a visitor-supplied X-Forwarded-For prefix cannot choose the bucket.
+    ``TRUSTED_PROXY_HOPS`` applies only to the same-origin /rating/ proxy.
+    Default 3: Liara's edge for abadis-med, abadis-med nginx, then the
+    platform nginx on port 80 in front of gunicorn. Each appends the
+    address it accepted. The public liara.run host stays at 1 unless
+    ``TRUSTED_PROXY_HOPS_PUBLIC`` is set, so a visitor-supplied
+    X-Forwarded-For prefix cannot choose the bucket.
     """
     if via_site_proxy:
         raw = os.environ.get('TRUSTED_PROXY_HOPS', '').strip()
-        fallback = 2
+        fallback = 3
     else:
         raw = os.environ.get('TRUSTED_PROXY_HOPS_PUBLIC', '').strip()
         fallback = 1

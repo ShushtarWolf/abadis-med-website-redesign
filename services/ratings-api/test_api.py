@@ -38,6 +38,10 @@ class NormalizeTest(unittest.TestCase):
             client_ip('198.51.100.9, 203.0.113.44, 10.8.0.4', '', '10.0.0.1', 2),
             '203.0.113.44',
         )
+        self.assertEqual(
+            client_ip('198.51.100.9, 203.0.113.44, 10.8.0.4, 10.9.0.5', '', '10.0.0.1', 3),
+            '203.0.113.44',
+        )
         self.assertEqual(client_ip('198.51.100.9, 203.0.113.44', '', '10.0.0.1', 0), '10.0.0.1')
         self.assertEqual(client_ip('', '203.0.113.8', '10.0.0.1', 1), '203.0.113.8')
         self.assertEqual(len(hash_ip('203.0.113.44', 'test-secret-not-a-real-key')), 64)
@@ -45,16 +49,16 @@ class NormalizeTest(unittest.TestCase):
         self.assertTrue(site_proxy_request('abadis-ratings:8000', '127.0.0.1'))
         self.assertFalse(site_proxy_request('abadis-ratings.liara.run', '10.8.0.4'))
         self.assertFalse(site_proxy_request('abadis-ratings', '8.8.8.8'))
-        # Proxy chain: spoof, visitor, edge. Two hops lands on the visitor.
-        # A private X-Real-IP (what abadis-med nginx writes from $remote_addr)
-        # must not replace that visitor.
+        # Proxy chain: spoof, visitor, abadis-med edge, ratings platform nginx.
+        # Three hops lands on the visitor. A private X-Real-IP, which that
+        # platform nginx sets from its own $remote_addr, must not replace it.
         self.assertEqual(
             select_visitor_ip(
-                '198.51.100.9, 203.0.113.50, 10.8.0.4',
-                '10.8.0.4',
+                '198.51.100.9, 203.0.113.50, 10.8.0.4, 10.9.0.5',
+                '10.9.0.5',
                 '172.16.0.9',
                 'abadis-ratings',
-                2,
+                3,
             ),
             '203.0.113.50',
         )
@@ -262,13 +266,14 @@ class RatingsApiTest(unittest.TestCase):
     def test_same_origin_proxy_keeps_visitors_apart(self):
         os.environ.pop('TRUSTED_PROXY_HOPS', None)
         edge = '10.8.0.4'
+        platform = '10.9.0.5'
         host = 'abadis-ratings'
 
-        def cast(visitor, real_ip=edge):
+        def cast(visitor, real_ip=platform):
             return self.post(
                 '/' + BAG + '/',
                 5,
-                '198.51.100.9, ' + visitor + ', ' + edge,
+                '198.51.100.9, ' + visitor + ', ' + edge + ', ' + platform,
                 host=host,
                 real_ip=real_ip,
             )
@@ -288,8 +293,8 @@ class RatingsApiTest(unittest.TestCase):
         self.assertEqual(other.get_json()['count'], 256)
         again = cast('203.0.113.50')
         self.assertEqual(again.get_json()['already'], True)
-        # An explicit 2 matches the unset default for this path.
-        os.environ['TRUSTED_PROXY_HOPS'] = '2'
+        # An explicit 3 matches the unset default for this path.
+        os.environ['TRUSTED_PROXY_HOPS'] = '3'
         pinned = cast('203.0.113.52')
         self.assertEqual(pinned.get_json()['already'], False)
         # The public host ignores TRUSTED_PROXY_HOPS and still uses one hop,
@@ -311,14 +316,14 @@ class RatingsApiTest(unittest.TestCase):
             host='abadis-ratings.liara.run',
         )
         self.assertEqual(spoofed.get_json()['already'], False)
-        # Leaving the panel at 1 makes the proxy path use the appended edge
-        # address, so two visitors share one bucket. The default avoids that.
-        os.environ['TRUSTED_PROXY_HOPS'] = '1'
+        # The previous default of 2 selects the edge our nginx appended, so
+        # two visitors share one bucket. 3 is what keeps them apart.
+        os.environ['TRUSTED_PROXY_HOPS'] = '2'
         shared_a = cast('203.0.113.70')
         shared_b = cast('203.0.113.71')
         self.assertEqual(shared_a.get_json()['already'], False)
         self.assertEqual(shared_b.get_json()['already'], True)
-        os.environ['TRUSTED_PROXY_HOPS'] = '2'
+        os.environ['TRUSTED_PROXY_HOPS'] = '3'
         for n in range(10):
             blocked_later = cast('203.0.113.80')
             self.assertEqual(blocked_later.status_code, 200, n)
@@ -329,15 +334,16 @@ class RatingsApiTest(unittest.TestCase):
         self.assertEqual(still.get_json()['already'], False)
         os.environ['IP_BUCKET_DEBUG'] = '1'
         with self.assertLogs('ratings.ip', level='INFO') as captured:
-            logged = cast('8.8.8.8', real_ip='10.8.0.4')
+            logged = cast('8.8.8.8', real_ip=platform)
         self.assertEqual(logged.status_code, 200)
         line = '\n'.join(captured.output)
         self.assertIn('via=proxy', line)
-        self.assertIn('hops=2', line)
+        self.assertIn('hops=3', line)
         self.assertIn('chosen_private=0', line)
         self.assertIn('xri_public=0', line)
         self.assertNotIn('8.8.8.8', line)
         self.assertNotIn('10.8.0.4', line)
+        self.assertNotIn('10.9.0.5', line)
         self.assertNotIn('203.0.113', line)
 
     def test_sources_have_no_legacy_rating_plugin(self):
