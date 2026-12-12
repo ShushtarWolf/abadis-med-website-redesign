@@ -1,0 +1,215 @@
+"""Validation, dedupe, rate limit, CORS and the idempotent seed."""
+import json
+import os
+import unittest
+from decimal import Decimal
+from pathlib import Path
+from urllib.parse import quote
+
+os.environ.setdefault('DATABASE_URL', 'postgresql:///ratings_test')
+os.environ.setdefault('IP_HASH_SECRET', 'test-secret-not-a-real-key')
+os.environ.setdefault('ALLOWED_ORIGINS', 'https://abadis-med.com')
+os.environ.setdefault('RATE_PER_MIN', '10')
+os.environ.setdefault('TRUSTED_PROXY_HOPS', '1')
+
+import app as api
+import db
+from normalize import article_slug, client_ip, hash_ip
+
+ROOT = Path(__file__).resolve().parents[2]
+DATA = ROOT / 'tools' / 'redesign' / 'data' / 'article_ratings.json'
+BAG = 'کیسه-ساکشن-چیست'
+ORIGIN = 'https://abadis-med.com'
+
+
+class NormalizeTest(unittest.TestCase):
+    def test_slug_and_proxy_ip(self):
+        self.assertEqual(article_slug('https://abadis-med.com/کیسه-ساکشن-چیست/?utm=1'), BAG)
+        self.assertEqual(article_slug('/کیسه-ساکشن-چیست/'), BAG)
+        self.assertEqual(article_slug(BAG), BAG)
+        self.assertIsNone(article_slug(''))
+        self.assertIsNone(article_slug('https://abadis-med.com/'))
+        self.assertIsNone(article_slug('https://abadis-med.com/a/b/'))
+        self.assertEqual(
+            client_ip('198.51.100.9, 203.0.113.44', '', '10.0.0.1', 1),
+            '203.0.113.44',
+        )
+        self.assertEqual(client_ip('198.51.100.9, 203.0.113.44', '', '10.0.0.1', 0), '10.0.0.1')
+        self.assertEqual(client_ip('', '203.0.113.8', '10.0.0.1', 1), '203.0.113.8')
+        self.assertEqual(len(hash_ip('203.0.113.44', 'test-secret-not-a-real-key')), 64)
+
+
+class RatingsApiTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        db.migrate()
+
+    def setUp(self):
+        os.environ['ALLOWED_ORIGINS'] = ORIGIN
+        os.environ['RATE_PER_MIN'] = '10'
+        os.environ['TRUSTED_PROXY_HOPS'] = '1'
+        os.environ['IP_HASH_SECRET'] = 'test-secret-not-a-real-key'
+        with db.connect() as conn:
+            conn.execute('TRUNCATE votes, rate_hits, articles RESTART IDENTITY')
+        stats = db.seed(DATA)
+        self.assertEqual(stats['accepted'], 101)
+        self.assertEqual(stats['skipped'], 3)
+        self.assertEqual(stats['inserted'], 101)
+        self.client = api.app.test_client()
+
+    def post(self, url, stars, ip, cookie=None, origin=ORIGIN):
+        # A fresh client so a Secure cookie from the previous response is not resent.
+        # The test client ignores a raw Cookie header and only sends cookies it stored.
+        client = api.app.test_client()
+        if cookie:
+            client.set_cookie('abadis_vid', cookie)
+        headers = {'Origin': origin, 'X-Forwarded-For': ip}
+        return client.post('/vote', json={'url': url, 'stars': stars}, headers=headers)
+
+    def test_seed_is_idempotent_and_skips_invalid_rows(self):
+        again = db.seed(DATA)
+        self.assertEqual(again['inserted'], 0)
+        self.assertEqual(again['unchanged'], 101)
+        self.assertEqual(again['skipped'], 3)
+        with db.connect() as conn:
+            count = conn.execute('SELECT COUNT(*) AS n FROM articles').fetchone()['n']
+            bag = conn.execute(
+                'SELECT vote_sum, vote_count, seeded_sum, seeded_count FROM articles WHERE slug = %s',
+                (BAG,),
+            ).fetchone()
+        self.assertEqual(count, 101)
+        self.assertEqual(bag['vote_count'], 254)
+        self.assertEqual(bag['vote_sum'], Decimal('4.81') * 254)
+        self.assertEqual(bag['seeded_sum'], bag['vote_sum'])
+        self.assertEqual(bag['seeded_count'], 254)
+        source = json.loads(DATA.read_text(encoding='utf-8'))
+        for slug in again['skipped_slugs']:
+            self.assertIsNone(db.get_rating(slug))
+        for row in source['redirected_old_posts']:
+            self.assertIsNone(db.get_rating(article_slug(row['old_url'])))
+        for row in source['no_live_page']:
+            self.assertIsNone(db.get_rating(article_slug(row['old_url'])))
+
+    def test_get_and_validation(self):
+        got = self.client.get('/ratings/' + quote(BAG), headers={'Origin': ORIGIN})
+        self.assertEqual(got.status_code, 200)
+        body = got.get_json()
+        self.assertEqual(body['slug'], BAG)
+        self.assertEqual(body['average'], 4.81)
+        self.assertEqual(body['count'], 254)
+        self.assertNotIn('already', body)
+        health = self.client.get('/health')
+        self.assertEqual(health.status_code, 200)
+        self.assertEqual(health.get_json(), {'ok': True})
+
+        missing = self.client.get('/ratings/no-such-article', headers={'Origin': ORIGIN})
+        self.assertEqual(missing.status_code, 404)
+        bad_slug = self.post('https://abadis-med.com/', 5, '203.0.113.1')
+        self.assertEqual(bad_slug.status_code, 400)
+        unknown = self.post('/no-such-article/', 5, '203.0.113.2')
+        self.assertEqual(unknown.status_code, 404)
+        for stars in (0, 6, True, 1.5, '5', None):
+            rv = self.post('/' + BAG + '/', stars, '203.0.113.3')
+            self.assertEqual(rv.status_code, 400, stars)
+        empty = self.client.post(
+            '/vote', data=b'not-json', headers={'Origin': ORIGIN, 'Content-Type': 'application/json',
+                                                'X-Forwarded-For': '203.0.113.4'})
+        self.assertEqual(empty.status_code, 400)
+        ok = self.post('https://abadis-med.com/' + BAG + '/?utm=1', 5, '203.0.113.5')
+        self.assertEqual(ok.status_code, 200)
+        self.assertEqual(ok.get_json()['count'], 255)
+        self.assertEqual(ok.get_json()['already'], False)
+        encoded = self.client.get('/ratings/' + quote(BAG), headers={'Origin': ORIGIN})
+        self.assertEqual(encoded.get_json()['count'], 255)
+
+    def test_dedupe_by_hashed_ip_and_cookie_without_storing_ip(self):
+        ip = '203.0.113.44'
+        first = self.post('/' + BAG + '/', 1, ip)
+        self.assertEqual(first.status_code, 200)
+        body = first.get_json()
+        self.assertEqual(body['already'], False)
+        self.assertEqual(body['count'], 255)
+        self.assertEqual(body['average'], 4.8)
+        cookie = first.headers['Set-Cookie']
+        self.assertIn('Secure', cookie)
+        self.assertIn('HttpOnly', cookie)
+        self.assertIn('SameSite=None', cookie)
+        token = cookie.split(';', 1)[0].split('=', 1)[1]
+        second = self.post('/' + BAG + '/', 5, ip)
+        self.assertEqual(second.get_json()['already'], True)
+        self.assertEqual(second.get_json()['count'], 255)
+        other = self.post('/دستگاه-ساکشن-چیست/', 5, ip)
+        self.assertEqual(other.get_json()['already'], False)
+        spoof = self.post('/' + BAG + '/', 5, '198.51.100.9, ' + ip)
+        self.assertEqual(spoof.get_json()['already'], True)
+        fresh_ip = self.post('/' + BAG + '/', 5, '198.51.100.20', cookie=token)
+        self.assertEqual(fresh_ip.get_json()['already'], True)
+        self.assertEqual(fresh_ip.get_json()['count'], 255)
+        no_cookie = self.post('/' + BAG + '/', 4, '203.0.113.90')
+        self.assertEqual(no_cookie.get_json()['already'], False)
+        again = self.post('/' + BAG + '/', 4, '203.0.113.90')
+        self.assertEqual(again.get_json()['already'], True)
+        with db.connect() as conn:
+            blob = json.dumps(conn.execute('SELECT slug, stars, ip_hash, cookie_id FROM votes').fetchall(), default=str)
+            columns = [row['column_name'] for row in conn.execute(
+                '''SELECT column_name FROM information_schema.columns
+                   WHERE table_schema = 'public' AND table_name IN ('articles', 'votes', 'rate_hits')'''
+            ).fetchall()]
+        self.assertNotIn(ip, blob)
+        self.assertNotIn('203.0.113.90', blob)
+        self.assertNotIn('ip', columns)
+        digest = hash_ip(ip, os.environ['IP_HASH_SECRET'])
+        self.assertIn(digest, blob)
+        kept = db.seed(DATA)
+        self.assertEqual(kept['inserted'], 0)
+        self.assertEqual(db.get_rating(BAG)['vote_count'], 256)
+
+    def test_rate_limit_is_per_hashed_ip(self):
+        ip = '203.0.113.80'
+        for n in range(10):
+            rv = self.post('/' + BAG + '/', 5, ip)
+            self.assertEqual(rv.status_code, 200, n)
+        blocked = self.post('/' + BAG + '/', 5, ip)
+        self.assertEqual(blocked.status_code, 429)
+        self.assertEqual(blocked.get_json()['error'], 'rate_limited')
+        self.assertEqual(blocked.headers['Retry-After'], '60')
+        self.assertNotIn(ip, blocked.get_data(as_text=True))
+        other = self.post('/' + BAG + '/', 5, '203.0.113.81')
+        self.assertEqual(other.status_code, 200)
+        self.assertEqual(other.get_json()['already'], False)
+
+    def test_cors_preflight_and_default_origin(self):
+        pre = self.client.open('/vote', method='OPTIONS', headers={
+            'Origin': ORIGIN,
+            'Access-Control-Request-Method': 'POST',
+            'Access-Control-Request-Headers': 'Content-Type',
+        })
+        self.assertEqual(pre.status_code, 204)
+        self.assertEqual(pre.headers['Access-Control-Allow-Origin'], ORIGIN)
+        self.assertEqual(pre.headers['Access-Control-Allow-Credentials'], 'true')
+        self.assertIn('POST', pre.headers['Access-Control-Allow-Methods'])
+        self.assertIn('Content-Type', pre.headers['Access-Control-Allow-Headers'])
+        evil = self.post('/' + BAG + '/', 5, '203.0.113.70', origin='https://evil.example')
+        self.assertEqual(evil.status_code, 403)
+        self.assertNotIn('Access-Control-Allow-Origin', evil.headers)
+        os.environ['ALLOWED_ORIGINS'] = ''
+        allowed = self.post('/' + BAG + '/', 5, '203.0.113.71')
+        self.assertEqual(allowed.status_code, 200)
+        self.assertEqual(allowed.headers['Access-Control-Allow-Origin'], ORIGIN)
+        bare = self.client.post('/vote', json={'url': '/' + BAG + '/', 'stars': 5},
+                                headers={'X-Forwarded-For': '203.0.113.72'})
+        self.assertEqual(bare.status_code, 200)
+        self.assertNotIn('Access-Control-Allow-Origin', bare.headers)
+
+    def test_sources_have_no_legacy_rating_plugin(self):
+        folder = Path(__file__).resolve().parent
+        for name in ('app.py', 'db.py', 'seed.py', 'normalize.py', 'schema.sql', 'README.md'):
+            text = (folder / name).read_text(encoding='utf-8').lower()
+            self.assertNotIn('wordpress', text, name)
+            self.assertNotIn('kk-star', text, name)
+            self.assertNotIn('kksr', text, name)
+            self.assertNotIn('price', text, name)
+
+
+if __name__ == '__main__':
+    unittest.main()
