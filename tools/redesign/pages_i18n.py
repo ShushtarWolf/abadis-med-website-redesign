@@ -1,7 +1,8 @@
 """Build English (/en/) and Arabic (/arabic/) pages from REST snapshots."""
 from __future__ import annotations
 import json, pathlib, re, urllib.parse as u
-from lib import esc, best_img, SITE
+import html as html_module
+from lib import esc, best_img, placed_src, SITE
 from layout import page, page_hero, crumbs
 import i18n as i18n_mod
 from i18n import (
@@ -266,6 +267,26 @@ def render_content_page(write, lang, site_path, wp, cur_key, chip):
     return rel
 
 
+def _post_og_src(wp, depth: int, w: int = 1200):
+    """Featured / Yoast OG / first in-body image for EN/AR post pages."""
+    urls = []
+    for o in (wp.get('yoast_head_json') or {}).get('og_image') or []:
+        url = o.get('url')
+        if url:
+            urls.append(url)
+    raw = wp.get('content', {}).get('rendered') or ''
+    for m in re.findall(r'<img[^>]+src=["\']([^"\']+)["\']', raw):
+        urls.append(html_module.unescape(m))
+    pfx = _prefix(depth)
+    for url in urls:
+        if not url or 'gravatar.com' in url:
+            continue
+        r = best_img(url, w)
+        if r:
+            return placed_src(pfx, r)
+    return None
+
+
 def build_posts(write, lang):
     L = LANGS[lang]
     root = L['root']
@@ -314,7 +335,8 @@ def build_posts(write, lang):
         if lang == 'en':
             main = main.replace('←', '→')
         fa_path = 'news/' if lang == 'en' else 'news/'  # posts not 1:1 mapped
-        html = page(p, 'news', doc_title, desc, main, lang=lang, fa_path=fa_path, canonical_path=root + site_path)
+        og = _post_og_src(wp, depth)
+        html = page(p, 'news', doc_title, desc, main, og=og, lang=lang, fa_path=fa_path, canonical_path=root + site_path)
         write(rel, html)
 
 

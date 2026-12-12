@@ -48,6 +48,9 @@ EN_SPLIT = 'ABADIS MED | English edition'
 FA_POST_ID = '20095'
 EN_POST_ID = '20096'
 EN_SLUG = 'suction-machine-maintenance-disinfection'
+# Cover / OG: bilingual WHO–CDC infographic in the docx asset bundle (not image1).
+COVER_FA_ASSET = 'image4'
+COVER_EN_ASSET = 'image5'
 FA_SLUG_PATH = (
     '/ضدعفونی-و-نگهداری-دستگاه-ساکشن-بیمارستانی-'
     'راهکارهای-افزایش-طول-عمر-دستگاه/'
@@ -498,7 +501,7 @@ def _build_fa_post(html: str, seo: dict[str, str], hero_public: str | None) -> d
     }
 
 
-def _build_en_post(html: str, seo: dict[str, str]) -> dict:
+def _build_en_post(html: str, seo: dict[str, str], cover_public: str | None = None) -> dict:
     now = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%S+00:00')
     brand = '| Abadis Med'
     yo_title = seo.get('title') or 'Suction Device Maintenance and Disinfection: Extending Equipment Service Life'
@@ -526,6 +529,11 @@ def _build_en_post(html: str, seo: dict[str, str]) -> dict:
             'title': yo_title,
             'description': desc,
             'keywords': seo.get('keywords', ''),
+            **(
+                {'og_image': [{'url': cover_public}]}
+                if cover_public
+                else {}
+            ),
         },
     }
 
@@ -553,6 +561,7 @@ def main():
 
     registry: dict[str, str] = {}
     hero_public = None
+    cover_en_public = None
     for n in range(1, 10):
         webp = args.assets_dir / f'image{n}.webp'
         if not webp.is_file():
@@ -560,9 +569,11 @@ def main():
             continue
         public, local = _register_webp(webp, f'image{n}')
         registry[f'image{n}'] = public
-        if n == 1:
-            hero_public = public
         print('registered', webp.name, '→', local)
+    hero_public = registry.get(COVER_FA_ASSET)
+    cover_en_public = registry.get(COVER_EN_ASSET)
+    if not hero_public:
+        raise SystemExit(f'Missing cover asset {COVER_FA_ASSET} in {args.assets_dir}')
 
     _assign_src_from_registry(fa_chunks, registry, FA_TITLE)
     _assign_src_from_registry(en_chunks, registry, EN_TITLE)
@@ -574,7 +585,7 @@ def main():
     fa_html = _chunks_to_html(fa_chunks, lang='fa')
     en_html = _chunks_to_html(en_chunks, lang='en')
     fa_post = _build_fa_post(fa_html, fa_seo, hero_public)
-    en_post = _build_en_post(en_html, en_seo)
+    en_post = _build_en_post(en_html, en_seo, cover_en_public)
 
     if args.dry_run:
         print('FA seo', fa_seo)

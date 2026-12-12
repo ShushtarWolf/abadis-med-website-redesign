@@ -23,7 +23,12 @@
     "yoast_head_json": {
       "title": "Suction Device Maintenance and Disinfection: Extending Equipment Service Life | Abadis Med",
       "description": "Explore WHO and CDC infection prevention principles, suction canister cleaning and the role of disposable suction liners in equipment protection.",
-      "keywords": ""
+      "keywords": "",
+      "og_image": [
+        {
+          "url": "https://abadis-med.com/wp-content/uploads/2026/12/suction-maintenance-2026-image5.png"
+        }
+      ]
     }
   },
   {
