@@ -41,6 +41,13 @@ def _colon_items(items):
     return ''.join(bits)
 
 
+def _mission_paths(d):
+    """Lead, list and close placed after the mission paragraphs. Same p/ul markup as the vision card."""
+    extra = d['mission_after']
+    items = ''.join(f'<li>{_pva(x)}</li>' for x in extra['items'])
+    return _paras([extra['lead']]) + f'<ul>{items}</ul>' + _paras([extra['close']])
+
+
 def principle_cards(lang):
     """Mission, vision, goals and values, each in its own card. Values use the live «تعهد ما» heading."""
     d = about_copy(lang)
@@ -54,7 +61,7 @@ def principle_cards(lang):
     goals = _paras(d['goals_lead']) + f'<ul>{_colon_items(d["goals"])}</ul>'
     commit = ''.join(f'<li>{esc(x)}</li>' for x in d['commit_items'])
     values = _paras(d['commit_lead']) + f'<ul>{commit}</ul>' + _paras(d['commit_close'])
-    bodies = (_paras(d['mission']), vision, goals, values)
+    bodies = (_paras(d['mission']) + _mission_paths(d), vision, goals, values)
     titles = (d['mission_h'], d['vision_h'], d['goals_h'], d['commit_h'])
     cards = ''.join(
         f'<article class="mv-card prose"><p class="eyebrow">{esc(eyebrows[i])}</p>'
