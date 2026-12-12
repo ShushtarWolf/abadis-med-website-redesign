@@ -5,9 +5,15 @@ Reads only the ``ratings`` list in ``data/article_ratings.json``.
 added to schema. A count below 1, or an average outside 1 to 5, is skipped
 the same way: no widget and no AggregateRating.
 
-Voting is off unless ``VOTE_ENDPOINT`` is a non-empty URL. Empty means the
-widget is display-only: no vote buttons and no request. Set that one value
-to the POST URL and regenerate to turn voting on. There is no backend here.
+Voting is off unless ``VOTE_ENDPOINT`` is a non-empty API origin. Empty
+means the widget is display-only: no vote buttons and no request. Set it
+to the origin only (no path, no trailing slash) and regenerate. The page
+then calls ``GET /ratings/:slug`` and ``POST /vote``. There is no build-time
+request.
+
+``site/liara_nginx.conf`` and ``site/redirects-nginx.conf`` do not send a
+Content-Security-Policy. If one is added when voting is on, ``connect-src``
+must include this origin. Leave CSP unchanged while the origin is empty.
 
 Run: python3 tools/redesign/article_ratings.py
 ``build.py`` calls ``apply()`` after URL migration so the live paths match.
@@ -21,12 +27,18 @@ import unicodedata
 import urllib.parse
 from pathlib import Path
 
-# Voting POST endpoint. Empty string turns voting OFF (display-only).
-# Set this to the approved POST URL to turn voting on, then regenerate.
+# API origin for live votes. Empty string keeps the widget display-only.
+# Set this to the origin only, for example https://<app>.liara.run, with no
+# path and no trailing slash, then regenerate. Browsers call
+# GET /ratings/:slug and POST /vote on that origin. Do not call it at build time.
+#
+# The nginx configs under site/ do not send Content-Security-Policy. When this
+# is set and a CSP is added, connect-src must include this origin. Do not add
+# that directive while this string is empty.
 VOTE_ENDPOINT = ''
 
 # Cache-bust for site.css and site.js on pages that received the widget.
-ASSET_VERSION = '20261212r'
+ASSET_VERSION = '20261212v'
 # Query on pages with no widget. Same strings as layout.py.
 UNRATED_CSS = '20261205e'
 UNRATED_JS = '20261205ltr'
@@ -153,9 +165,9 @@ def _fills(avg):
     return [max(0.0, min(1.0, float(avg) - i)) for i in range(5)]
 
 
-def _stars(avg):
+def _stars(avg, interactive=False):
     parts = []
-    for fill in _fills(avg):
+    for i, fill in enumerate(_fills(avg)):
         fg = ''
         if fill > 0:
             style = ''
@@ -164,47 +176,51 @@ def _stars(avg):
                 clip = f'inset(0 0 0 {left}%)'
                 style = f' style="-webkit-clip-path:{clip};clip-path:{clip}"'
             fg = f'<span class="art-rate-fg"{style}>{_star_svg("art-rate-on")}</span>'
-        parts.append(f'<span class="art-rate-star">{_star_svg("art-rate-bg")}{fg}</span>')
+        elif interactive:
+            fg = f'<span class="art-rate-fg" style="display:none">{_star_svg("art-rate-on")}</span>'
+        if interactive:
+            label = fa_digits(i + 1)
+            parts.append(
+                f'<button type="button" class="art-rate-star" data-vote="{i + 1}" '
+                f'aria-label="{label} از ۵" aria-disabled="true" tabindex="-1">'
+                f'{_star_svg("art-rate-bg")}{fg}</button>'
+            )
+        else:
+            parts.append(f'<span class="art-rate-star">{_star_svg("art-rate-bg")}{fg}</span>')
     return ''.join(parts)
 
 
 def render_widget(rec, endpoint=None):
-    """Unindented widget. No vote controls unless endpoint is a non-empty URL."""
+    """Unindented widget. Stars stay display-only unless endpoint is an API origin."""
     if endpoint is None:
         endpoint = VOTE_ENDPOINT
-    endpoint = (endpoint or '').strip()
+    endpoint = (endpoint or '').strip().rstrip('/')
     avg_fa = format_avg(rec['avg'])
     count_fa = format_count(rec['votes'])
-    vote = ''
-    attrs = ''
-    if endpoint:
-        safe = html.escape(endpoint, quote=True)
-        attrs = f' data-vote-endpoint="{safe}"'
-        buttons = []
-        for n in range(1, 6):
-            label = fa_digits(n)
-            buttons.append(
-                f'<button type="button" data-vote="{n}" aria-label="{label} از ۵">{label}</button>'
-            )
-        vote = (
-            '\n<div class="art-rate-vote">'
-            '\n<p class="art-rate-vote-label" id="art-rate-vote-label">امتیاز شما</p>'
-            '\n<div class="art-rate-vote-row" role="group" aria-labelledby="art-rate-vote-label">'
-            + ''.join(buttons) +
-            '</div>'
-            '\n<p class="art-rate-status" role="status"></p>'
-            '\n</div>'
+    if not endpoint:
+        return (
+            '<!-- art-rate -->\n'
+            '<section class="art-rate" dir="rtl" lang="fa">\n'
+            '<p class="art-rate-kicker">میانگین امتیاز</p>\n'
+            '<div class="art-rate-row">\n'
+            f'<div class="art-rate-stars" aria-hidden="true">{_stars(rec["avg"])}</div>\n'
+            f'<p class="art-rate-score"><strong>{avg_fa}</strong> <span>از ۵</span></p>\n'
+            '</div>\n'
+            f'<p class="art-rate-count">{count_fa} رأی</p>\n'
+            '</section>\n'
+            '<!-- /art-rate -->'
         )
+    safe = html.escape(endpoint, quote=True)
     return (
         '<!-- art-rate -->\n'
-        f'<section class="art-rate" dir="rtl" lang="fa"{attrs}>\n'
+        f'<section class="art-rate" dir="rtl" lang="fa" data-vote-endpoint="{safe}">\n'
         '<p class="art-rate-kicker">میانگین امتیاز</p>\n'
         '<div class="art-rate-row">\n'
-        f'<div class="art-rate-stars" aria-hidden="true">{_stars(rec["avg"])}</div>\n'
+        f'<div class="art-rate-stars" role="radiogroup" aria-label="امتیاز شما">{_stars(rec["avg"], interactive=True)}</div>\n'
         f'<p class="art-rate-score"><strong>{avg_fa}</strong> <span>از ۵</span></p>\n'
         '</div>\n'
-        f'<p class="art-rate-count">{count_fa} رأی</p>'
-        f'{vote}\n'
+        f'<p class="art-rate-count">{count_fa} رأی</p>\n'
+        '<p class="art-rate-status" role="status"></p>\n'
         '</section>\n'
         '<!-- /art-rate -->'
     )

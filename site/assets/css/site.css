@@ -2242,41 +2242,79 @@ html { scroll-padding-top: var(--sticky-offset, 112px); }
   line-height: 1.6;
   color: var(--muted);
 }
-.art-rate-vote { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
-.art-rate-vote-label {
-  margin: 0 0 8px;
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 1.6;
-  color: var(--ink);
+/* Live votes use the same stars as buttons. The glyph stays 22px; the
+   control is 44px so a tap works without a hover state. Display-only
+   pages have no button, and a failed load adds .is-static. */
+.art-rate[data-vote-endpoint] .art-rate-stars {
+  pointer-events: auto;
+  gap: 0;
 }
-.art-rate-vote-row { display: flex; flex-direction: row; direction: rtl; flex-wrap: wrap; gap: 8px; }
-.art-rate-vote-row button {
+.art-rate[data-vote-endpoint] .art-rate-stars button.art-rate-star {
+  -webkit-appearance: none;
+  appearance: none;
+  box-sizing: border-box;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  margin: 0;
+  padding: 11px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
   font-family: inherit;
   font-synthesis: none;
-  font-size: 16px;
-  font-weight: 800;
   letter-spacing: 0;
-  line-height: 1;
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0 12px;
-  border-radius: 12px;
-  border: 1px solid var(--line);
-  background: var(--bg-2);
-  color: var(--brand);
+  line-height: 0;
   cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
+.art-rate[data-vote-endpoint] .art-rate-stars button.art-rate-star .art-rate-fg {
+  top: 11px;
+  right: 11px;
+}
+.art-rate[data-vote-endpoint] .art-rate-stars button.art-rate-star svg {
+  pointer-events: none;
+}
+.art-rate[data-vote-endpoint] .art-rate-stars button[aria-disabled="true"] {
+  cursor: default;
+  pointer-events: none;
+}
+.art-rate.is-live .art-rate-stars button.art-rate-star:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+.art-rate.is-live .art-rate-stars button.art-rate-star:active {
+  transform: scale(0.92);
+}
+.art-rate.is-static .art-rate-stars {
+  pointer-events: none;
+  gap: 4px;
+  cursor: default;
+}
+.art-rate.is-static .art-rate-stars button.art-rate-star {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+  padding: 0;
+  border-radius: 0;
+  cursor: default;
+  pointer-events: none;
+}
+.art-rate.is-static .art-rate-stars button.art-rate-star .art-rate-fg {
+  top: 0;
+  right: 0;
+}
 .art-rate-status {
   margin: 8px 0 0;
-  min-height: 1.6em;
+  min-height: 0;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.6;
-  color: var(--muted);
+  color: var(--brand);
 }
+.art-rate-status:empty { display: none; }
 @media (max-width: 430px) {
   .art-rate { margin-top: 22px; padding: 14px; }
 }
