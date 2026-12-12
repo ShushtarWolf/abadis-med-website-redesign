@@ -560,6 +560,19 @@ def _swab_item():
         'tables': [[['نام کالا', 'کد کالا'], ['سواب دهانی اسفنجی یکبار مصرف', '040703']]],
     }
 
+MESVAK_PHOTO = {
+    'fa': 'local:assets/img/c/1f7f84a09df2-1600.webp',
+    'en': 'local:assets/img/c/0e401dbe12a7-1600.webp',
+    'ar': 'local:assets/img/c/0e401dbe12a7-1600.webp',
+}
+
+
+def _apply_oral_photos(items, lang):
+    src = MESVAK_PHOTO.get(lang) or MESVAK_PHOTO['fa']
+    for it in items:
+        if it['id'] == 'mesvak':
+            it['imgs'] = [(src, it['title'])]
+
 
 def _suction_swab_item():
     return {
