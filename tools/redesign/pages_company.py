@@ -627,7 +627,7 @@ PARTNERS = [
             'en': 'assets/img/c/0a5e37f8ffc7-600.webp',
             'ar': 'assets/img/c/0a5e37f8ffc7-600.webp',
         },
-        'href': {'fa': 'https://abadis-med.com/', 'en': 'https://www.abadis-med.com/en/', 'ar': 'https://abadis-med.com/'},
+        'href': {'fa': 'https://abadis-med.com/', 'en': 'https://abadis-med.com/en/', 'ar': 'https://abadis-med.com/'},
         'alt': {'fa': 'شرکت ابزار درمان پرشیا', 'en': 'Abzar Darman Persia', 'ar': 'شركة ابزار درمان پرشيا'},
         'text': {
             'fa': 'شرکت ابزار درمان پرشیا در زمینه بازرگانی و تأمین تجهیزات پزشکی فعالیت می‌کند و هدف خود را پاسخ‌گویی به نیازهای مراکز درمانی و فعالان حوزه سلامت قرار داده است. ما با تمرکز بر کیفیت محصولات، تأمین مطمئن و ارتباط مسئولانه با مشتریان، در مسیر ایجاد همکاری‌های پایدار و ارتقای خدمات سلامت گام برمی‌داریم.',

@@ -1005,6 +1005,8 @@ class Builder:
         dest = SITE / 'en' / 'reservoir-calculator' / 'index.html'
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_text(s, encoding='utf-8')
+        from dial_i18n import ensure_dial_calculators
+        ensure_dial_calculators()
         self.have.add('/en/reservoir-calculator/')
         self.written.add('/en/reservoir-calculator/')
         self.stats.append(('special', 'en', '/en/reservoir-calculator/'))
