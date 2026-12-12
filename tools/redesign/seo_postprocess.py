@@ -119,6 +119,10 @@ def jsonld(s, rel):
         if t: a['datePublished'] = t.group(1)
         if md: a['description'] = md
         if img: a['image'] = img
+        from article_ratings import aggregate_for_url
+        rating = aggregate_for_url(url)
+        if rating:
+            a['aggregateRating'] = rating
         graph.append(a)
     if cr and len(cr) > 1:
         graph.append({'@type': 'BreadcrumbList', 'itemListElement': [
