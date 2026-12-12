@@ -19,7 +19,8 @@ DATA = json.loads((ROOT / 'tools/redesign/data/article_ratings.json').read_text(
 
 class ArticleRatingsTest(unittest.TestCase):
     def test_only_the_live_group(self):
-        self.assertEqual(ar.VOTE_ENDPOINT, 'https://abadis-ratings.liara.run')
+        self.assertEqual(ar.VOTE_ENDPOINT, 'https://abadis-med.com/rating')
+        self.assertFalse(ar.VOTE_ENDPOINT.endswith('/'))
         self.assertEqual(len(DATA['ratings']), 104)
         self.assertEqual(len(ar.ratings_by_path()), 101)
         self.assertFalse(ar.rating_is_shown(0, 4))
@@ -56,7 +57,7 @@ class ArticleRatingsTest(unittest.TestCase):
         self.assertIn('dir="rtl"', html)
         self.assertIn('lang="fa"', html)
         live = ar.render_widget(rec)
-        self.assertIn('data-vote-endpoint="https://abadis-ratings.liara.run"', live)
+        self.assertIn('data-vote-endpoint="https://abadis-med.com/rating"', live)
         self.assertEqual(live.count('<button'), 5)
         self.assertNotIn('fetch(', live)
         on = ar.render_widget(rec, endpoint='https://ratings.example.test')
@@ -81,6 +82,13 @@ class ArticleRatingsTest(unittest.TestCase):
         css = (SITE / 'assets' / 'css' / 'site.css').read_text(encoding='utf-8')
         self.assertLess(js.find('if (!box) return;'), js.find("endpoint + '/vote'"))
         self.assertIn("endpoint + '/ratings/'", js)
+        widget_js = js[js.find('Article votes'):]
+        self.assertIn("endpoint + '/ratings/'", widget_js)
+        self.assertIn("endpoint + '/vote'", widget_js)
+        self.assertNotIn('new URL(', widget_js)
+        base = 'https://abadis-med.com/rating'
+        self.assertEqual(base + '/ratings/' + 'slug', 'https://abadis-med.com/rating/ratings/slug')
+        self.assertEqual(base + '/vote', 'https://abadis-med.com/rating/vote')
         self.assertIn('stars: stars', js)
         self.assertIn('3000', js)
         self.assertIn("credentials = 'include'", js)
@@ -110,7 +118,7 @@ class ArticleRatingsTest(unittest.TestCase):
         texts = {p: p.read_text(encoding='utf-8') for p in pages}
         rated = [p for p, text in texts.items() if 'aggregateRating' in text]
         widgets = [p for p, text in texts.items() if 'class="art-rate"' in text]
-        endpoints = [p for p, text in texts.items() if 'data-vote-endpoint="https://abadis-ratings.liara.run"' in text]
+        endpoints = [p for p, text in texts.items() if 'data-vote-endpoint="https://abadis-med.com/rating"' in text]
         self.assertEqual(len(rated), 101)
         self.assertEqual(len(widgets), 101)
         self.assertEqual(set(endpoints), set(widgets))
@@ -127,10 +135,11 @@ class ArticleRatingsTest(unittest.TestCase):
         bag = (SITE / 'کیسه-ساکشن-چیست' / 'index.html').read_text(encoding='utf-8')
         block = re.search(r'<!-- art-rate -->.*?<!-- /art-rate -->', bag, re.S).group(0)
         self.assertEqual(block.count('<button'), 5)
-        self.assertIn('data-vote-endpoint="https://abadis-ratings.liara.run"', block)
+        self.assertIn('data-vote-endpoint="https://abadis-med.com/rating"', block)
+        self.assertNotIn('https://abadis-ratings.liara.run', block)
         self.assertNotIn('price', block.lower())
-        self.assertIn('site.css?v=20261212v', bag)
-        self.assertIn('site.js?v=20261212v', bag)
+        self.assertIn('site.css?v=20261212w', bag)
+        self.assertIn('site.js?v=20261212w', bag)
         data = json.loads(re.search(
             r'<script type="application/ld\+json" data-abadis-ld>(.*?)</script>', bag, re.S).group(1))
         node = next(n for n in data['@graph'] if n.get('@type') == 'Article')
@@ -141,6 +150,26 @@ class ArticleRatingsTest(unittest.TestCase):
         # A second pass does not rewrite the page.
         again = ar.apply_html(bag, ar.lookup('/کیسه-ساکشن-چیست/'))
         self.assertEqual(again, bag)
+
+    def test_rating_proxy_is_only_added_before_the_prefix_location(self):
+        import url_migrate
+        text = (SITE / 'liara_nginx.conf').read_text(encoding='utf-8')
+        rating = text.find('location ^~ /rating/')
+        root = text.find('\nlocation / {')
+        self.assertGreater(rating, 0)
+        self.assertLess(rating, root)
+        self.assertIn(url_migrate.RATING_LOCATION.strip(), text)
+        self.assertEqual(text.count('location ^~ /rating/'), 1)
+        self.assertEqual(url_migrate._ensure_rating_location(text), text)
+        sample = 'rewrite "^/a/?$" "https://$host/b/" permanent;\n\nlocation / {\n  try_files $uri $uri/ =404;\n}\n'
+        inserted = url_migrate._ensure_rating_location(sample)
+        self.assertLess(inserted.find('location ^~ /rating/'), inserted.find('\nlocation / {'))
+        self.assertEqual(url_migrate._ensure_rating_location(inserted), inserted)
+        plain = (SITE / 'redirects-nginx.conf').read_text(encoding='utf-8')
+        self.assertNotIn('location ^~ /rating/', plain)
+        self.assertNotIn('proxy_pass', plain)
+        robots = (SITE / 'robots.txt').read_text(encoding='utf-8')
+        self.assertNotIn('Disallow:', robots)
 
 
 if __name__ == '__main__':

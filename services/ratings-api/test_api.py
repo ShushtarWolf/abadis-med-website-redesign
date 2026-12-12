@@ -14,7 +14,7 @@ os.environ.setdefault('TRUSTED_PROXY_HOPS', '1')
 
 import app as api
 import db
-from normalize import article_slug, client_ip, hash_ip
+from normalize import article_slug, client_ip, hash_ip, select_visitor_ip, site_proxy_request
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / 'tools' / 'redesign' / 'data' / 'article_ratings.json'
@@ -34,9 +34,53 @@ class NormalizeTest(unittest.TestCase):
             client_ip('198.51.100.9, 203.0.113.44', '', '10.0.0.1', 1),
             '203.0.113.44',
         )
+        self.assertEqual(
+            client_ip('198.51.100.9, 203.0.113.44, 10.8.0.4', '', '10.0.0.1', 2),
+            '203.0.113.44',
+        )
         self.assertEqual(client_ip('198.51.100.9, 203.0.113.44', '', '10.0.0.1', 0), '10.0.0.1')
         self.assertEqual(client_ip('', '203.0.113.8', '10.0.0.1', 1), '203.0.113.8')
         self.assertEqual(len(hash_ip('203.0.113.44', 'test-secret-not-a-real-key')), 64)
+        self.assertTrue(site_proxy_request('abadis-ratings', '10.8.0.4'))
+        self.assertTrue(site_proxy_request('abadis-ratings:8000', '127.0.0.1'))
+        self.assertFalse(site_proxy_request('abadis-ratings.liara.run', '10.8.0.4'))
+        self.assertFalse(site_proxy_request('abadis-ratings', '8.8.8.8'))
+        # Proxy chain: spoof, visitor, edge. Two hops lands on the visitor.
+        # A private X-Real-IP (what abadis-med nginx writes from $remote_addr)
+        # must not replace that visitor.
+        self.assertEqual(
+            select_visitor_ip(
+                '198.51.100.9, 203.0.113.50, 10.8.0.4',
+                '10.8.0.4',
+                '172.16.0.9',
+                'abadis-ratings',
+                2,
+            ),
+            '203.0.113.50',
+        )
+        # Hop count too low lands on the private edge. A public X-Real-IP,
+        # set when that nginx's real-ip module already saw the visitor, wins.
+        self.assertEqual(
+            select_visitor_ip(
+                '203.0.113.50, 10.8.0.4',
+                '8.8.8.8',
+                '172.16.0.9',
+                'abadis-ratings',
+                1,
+            ),
+            '8.8.8.8',
+        )
+        # Public host: one Liara hop. The spoofed prefix is not the visitor.
+        self.assertEqual(
+            select_visitor_ip(
+                '198.51.100.9, 203.0.113.44',
+                '',
+                '10.0.0.8',
+                'abadis-ratings.liara.run',
+                1,
+            ),
+            '203.0.113.44',
+        )
 
 
 class RatingsApiTest(unittest.TestCase):
@@ -48,6 +92,8 @@ class RatingsApiTest(unittest.TestCase):
         os.environ['ALLOWED_ORIGINS'] = ORIGIN
         os.environ['RATE_PER_MIN'] = '10'
         os.environ['TRUSTED_PROXY_HOPS'] = '1'
+        os.environ.pop('TRUSTED_PROXY_HOPS_PUBLIC', None)
+        os.environ.pop('IP_BUCKET_DEBUG', None)
         os.environ['IP_HASH_SECRET'] = 'test-secret-not-a-real-key'
         with db.connect() as conn:
             conn.execute('TRUNCATE votes, rate_hits, articles RESTART IDENTITY')
@@ -57,13 +103,17 @@ class RatingsApiTest(unittest.TestCase):
         self.assertEqual(stats['inserted'], 101)
         self.client = api.app.test_client()
 
-    def post(self, url, stars, ip, cookie=None, origin=ORIGIN):
+    def post(self, url, stars, ip, cookie=None, origin=ORIGIN, host=None, real_ip=None):
         # A fresh client so a Secure cookie from the previous response is not resent.
         # The test client ignores a raw Cookie header and only sends cookies it stored.
         client = api.app.test_client()
         if cookie:
             client.set_cookie('abadis_vid', cookie)
         headers = {'Origin': origin, 'X-Forwarded-For': ip}
+        if host:
+            headers['Host'] = host
+        if real_ip:
+            headers['X-Real-IP'] = real_ip
         return client.post('/vote', json={'url': url, 'stars': stars}, headers=headers)
 
     def test_seed_is_idempotent_and_skips_invalid_rows(self):
@@ -93,6 +143,8 @@ class RatingsApiTest(unittest.TestCase):
     def test_get_and_validation(self):
         got = self.client.get('/ratings/' + quote(BAG), headers={'Origin': ORIGIN})
         self.assertEqual(got.status_code, 200)
+        self.assertTrue(got.content_type.startswith('application/json'))
+        self.assertEqual(got.headers['Cache-Control'], 'no-store')
         body = got.get_json()
         self.assertEqual(body['slug'], BAG)
         self.assertEqual(body['average'], 4.81)
@@ -100,6 +152,8 @@ class RatingsApiTest(unittest.TestCase):
         self.assertNotIn('already', body)
         health = self.client.get('/health')
         self.assertEqual(health.status_code, 200)
+        self.assertTrue(health.content_type.startswith('application/json'))
+        self.assertEqual(health.headers['Cache-Control'], 'no-store')
         self.assertEqual(health.get_json(), {'ok': True})
 
         missing = self.client.get('/ratings/no-such-article', headers={'Origin': ORIGIN})
@@ -134,6 +188,8 @@ class RatingsApiTest(unittest.TestCase):
         self.assertIn('Secure', cookie)
         self.assertIn('HttpOnly', cookie)
         self.assertIn('SameSite=None', cookie)
+        self.assertRegex(cookie, r'Path=/($|;)')
+        self.assertNotIn('Path=/rating', cookie)
         token = cookie.split(';', 1)[0].split('=', 1)[1]
         second = self.post('/' + BAG + '/', 5, ip)
         self.assertEqual(second.get_json()['already'], True)
@@ -200,6 +256,89 @@ class RatingsApiTest(unittest.TestCase):
                                 headers={'X-Forwarded-For': '203.0.113.72'})
         self.assertEqual(bare.status_code, 200)
         self.assertNotIn('Access-Control-Allow-Origin', bare.headers)
+        self.assertEqual(bare.headers['Cache-Control'], 'no-store')
+        self.assertTrue(bare.content_type.startswith('application/json'))
+
+    def test_same_origin_proxy_keeps_visitors_apart(self):
+        os.environ.pop('TRUSTED_PROXY_HOPS', None)
+        edge = '10.8.0.4'
+        host = 'abadis-ratings'
+
+        def cast(visitor, real_ip=edge):
+            return self.post(
+                '/' + BAG + '/',
+                5,
+                '198.51.100.9, ' + visitor + ', ' + edge,
+                host=host,
+                real_ip=real_ip,
+            )
+
+        first = cast('203.0.113.50')
+        self.assertEqual(first.status_code, 200)
+        self.assertEqual(first.get_json()['already'], False)
+        cookie = first.headers['Set-Cookie']
+        self.assertIn('Secure', cookie)
+        self.assertIn('HttpOnly', cookie)
+        self.assertIn('SameSite=Lax', cookie)
+        self.assertIn('Path=/rating', cookie)
+        self.assertNotIn('SameSite=None', cookie)
+        other = cast('203.0.113.51')
+        self.assertEqual(other.status_code, 200)
+        self.assertEqual(other.get_json()['already'], False)
+        self.assertEqual(other.get_json()['count'], 256)
+        again = cast('203.0.113.50')
+        self.assertEqual(again.get_json()['already'], True)
+        # An explicit 2 matches the unset default for this path.
+        os.environ['TRUSTED_PROXY_HOPS'] = '2'
+        pinned = cast('203.0.113.52')
+        self.assertEqual(pinned.get_json()['already'], False)
+        # The public host ignores TRUSTED_PROXY_HOPS and still uses one hop,
+        # so a forged prefix does not become the bucket.
+        public = self.post(
+            '/' + BAG + '/',
+            4,
+            '198.51.100.9, 203.0.113.60',
+            host='abadis-ratings.liara.run',
+        )
+        self.assertEqual(public.get_json()['already'], False)
+        public_cookie = public.headers['Set-Cookie']
+        self.assertIn('SameSite=None', public_cookie)
+        self.assertNotIn('Path=/rating', public_cookie)
+        spoofed = self.post(
+            '/' + BAG + '/',
+            1,
+            '203.0.113.60, 198.51.100.61',
+            host='abadis-ratings.liara.run',
+        )
+        self.assertEqual(spoofed.get_json()['already'], False)
+        # Leaving the panel at 1 makes the proxy path use the appended edge
+        # address, so two visitors share one bucket. The default avoids that.
+        os.environ['TRUSTED_PROXY_HOPS'] = '1'
+        shared_a = cast('203.0.113.70')
+        shared_b = cast('203.0.113.71')
+        self.assertEqual(shared_a.get_json()['already'], False)
+        self.assertEqual(shared_b.get_json()['already'], True)
+        os.environ['TRUSTED_PROXY_HOPS'] = '2'
+        for n in range(10):
+            blocked_later = cast('203.0.113.80')
+            self.assertEqual(blocked_later.status_code, 200, n)
+        limited = cast('203.0.113.80')
+        self.assertEqual(limited.status_code, 429)
+        still = cast('203.0.113.81')
+        self.assertEqual(still.status_code, 200)
+        self.assertEqual(still.get_json()['already'], False)
+        os.environ['IP_BUCKET_DEBUG'] = '1'
+        with self.assertLogs('ratings.ip', level='INFO') as captured:
+            logged = cast('8.8.8.8', real_ip='10.8.0.4')
+        self.assertEqual(logged.status_code, 200)
+        line = '\n'.join(captured.output)
+        self.assertIn('via=proxy', line)
+        self.assertIn('hops=2', line)
+        self.assertIn('chosen_private=0', line)
+        self.assertIn('xri_public=0', line)
+        self.assertNotIn('8.8.8.8', line)
+        self.assertNotIn('10.8.0.4', line)
+        self.assertNotIn('203.0.113', line)
 
     def test_sources_have_no_legacy_rating_plugin(self):
         folder = Path(__file__).resolve().parent

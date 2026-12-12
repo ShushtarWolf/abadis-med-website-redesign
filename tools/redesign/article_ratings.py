@@ -5,15 +5,15 @@ Reads only the ``ratings`` list in ``data/article_ratings.json``.
 added to schema. A count below 1, or an average outside 1 to 5, is skipped
 the same way: no widget and no AggregateRating.
 
-Voting is off unless ``VOTE_ENDPOINT`` is a non-empty API origin. Empty
-means the widget is display-only: no vote buttons and no request. Set it
-to the origin only (no path, no trailing slash) and regenerate. The page
-then calls ``GET /ratings/:slug`` and ``POST /vote``. There is no build-time
-request.
+Voting is off unless ``VOTE_ENDPOINT`` is a non-empty base URL. Empty
+means the widget is display-only: no vote buttons and no request. The value
+may include a path and has no trailing slash. The page then calls
+``<endpoint>/ratings/<slug>`` and ``<endpoint>/vote``. There is no
+build-time request.
 
-``site/liara_nginx.conf`` and ``site/redirects-nginx.conf`` do not send a
-Content-Security-Policy. If one is added, ``connect-src`` must include this
-origin. This module does not add a CSP.
+``site/liara_nginx.conf`` proxies ``/rating/`` and does not send a
+Content-Security-Policy. The widget is same-origin, so a future
+``connect-src 'self'`` covers it. This module does not add a CSP.
 
 Run: python3 tools/redesign/article_ratings.py
 ``build.py`` calls ``apply()`` after URL migration so the live paths match.
@@ -27,16 +27,16 @@ import unicodedata
 import urllib.parse
 from pathlib import Path
 
-# API origin for live votes. Empty string keeps the widget display-only.
-# Browsers call GET /ratings/:slug and POST /vote on this origin.
-# Do not call it at build time. No path and no trailing slash.
+# Base URL for live votes. Empty string keeps the widget display-only.
+# No trailing slash. A path prefix is kept: the widget requests
+# <endpoint>/ratings/<slug> and <endpoint>/vote. No build-time request.
 #
 # The nginx configs under site/ do not send Content-Security-Policy.
-# If a CSP is added, connect-src must include this origin. Do not add one here.
-VOTE_ENDPOINT = 'https://abadis-ratings.liara.run'
+# Same-origin /rating is covered by connect-src 'self' if a CSP is added later.
+VOTE_ENDPOINT = 'https://abadis-med.com/rating'
 
 # Cache-bust for site.css and site.js on pages that received the widget.
-ASSET_VERSION = '20261212v'
+ASSET_VERSION = '20261212w'
 # Query on pages with no widget. Same strings as layout.py.
 UNRATED_CSS = '20261205e'
 UNRATED_JS = '20261205ltr'
@@ -189,7 +189,7 @@ def _stars(avg, interactive=False):
 
 
 def render_widget(rec, endpoint=None):
-    """Unindented widget. Stars stay display-only unless endpoint is an API origin."""
+    """Unindented widget. Stars stay display-only unless endpoint is a base URL."""
     if endpoint is None:
         endpoint = VOTE_ENDPOINT
     endpoint = (endpoint or '').strip().rstrip('/')

@@ -1567,8 +1567,10 @@
 })();
 
 /* Article votes. Display-only pages have no [data-vote-endpoint], so this
-   returns before any listener or request. VOTE_ENDPOINT is the API origin
-   (tools/redesign/article_ratings.py): GET /ratings/:slug, POST /vote. */
+   returns before any listener or request. data-vote-endpoint is VOTE_ENDPOINT
+   (tools/redesign/article_ratings.py): a base URL with no trailing slash.
+   A path prefix is kept. Requests are <endpoint>/ratings/<slug> and
+   <endpoint>/vote. */
 (function () {
   var box = document.querySelector('.art-rate[data-vote-endpoint]');
   if (!box) return;
