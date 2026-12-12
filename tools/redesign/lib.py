@@ -491,6 +491,41 @@ def ensure_missing_card_webps(html, maxw=640):
             print('CARD WEBP FAIL', name, e)
     return html
 
+def local_site_image(url):
+    """Cover already stored at site/assets/img/c/ and named by its public URL.
+
+    Slug articles and a few rebuilt posts point `image` at that file. Serving it
+    locally keeps the card off a remote URL that the browser cannot load.
+    """
+    if not url:
+        return None
+    raw = html.unescape(str(url).strip())
+    if raw.startswith('//'):
+        raw = 'https:' + raw
+    path = raw
+    if raw.startswith(('http://', 'https://')):
+        parts = u.urlsplit(raw)
+        host = parts.netloc.lower()
+        if host.startswith('www.'):
+            host = host[4:]
+        if host != 'abadis-med.com':
+            return None
+        path = u.unquote(parts.path or '')
+    path = path.split('?', 1)[0].split('#', 1)[0]
+    if path.startswith('/'):
+        path = path[1:]
+    if not path.startswith('assets/img/c/') or not path.endswith('.webp'):
+        return None
+    f = SITE / path
+    if not f.is_file():
+        return None
+    try:
+        with Image.open(f) as im:
+            w, h = im.size
+    except Exception:
+        return None
+    return {'src': path, 'w': w, 'h': h}
+
 def img(url, maxw=1400):
     """Return dict(src, w, h) relative to site root for a remote abadis image, or None if not archived.
 
@@ -499,6 +534,8 @@ def img(url, maxw=1400):
     """
     if not url: return None
     if url.startswith('//'): url = 'https:' + url
+    hit = local_site_image(url)
+    if hit: return hit
     hit = recovered_image(url)
     if hit: return hit
     hit = local_wp_image(url)
