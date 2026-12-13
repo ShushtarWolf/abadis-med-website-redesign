@@ -112,3 +112,11 @@ html { scroll-behavior: smooth; }
   *, *::before, *::after { animation: none !important; }
   .odo-strip, .odo-col, .odo-sep { transition: none !important; }
 }
+
+/* EN calculator: prefix cost odometer with $ (digits stay in the rolling counter). */
+html[lang="en"] .mon-c .mon-val .odo::before {
+  content: '$';
+  font-weight: 900;
+  color: var(--mc, #8fe27c);
+  margin-right: 0.06em;
+}

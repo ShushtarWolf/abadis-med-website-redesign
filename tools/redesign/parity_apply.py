@@ -195,7 +195,7 @@ DIAL = {
     ('صرفه‌جویی در مصرف آب', 'Water saved'),
     ('>لیتر<', '>litres<'),
     ('هزینه شست‌وشو و ضدعفونی', 'Washing and disinfection cost'),
-    ('>تومان<', '>toman<'),
+    ('>تومان<', '>USD<'),
     ('زمان کادر درمان', 'Staff time'),
     ('>ساعت<', '>hours<'),
     ('مشاوره با کارشناس فروش', 'Talk to a sales specialist'),

@@ -12,9 +12,15 @@
   const loc = uiLang === 'en' ? 'en-US' : uiLang === 'ar' ? 'ar-EG' : 'fa-IR';
   const fa = (n) => Math.round(n).toLocaleString(loc);
   const fa1 = (x) => x.toLocaleString(loc, { maximumFractionDigits: 1 });
+  const ODO_DIGITS = uiLang === 'en' ? '0123456789' : FA_DIGITS;
+  const ODO_SEP = uiLang === 'en' ? ',' : '٬';
+  /* Alireza formula: 2.5 USD unit cost per surgery/bed-unit; FA/AR multiply by TGJU toman/USD (docs/usd-rate.md). */
+  const UNIT_COST_USD = 2.5;
+  const USE_USD_COST = uiLang === 'en';
+  const usdFmt = USE_USD_COST ? new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }) : null;
   const MONEY = {
     fa: [' هزار میلیارد تومان', ' میلیارد تومان', ' میلیون تومان', ' تومان'],
-    en: [' trillion toman', ' billion toman', ' million toman', ' toman'],
+    en: [' trillion', ' billion', ' million', ''],
     ar: [' تريليون تومان', ' مليار تومان', ' مليون تومان', ' تومان'],
   }[uiLang];
   function readableToman(t) {
@@ -23,7 +29,19 @@
     if (t >= 1e6) return fa1(t / 1e6) + MONEY[2];
     return fa(t) + MONEY[3];
   }
-  Object.assign(A, { clamp, fa, fa1, readableToman, lang: uiLang });
+  function formatCost(t) {
+    const n = Math.round(t);
+    if (USE_USD_COST) return usdFmt.format(n);
+    return fa(n) + MONEY[3];
+  }
+  function readableCost(t) {
+    if (!USE_USD_COST) return readableToman(t);
+    if (t >= 1e12) return '$' + fa1(t / 1e12) + MONEY[0];
+    if (t >= 1e9) return '$' + fa1(t / 1e9) + MONEY[1];
+    if (t >= 1e6) return '$' + fa1(t / 1e6) + MONEY[2];
+    return usdFmt.format(Math.round(t));
+  }
+  Object.assign(A, { clamp, fa, fa1, readableToman, formatCost, readableCost, lang: uiLang });
 
   /* formulas from Alireza, فرمول محاسبه گر: water × 9.971; surgery staff 1.6; beds cost OR 254 / ICU 65; beds staff 1.7 */
   /* Free-market USD from TGJU (price_dollar_rl, quoted in rial). toman = rial / 10.
@@ -80,16 +98,17 @@
       .catch(() => {})
       .finally(() => clearTimeout(timer));
   }
-  loadUsdRate();
+  if (!USE_USD_COST) loadUsdRate();
   Object.defineProperty(window, 'ABADIS_USD_TOMAN', { configurable: true, get: () => usdToman });
 
   Object.defineProperty(A, 'usdToman', { get: () => usdToman });
 
+  const costScale = () => (USE_USD_COST ? 1 : usdToman);
   const F = {
-    surgery: ({ n }) => ({ water: n * 1.6 * 9.971, cost: n * 2.5 * usdToman, hours: n * 1.6 * 2.2 * 7.1 / 60 }),
+    surgery: ({ n }) => ({ water: n * 1.6 * 9.971, cost: n * UNIT_COST_USD * costScale(), hours: n * 1.6 * 2.2 * 7.1 / 60 }),
     beds: ({ a, b }) => ({
       water: ((a * 254) + (b * 67)) * 1.6 * 9.971,
-      cost: ((a * 254) + (b * 65)) * 2.5 * usdToman,
+      cost: ((a * 254) + (b * 65)) * UNIT_COST_USD * costScale(),
       hours: ((a * 254) + (b * 67)) * 1.7 * 2.2 * 7.1 / 60,
     }),
   };
@@ -106,11 +125,11 @@
         const col = document.createElement('span'); col.className = 'odo-col'; col.setAttribute('aria-hidden', 'true');
         const win = document.createElement('span'); win.className = 'odo-win';
         const strip = document.createElement('span'); strip.className = 'odo-strip';
-        for (let d = 0; d < 10; d++) { const s = document.createElement('span'); s.textContent = FA_DIGITS[d]; strip.appendChild(s); }
+        for (let d = 0; d < 10; d++) { const s = document.createElement('span'); s.textContent = ODO_DIGITS[d]; strip.appendChild(s); }
         win.appendChild(strip); col.appendChild(win); frag.appendChild(col);
         this.cols[i] = { col, strip, d: -1, off: null, w: '' };
         if (i > 0 && i % 3 === 0) {
-          const sep = document.createElement('span'); sep.className = 'odo-sep'; sep.textContent = '٬'; sep.setAttribute('aria-hidden', 'true');
+          const sep = document.createElement('span'); sep.className = 'odo-sep'; sep.textContent = ODO_SEP; sep.setAttribute('aria-hidden', 'true');
           frag.appendChild(sep); this.seps[i] = { el: sep, off: null };
         }
       }
@@ -137,7 +156,7 @@
       this.el.dataset.value = String(v);
       this.sr.textContent = fa(v);
     }
-    shown() { let s = ''; for (let i = this.digits - 1; i >= 0; i--) { const c = this.cols[i]; if (!c.off) s += FA_DIGITS[c.d]; if (this.seps[i] && !this.seps[i].off) s += '٬'; } return s; }
+    shown() { let s = ''; for (let i = this.digits - 1; i >= 0; i--) { const c = this.cols[i]; if (!c.off) s += ODO_DIGITS[c.d]; if (this.seps[i] && !this.seps[i].off) s += ODO_SEP; } return s; }
   }
   A.Odo = Odo;
   A.visCurve = (f) => (f > 0 ? Math.max(0.035, Math.pow(clamp(f, 0, 1), 0.6)) : 0);
