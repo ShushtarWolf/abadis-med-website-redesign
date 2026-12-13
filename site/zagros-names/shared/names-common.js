@@ -22,9 +22,9 @@
   var centersP = null;
   function loadCenters() {
     if (!centersP) {
-      var useMap = false;
-      try { useMap = new URLSearchParams(location.search).get('dataset') === 'map'; } catch (e) {}
-      var url = useMap ? (BASE + '../../assets/data/iran-hospitals-centers.json') : (BASE + '../names.json');
+      var family = false;
+      try { family = new URLSearchParams(location.search).get('dataset') === 'family'; } catch (e) {}
+      var url = family ? (BASE + '../names.json') : (BASE + '../../assets/data/iran-hospitals-centers.json');
       centersP = fetch(url).then(function (r) {
         if (!r.ok) throw new Error('centers ' + r.status);
         return r.json();
