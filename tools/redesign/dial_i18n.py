@@ -14,7 +14,7 @@ from parity_apply import _dial_from_fa
 
 ROOT = Path(__file__).resolve().parents[2]
 SITE = ROOT / 'site'
-DIAL_V = '20261213a'
+DIAL_V = '20261213b'
 
 # Dec 6 titles and descriptions (f74c11d4e). The currency-form rebuild
 # rewrote them; a later rebuild must put these back and leave every

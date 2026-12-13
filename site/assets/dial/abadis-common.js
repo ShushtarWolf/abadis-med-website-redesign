@@ -14,14 +14,14 @@
   const fa1 = (x) => x.toLocaleString(loc, { maximumFractionDigits: 1 });
   const ODO_DIGITS = uiLang === 'en' ? '0123456789' : FA_DIGITS;
   const ODO_SEP = uiLang === 'en' ? ',' : '٬';
-  /* Alireza formula: 2.5 USD unit cost per surgery/bed-unit; FA/AR multiply by TGJU toman/USD (docs/usd-rate.md). */
+  /* Alireza formula: 2.5 USD unit cost per surgery/bed-unit; FA multiplies by TGJU toman/USD (docs/usd-rate.md). */
   const UNIT_COST_USD = 2.5;
-  const USE_USD_COST = uiLang === 'en';
+  const USE_USD_COST = uiLang === 'en' || uiLang === 'ar';
   const usdFmt = USE_USD_COST ? new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }) : null;
   const MONEY = {
     fa: [' هزار میلیارد تومان', ' میلیارد تومان', ' میلیون تومان', ' تومان'],
     en: [' trillion', ' billion', ' million', ''],
-    ar: [' تريليون تومان', ' مليار تومان', ' مليون تومان', ' تومان'],
+    ar: [' تريليون دولار', ' مليار دولار', ' مليون دولار', ''],
   }[uiLang];
   function readableToman(t) {
     if (t >= 1e12) return fa1(t / 1e12) + MONEY[0];
@@ -32,7 +32,8 @@
   function formatCost(t) {
     const n = Math.round(t);
     if (USE_USD_COST) return usdFmt.format(n);
-    return fa(n) + MONEY[3];
+    /* FA summary lines include تومان after the cost slot; EN/AR use full USD in formatCost. */
+    return fa(n);
   }
   function readableCost(t) {
     if (!USE_USD_COST) return readableToman(t);

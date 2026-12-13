@@ -46,7 +46,7 @@ def _assets(css, js):
     (OUT / 'abadis-common.js').write_text((SRC / 'common' / 'abadis-common.js').read_text(encoding='utf-8'), encoding='utf-8')
     (OUT / 'dial-practical.js').write_text('/* generated from site/dial-practical/index.html inline script (ShushtarWolf) */\n' + js, encoding='utf-8')
 
-DIAL_V = '20261213a'
+DIAL_V = '20261213b'
 
 def scripts(p):
     return (f'<script src="{p}assets/dial/abadis-common.js?v={DIAL_V}"></script>\n'
