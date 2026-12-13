@@ -512,3 +512,141 @@ html[lang="en"] .w2-live .orb-node.is-satellite .orb-node-title { font-size: 9px
   max-width: 98px;
   text-align: center;
 }
+
+/* Phones: CSS zoom leaves WebKit type larger than the circles, so labels
+   break mid-word and paint over each other. Below the 720px orbit
+   breakpoint, drop zoom and scale the same round orbit with the container.
+   Widths above 720px keep the desktop rules. */
+@media (max-width: 720px) {
+  .w2-live .orb-stage--w2 {
+    width: 100% !important;
+    height: calc(610 / 640 * 100cqi) !important;
+    aspect-ratio: 640 / 610;
+    zoom: 1 !important;
+    border-width: 0;
+    box-shadow: inset 0 0 0 1px var(--line);
+    border-radius: calc(24 / 640 * 100cqi);
+    background-size: 100% 100%, calc(22 / 640 * 100cqi) calc(22 / 640 * 100cqi);
+    -webkit-text-size-adjust: none;
+    text-size-adjust: none;
+    -webkit-hyphens: none;
+    hyphens: none;
+  }
+  .w2-live .orb-hub {
+    width: calc(140 / 640 * 100cqi) !important;
+    height: calc(140 / 640 * 100cqi) !important;
+    left: calc(238 / 640 * 100cqi) !important;
+    top: calc(235 / 640 * 100cqi) !important;
+    padding: calc(10 / 640 * 100cqi) !important;
+    gap: calc(5 / 640 * 100cqi) !important;
+    border-width: calc(3.5 / 640 * 100cqi) !important;
+  }
+  .w2-live .orb-hub-q2 {
+    width: calc(50 / 640 * 100cqi) !important;
+    height: calc(50 / 640 * 100cqi) !important;
+  }
+  .w2-live .orb-hub-title,
+  .w2-live .orb-hub-sub,
+  .w2-live .orb-node-title,
+  .w2-live .orb-node-stat,
+  .w2-live .orb-node-num {
+    word-break: keep-all !important;
+    overflow-wrap: normal !important;
+    -webkit-hyphens: none !important;
+    hyphens: none !important;
+    line-break: strict;
+  }
+  .w2-live .orb-hub-title {
+    font-size: clamp(6px, calc(16px * 100cqi / 640px), 16px) !important;
+    line-height: 1.2 !important;
+    max-width: calc(116 / 640 * 100cqi) !important;
+  }
+  .w2-live[data-w2="home"] .orb-hub-title {
+    font-size: clamp(6px, calc(16px * 100cqi / 640px), 16px) !important;
+  }
+  html[lang="en"] .w2-live .orb-hub-title {
+    font-size: clamp(5px, calc(13.5px * 100cqi / 640px), 13.5px) !important;
+  }
+  .w2-live .orb-hub-sub {
+    font-size: clamp(4px, calc(10px * 100cqi / 640px), 10px) !important;
+    line-height: 1.2 !important;
+    max-width: calc(112 / 640 * 100cqi) !important;
+  }
+  html[lang="en"] .w2-live .orb-hub-sub {
+    /* Two Latin lines at the desktop size clip the lower edge of the hub. */
+    font-size: clamp(3.6px, calc(8px * 100cqi / 640px), 8px) !important;
+    line-height: 1.15 !important;
+    max-width: calc(96 / 640 * 100cqi) !important;
+  }
+  .w2-live .orb-node {
+    width: calc(116 / 640 * 100cqi) !important;
+    height: calc(116 / 640 * 100cqi) !important;
+    padding: calc(8 / 640 * 100cqi) !important;
+    border-width: calc(2.6 / 640 * 100cqi) !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+  .w2-live .orb-node.is-satellite {
+    width: calc(98 / 640 * 100cqi) !important;
+    height: calc(98 / 640 * 100cqi) !important;
+    padding: calc(7 / 640 * 100cqi) !important;
+    border-width: calc(2.4 / 640 * 100cqi) !important;
+  }
+  .w2-live .orb-node:hover,
+  .w2-live .orb-node.is-active {
+    border-width: calc(3.2 / 640 * 100cqi) !important;
+  }
+  .w2-live .orb-node[style*="--i:0"] { left: calc(65.9 / 640 * 100cqi) !important; top: calc(49.5 / 640 * 100cqi) !important; }
+  .w2-live .orb-node[style*="--i:1"] { left: calc(368.5 / 640 * 100cqi) !important; top: calc(71.2 / 640 * 100cqi) !important; }
+  .w2-live .orb-node[style*="--i:2"] { left: calc(502.6 / 640 * 100cqi) !important; top: calc(220.4 / 640 * 100cqi) !important; }
+  .w2-live .orb-node[style*="--i:3"] { left: calc(416.1 / 640 * 100cqi) !important; top: calc(372.2 / 640 * 100cqi) !important; }
+  .w2-live .orb-node[style*="--i:4"] { left: calc(291.4 / 640 * 100cqi) !important; top: calc(408.6 / 640 * 100cqi) !important; }
+  .w2-live .orb-node[style*="--i:5"] { left: calc(120 / 640 * 100cqi) !important; top: calc(472.2 / 640 * 100cqi) !important; }
+  .w2-live .orb-node[style*="--i:6"] { left: calc(109.9 / 640 * 100cqi) !important; top: calc(319.3 / 640 * 100cqi) !important; }
+  .w2-live .orb-node[style*="--i:7"] { left: calc(42.4 / 640 * 100cqi) !important; top: calc(195.2 / 640 * 100cqi) !important; }
+  .w2-live .orb-node-inner {
+    width: calc(92 / 640 * 100cqi) !important;
+    max-width: calc(92 / 640 * 100cqi) !important;
+    padding: calc(6 / 640 * 100cqi) calc(8 / 640 * 100cqi) !important;
+    gap: calc(1 / 640 * 100cqi) !important;
+  }
+  .w2-live .orb-node.is-satellite .orb-node-inner {
+    width: calc(78 / 640 * 100cqi) !important;
+    max-width: calc(78 / 640 * 100cqi) !important;
+  }
+  .w2-live .orb-node-title,
+  .w2-live .orb-node-stat {
+    max-width: 100% !important;
+    min-width: 0 !important;
+  }
+  .w2-live .orb-node-num {
+    font-size: clamp(4px, calc(9.5px * 100cqi / 640px), 9.5px) !important;
+    line-height: 1.25 !important;
+    padding: 0 calc(6 / 640 * 100cqi) !important;
+  }
+  .w2-live .orb-node-title {
+    font-size: clamp(4.4px, calc(10.6px * 100cqi / 640px), 10.6px) !important;
+    line-height: 1.2 !important;
+  }
+  .w2-live .orb-node.is-satellite .orb-node-title {
+    font-size: clamp(4px, calc(9.6px * 100cqi / 640px), 9.6px) !important;
+    line-height: 1.2 !important;
+  }
+  html[lang="en"] .w2-live .orb-node-title {
+    font-size: clamp(4px, calc(9.7px * 100cqi / 640px), 9.7px) !important;
+  }
+  html[lang="en"] .w2-live .orb-node.is-satellite .orb-node-title {
+    font-size: clamp(3.8px, calc(9px * 100cqi / 640px), 9px) !important;
+  }
+  .w2-live .orb-node-stat {
+    font-size: clamp(4px, calc(9.5px * 100cqi / 640px), 9.5px) !important;
+    line-height: 1.25 !important;
+    max-width: calc(98 / 640 * 100cqi) !important;
+  }
+  .w2-live .orb-stage.is-animated .orb-node {
+    animation: w2BloomNode 0.58s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    animation-delay: calc(0.48s + var(--i, 0) * 0.09s);
+  }
+}
