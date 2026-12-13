@@ -8351,5 +8351,29 @@
     "file": "f30cbd205fc14ed0.webp",
     "bytes": 64778,
     "via": "maintenance-docx-webp"
+  },
+  "https://abadis-med.com/wp-content/uploads/2026/12/pressure-drop-2026-image1.png": {
+    "ok": true,
+    "file": "5052722f7aafb4b9.webp",
+    "bytes": 85796,
+    "via": "pressure-drop-docx-webp"
+  },
+  "https://abadis-med.com/wp-content/uploads/2026/12/pressure-drop-2026-image2.png": {
+    "ok": true,
+    "file": "01bfa6178f9fc3e6.webp",
+    "bytes": 85154,
+    "via": "pressure-drop-docx-webp"
+  },
+  "https://abadis-med.com/wp-content/uploads/2026/12/pressure-drop-2026-image3.png": {
+    "ok": true,
+    "file": "d8c6793ec83d020e.webp",
+    "bytes": 14864,
+    "via": "pressure-drop-docx-webp"
+  },
+  "https://abadis-med.com/wp-content/uploads/2026/12/pressure-drop-2026-image4.png": {
+    "ok": true,
+    "file": "bd2da0383756628c.webp",
+    "bytes": 15834,
+    "via": "pressure-drop-docx-webp"
   }
 }
