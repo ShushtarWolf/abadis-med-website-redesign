@@ -1,4 +1,4 @@
-"""Filter private dental/medical offices (مطب) from Zagros wall name lists."""
+"""Filter private doctor practices (مطب) from Zagros wall name lists."""
 from __future__ import annotations
 
 import json
@@ -29,27 +29,20 @@ def _exact_exclusions() -> set[str]:
 
 
 def is_private_clinic(name: str) -> bool:
-    """True for مطب / standalone dental-office style names (not hospitals/centers)."""
+    """True only when the centre name is a private practice (مطب), not کلینیک/بیمارستان/…"""
     n = (name or '').strip()
     if not n:
         return False
-    if n in _exact_exclusions():
-        return True
-    if re.search(r'مطب', n):
-        return True
-    if re.search(r'دندانپزشک|دندانپزشکی', n):
-        return True
-    return False
+    return bool(re.search(r'مطب', n))
 
 
 def filter_names(names: list) -> list[str]:
-    exact = _exact_exclusions()
     out = []
     for raw in names:
         if not isinstance(raw, str):
             continue
         n = raw.strip()
-        if not n or n in exact or is_private_clinic(n):
+        if not n or is_private_clinic(n):
             continue
         out.append(n)
     return out
@@ -119,8 +112,21 @@ def sync_kb_i18n_zagros(names: list[str]) -> int:
 
 
 def main() -> None:
+    import argparse
+    import subprocess
+
+    parser = argparse.ArgumentParser(description='Drop مطب names from Zagros wall JSON and sync KB chunks.')
+    parser.add_argument(
+        '--from-main',
+        action='store_true',
+        help='Start from git main:site/zagros-names/names.json (use after tightening the filter).',
+    )
+    args = parser.parse_args()
     primary = ZAGROS_NAMES_PATHS[0]
-    names = json.loads(primary.read_text(encoding='utf-8'))
+    if args.from_main:
+        names = json.loads(subprocess.check_output(['git', 'show', 'main:site/zagros-names/names.json']))
+    else:
+        names = json.loads(primary.read_text(encoding='utf-8'))
     filtered = filter_names(names)
     removed = [n.strip() for n in names if isinstance(n, str) and n.strip() and n.strip() not in filtered]
     write_names_files(filtered)
