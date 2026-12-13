@@ -1,0 +1,10 @@
+{
+  "note": "Private dental/medical offices (مطب) removed from Zagros wall of honour and customer-facing lists per team request. When rebuilding site/zagros-names/names.json from Sheet1, drop any name matching is_private_clinic() in zagros_clinic_names.py or this exact list.",
+  "removed_exact": [
+    "دکتر لک دندانپزشکی تبریز",
+    "مطب جناب آقای دکتر حسین بهنیا",
+    "مطب دکتر حسین رسولی نوذری(زخم)",
+    "مطب دکتر پارسا بهنیا",
+    "آقای دهقان(مطب دندانپزشکی دکتر میرزایی)"
+  ]
+}
