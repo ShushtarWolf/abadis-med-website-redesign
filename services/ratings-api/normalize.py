@@ -4,6 +4,7 @@ Callers store the HMAC of the client IP, never the address itself.
 """
 import hmac
 import hashlib
+import ipaddress
 import re
 import secrets
 import unicodedata
@@ -66,12 +67,52 @@ def clean_ip(token):
     return token.lower()
 
 
+def _addr(token):
+    ip = clean_ip(token)
+    if not ip or not _plausible_ip(ip):
+        return None
+    try:
+        return ipaddress.ip_address(ip)
+    except ValueError:
+        return None
+
+
+def on_private_network(token):
+    """True for loopback, link-local and RFC1918. Shared CGNAT is not private."""
+    addr = _addr(token)
+    if addr is None:
+        return False
+    return bool(addr.is_private or addr.is_loopback or addr.is_link_local)
+
+
+def ip_is_public(token):
+    addr = _addr(token)
+    if addr is None:
+        return False
+    return not (addr.is_private or addr.is_loopback or addr.is_link_local
+                or addr.is_multicast or addr.is_unspecified or addr.is_reserved)
+
+
+def site_proxy_request(host, remote_addr):
+    """True when abadis-med nginx called us on the private network.
+
+    That location sets ``Host`` to the bare app name. The public
+    ``abadis-ratings.liara.run`` host keeps its own hostname. The socket
+    address has to be private so a request that merely claims this Host
+    from the public internet is not treated as the site proxy.
+    """
+    name = (host or '').split(':')[0].strip().lower()
+    return name == 'abadis-ratings' and on_private_network(remote_addr)
+
+
 def client_ip(xff, real_ip, remote_addr, hops=1):
     """Visitor address behind a proxy that appends to X-Forwarded-For.
 
-    Liara's edge appends the address it actually accepted. Earlier entries can
-    be sent by the visitor, so the default of one trusted hop uses the last
-    address. Missing or non-IP values fall back to X-Real-IP, then the socket.
+    Each trusted hop appends the address it accepted, on the right. Earlier
+    entries can be sent by the visitor. ``hops`` is how many of those right-hand
+    entries to step back over: 1 uses the last address (one Liara edge), 2 uses
+    the one before it (Liara edge, then abadis-med nginx). Missing or non-IP
+    values fall back to X-Real-IP, then the socket.
     """
     try:
         hops = int(hops)
@@ -97,6 +138,22 @@ def client_ip(xff, real_ip, remote_addr, hops=1):
         else:
             chosen = remote if _plausible_ip(remote) else ''
     return chosen
+
+
+def select_visitor_ip(xff, real_ip, remote_addr, host, hops):
+    """Client IP for either the public host or the /rating/ proxy.
+
+    On the site proxy, ``X-Real-IP`` is whatever abadis-med nginx put in
+    ``$remote_addr``. That is the platform edge (a private address), so it
+    must not become the rate-limit bucket. Use it only when the hop count
+    landed on a private address and ``X-Real-IP`` is a public client, which
+    is the case if that nginx's real-ip module already replaced ``$remote_addr``.
+    """
+    via = site_proxy_request(host, remote_addr)
+    parsed = client_ip(xff, '' if via else real_ip, remote_addr, hops)
+    if via and on_private_network(parsed) and ip_is_public(real_ip):
+        return clean_ip(real_ip)
+    return parsed
 
 
 def hash_ip(ip, secret):

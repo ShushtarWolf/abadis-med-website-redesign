@@ -8,6 +8,7 @@ The visitor is an HMAC of the proxy-appended client IP plus a random cookie.
 Neither the raw IP nor any other personal data is stored.
 """
 import json
+import logging
 import os
 from decimal import ROUND_HALF_UP, Decimal
 
@@ -17,11 +18,17 @@ import db
 from normalize import (
     COOKIE_NAME,
     article_slug,
-    client_ip,
+    clean_ip,
     hash_ip,
+    ip_is_public,
     new_cookie,
+    on_private_network,
+    select_visitor_ip,
+    site_proxy_request,
     valid_cookie,
 )
+
+log = logging.getLogger('ratings.ip')
 
 app = Flask(__name__)
 app.config['MAX_CONTENT_LENGTH'] = 2048
@@ -44,11 +51,28 @@ def rate_limit():
         return 10
 
 
-def proxy_hops():
+def proxy_hops(via_site_proxy):
+    """Hop count for this request.
+
+    ``TRUSTED_PROXY_HOPS`` applies only to the same-origin /rating/ proxy.
+    Default 3: Liara's edge for abadis-med, abadis-med nginx, then the
+    platform nginx on port 80 in front of gunicorn. Each appends the
+    address it accepted. The public liara.run host stays at 1 unless
+    ``TRUSTED_PROXY_HOPS_PUBLIC`` is set, so a visitor-supplied
+    X-Forwarded-For prefix cannot choose the bucket.
+    """
+    if via_site_proxy:
+        raw = os.environ.get('TRUSTED_PROXY_HOPS', '').strip()
+        fallback = 3
+    else:
+        raw = os.environ.get('TRUSTED_PROXY_HOPS_PUBLIC', '').strip()
+        fallback = 1
+    if not raw:
+        return fallback
     try:
-        return int(os.environ.get('TRUSTED_PROXY_HOPS', '1'))
+        return int(raw)
     except ValueError:
-        return 1
+        return fallback
 
 
 def secret():
@@ -81,26 +105,64 @@ def origin_allowed():
     return origin.rstrip('/') in allowed_origins()
 
 
-def visitor_ip():
-    return client_ip(
-        request.headers.get('X-Forwarded-For', ''),
-        request.headers.get('X-Real-IP', ''),
-        request.remote_addr or '',
-        proxy_hops(),
+def _debug_bucket(ip, hops, via, xff, real_ip):
+    flag = os.environ.get('IP_BUCKET_DEBUG', '').strip().lower()
+    if flag not in ('1', 'true', 'yes'):
+        return
+    key = secret()
+    bucket = hash_ip(ip, key)[:8] if ip and len(key) >= 16 else 'none'
+    parts = [piece for piece in str(xff or '').split(',') if piece.strip()]
+    # Hashed bucket only. The raw address is never written.
+    log.info(
+        'rating-ip bucket=%s hops=%s via=%s xff_n=%s chosen_private=%s xri_public=%s xri_match=%s',
+        bucket,
+        hops,
+        'proxy' if via else 'direct',
+        len(parts),
+        1 if on_private_network(ip) else 0,
+        1 if ip_is_public(real_ip) else 0,
+        1 if ip and clean_ip(real_ip) == ip else 0,
     )
+
+
+def visitor_ip():
+    host = request.host or ''
+    remote = request.remote_addr or ''
+    xff = request.headers.get('X-Forwarded-For', '')
+    real_ip = request.headers.get('X-Real-IP', '')
+    via = site_proxy_request(host, remote)
+    hops = proxy_hops(via)
+    ip = select_visitor_ip(xff, real_ip, remote, host, hops)
+    _debug_bucket(ip, hops, via, xff, real_ip)
+    return ip
+
+
+def cookie_policy():
+    """Same-origin /rating/ cookie, or the public-host cookie until that host expires.
+
+    The browser stores the cookie on the host it called. Through the proxy that
+    host is abadis-med.com and the path is /rating/. On abadis-ratings.liara.run
+    the API paths are /vote and /ratings/, so Path=/rating would not be sent;
+    SameSite=None keeps the cross-site cookie working there. Hashed-IP dedupe
+    still applies when the cookie is missing.
+    """
+    if site_proxy_request(request.host or '', request.remote_addr or ''):
+        return {'path': '/rating', 'samesite': 'Lax'}
+    return {'path': '/', 'samesite': 'None'}
 
 
 def attach_cookie(resp, cookie_id):
     if valid_cookie(request.cookies.get(COOKIE_NAME, '')):
         return cookie_id
+    policy = cookie_policy()
     resp.set_cookie(
         COOKIE_NAME,
         cookie_id,
         max_age=400 * 24 * 60 * 60,
         secure=True,
         httponly=True,
-        samesite='None',
-        path='/',
+        samesite=policy['samesite'],
+        path=policy['path'],
     )
     return cookie_id
 
@@ -111,6 +173,9 @@ def current_or_new_cookie():
 
 @app.after_request
 def add_cors(resp):
+    # Same-origin /rating/ does not need CORS. Allowed origins still get the
+    # headers, which a same-origin browser ignores. Votes are not cacheable.
+    resp.headers['Cache-Control'] = 'no-store'
     resp.headers['Vary'] = 'Origin'
     origin = request.headers.get('Origin', '').rstrip('/')
     if origin and origin in allowed_origins():

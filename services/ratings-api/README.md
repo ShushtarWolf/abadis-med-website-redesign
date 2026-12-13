@@ -2,7 +2,7 @@
 
 A small Flask app for the live star widget on abadis-med.com. It is ready to deploy as its own Liara app. This repository does not create the app and does not run `liara deploy`.
 
-`VOTE_ENDPOINT` in `tools/redesign/article_ratings.py` stays empty, so the static site keeps the display-only stars.
+`VOTE_ENDPOINT` in `tools/redesign/article_ratings.py` is `https://abadis-med.com/rating` (no trailing slash). The static site proxies that path to this app. Browsers call `https://abadis-med.com/rating/ratings/<slug>` and `https://abadis-med.com/rating/vote`.
 
 ## Endpoints
 
@@ -11,13 +11,44 @@ A small Flask app for the live star widget on abadis-med.com. It is ready to dep
 - `POST /vote` with JSON `{"url", "stars"}`. `stars` is an integer from 1 to 5. `url` may be a full URL, a path, or a slug. It is normalised to one article slug. Only slugs loaded by the seed are accepted (404). A bad body is 400. The response is the updated `{"slug", "average", "count", "already"}`.
 - `OPTIONS` on `/vote` and `/ratings/<slug>` answers the browser preflight.
 
-One vote per visitor per article. The visitor key is HMAC-SHA256 of the client IP (secret `IP_HASH_SECRET`) plus a random cookie, `abadis_vid`. The cookie is `Secure`, `HttpOnly`, `SameSite=None`, so a cross-site call from abadis-med.com can store it. If Safari blocks that cookie, the hashed IP still blocks a second vote. The database stores the hash and the random cookie id only. It does not store the raw IP or any other personal data.
+One vote per visitor per article. The visitor key is HMAC-SHA256 of the client IP (secret `IP_HASH_SECRET`) plus a random cookie, `abadis_vid`. The database stores the hash and the random cookie id only. It does not store the raw IP or any other personal data. The widget's script does not read the cookie, so it is `Secure` and `HttpOnly`. If the cookie is missing, the hashed IP still blocks a second vote.
+
+Through `https://abadis-med.com/rating/` the browser and the API are the same site. The cookie is then `SameSite=Lax` and `Path=/rating`, so it is only sent back to `/rating/`. On the public `abadis-ratings.liara.run` host (until that host expires, about 20 Dec) the cookie stays `SameSite=None` and `Path=/`. `Path=/rating` would not match `/vote` on that host, and `SameSite=Lax` would not be stored on a cross-site call. The script still dedupes by hashed IP when the cookie is absent.
 
 `POST /vote` is limited per hashed IP (`RATE_PER_MIN`, default 10 per minute). The next call returns 429 with `Retry-After: 60`.
 
-Behind Liara, the edge appends the address it saw onto `X-Forwarded-For`. `TRUSTED_PROXY_HOPS` defaults to 1, so the last address is the visitor and earlier addresses are ignored. Set it to 0 only when nothing in front of the app should be trusted.
+## Client IP
 
-CORS allows the origins in `ALLOWED_ORIGINS` (default `https://abadis-med.com` only). Credentialed responses echo that origin. Any other `Origin` is 403 and gets no `Access-Control-Allow-Origin` header.
+Do this check on the first production votes, before treating the buckets as correct. Set `IP_BUCKET_DEBUG=1`, reload, vote from two different networks, read the log, then set it back to unset. The line is:
+
+`rating-ip bucket=<8 hex> hops=… via=proxy|direct xff_n=… chosen_private=0|1 xri_public=0|1 xri_match=0|1`
+
+It is a hash prefix. It does not contain the raw IP.
+
+| What you see | What it means | What to do |
+|---|---|---|
+| `via=proxy`, `hops=3`, `chosen_private=0`, two networks, two buckets | The visitor was selected. | Leave `TRUSTED_PROXY_HOPS` unset or set to `3`. Turn the debug flag off. |
+| `via=proxy`, `hops=3`, `chosen_private=1`, one bucket for every visitor | The hop count is short. The bucket is a platform address. | Set `TRUSTED_PROXY_HOPS=4`, reload, and repeat. Stop when buckets differ and `chosen_private=0`. |
+| `via=proxy`, `hops=3`, `chosen_private=0`, one bucket for every visitor | A shared public address was selected (the edge). The platform nginx did not append. | Set `TRUSTED_PROXY_HOPS=2`, reload, and repeat until buckets differ and `chosen_private=0`. |
+| `via=direct` on `/rating/` traffic | `Host` was not `abadis-ratings`, so the public-host count (1) was used. | The ratings platform nginx rewrote `Host`. Set `TRUSTED_PROXY_HOPS_PUBLIC` to the count that produces distinct buckets and `chosen_private=0`, then repeat. |
+| `xri_public=0` with distinct buckets | Expected. `X-Real-IP` is a private platform address, and the visitor came from `X-Forwarded-For`. | No change. |
+| `xri_match=1` with distinct buckets | `X-Real-IP` is already the visitor and agrees with the hop count. | No change. |
+
+`TRUSTED_PROXY_HOPS` is the hop count for `/rating/` only. Unset means **3**. The chain is:
+
+1. Liara's edge in front of abadis-med appends the visitor onto `X-Forwarded-For`.
+2. abadis-med nginx appends `$remote_addr` (`$proxy_add_x_forwarded_for`) and sets `X-Real-IP` to that same address. On this hop it is the edge, not the visitor.
+3. Liara's platform nginx on port 80, in front of gunicorn, receives that private-network connection. Liara's Flask guide counts one reverse proxy (`ProxyFix` `x_for=1`), and the nginx configs Liara publishes append with `$proxy_add_x_forwarded_for` and set `X-Real-IP` to `$remote_addr`. That appends the address this nginx accepted (abadis-med's nginx) and replaces `X-Real-IP` with it. Liara does not publish the platform file itself, so this third append is the documented pattern, confirmed only by the port-80 health check (port 8000 is closed from the private network).
+
+The visitor is three places from the right. A forged prefix further left is ignored. A private `X-Real-IP` is not the bucket. A public `X-Real-IP` is used only when the hop count landed on a private address.
+
+The public `abadis-ratings.liara.run` host still has one Liara proxy in front of gunicorn. It keeps hop count 1 even when `TRUSTED_PROXY_HOPS=3`. Override that with `TRUSTED_PROXY_HOPS_PUBLIC` only after the log shows `via=direct`. Leave it unset otherwise.
+
+A request is the site proxy when `Host` is `abadis-ratings` (the value abadis-med nginx sets) and the socket address is on the private network. If the platform nginx forwards that `Host`, the two chains stay apart.
+
+If the panel still has `TRUSTED_PROXY_HOPS=1` or `2` from an earlier deploy, set it to `3` or delete it, then run the check above. `1` or `2` selects an appended platform address and every visitor shares one bucket.
+
+JSON responses are `application/json` and `Cache-Control: no-store`. The nginx location also sends `no-store` and `X-Robots-Tag: noindex, nofollow`. Same-origin pages do not need CORS. `ALLOWED_ORIGINS` (default `https://abadis-med.com`) still echoes that origin on credentialed responses, which a same-origin browser ignores. Any other `Origin` is 403 and gets no `Access-Control-Allow-Origin` header.
 
 ## Environment
 
@@ -25,10 +56,12 @@ CORS allows the origins in `ALLOWED_ORIGINS` (default `https://abadis-med.com` o
 |---|---|---|
 | `DATABASE_URL` | Managed Postgres connection string | `postgres://USER:PASSWORD@HOST:5432/DBNAME` |
 | `IP_HASH_SECRET` | HMAC key for visitor IP hashes. At least 16 characters. | `replace-with-a-long-random-string` |
-| `ALLOWED_ORIGINS` | Comma-separated browser origins. Default `https://abadis-med.com`. | `https://abadis-med.com` |
-| `PORT` | HTTP port. Liara sets this from `liara.json`. | `8000` |
+| `ALLOWED_ORIGINS` | Comma-separated browser origins. Default `https://abadis-med.com`. Harmless for same-origin `/rating/`. | `https://abadis-med.com` |
+| `PORT` | Port gunicorn listens on. Liara's platform nginx publishes the app on port 80 and proxies to this port. Other apps on the private network use port 80. | `8000` |
 | `RATE_PER_MIN` | `POST /vote` limit per hashed IP. Default 10. | `10` |
-| `TRUSTED_PROXY_HOPS` | How many reverse-proxy hops appended the real client onto `X-Forwarded-For`. Default 1 for Liara. | `1` |
+| `TRUSTED_PROXY_HOPS` | Hop count for the `/rating/` proxy only. Unset means 3. Set `3`, or delete a leftover `1` or `2`. | `3` |
+| `TRUSTED_PROXY_HOPS_PUBLIC` | Hop count for `abadis-ratings.liara.run`. Unset means 1. Leave unset. | |
+| `IP_BUCKET_DEBUG` | `1` logs a short hash bucket and no raw IP. Leave unset after checking. | |
 
 `.env.example` has those placeholders and nothing else. Do not commit a real database URI, password, or HMAC secret.
 
@@ -44,13 +77,9 @@ There is no build-time call from the static site to this API.
 
 ## Content-Security-Policy
 
-`site/liara_nginx.conf`, `site/redirects-nginx.conf`, and the page generators do not send a Content-Security-Policy, and the pages have no CSP meta tag. This service does not add one, and the site must not gain one while `VOTE_ENDPOINT` is empty.
+`site/liara_nginx.conf`, `site/redirects-nginx.conf`, and the page generators do not send a Content-Security-Policy, and the pages have no CSP meta tag. This service does not add one.
 
-When voting is turned on and a CSP is added, `connect-src` has to allow the API origin. No other directive needs to change for this widget: the script is the existing `site/assets/js/site.js`, and the widget loads no new images or frames.
-
-```
-connect-src 'self' https://<app-host>;
-```
+Votes are same-origin (`https://abadis-med.com/rating/...`). A CSP added later covers them with `connect-src 'self'`. The script is the existing `site/assets/js/site.js`, and the widget loads no new images or frames. Do not add the expiring `liara.run` host to `connect-src`.
 
 ## Local run
 
@@ -80,13 +109,12 @@ A person does this. Do not run it from the change that added this folder.
 6. Seed from a checkout of this repo (the JSON is not copied into the image). Export `DATABASE_URL` to the managed database. If the host is only reachable inside Liara, turn on the database's external access for this step, then turn it off. Run `python3 services/ratings-api/seed.py` and expect `accepted=101 skipped=3`. Run it a second time and expect `inserted=0`.
 7. Open `https://<app-host>/health` and expect `{"ok": true}`. Then `GET /ratings/<slug>` for a seeded slug and expect `average` and `count`.
 
-## Turn voting on in the site
+## Site widget
 
-Still a separate step. This folder ships with the site flag off.
+`VOTE_ENDPOINT` is `https://abadis-med.com/rating` with no trailing slash. The path is part of the base. `site/assets/js/site.js` requests `<endpoint>/ratings/<slug>` and `<endpoint>/vote`, so a path prefix is not stripped.
 
-1. Set `VOTE_ENDPOINT` in `tools/redesign/article_ratings.py` to the API origin only, with no path and no trailing slash: `https://<app-host>`.
-2. If you add a Content-Security-Policy at the same time, include that origin in `connect-src` as shown above. Do not add a CSP while the variable is empty.
-3. Run `python3 tools/redesign/article_ratings.py` (or `python3 tools/redesign/build.py`, which calls the same `apply()` at the end). That writes `data-vote-endpoint` on the 101 rated articles. The JSON-LD `AggregateRating` stays the numbers from `article_ratings.json`. There is no build-time request.
-4. Deploy the static site with the existing human process. If `site.js` or `site.css` changed again, bump `ASSET_VERSION` in `article_ratings.py` before regenerating so browsers fetch the new files.
+`python3 tools/redesign/article_ratings.py` (or `build.py`, which calls the same `apply()`) writes `data-vote-endpoint` on the 101 rated articles. The JSON-LD `AggregateRating` stays the numbers from `article_ratings.json`. There is no build-time request.
 
-With the origin set, each rated page fetches `GET /ratings/:slug` (3 second timeout) and, if that succeeds, the stars accept a tap, click, or keyboard vote. A failed or timed-out load leaves the built numbers on screen and does not enable voting. After a vote the average, the count, and a short Persian line update. A repeat vote says the visitor has already voted.
+Deploy this API before the static site that points at `/rating/`. The API has to be the build that counts three hops, or every visitor shares one bucket. Set `TRUSTED_PROXY_HOPS=3` (or delete a leftover `1` or `2`) in the Liara panel. Leave `ALLOWED_ORIGINS` as `https://abadis-med.com`. Do not change `IP_HASH_SECRET` or `DATABASE_URL`. Set `IP_BUCKET_DEBUG=1` for the first votes from two networks, read the table above, then remove it.
+
+Each rated page fetches `GET /rating/ratings/<slug>` (3 second timeout) and, if that succeeds, the stars accept a tap, click, or keyboard vote. A failed or timed-out load leaves the built numbers on screen and does not enable voting. After a vote the average, the count, and a short Persian line update. A repeat vote says the visitor has already voted. If `site.js` or `site.css` changed, bump `ASSET_VERSION` in `article_ratings.py` before regenerating so browsers fetch the new files.
