@@ -14,6 +14,11 @@
     fitEl.style.maxWidth = '100%';
     var avail = fitEl.clientWidth;
     if (!avail) return;
+    /* Narrow layout is sized in CSS (container units). Zoom would undo it. */
+    if (window.matchMedia('(max-width: 720px)').matches) {
+      stage.style.zoom = '';
+      return;
+    }
     var z = Math.min(1, avail / 640);
     stage.style.zoom = String(z);
   }
@@ -124,6 +129,12 @@
     }
 
     function fitLabels() {
+      if (window.matchMedia('(max-width: 720px)').matches) {
+        root.querySelectorAll('.orb-node-title, .orb-node-stat').forEach(function (el) {
+          el.style.fontSize = '';
+        });
+        return;
+      }
       root.querySelectorAll('.orb-node').forEach(function (btn) {
         var inner = btn.querySelector('.orb-node-inner');
         var title = btn.querySelector('.orb-node-title');

@@ -56,10 +56,13 @@ _UI = {
 }
 
 
+_ASSET_V = '20261213a'
+
+
 def assets(prefix=''):
     return (
-        f'<link rel="stylesheet" href="{prefix}assets/css/w2-orbit.css?v=20261028t">\n'
-        f'<script src="{prefix}assets/js/w2-orbit.js?v=20261028t" defer></script>\n'
+        f'<link rel="stylesheet" href="{prefix}assets/css/w2-orbit.css?v={_ASSET_V}">\n'
+        f'<script src="{prefix}assets/js/w2-orbit.js?v={_ASSET_V}" defer></script>\n'
     )
 
 
