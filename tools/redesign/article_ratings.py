@@ -5,6 +5,10 @@ Reads only the ``ratings`` list in ``data/article_ratings.json``.
 added to schema. A count below 1, or an average outside 1 to 5, is skipped
 the same way: no widget and no AggregateRating.
 
+Review snippets do not allow AggregateRating on Article. The rating lives
+on a sibling CreativeWorkSeries node in the same @graph. The Article node
+itself has no aggregateRating.
+
 Voting is off unless ``VOTE_ENDPOINT`` is a non-empty base URL. Empty
 means the widget is display-only: no vote buttons and no request. The value
 may include a path and has no trailing slash. The page then calls
@@ -233,6 +237,16 @@ def widget_block(url, endpoint=None):
     return '\n'.join('    ' + line for line in raw.split('\n'))
 
 
+def series_node(target, rec):
+    """Review-snippet rating. AggregateRating is not valid on Article."""
+    return {
+        '@type': 'CreativeWorkSeries',
+        'name': target.get('headline') or target.get('name') or '',
+        'url': target.get('url') or '',
+        'aggregateRating': aggregate_dict(rec),
+    }
+
+
 def _patch_jsonld(text, rec):
     match = _LD_RE.search(text)
     if not match:
@@ -250,7 +264,21 @@ def _patch_jsonld(text, rec):
             break
     if target is None:
         raise SystemExit('article ratings: no Article node in JSON-LD')
-    target['aggregateRating'] = aggregate_dict(rec)
+    target.pop('aggregateRating', None)
+    series = series_node(target, rec)
+    rebuilt = []
+    placed = False
+    for node in nodes:
+        if isinstance(node, dict) and node.get('@type') == 'CreativeWorkSeries' and 'aggregateRating' in node:
+            if not placed:
+                rebuilt.append(series)
+                placed = True
+            continue
+        rebuilt.append(node)
+    if not placed:
+        rebuilt.append(series)
+    if isinstance(graph, list):
+        data['@graph'] = rebuilt
     blob = json.dumps(data, ensure_ascii=False).replace('</', '<\\/')
     return text[:match.start(2)] + blob + text[match.end(2):]
 
@@ -306,12 +334,20 @@ def strip_rating(text):
         graph = data.get('@graph') if isinstance(data, dict) else None
         nodes = graph if isinstance(graph, list) else ([data] if isinstance(data, dict) else [])
         changed = False
+        rebuilt = []
         for node in nodes:
-            if isinstance(node, dict) and node.get('@type') in ARTICLE_TYPES and 'aggregateRating' in node:
+            if not isinstance(node, dict):
+                rebuilt.append(node)
+                continue
+            if node.get('@type') == 'CreativeWorkSeries' and 'aggregateRating' in node:
+                changed = True
+                continue
+            if node.get('@type') in ARTICLE_TYPES and 'aggregateRating' in node:
                 node.pop('aggregateRating')
                 changed = True
-                break
-        if changed:
+            rebuilt.append(node)
+        if changed and isinstance(graph, list):
+            data['@graph'] = rebuilt
             blob = json.dumps(data, ensure_ascii=False).replace('</', '<\\/')
             text = text[:match.start(2)] + blob + text[match.end(2):]
     text = text.replace(
