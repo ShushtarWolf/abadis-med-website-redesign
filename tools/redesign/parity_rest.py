@@ -501,6 +501,39 @@ def patch_articles():
                 write(fp, fs2)
         print('EN', slug, len(body))
 
+# The FA and AR PVA pages are cloned from the filter shells, so they kept the
+# filter meta/og/twitter description and the filter hreflang alternates.
+# Descriptions use only the facts on the PVA page body. No EN PVA product page exists.
+PVA_SEO = {
+    'fa': 'کیسه زباله PVA آبادیس، کیسه محلول در آب برای جمع‌آوری و انتقال لباس، ملحفه و منسوجات قابل شست‌وشو؛ در شست‌وشوی سازگار، همراه محتویات در لباس‌شویی حل می‌شود.',
+    'ar': 'كيس نفايات PVA من آباديس، كيس يذوب في الماء لجمع الملابس والملاءات والمنسوجات القابلة للغسل ونقلها؛ يُدخل مع محتوياته إلى الغسالة إذا توافق مع عملية الغسيل.',
+}
+PVA_LANG_LINKS = (
+    ('../../en/products/filters/', '../../en/products/specialized-bags-waste-management/'),
+    ('../../arabic/الفلتر/', '../../arabic/كيس-نفايات-pva/'),
+    ('../../محصولات/فیلترها/', '../../محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند-2/'),
+)
+
+
+def pva_seo(s, desc, hl):
+    d = H.escape(desc, quote=True)
+    # a fresh clone of the filter shell also carries the filter og:title / twitter:title
+    t = re.search(r'<title>(.*?)</title>', s, re.S)
+    if t:
+        for pat in (r'(<meta property="og:title" content=")[^"]*"',
+                    r'(<meta name="twitter:title" content=")[^"]*"'):
+            s = re.sub(pat, lambda m: m.group(1) + t.group(1) + '"', s, count=1)
+    for pat in (r'(<meta name="description" content=")[^"]*"',
+                r'(<meta property="og:description" content=")[^"]*"',
+                r'(<meta name="twitter:description" content=")[^"]*"'):
+        s = re.sub(pat, lambda m: m.group(1) + d + '"', s, count=1)
+    s = re.sub(r'[ \t]*<link rel="alternate" hreflang="[^"]*" href="[^"]*"\s*/?>\n?', '', s)
+    # the cloned shell's FA/EN/AR switcher still linked to the filter pages
+    for bad, good in PVA_LANG_LINKS:
+        s = s.replace(f'class="lang-link" href="{bad}"', f'class="lang-link" href="{good}"')
+    return s.replace('<link rel="canonical"', hl + '<link rel="canonical"', 1)
+
+
 def patch_pva():
     img = 'https://abadis-media.storage.iran.liara.site/wp-content/uploads/2026/10/Premium-medical-laundry-bag-showcase.png'
     def page(lang):
@@ -588,6 +621,8 @@ def patch_pva():
         )
         if 'كيس-نفايات-pva' not in s2 and 'specialized-bags-waste' not in s2:
             s2 = s2.replace('<link rel="canonical"', hl + '<link rel="canonical"', 1)
+        if lang in PVA_SEO:
+            s2 = pva_seo(s2, PVA_SEO[lang], hl)
         write(dest, s2)
         print('pva', lang, dest.stat().st_size)
     # responsive stack
