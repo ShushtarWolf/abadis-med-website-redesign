@@ -349,7 +349,7 @@ def write_products_hub(write, lang, summaries=None):
     if lang == 'fa' and summaries is None:
         summaries = fa_summaries()
     main = hub_main(ui['prefix'], lang, summaries)
-    css = f'<link rel="stylesheet" href="{ui["prefix"]}assets/css/product-3d-pilot.css?v=20261215a">'
+    css = f'<link rel="stylesheet" href="{ui["prefix"]}assets/css/product-3d-pilot.css?v=20261216c">'
     html = page(ui['prefix'], 'products', ui['title'], ui['desc'], main, lang=lang,
                 fa_path=ui['fa_path'], canonical_path=ui['canonical'], extra_head=css)
     write(ui['rel'], html)
