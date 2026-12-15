@@ -98,9 +98,19 @@
 .ps-card:focus-visible .ph.ph--dual .ph-sketch{opacity:1}
 .ps-card:hover .ph.ph--dual .ph-photo,
 .ps-card:focus-visible .ph.ph--dual .ph-photo{opacity:0}
+/* iPhone Safari matches (hover: none). Keep one whole product photo.
+   A 55/45 clip-path (photo | sketch) draws a hard seam through the card. */
 @media (hover:none){
-  .ps-card .ph.ph--dual .ph-sketch{opacity:1;clip-path:inset(0 0 0 55%);border-left:1px solid rgba(5,104,107,.18)}
-  .ps-card .ph.ph--dual .ph-photo{clip-path:inset(0 45% 0 0);opacity:1}
+  .ps-card .ph.ph--dual .ph-photo,
+  .ps-card .ph.ph--dual .ph-sketch{
+    -webkit-clip-path:none;clip-path:none;
+  }
+  .ps-card .ph.ph--dual .ph-sketch,
+  .ps-card:hover .ph.ph--dual .ph-sketch{
+    opacity:0;border-left:0;
+  }
+  .ps-card .ph.ph--dual .ph-photo,
+  .ps-card:hover .ph.ph--dual .ph-photo{opacity:1}
 }
 
 /* Sketch gallery */
