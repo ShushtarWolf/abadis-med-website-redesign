@@ -1,9 +1,9 @@
-"""Visible product ratings and conditional Product JSON-LD.
+"""Product JSON-LD with no visitor rating on product pages.
 
 Reads tools/redesign/data/product_ratings.json. There is no build-time
-request. A product with no votes gets a widget and no Product node. A
-product with votes gets the same average and count in the widget and in
-aggregateRating.
+request. Product pages do not show a star widget and do not publish
+AggregateRating or Review. A product with no votes gets no Product node.
+A product with votes gets a Product node and no rating fields.
 
 Run: python3 tools/redesign/product_ratings.py
 build.py calls apply() after article_ratings.apply().
@@ -16,10 +16,6 @@ import re
 import urllib.parse
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
-
-VOTE_ENDPOINT = 'https://abadis-med.com/rating'
-ASSET_VERSION = '20261216a'
-STAR_PATH = 'M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z'
 
 ROOT = Path(__file__).resolve().parent
 DATA_PATH = ROOT / 'data' / 'product_ratings.json'
@@ -130,49 +126,8 @@ OLD_FILTER_DESC = {
     'ar': 'الفلاتر — الفلتر المضاد للبكتيريا، فلتر قاطع التدفق (انسدادي)، الفلتر المسامي',
 }
 
-COPY = {
-    'fa': {
-        'dir': 'rtl',
-        'label': 'امتیاز این محصول',
-        'first': 'اولین نفری باشید که امتیاز می\u200cدهد',
-        'out_of': 'از ۵',
-        'votes': 'رأی',
-        'saved': 'رأی شما ثبت شد',
-        'already': 'پیش\u200cتر رأی داده\u200cاید',
-        'error': 'ثبت امتیاز انجام نشد',
-        'limited': 'لطفاً کمی بعد دوباره تلاش کنید',
-        'star': 'از ۵',
-    },
-    'en': {
-        'dir': 'ltr',
-        'label': 'Rate this product',
-        'first': 'Be the first to rate this product',
-        'out_of': 'out of 5',
-        'vote': 'vote',
-        'votes': 'votes',
-        'saved': 'Your rating was saved',
-        'already': 'You have already rated',
-        'error': 'The rating could not be saved',
-        'limited': 'Please try again in a moment',
-        'star': 'out of 5',
-    },
-    'ar': {
-        'dir': 'rtl',
-        'label': 'قيّم هذا المنتج',
-        'first': 'كن أول من يقيّم هذا المنتج',
-        'out_of': 'من ٥',
-        'votes': 'تقييم',
-        'saved': 'تم حفظ تقييمك',
-        'already': 'لقد قيّمت من قبل',
-        'error': 'تعذّر حفظ التقييم',
-        'limited': 'يرجى المحاولة مرة أخرى بعد قليل',
-        'star': 'من ٥',
-    },
-}
-
-_FA_DIGITS = str.maketrans('0123456789', '۰۱۲۳۴۵۶۷۸۹')
-_AR_DIGITS = str.maketrans('0123456789', '٠١٢٣٤٥٦٧٨٩')
 _PRICE_KEYS = ('offers', 'price', 'priceCurrency', 'priceRange')
+_RATING_TYPES = {'Review', 'AggregateRating'}
 _SCRIPT_RE = re.compile(
     r'(<script\b[^>]*type="application/ld\+json"[^>]*>)(.*?)(</script>)',
     re.S,
@@ -210,16 +165,6 @@ def rating_number(average):
     return json.loads(text)
 
 
-def aggregate_dict(average, count):
-    return {
-        '@type': 'AggregateRating',
-        'ratingValue': rating_number(average),
-        'ratingCount': int(count),
-        'bestRating': 5,
-        'worstRating': 1,
-    }
-
-
 def load_ratings(path=None):
     path = Path(path) if path else DATA_PATH
     if not path.is_file():
@@ -251,14 +196,6 @@ def count_for_key(key, ratings=None):
     return 0 if not row else int(row['count'])
 
 
-def average_for_key(key, ratings=None):
-    ratings = ratings if ratings is not None else load_ratings()
-    row = ratings.get(key) or {}
-    if int(row.get('count') or 0) < 1:
-        return None
-    return rating_number(row['average'])
-
-
 def _reject_price(node):
     if isinstance(node, dict):
         for key, val in node.items():
@@ -273,7 +210,7 @@ def _reject_price(node):
 def _lang(html):
     match = re.search(r'<html[^>]*\blang="([a-z]{2})', html)
     lang = match.group(1) if match else 'fa'
-    return lang if lang in COPY else 'fa'
+    return lang if lang in ('fa', 'en', 'ar') else 'fa'
 
 
 def _canonical(html, rel):
@@ -384,14 +321,30 @@ def _brand(lang):
     return ORG[lang][0]
 
 
-def _decorate(node, canonical, fragment, rec):
+def _strip_rating_schema(node):
+    """Drop rating fields. Product pages do not publish them."""
+    if isinstance(node, dict):
+        node.pop('aggregateRating', None)
+        node.pop('review', None)
+        for val in list(node.values()):
+            _strip_rating_schema(val)
+    elif isinstance(node, list):
+        kept = []
+        for item in node:
+            if isinstance(item, dict) and item.get('@type') in _RATING_TYPES:
+                continue
+            _strip_rating_schema(item)
+            kept.append(item)
+        if len(kept) != len(node):
+            node[:] = kept
+
+
+def _decorate(node, canonical, fragment, _rec):
     node = json.loads(json.dumps(node))
-    node.pop('aggregateRating', None)
+    _strip_rating_schema(node)
     node['@type'] = 'Product'
     node['@id'] = canonical + '#' + fragment
     node['url'] = canonical
-    if rec and rec['count'] > 0 and rec['average'] is not None:
-        node['aggregateRating'] = aggregate_dict(rec['average'], rec['count'])
     _reject_price(node)
     return node
 
@@ -556,11 +509,13 @@ def _parse_scripts(html, rel):
 
 
 def finalize_ld(html, rel, ratings=None):
-    """Drop Product nodes with no votes. Add aggregateRating when votes exist."""
+    """Drop Product nodes with no votes. Never write AggregateRating or Review."""
     if not page_kind(rel):
         return html
     ratings = ratings if ratings is not None else load_ratings()
     matches, parsed = _parse_scripts(html, rel)
+    for data in parsed:
+        _strip_rating_schema(data)
     graphs = []
     for data in parsed:
         graph = data.get('@graph') if isinstance(data, dict) else None
@@ -592,173 +547,6 @@ def finalize_ld(html, rel, ratings=None):
         blob = json.dumps(data, ensure_ascii=False).replace('</', '<\\/')
         out = out[:match.start(2)] + blob + out[match.end(2):]
     return out
-
-
-def _digits(lang):
-    if lang == 'ar':
-        return _AR_DIGITS
-    if lang == 'fa':
-        return _FA_DIGITS
-    return None
-
-
-def format_average(average, lang):
-    text = json.dumps(rating_number(average))
-    table = _digits(lang)
-    if table is None:
-        return text
-    return text.translate(table).replace('.', '\u066b')
-
-
-def format_count(count, lang):
-    grouped = f'{int(count):,}'
-    if lang == 'en':
-        return grouped
-    grouped = grouped.replace(',', '\u066c')
-    return grouped.translate(_digits(lang))
-
-
-def count_label(count, lang):
-    """English uses '1 vote'. Other counts, and Persian and Arabic, stay plural."""
-    word = COPY[lang]['votes']
-    if lang == 'en' and int(count) == 1:
-        word = COPY[lang]['vote']
-    return format_count(count, lang) + ' ' + word
-
-
-def _star_svg(cls):
-    return (
-        f'<svg class="{cls}" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">'
-        f'<path fill="currentColor" d="{STAR_PATH}"/></svg>'
-    )
-
-
-def _stars(average, lang, ltr):
-    copy = COPY[lang]
-    parts = []
-    for i in range(5):
-        fill = 0.0 if average is None else max(0.0, min(1.0, float(rating_number(average)) - i))
-        fg = f'<span class="art-rate-fg" style="display:none">{_star_svg("art-rate-on")}</span>'
-        if fill > 0:
-            style = ''
-            if fill < 0.999:
-                pct = f'{(1 - fill) * 100:.2f}'.rstrip('0').rstrip('.')
-                clip = f'inset(0 {pct}% 0 0)' if ltr else f'inset(0 0 0 {pct}%)'
-                style = f' style="-webkit-clip-path:{clip};clip-path:{clip}"'
-            fg = f'<span class="art-rate-fg"{style}>{_star_svg("art-rate-on")}</span>'
-        n = i + 1
-        label_n = str(n).translate(_digits(lang)) if _digits(lang) else str(n)
-        label = html_lib.escape(f'{label_n} {copy["star"]}', quote=True)
-        parts.append(
-            f'<button type="button" class="art-rate-star" data-vote="{n}" '
-            f'aria-label="{label}" aria-disabled="true" tabindex="-1">'
-            f'{_star_svg("art-rate-bg")}{fg}</button>'
-        )
-    return ''.join(parts)
-
-
-def _attr(value):
-    return html_lib.escape(str(value), quote=True)
-
-
-def render_widget(lang, key, rec, heading=None):
-    copy = COPY[lang]
-    ltr = copy['dir'] == 'ltr'
-    unrated = rec['count'] < 1 or rec['average'] is None
-    classes = 'art-rate product-rate' + (' is-unrated' if unrated else '')
-    aria = heading or copy['label']
-    heading_html = ''
-    if heading:
-        heading_html = f'<h3 class="product-rate-name">{_attr(heading)}</h3>\n'
-    if unrated:
-        score = '<p class="art-rate-score" hidden><strong></strong> <span></span></p>\n'
-        count = f'<p class="art-rate-count">{_attr(copy["first"])}</p>\n'
-        stars = _stars(None, lang, ltr)
-    else:
-        score = (
-            f'<p class="art-rate-score"><strong>{_attr(format_average(rec["average"], lang))}</strong> '
-            f'<span>{_attr(copy["out_of"])}</span></p>\n'
-        )
-        count = f'<p class="art-rate-count">{_attr(count_label(rec["count"], lang))}</p>\n'
-        stars = _stars(rec['average'], lang, ltr)
-    one = copy.get('vote') or ''
-    one_attr = f' data-count-suffix-one="{_attr(one)}"' if one else ''
-    return (
-        f'<section class="{classes}" data-rating-key="{_attr(key)}" '
-        f'data-vote-endpoint="{_attr(VOTE_ENDPOINT)}" '
-        f'data-digits="{lang}" data-out-of="{_attr(copy["out_of"])}" '
-        f'data-count-suffix="{_attr(copy["votes"])}"{one_attr} '
-        f'data-msg-saved="{_attr(copy["saved"])}" data-msg-already="{_attr(copy["already"])}" '
-        f'data-msg-error="{_attr(copy["error"])}" data-msg-limited="{_attr(copy["limited"])}" '
-        f'dir="{copy["dir"]}" lang="{lang}">\n'
-        f'{heading_html}'
-        f'<p class="art-rate-kicker">{_attr(copy["label"])}</p>\n'
-        f'<div class="art-rate-row">\n'
-        f'<div class="art-rate-stars" role="radiogroup" aria-label="{_attr(aria)}">{stars}</div>\n'
-        f'{score}'
-        f'</div>\n'
-        f'{count}'
-        f'<p class="art-rate-status" role="status"></p>\n'
-        f'</section>'
-    )
-
-
-def _widget_block(rel, html, ratings):
-    kind = page_kind(rel)
-    lang = _lang(html)
-    if kind == 'single':
-        key = SINGLES[norm_rel(rel)]
-        return '<!-- product-rate -->\n' + render_widget(lang, key, ratings[key]) + '\n<!-- /product-rate -->'
-    if kind != 'filters':
-        return ''
-    canonical = _canonical(html, rel)
-    _nodes, headings = _filter_nodes(rel, html, canonical, lang, ratings)
-    sections = [
-        render_widget(lang, key, ratings[key], heading=name)
-        for key, name in headings
-    ]
-    label = _attr(COPY[lang]['label'])
-    inner = '\n'.join(sections)
-    return (
-        '<!-- product-rate -->\n'
-        f'<section class="section product-rate-group" aria-label="{label}">\n'
-        f'<div class="wrap">\n{inner}\n</div>\n'
-        '</section>\n'
-        '<!-- /product-rate -->'
-    )
-
-
-def _place_widget(html, block, rel):
-    if _WIDGET_RE.search(html):
-        updated, n = _WIDGET_RE.subn(block + '\n', html, count=1)
-        if n != 1:
-            raise SystemExit('product ratings: widget was not replaced ' + rel)
-        return updated
-    for pattern in (
-        r'[ \t]*<section\b[^>]*\bid="inquiry"',
-        r'[ \t]*<section\b[^>]*\bid="order"',
-        r'</main>',
-    ):
-        match = re.search(pattern, html)
-        if match:
-            return html[:match.start()] + block + '\n' + html[match.start():]
-    raise SystemExit('product ratings: no widget anchor ' + rel)
-
-
-def _bump_assets(html, rel):
-    html, n_css = re.subn(
-        r'(assets/css/site\.css\?v=)[^"\']+',
-        r'\g<1>' + ASSET_VERSION,
-        html,
-    )
-    html, n_js = re.subn(
-        r'(assets/js/site\.js\?v=)[^"\']+',
-        r'\g<1>' + ASSET_VERSION,
-        html,
-    )
-    if n_css < 1 or n_js < 1:
-        raise SystemExit(f'product ratings: cache-bust css={n_css} js={n_js} {rel}')
-    return html
 
 
 def _fix_pva(html, rel):
@@ -805,9 +593,7 @@ def apply_html(html, rel, ratings=None):
     if kind == 'single' and rel in PVA_PAGES:
         html = _fix_pva(html, rel)
     html = finalize_ld(html, rel, ratings)
-    if kind in ('single', 'filters'):
-        html = _place_widget(html, _widget_block(rel, html, ratings), rel)
-        html = _bump_assets(html, rel)
+    html = _WIDGET_RE.sub('', html)
     if kind == 'preview':
         html = _robots(html)
     return html
