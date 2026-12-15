@@ -1405,8 +1405,6 @@ def patch_jsonld(html_s, lang):
     votes = product_ratings.count_for_key('suction-bag')
     if votes > 0:
         product['@id'] = meta['product_url'].rstrip('/') + '/#product'
-        product['aggregateRating'] = product_ratings.aggregate_dict(
-            product_ratings.average_for_key('suction-bag'), votes)
         graph.append(product)
     graph.append({
         '@type': 'BreadcrumbList',
