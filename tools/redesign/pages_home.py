@@ -47,7 +47,7 @@ def active_centre_count():
     The customers map is 1,284 hospitals and surgery centres
     (``site/assets/data/iran-hospitals-centers.json`` ``counts.total``:
     1,242 hospitals + 42 surgery centres). Unique names in
-    ``site/zagros-names/names.json`` are the Zagros wall list (1,232) and
+    ``site/zagros-names/names.json`` are the Zagros wall list (1,228) and
     must not replace this figure: ``counter-options.js`` writes
     ``data-impact-stat`` over the visible digits when the stat scrolls in.
     """

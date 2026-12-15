@@ -1,0 +1,182 @@
+{
+  "محصولات/کیسه-ساکشن/index.html": {
+    "@type": "Product",
+    "name": "کیسه ساکشن آبادیس",
+    "url": "https://abadis-med.com/محصولات/کیسه-ساکشن/",
+    "brand": {
+      "@type": "Brand",
+      "name": "مخازن طبی آبادیس"
+    },
+    "manufacturer": {
+      "@id": "https://abadis-med.com/#organization"
+    },
+    "inLanguage": "fa",
+    "description": "کیسه ساکشن یکبار مصرف آبادیس در حجم‌های ۱، ۲ و ۳ لیتری؛ دارای پودر ژل‌کننده، فیلتر هیدروفوبیک و سیستم حفاظت از ساکشن مرکزی.",
+    "image": "https://abadis-med.com/assets/img/og-image.jpg"
+  },
+  "arabic/كيس-الشفط/index.html": {
+    "@type": "Product",
+    "name": "أكياس الشفط ذات الاستخدام الواحد",
+    "url": "https://abadis-med.com/arabic/كيس-الشفط/",
+    "brand": {
+      "@type": "Brand",
+      "name": "خزانات طبي آباديس"
+    },
+    "manufacturer": {
+      "@id": "https://abadis-med.com/#organization"
+    },
+    "inLanguage": "ar",
+    "description": "أكياس الشفط آباديس ذات الاستعمال الواحد: 1 و2 و3 لتر، برموز المنتجات الحالية.",
+    "image": "https://abadis-med.com/assets/img/og-image.jpg"
+  },
+  "محصولات/اتصالات/index.html": {
+    "@type": "Product",
+    "name": "اتصالات",
+    "url": "https://abadis-med.com/محصولات/اتصالات/",
+    "brand": {
+      "@type": "Brand",
+      "name": "مخازن طبی آبادیس"
+    },
+    "manufacturer": {
+      "@id": "https://abadis-med.com/#organization"
+    },
+    "inLanguage": "fa",
+    "description": "اتصالات — اتصالات T شکل، کانکتور، شلنگ سیلیکونی، شیر ON/OFF، سری شلنگ و اتصالات",
+    "image": "https://abadis-med.com/assets/img/og-image.jpg"
+  },
+  "محصولات/پایه/index.html": {
+    "@type": "Product",
+    "name": "پایه و نگهدارنده‌ها",
+    "url": "https://abadis-med.com/محصولات/پایه/",
+    "brand": {
+      "@type": "Brand",
+      "name": "مخازن طبی آبادیس"
+    },
+    "manufacturer": {
+      "@id": "https://abadis-med.com/#organization"
+    },
+    "inLanguage": "fa",
+    "description": "پایه و نگهدارنده‌ها — پایه ساکشن پرتابل (ترولی)، گیره و مخزن دیواری، پشت گیره مخزن پرتابل",
+    "image": "https://abadis-med.com/assets/img/og-image.jpg"
+  },
+  "محصولات/ساکشن-تیوب/index.html": {
+    "@type": "Product",
+    "name": "ساکشن تیوب",
+    "url": "https://abadis-med.com/محصولات/ساکشن-تیوب/",
+    "brand": {
+      "@type": "Brand",
+      "name": "مخازن طبی آبادیس"
+    },
+    "manufacturer": {
+      "@id": "https://abadis-med.com/#organization"
+    },
+    "inLanguage": "fa",
+    "description": "ساکشن تیوب — لوله ساکشن (Suction Tube)، فینگر تیپ (رابط ساکشن)",
+    "image": "https://abadis-med.com/assets/img/og-image.jpg"
+  },
+  "محصولات/سواب-های-دهانی-و-نگهدارنده/index.html": {
+    "@type": "Product",
+    "name": "بهداشت دهان",
+    "url": "https://abadis-med.com/محصولات/سواب-های-دهانی-و-نگهدارنده/",
+    "brand": {
+      "@type": "Brand",
+      "name": "مخازن طبی آبادیس"
+    },
+    "manufacturer": {
+      "@id": "https://abadis-med.com/#organization"
+    },
+    "inLanguage": "fa",
+    "description": "بهداشت دهان — مسواک ساکشن یکبارمصرف، سواب دهانی، نگهدارنده لوله تراشه",
+    "image": "https://abadis-med.com/assets/img/og-image.jpg"
+  },
+  "محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند-2/index.html": {
+    "@type": "Product",
+    "name": "فیلتر",
+    "url": "https://abadis-med.com/محصولات/فیلترها/",
+    "brand": {
+      "@type": "Brand",
+      "name": "مخازن طبی آبادیس"
+    },
+    "manufacturer": {
+      "@id": "https://abadis-med.com/#organization"
+    },
+    "inLanguage": "fa",
+    "description": "فیلتر — فیلتر آنتی باکتریال، فیلتر قطع کننده جریان (مسدود شونده)، فیلتر متخلخل",
+    "image": "https://abadis-med.com/assets/img/og-image.jpg"
+  },
+  "en/products/oral-swabs-tube-holders/index.html": {
+    "@type": "Product",
+    "name": "Oral Hygiene",
+    "url": "https://abadis-med.com/en/products/oral-swabs-tube-holders/",
+    "brand": {
+      "@type": "Brand",
+      "name": "Abadis Medical Reservoirs"
+    },
+    "manufacturer": {
+      "@id": "https://abadis-med.com/#organization"
+    },
+    "inLanguage": "en",
+    "description": "Oral Hygiene — Disposable suction toothbrush, Oral swab, Endotracheal tube holder",
+    "image": "https://abadis-med.com/assets/img/og-image.jpg"
+  },
+  "en/products/specialized-bags-waste-management/index.html": {
+    "@type": "Product",
+    "name": "Specialized Bags & Waste Management",
+    "url": "https://abadis-med.com/en/products/specialized-bags-waste-management/",
+    "brand": {
+      "@type": "Brand",
+      "name": "Abadis Medical Reservoirs"
+    },
+    "manufacturer": {
+      "@id": "https://abadis-med.com/#organization"
+    },
+    "inLanguage": "en",
+    "description": "PVA waste bag and disposable receiver",
+    "image": "https://abadis-med.com/assets/img/og-image.jpg"
+  },
+  "arabic/أكياس-متخصصة-وإدارة-النفايات/index.html": {
+    "@type": "Product",
+    "name": "أكياس متخصصة وإدارة النفايات",
+    "url": "https://abadis-med.com/arabic/أكياس-متخصصة-وإدارة-النفايات/",
+    "brand": {
+      "@type": "Brand",
+      "name": "خزانات طبي آباديس"
+    },
+    "manufacturer": {
+      "@id": "https://abadis-med.com/#organization"
+    },
+    "inLanguage": "ar",
+    "description": "كيس نفايات PVA ووعاء التجميع",
+    "image": "https://abadis-med.com/assets/img/og-image.jpg"
+  },
+  "arabic/كيس-نفايات-pva/index.html": {
+    "@type": "Product",
+    "name": "الفلاتر",
+    "url": "https://abadis-med.com/arabic/الفلتر/",
+    "brand": {
+      "@type": "Brand",
+      "name": "خزانات طبي آباديس"
+    },
+    "manufacturer": {
+      "@id": "https://abadis-med.com/#organization"
+    },
+    "inLanguage": "ar",
+    "description": "الفلاتر — الفلتر المضاد للبكتيريا، فلتر قاطع التدفق (انسدادي)، الفلتر المسامي",
+    "image": "https://abadis-med.com/assets/img/og-image.jpg"
+  },
+  "arabic/نظافة-الفم/index.html": {
+    "@type": "Product",
+    "name": "نظافة الفم",
+    "url": "https://abadis-med.com/arabic/نظافة-الفم/",
+    "brand": {
+      "@type": "Brand",
+      "name": "خزانات طبي آباديس"
+    },
+    "manufacturer": {
+      "@id": "https://abadis-med.com/#organization"
+    },
+    "inLanguage": "ar",
+    "description": "نظافة الفم — فرشاة أسنان الشفط ذات الاستعمال الواحد، المسحة الفموية، حامل أنبوب القصبة الهوائية",
+    "image": "https://abadis-med.com/assets/img/og-image.jpg"
+  }
+}
