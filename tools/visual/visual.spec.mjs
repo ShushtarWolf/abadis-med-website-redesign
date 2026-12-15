@@ -22,7 +22,20 @@ const FREEZE = `
   ::-webkit-scrollbar { display: none; }
 `;
 
-test.beforeEach(async ({ page }) => {
+test.beforeEach(async ({ page, context }, testInfo) => {
+  if (testInfo.project.name.startsWith('chromium-390')) {
+    const client = await context.newCDPSession(page);
+    await client.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+    await client.send('Emulation.setEmulatedMedia', {
+      media: 'screen',
+      features: [
+        { name: 'hover', value: 'none' },
+        { name: 'any-hover', value: 'none' },
+        { name: 'pointer', value: 'coarse' },
+        { name: 'any-pointer', value: 'coarse' },
+      ],
+    });
+  }
   await page.addInitScript(() => {
     try {
       localStorage.setItem('abadis-consent', 'accepted');
@@ -111,7 +124,11 @@ async function shootElements(page, path, masks) {
         }));
       });
       const name = item.each ? `${item.id}-${nShot + 1}.png` : `${item.id}.png`;
-      await expect(one).toHaveScreenshot(name, { mask: masks });
+      await expect(one).toHaveScreenshot(name, {
+        mask: masks,
+        // WebKit glyph edges on the long FAQ differ slightly across machines.
+        maxDiffPixelRatio: item.prepare === 'faq' ? 0.03 : undefined,
+      });
     }
   }
 }
@@ -145,9 +162,37 @@ for (const entry of cfg.pages) {
         requestAnimationFrame(() => requestAnimationFrame(resolve));
       });
     });
-    if (entry.scroll === '.ps-grid' && testInfo.project.use.hasTouch) {
-      const hoverNone = await page.evaluate(() => matchMedia('(hover: none)').matches);
-      expect(hoverNone, '390px project must match (hover: none) so the card seam is in the shot').toBe(true);
+    if (entry.scroll === '.ps-grid') {
+      const pending = await page.evaluate(async () => {
+        const imgs = [...document.querySelectorAll('.ps-grid .ph--dual img')];
+        for (const img of imgs) {
+          img.loading = 'eager';
+          if (!(img.complete && img.naturalWidth > 0) && img.src) img.src = img.src;
+        }
+        await Promise.all(imgs.map((img) => new Promise((resolve) => {
+          if (img.complete && img.naturalWidth > 0) return resolve();
+          const done = () => resolve();
+          img.addEventListener('load', done, { once: true });
+          img.addEventListener('error', done, { once: true });
+          setTimeout(done, 4000);
+        })));
+        return imgs.filter((img) => !(img.naturalWidth > 0)).map((img) => img.currentSrc || img.src);
+      });
+      expect(pending, 'product card images did not load').toEqual([]);
+      if (testInfo.project.name.endsWith('390x844')) {
+        const state = await page.evaluate(() => {
+          const photo = document.querySelector('.ps-grid .ph--dual .ph-photo');
+          const sketch = document.querySelector('.ps-grid .ph--dual .ph-sketch');
+          return {
+            hoverNone: matchMedia('(hover: none)').matches,
+            clip: photo ? getComputedStyle(photo).clipPath : '',
+            sketchOpacity: sketch ? getComputedStyle(sketch).opacity : '',
+          };
+        });
+        expect(state.hoverNone, JSON.stringify(state)).toBe(true);
+        expect(state.clip, JSON.stringify(state)).toContain('inset');
+        expect(state.sketchOpacity, JSON.stringify(state)).toBe('1');
+      }
     }
 
     const masks = await maskLocators(page);
