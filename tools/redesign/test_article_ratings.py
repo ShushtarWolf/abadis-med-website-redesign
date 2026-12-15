@@ -143,7 +143,12 @@ class ArticleRatingsTest(unittest.TestCase):
         data = json.loads(re.search(
             r'<script type="application/ld\+json" data-abadis-ld>(.*?)</script>', bag, re.S).group(1))
         node = next(n for n in data['@graph'] if n.get('@type') == 'Article')
-        self.assertEqual(node['aggregateRating'], ar.aggregate_dict(ar.lookup('/کیسه-ساکشن-چیست/')))
+        self.assertNotIn('aggregateRating', node)
+        series = [n for n in data['@graph'] if n.get('@type') == 'CreativeWorkSeries']
+        self.assertEqual(len(series), 1)
+        self.assertEqual(series[0]['name'], node['headline'])
+        self.assertEqual(series[0]['url'], node['url'])
+        self.assertEqual(series[0]['aggregateRating'], ar.aggregate_dict(ar.lookup('/کیسه-ساکشن-چیست/')))
         tag = (SITE / 'tag' / 'کیسه-ساکشن-چیست' / 'index.html').read_text(encoding='utf-8')
         self.assertNotIn('art-rate', tag)
         self.assertNotIn('aggregateRating', tag)
