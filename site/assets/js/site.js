@@ -1572,7 +1572,7 @@
    A path prefix is kept. Requests are <endpoint>/ratings/<slug> and
    <endpoint>/vote. */
 (function () {
-  var box = document.querySelector('.art-rate[data-vote-endpoint]');
+  var box = document.querySelector('.art-rate[data-vote-endpoint]:not(.product-rate)');
   if (!box) return;
   var buttons = box.querySelectorAll('button[data-vote]');
   var endpoint = (box.getAttribute('data-vote-endpoint') || '').replace(/^\s+|\s+$/g, '').replace(/\/+$/, '');
@@ -1739,4 +1739,193 @@
   }).catch(function () {
     showStatic();
   });
+})();
+
+/* Product votes. Separate from article votes: filters pages have three
+   widgets, and the key is data-rating-key. The baked numbers stay until
+   this visitor's own vote succeeds. A failed read leaves voting off. */
+(function () {
+  var boxes = document.querySelectorAll('.product-rate[data-rating-key]');
+  if (!boxes.length) return;
+
+  function digitsOf(lang) {
+    if (lang === 'ar') return '٠١٢٣٤٥٦٧٨٩';
+    if (lang === 'en') return '';
+    return '۰۱۲۳۴۵۶۷۸۹';
+  }
+  function localize(text, lang) {
+    var map = digitsOf(lang);
+    if (!map) return text;
+    return String(text).replace(/[0-9]/g, function (d) { return map.charAt(Number(d)); });
+  }
+  function formatAvg(n, lang) {
+    var rounded = Math.round(Number(n) * 100) / 100;
+    if (!isFinite(rounded)) return '';
+    var t = rounded.toFixed(2).replace(/0+$/, '').replace(/\.$/, '');
+    if (lang === 'en') return t;
+    return localize(t, lang).replace('.', '\u066b');
+  }
+  function formatCount(n, lang) {
+    var grouped = String(Math.round(Number(n))).replace(/\B(?=(\d{3})+(?!\d))/g, lang === 'en' ? ',' : '\u066c');
+    return localize(grouped, lang);
+  }
+  function paint(box, avg, count) {
+    var lang = box.getAttribute('data-digits') || 'fa';
+    var score = box.querySelector('.art-rate-score');
+    var strong = box.querySelector('.art-rate-score strong');
+    var of = box.querySelector('.art-rate-score span');
+    var countEl = box.querySelector('.art-rate-count');
+    box.classList.remove('is-unrated');
+    if (score) score.hidden = false;
+    if (strong) strong.textContent = formatAvg(avg, lang);
+    if (of) of.textContent = box.getAttribute('data-out-of') || '';
+    if (countEl) countEl.textContent = formatCount(count, lang) + ' ' + (box.getAttribute('data-count-suffix') || '');
+    var ltr = (box.getAttribute('dir') || '') === 'ltr';
+    var stars = box.querySelectorAll('.art-rate-star');
+    for (var i = 0; i < stars.length; i++) {
+      var fill = Number(avg) - i;
+      if (fill < 0) fill = 0;
+      if (fill > 1) fill = 1;
+      var fg = stars[i].querySelector('.art-rate-fg');
+      if (!fg) continue;
+      if (fill <= 0) { fg.style.display = 'none'; continue; }
+      fg.style.display = '';
+      if (fill >= 0.999) {
+        fg.style.webkitClipPath = '';
+        fg.style.clipPath = '';
+      } else {
+        var pct = ((1 - fill) * 100).toFixed(2).replace(/0+$/, '').replace(/\.$/, '');
+        var clip = ltr ? 'inset(0 ' + pct + '% 0 0)' : 'inset(0 0 0 ' + pct + '%)';
+        fg.style.webkitClipPath = clip;
+        fg.style.clipPath = clip;
+      }
+    }
+  }
+  function fetchTimeout(url, options) {
+    var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 3000);
+    var opts = options || {};
+    opts.credentials = 'include';
+    if (ctrl) opts.signal = ctrl.signal;
+    return fetch(url, opts).then(function (res) {
+      clearTimeout(timer);
+      return res;
+    }, function (err) {
+      clearTimeout(timer);
+      throw err;
+    });
+  }
+  function bind(box) {
+    var buttons = box.querySelectorAll('button[data-vote]');
+    var endpoint = (box.getAttribute('data-vote-endpoint') || '').replace(/^\s+|\s+$/g, '').replace(/\/+$/, '');
+    var key = (box.getAttribute('data-rating-key') || '').replace(/^\s+|\s+$/g, '');
+    var allowed = /^https:\/\//.test(endpoint) || /^http:\/\/(127\.0\.0\.1|localhost)(:|\/|$)/.test(endpoint);
+    var status = box.querySelector('.art-rate-status');
+    var busy = false;
+    var locked = false;
+    function say(name) {
+      if (!status) return;
+      status.textContent = name ? (box.getAttribute('data-msg-' + name) || '') : '';
+    }
+    function showStatic() {
+      box.classList.remove('is-live');
+      box.classList.add('is-static');
+      say('');
+      for (var i = 0; i < buttons.length; i++) {
+        buttons[i].setAttribute('aria-disabled', 'true');
+        buttons[i].setAttribute('tabindex', '-1');
+      }
+    }
+    function enable() {
+      box.classList.remove('is-static');
+      box.classList.add('is-live');
+      for (var i = 0; i < buttons.length; i++) {
+        buttons[i].setAttribute('aria-disabled', 'false');
+        buttons[i].setAttribute('tabindex', i === 0 ? '0' : '-1');
+      }
+    }
+    function lock() {
+      locked = true;
+      box.classList.add('is-done');
+      for (var i = 0; i < buttons.length; i++) {
+        buttons[i].setAttribute('aria-disabled', 'true');
+        buttons[i].setAttribute('tabindex', '-1');
+      }
+    }
+    function focusStar(index) {
+      for (var i = 0; i < buttons.length; i++) {
+        buttons[i].setAttribute('tabindex', i === index ? '0' : '-1');
+      }
+      buttons[index].focus();
+    }
+    if (!endpoint || !allowed || !key || !buttons.length) {
+      showStatic();
+      return;
+    }
+    function vote(btn) {
+      if (busy || locked || !box.classList.contains('is-live')) return;
+      if (btn.getAttribute('aria-disabled') === 'true') return;
+      var stars = Number(btn.getAttribute('data-vote'));
+      if (stars < 1 || stars > 5 || stars !== Math.round(stars)) return;
+      busy = true;
+      fetchTimeout(endpoint + '/products/vote', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({ key: key, stars: stars })
+      }).then(function (res) {
+        if (res.status === 429) {
+          busy = false;
+          say('limited');
+          return null;
+        }
+        if (!res.ok) throw new Error('status');
+        return res.json();
+      }).then(function (data) {
+        if (!data) return;
+        if (typeof data.average !== 'number' || typeof data.count !== 'number') throw new Error('shape');
+        paint(box, data.average, data.count);
+        say(data.already ? 'already' : 'saved');
+        busy = false;
+        lock();
+      }).catch(function () {
+        busy = false;
+        say('error');
+      });
+    }
+    box.addEventListener('keydown', function (e) {
+      if (!box.classList.contains('is-live') || locked) return;
+      var keyName = e.key;
+      if (keyName !== 'ArrowLeft' && keyName !== 'ArrowRight' && keyName !== 'ArrowUp' && keyName !== 'ArrowDown' && keyName !== 'Home' && keyName !== 'End') return;
+      var list = Array.prototype.slice.call(buttons);
+      var current = list.indexOf(document.activeElement);
+      if (current < 0) current = 0;
+      var ltr = (box.getAttribute('dir') || '') === 'ltr';
+      var next = current;
+      var higher = ltr ? (keyName === 'ArrowRight' || keyName === 'ArrowUp') : (keyName === 'ArrowLeft' || keyName === 'ArrowUp');
+      var lower = ltr ? (keyName === 'ArrowLeft' || keyName === 'ArrowDown') : (keyName === 'ArrowRight' || keyName === 'ArrowDown');
+      if (higher) next = Math.min(list.length - 1, current + 1);
+      else if (lower) next = Math.max(0, current - 1);
+      else if (keyName === 'Home') next = 0;
+      else if (keyName === 'End') next = list.length - 1;
+      e.preventDefault();
+      focusStar(next);
+    });
+    Array.prototype.forEach.call(buttons, function (btn) {
+      btn.addEventListener('click', function () { vote(btn); });
+    });
+    fetchTimeout(endpoint + '/products/' + encodeURIComponent(key), {
+      method: 'GET',
+      headers: { 'Accept': 'application/json' }
+    }).then(function (res) {
+      if (!res.ok) throw new Error('status');
+      return res.json();
+    }).then(function (data) {
+      if (!data || typeof data.count !== 'number' || data.key !== key) throw new Error('shape');
+      if (data.count > 0 && typeof data.average !== 'number') throw new Error('shape');
+      enable();
+    }).catch(function () {
+      showStatic();
+    });
+  }
+  Array.prototype.forEach.call(boxes, bind);
 })();

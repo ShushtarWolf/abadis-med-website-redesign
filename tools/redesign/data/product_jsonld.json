@@ -91,8 +91,8 @@
   },
   "محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند-2/index.html": {
     "@type": "Product",
-    "name": "فیلتر",
-    "url": "https://abadis-med.com/محصولات/فیلترها/",
+    "name": "کیسه زباله PVA",
+    "url": "https://abadis-med.com/محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند-2/",
     "brand": {
       "@type": "Brand",
       "name": "مخازن طبی آبادیس"
@@ -101,7 +101,7 @@
       "@id": "https://abadis-med.com/#organization"
     },
     "inLanguage": "fa",
-    "description": "فیلتر — فیلتر آنتی باکتریال، فیلتر قطع کننده جریان (مسدود شونده)، فیلتر متخلخل",
+    "description": "کیسه محلول در آب برای جمع‌آوری و انتقال لباس، ملحفه و منسوجات قابل شست‌وشو.",
     "image": "https://abadis-med.com/assets/img/og-image.jpg"
   },
   "en/products/oral-swabs-tube-holders/index.html": {
@@ -119,40 +119,10 @@
     "description": "Oral Hygiene — Disposable suction toothbrush, Oral swab, Endotracheal tube holder",
     "image": "https://abadis-med.com/assets/img/og-image.jpg"
   },
-  "en/products/specialized-bags-waste-management/index.html": {
-    "@type": "Product",
-    "name": "Specialized Bags & Waste Management",
-    "url": "https://abadis-med.com/en/products/specialized-bags-waste-management/",
-    "brand": {
-      "@type": "Brand",
-      "name": "Abadis Medical Reservoirs"
-    },
-    "manufacturer": {
-      "@id": "https://abadis-med.com/#organization"
-    },
-    "inLanguage": "en",
-    "description": "PVA waste bag and disposable receiver",
-    "image": "https://abadis-med.com/assets/img/og-image.jpg"
-  },
-  "arabic/أكياس-متخصصة-وإدارة-النفايات/index.html": {
-    "@type": "Product",
-    "name": "أكياس متخصصة وإدارة النفايات",
-    "url": "https://abadis-med.com/arabic/أكياس-متخصصة-وإدارة-النفايات/",
-    "brand": {
-      "@type": "Brand",
-      "name": "خزانات طبي آباديس"
-    },
-    "manufacturer": {
-      "@id": "https://abadis-med.com/#organization"
-    },
-    "inLanguage": "ar",
-    "description": "كيس نفايات PVA ووعاء التجميع",
-    "image": "https://abadis-med.com/assets/img/og-image.jpg"
-  },
   "arabic/كيس-نفايات-pva/index.html": {
     "@type": "Product",
-    "name": "الفلاتر",
-    "url": "https://abadis-med.com/arabic/الفلتر/",
+    "name": "كيس نفايات PVA",
+    "url": "https://abadis-med.com/arabic/كيس-نفايات-pva/",
     "brand": {
       "@type": "Brand",
       "name": "خزانات طبي آباديس"
@@ -161,7 +131,7 @@
       "@id": "https://abadis-med.com/#organization"
     },
     "inLanguage": "ar",
-    "description": "الفلاتر — الفلتر المضاد للبكتيريا، فلتر قاطع التدفق (انسدادي)، الفلتر المسامي",
+    "description": "كيس يذوب في الماء لجمع الملابس والملاءات والمنسوجات القابلة للغسل ونقلها.",
     "image": "https://abadis-med.com/assets/img/og-image.jpg"
   },
   "arabic/نظافة-الفم/index.html": {
