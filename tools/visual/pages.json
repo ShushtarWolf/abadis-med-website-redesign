@@ -1,0 +1,39 @@
+{
+  "viewports": [
+    { "name": "390x844", "width": 390, "height": 844, "touch": true },
+    { "name": "1440x900", "width": 1440, "height": 900, "touch": false }
+  ],
+  "mask": [
+    "time",
+    ".art-rate-score",
+    ".art-rate-count",
+    ".art-rate-status",
+    ".product-rate",
+    "[data-cust-marquee]",
+    ".cin-bar",
+    ".slogan-rotate"
+  ],
+  "pages": [
+    { "id": "fa-home", "path": "/" },
+    { "id": "en-home", "path": "/en/" },
+    { "id": "ar-home", "path": "/arabic/" },
+    { "id": "fa-products", "path": "/محصولات/", "scroll": ".ps-grid" },
+    { "id": "en-products", "path": "/en/products/", "scroll": ".ps-grid" },
+    { "id": "ar-products", "path": "/arabic/منتجات/", "scroll": ".ps-grid" },
+    { "id": "fa-suction-bag", "path": "/محصولات/کیسه-ساکشن/" },
+    { "id": "fa-stand", "path": "/محصولات/پایه/" },
+    { "id": "fa-filters", "path": "/محصولات/فیلترها/" },
+    { "id": "fa-suction-tube", "path": "/محصولات/ساکشن-تیوب/" },
+    { "id": "fa-canister", "path": "/محصولات/مخزن/" },
+    { "id": "fa-connectors", "path": "/محصولات/اتصالات/" },
+    { "id": "fa-oral", "path": "/محصولات/سواب-های-دهانی-و-نگهدارنده/" },
+    { "id": "fa-waste", "path": "/محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند/" },
+    { "id": "fa-pva", "path": "/محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند-2/" },
+    { "id": "en-suction-bag", "path": "/en/products/suction-bag/" },
+    { "id": "ar-suction-bag", "path": "/arabic/كيس-الشفط/" },
+    { "id": "fa-articles", "path": "/مقالات/" },
+    { "id": "fa-article-suction-bag", "path": "/کیسه-ساکشن-چیست/" },
+    { "id": "fa-contact", "path": "/ارتباط-با-ما/" },
+    { "id": "fa-about", "path": "/درباره-ما/" }
+  ]
+}
