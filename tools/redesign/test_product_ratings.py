@@ -149,6 +149,13 @@ class ProductRatingsTest(unittest.TestCase):
         self.assertIn('<strong>4.5</strong>', page)
         self.assertIn('out of 5', page)
         self.assertIn('12 votes', page)
+        self.assertNotIn('12 vote<', page)
+        one = pr.apply_html(CANISTER, 'en/products/canisters/index.html', with_votes(**{
+            'canister': {'average': 5, 'count': 1},
+        }))
+        self.assertIn('1 vote', one)
+        self.assertNotIn('1 votes', one)
+        self.assertIn('data-count-suffix-one="vote"', one)
         self.assertIn('inset(0 50% 0 0)', page)
         self.assertNotIn('inset(0 0 0 50%)', page)
         self.assertEqual(pr.apply_html(page, 'en/products/canisters/index.html', rated), page)

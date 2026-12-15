@@ -1779,7 +1779,10 @@
     if (score) score.hidden = false;
     if (strong) strong.textContent = formatAvg(avg, lang);
     if (of) of.textContent = box.getAttribute('data-out-of') || '';
-    if (countEl) countEl.textContent = formatCount(count, lang) + ' ' + (box.getAttribute('data-count-suffix') || '');
+    var n = Math.round(Number(count));
+    var suffix = box.getAttribute('data-count-suffix') || '';
+    if (n === 1 && box.getAttribute('data-count-suffix-one')) suffix = box.getAttribute('data-count-suffix-one');
+    if (countEl) countEl.textContent = formatCount(count, lang) + ' ' + suffix;
     var ltr = (box.getAttribute('dir') || '') === 'ltr';
     var stars = box.querySelectorAll('.art-rate-star');
     for (var i = 0; i < stars.length; i++) {

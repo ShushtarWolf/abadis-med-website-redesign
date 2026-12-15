@@ -18,7 +18,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 VOTE_ENDPOINT = 'https://abadis-med.com/rating'
-ASSET_VERSION = '20261215p'
+ASSET_VERSION = '20261215q'
 STAR_PATH = 'M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z'
 
 ROOT = Path(__file__).resolve().parent
@@ -148,6 +148,7 @@ COPY = {
         'label': 'Rate this product',
         'first': 'Be the first to rate this product',
         'out_of': 'out of 5',
+        'vote': 'vote',
         'votes': 'votes',
         'saved': 'Your rating was saved',
         'already': 'You have already rated',
@@ -617,6 +618,14 @@ def format_count(count, lang):
     return grouped.translate(_digits(lang))
 
 
+def count_label(count, lang):
+    """English uses '1 vote'. Other counts, and Persian and Arabic, stay plural."""
+    word = COPY[lang]['votes']
+    if lang == 'en' and int(count) == 1:
+        word = COPY[lang]['vote']
+    return format_count(count, lang) + ' ' + word
+
+
 def _star_svg(cls):
     return (
         f'<svg class="{cls}" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">'
@@ -670,16 +679,15 @@ def render_widget(lang, key, rec, heading=None):
             f'<p class="art-rate-score"><strong>{_attr(format_average(rec["average"], lang))}</strong> '
             f'<span>{_attr(copy["out_of"])}</span></p>\n'
         )
-        count = (
-            f'<p class="art-rate-count">{_attr(format_count(rec["count"], lang))} '
-            f'{_attr(copy["votes"])}</p>\n'
-        )
+        count = f'<p class="art-rate-count">{_attr(count_label(rec["count"], lang))}</p>\n'
         stars = _stars(rec['average'], lang, ltr)
+    one = copy.get('vote') or ''
+    one_attr = f' data-count-suffix-one="{_attr(one)}"' if one else ''
     return (
         f'<section class="{classes}" data-rating-key="{_attr(key)}" '
         f'data-vote-endpoint="{_attr(VOTE_ENDPOINT)}" '
         f'data-digits="{lang}" data-out-of="{_attr(copy["out_of"])}" '
-        f'data-count-suffix="{_attr(copy["votes"])}" '
+        f'data-count-suffix="{_attr(copy["votes"])}"{one_attr} '
         f'data-msg-saved="{_attr(copy["saved"])}" data-msg-already="{_attr(copy["already"])}" '
         f'data-msg-error="{_attr(copy["error"])}" data-msg-limited="{_attr(copy["limited"])}" '
         f'dir="{copy["dir"]}" lang="{lang}">\n'

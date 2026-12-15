@@ -2327,7 +2327,12 @@ html { scroll-padding-top: var(--sticky-offset, 112px); }
   flex-direction: column;
   gap: 16px;
 }
-.product-rate-group .art-rate { margin-top: 0; max-width: min(820px, 100%); }
+.product-rate-group .art-rate {
+  width: 100%;
+  margin-top: 0;
+  margin-inline: auto;
+  max-width: min(820px, 100%);
+}
 .art-rate.product-rate {
   max-width: min(820px, 100%);
   font-family: inherit;
