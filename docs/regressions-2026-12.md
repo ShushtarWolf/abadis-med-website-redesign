@@ -108,4 +108,4 @@ When a design change is approved, regenerate from the branch that contains that 
 - Locally: `bash tools/visual/update-baselines.sh`, then commit `tools/visual/baselines/` and open the PR. The script only rewrites PNGs.
 - Or GitHub: Actions → Visual regression → Run workflow, on that branch, with **update baselines** set. The job commits and pushes the new PNGs to the branch you selected. Review those images in the PR. Do not dispatch it on `main` to bless a change that is not reviewed.
 
-Baselines are regenerated on the Ubuntu 24.04 `update-baselines` job after main includes PR #319 (touch cards keep one photo) and PR #320 (product ratings removed). PR #321 is still open; regenerate again after it merges.
+The PNGs in this branch were written by the Ubuntu 24.04 `update-baselines` job after main included PR #319 (touch cards keep one photo) and PR #320 (product ratings removed). PR #321 is still open; regenerate again after it merges.
