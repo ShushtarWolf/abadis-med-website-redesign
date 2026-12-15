@@ -77,7 +77,9 @@
 [data-theme="dark"] .size-media .gal-main.gal-main--sketch{background:radial-gradient(circle at 50% 40%,#0f3034,#0b2427 70%)}
 [data-theme="noir"] .size-media .gal-main.gal-main--sketch{background:radial-gradient(circle at 50% 40%,#1c1a2e,#13121f 70%)}
 
-/* Hub cards: original photo + clean sketch on hover (additions only) */
+/* Hub cards: product photo at rest, sketch on hover.
+   The sketch files are a different photo and crop, so a touch-device
+   clip down the middle never lines up. Touch keeps the product photo. */
 .ps-card .ph.ph--dual{
   position:relative;overflow:hidden;
   background:radial-gradient(circle at 50% 40%,#f3fafa,#e8f3f3 70%);
@@ -99,8 +101,12 @@
 .ps-card:hover .ph.ph--dual .ph-photo,
 .ps-card:focus-visible .ph.ph--dual .ph-photo{opacity:0}
 @media (hover:none){
-  .ps-card .ph.ph--dual .ph-sketch{opacity:1;clip-path:inset(0 0 0 55%);border-left:1px solid rgba(5,104,107,.18)}
-  .ps-card .ph.ph--dual .ph-photo{clip-path:inset(0 45% 0 0);opacity:1}
+  .ps-card:hover .ph.ph--dual .ph-sketch,
+  .ps-card:focus-visible .ph.ph--dual .ph-sketch,
+  .ps-card .ph.ph--dual .ph-sketch{opacity:0;clip-path:none;border-left:0}
+  .ps-card:hover .ph.ph--dual .ph-photo,
+  .ps-card:focus-visible .ph.ph--dual .ph-photo,
+  .ps-card .ph.ph--dual .ph-photo{clip-path:none;opacity:1}
 }
 
 /* Sketch gallery */
