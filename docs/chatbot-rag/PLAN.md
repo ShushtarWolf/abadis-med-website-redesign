@@ -72,3 +72,23 @@ Slip risk: Liara uploads have timed out repeatedly. Plan the deploy for Sunday s
 1. Go with Option A only for 21 Dec, and leave the paid LLM (Option B) for a later decision by Alireza and Navid?
 2. May the admin "teach mode" with password hashes be removed from the public chatbot?
 3. Should English and Arabic answers be limited to content that exists in those languages (thin today), or may the bot answer in the user's language from the Persian source text?
+
+
+## 6. Option A implementation (24 Azar 1405 / 15 Dec 2026)
+
+Decisions by Hamid (24 Azar 1405): Option A only; keep the admin teach-mode and its hashes unchanged; EN/AR answer in the user's language and may fall back to Persian pages (link + short EN/AR lead-in, no Persian text pasted).
+
+What changed:
+- `site/assets/chatbot/chatbot.js`: new RAG layer (`ragIntent`, `ragAnswer`, `ragSearch`). Per-language shards `assets/chatbot/rag/rag-{fa,en,ar}.json` are fetched only when a free-text question needs them (same origin, no CDN, no model). BM25 + title/heading weight + bigram boost + recency, typo fallback (edit distance 1-2 against the index vocabulary), `ragFold()` normalisation (ی/ي/ى, ک/ك, ة/ۀ, hamza forms, ZWNJ, tatweel, harakat, Persian/Arabic digits) on index and query, litre-size tokens (۳ لیتری = 3 L), extractive short snippets with the canonical source link (sitemap URLs, not /articles/<id>/ stubs).
+- Intent rules: injection refusal, off-topic decline, medical-advice refusal, price not published -> quote, how to order, founder/management, founding year, export -> sales, latest news by date (Jalali dates), address/phone/email templates (no extensions), catalogue, statistics (no 78/63 split), size-by-department, "difference between X and Y", product-family questions.
+- EN/AR fallback to the Persian shard through a small glossary; the answer is an EN/AR template + a link to the Persian page.
+- Internal-note leaks removed: `tools/chatbot-rag/sanitize_kb.py` cleaned 14 strings in the KB (+ identical `kb-fallback.js`), and `stripInternal()` filters them at display time.
+- Fixed old self-description trigger ("بات" matched "چست باتل").
+- Admin teach-mode untouched. Live-AI tiers (demo page only) untouched. Company rules kept.
+- `site/assets/js/site.js`: cache-bust version for chatbot.css/js and KB bumped to `v=20261215rag`.
+
+Results: offline eval 23/23 (baseline 9/23). WebKit (Playwright, iPhone 13 viewport, third-party requests blocked to simulate an international cut): no JS errors, panel fits 390 px, answers correct.
+
+Payload (gzip): chatbot.js 61.8 KB (was 48.8 KB); KB JSON 786 KB (unchanged, loaded when the chat opens, as before); new shard loaded on first free-text question: FA 148 KB, EN 60 KB, AR 24 KB (+ FA 148 KB for an EN/AR cross-language fallback).
+
+Deploy note: `site.js` itself is cached for a year under `?v=20261205ltr` in every HTML page. Returning visitors keep the old chatbot until the HTML references to site.js get a new version. That is a site-wide change for the Abadis Site bot at deploy time.

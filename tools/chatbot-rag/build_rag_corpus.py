@@ -150,6 +150,14 @@ LISTING = re.compile(r'(آخرین-اخبار|latest-news|/news/?$|/articles/?$|
 DEALERS = re.compile(r'(_citynmg|لیست-نمایندگان|representatives|قائمة-الممثلين|/dealers)')
 
 
+def ld_date(ld_chunks):
+    for raw in ld_chunks:
+        m = re.search(r'"datePublished"\s*:\s*"(\d{4}-\d{2}-\d{2})', raw)
+        if m:
+            return m.group(1)
+    return ''
+
+
 def classify(path: str, types: set, kb_url_type: dict) -> str:
     p = unquote(path)
     if DEALERS.search(p):
@@ -224,6 +232,13 @@ def script_lang(text: str, fallback: str) -> str:
     return 'en' if la > ar * 2 else ('fa' if fallback == 'en' and ar > la * 2 else fallback)
 
 
+_META = re.compile(r'(خبر|مقاله)?\s*[۰-۹\d]{1,2}\s+(فروردین|اردیبهشت|خرداد|تیر|مرداد|شهریور|مهر|آبان|آذر|دی|بهمن|اسفند)\s+[۰-۹\d]{4}\s*زمان مطالعه\s*:?\s*[۰-۹\d]+\s*دقیقه|Reading time\s*:?\s*[۰-۹\d]+\s*minutes?|زمان مطالعه\s*:?\s*[۰-۹\d]+\s*دقیقه|مدة القراءة\s*:?\s*[۰-۹٠-٩\d]+\s*دقائق?')
+
+
+def strip_meta(t: str) -> str:
+    return _META.sub(' ', t)
+
+
 def redact(text: str, hits: Counter):
     """Drop whole sentences that hit a company rule. Returns cleaned text or '' if nothing is left."""
     keep = []
@@ -275,6 +290,8 @@ def main():
             report['skip_stub_or_noindex'] += 1
             skipped.append((path, 'refresh/noindex'))
             continue
+        # drop breadcrumb trails ("خانه › آخرین اخبار › ...") that would pollute snippets
+        p.blocks = [(k, t) for k, t in p.blocks if not ('›' in t and len(t) < 260)]
         if not p.blocks:
             report['skip_empty'] += 1
             skipped.append((path, 'no main text'))
@@ -283,11 +300,11 @@ def main():
         types = ld_types(p.ldjson)
         typ = classify(path, types, kb_url_type)
         lang = detect_lang(path)
-        date = p.meta.get('article:published_time', '')[:10]
+        date = p.meta.get('article:published_time', '')[:10] or ld_date(p.ldjson)
         chunks = chunk_blocks(h1, p.blocks)
         n = 0
         for head, text in chunks:
-            text = redact(clean_display(strip_wpml(text)), redact_hits)
+            text = redact(clean_display(strip_meta(strip_wpml(text))), redact_hits)
             if len(text) < 40:
                 continue
             h = hashlib.sha1(fold(text).encode()).hexdigest()[:12]

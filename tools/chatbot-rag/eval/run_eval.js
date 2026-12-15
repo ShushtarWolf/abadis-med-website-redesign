@@ -11,7 +11,7 @@ const kb=fs.readFileSync(root+'/assets/data/abadis-knowledge-base.json','utf8');
 const qs=JSON.parse(fs.readFileSync(process.argv[2]||path.join(__dirname,'questions.json'),'utf8'));
 const dom=new JSDOM('<!doctype html><html lang="fa" dir="rtl"><body><main></main></body></html>',{url:'https://abadis-med.com/',runScripts:'outside-only',pretendToBeVisual:true});
 const w=dom.window;
-w.fetch=async()=>({ok:true,status:200,json:async()=>JSON.parse(kb),text:async()=>kb});
+w.fetch=async(u)=>{const p=decodeURIComponent(new URL(u,'https://abadis-med.com/').pathname);const f=root+p;if(!fs.existsSync(f))return{ok:false,status:404,json:async()=>{throw new Error('404')},text:async()=>''};const b=fs.readFileSync(f,'utf8');return{ok:true,status:200,json:async()=>JSON.parse(b),text:async()=>b};};
 w.matchMedia=w.matchMedia||(()=>({matches:false,addListener(){},addEventListener(){}}));
 w.scrollTo=()=>{};
 const s=w.document.createElement('script');s.setAttribute('data-kb','/assets/data/abadis-knowledge-base.json');w.document.head.appendChild(s);
@@ -25,7 +25,7 @@ const fold=t=>t.replace(/\u200c/g,' ').replace(/ي/g,'ی').replace(/ك/g,'ک').r
  for(const q of qs){
   w.AbadisChat.setLang(q.lang);
   const before=d.querySelectorAll('.abadis-chat-msg').length;
-  w.AbadisChat.ask(q.q);await sleep(400);
+  w.AbadisChat.ask(q.q);await sleep(700);
   const body=[...d.querySelectorAll('.abadis-chat-msg')].slice(before).filter(m=>/--bot/.test(m.className)).map(m=>{const c=m.cloneNode(true);c.querySelectorAll('.abadis-chat-src').forEach(n=>n.remove());return c.textContent.replace(/\s+/g,' ').trim();}).join(' ');
   const f=fold(body);const has=a=>a.some(x=>f.includes(fold(x)));
   const why=[];

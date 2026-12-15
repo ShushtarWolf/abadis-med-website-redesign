@@ -308,7 +308,7 @@
   function textOf(node) {
     if (!node) return '';
     var value = typeof node === 'string' ? node : (node[state.lang] || node.fa || node.en || '');
-    return stripExtensions(value);
+    return stripInternal(stripExtensions(value));
   }
   function urlOf(node) {
     if (!node) return '';
@@ -1883,7 +1883,7 @@
         return true;
       }
 
-      if (/کی هستی|معرفی کن|چیکار میکنی|چه کاری بلدی|چه کمکی|هوش مصنوعی|ربات|بات|مدل تو چیه|who are you|what are you|what can you do|help|راهنمایی|کمک|من انت|ما دورک|مساعده/.test(q)) {
+      if (/کی هستی|معرفی کن|چیکار میکنی|چه کاری بلدی|چه کمکی|مدل تو چیه|who are you|what are you|what can you do|من انت|ما دورک/.test(q) || (/(^|\s)(ربات|بات|هوش مصنوعی|chatbot|bot)(\s|$)/.test(q) && q.split(' ').length <= 3) || (/^(help|راهنمایی|کمک|مساعده)(\s|$)/.test(q) && q.split(' ').length <= 3)) {
         var whoTxt = state.lang === 'en'
           ? 'I am the **Abadis Medical Core AI Assistant** (Sales Advisor & Academy Assistant).\n• **Architecture:** 3-Tier Engine with a 100% self-contained On-Site Core (Tier 1) that runs inside the website without needing international internet or foreign CDNs, plus optional Domestic Iran LLM (Tier 2) and International API (Tier 3) hooks.\n• **Capabilities:** Product configuration (1L/2L/3L liners, canisters, tubes, filters, airway care), hospital savings calculations (water, cost, staff hours), clinical solution guidance, Academy interactive interviews, and technical FAQ support.'
           : state.lang === 'ar'
@@ -2070,16 +2070,34 @@
     });
   }
 
+  function answerSearchOld(query) {
+    var hit = search(query);
+    if (hit) state.lastHit = hit;
+    addMsg('bot', hit ? synthesize(hit) : (fmtMd(t().empty) + '<br>' + ctaLine()));
+    showQuickPrompts();
+  }
+
   function answerSearch(query) {
     var hit = search(query);
     if (hit) state.lastHit = hit;
     var fallbackHtml = hit ? synthesize(hit) : (fmtMd(t().empty) + '<br>' + ctaLine());
     if (externalAiOn()) {
       tryLiveAi(query, hit, fallbackHtml);
-    } else {
+      return;
+    }
+    var fq = ragFold(query);
+    if (hit && (RAG_RX.dealers.test(fq) || RAG_RX.stats.test(fq) || RAG_RX.calc.test(fq))) {
       addMsg('bot', fallbackHtml);
       showQuickPrompts();
+      return;
     }
+    var oldLen = hit ? (textOf(hit.summary) || (hit.section === 'faq' ? faqBody(hit) : textOf(hit.text))).length : 99999;
+    if (hit && oldLen < 700 && /^(certificates|support|calculator)$/.test(hit.section || '')) {
+      addMsg('bot', fallbackHtml);
+      showQuickPrompts();
+      return;
+    }
+    ragAnswer(query, oldLen < 700 ? fallbackHtml : null);
   }
 
   function maybeEnrich(query, context) {
@@ -2163,7 +2181,565 @@
     return null;
   }
 
+
+  /* ---------------------------------------------------------------------------
+   * RAG layer (Option A, 1405-09-24): answers grounded in the site's own pages.
+   * Same-origin JSON shards only (assets/chatbot/rag/rag-{fa,en,ar}.json), lazy
+   * loaded when a free-text question needs them. No model, no foreign request,
+   * so it keeps working when international internet is cut.
+   * Built by tools/chatbot-rag/build_rag_corpus.py + build_rag_index.py.
+   * ------------------------------------------------------------------------- */
+  var RAG_VER = '20261215';
+  var RAG = { shards: {}, loading: {} };
+  var RAG_TYPE_LABEL = {
+    fa: { a: 'مقاله', n: 'خبر', p: 'محصول', f: 'پرسش متداول', b: 'درباره آبادیس', g: 'صفحه' },
+    en: { a: 'Article', n: 'News', p: 'Product', f: 'FAQ', b: 'About Abadis', g: 'Page' },
+    ar: { a: 'مقال', n: 'خبر', p: 'منتج', f: 'سؤال شائع', b: 'عن آباديس', g: 'صفحة' }
+  };
+  var RAG_FA_DIGITS = '۰۱۲۳۴۵۶۷۸۹';
+  var RAG_AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
+
+  function ragFold(s) {
+    var t = String(s || '');
+    if (t.normalize) t = t.normalize('NFKC');
+    return t
+      .replace(/[\u200c\u200d]/g, ' ')
+      .replace(/[\u200e\u200f]/g, '')
+      .replace(/[\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed]/g, '')
+      .replace(/[۰-۹]/g, function (d) { return String(RAG_FA_DIGITS.indexOf(d)); })
+      .replace(/[٠-٩]/g, function (d) { return String(RAG_AR_DIGITS.indexOf(d)); })
+      .replace(/[يىئ]/g, 'ی')
+      .replace(/ك/g, 'ک')
+      .replace(/[ةۀ]/g, 'ه')
+      .replace(/[أإٱآ]/g, 'ا')
+      .replace(/ؤ/g, 'و')
+      .replace(/\u0640/g, '')
+      .toLowerCase()
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  var RAG_STOP = { 'دارید': 1, 'دارین': 1, 'داری': 1, 'هستید': 1, 'هستین': 1, 'میخوام': 1, 'میخواهم': 1, 'خواهم': 1, 'بدید': 1, 'بدین': 1, 'میدید': 1, 'کنید': 1, 'کنم': 1, 'بگید': 1, 'توضیح': 1, 'لطفا': 1, 'need': 1, 'want': 1, 'would': 1, 'like': 1, 'know': 1, 'explain': 1, 'نرید': 1, 'لدیکم': 1, 'لديكم': 1, 'اريد': 1, 'أريد': 1, 'ارید': 1 };
+  var RAG_NUMWORD = { 'یک': '1', 'دو': '2', 'سه': '3', 'one': '1', 'two': '2', 'three': '3', 'واحد': '1' };
+  function ragTokens(s) {
+    var t = ragFold(s).replace(/(\d+|یک|دو|سه|one|two|three)\s*-?\s*(لیتری|لیتر|litres?|liters?|lit|l|لتر|لترات|لترين)(?=[^\p{L}]|$)/gu, function (m0, n) {
+      return ' ' + (RAG_NUMWORD[n] || n) + 'litr litr ';
+    }).replace(/(^|\s)(لیتری|لیتر|litres?|liters?|لتر|لترات)(?=\s|$)/g, '$1litr');
+    return tokens(t.replace(/(^|\s)(کنیستر|کانیستر|کنستر)(?=\s|$)/g, '$1مخزن').replace(/(^|\s)canisters?(?=\s|$)/g, '$1canister'));
+  }
+
+  function ragBase() {
+    var m = String(kbUrl || '').match(/^(.*?)assets\/data\//);
+    return (m ? m[1] : '/') + 'assets/chatbot/rag/';
+  }
+
+  function ragBuild(data) {
+    var docs = [];
+    var df = {};
+    var total = 0;
+    (data.d || []).forEach(function (row, i) {
+      var title = data.t[row[1]] || '';
+      var head = row[4] || '';
+      var text = row[5] || '';
+      var tf = {};
+      var n = 0;
+      ragTokens(title).forEach(function (w) { tf[w] = (tf[w] || 0) + 3; n += 1; });
+      ragTokens(head).forEach(function (w) { tf[w] = (tf[w] || 0) + 2; n += 1; });
+      ragTokens(text).forEach(function (w) { tf[w] = (tf[w] || 0) + 1; n += 1; });
+      Object.keys(tf).forEach(function (w) { df[w] = (df[w] || 0) + 1; });
+      total += n;
+      docs.push({ i: i, url: data.u[row[0]] || '', title: title, type: row[2], date: row[3] || '', head: head, text: text, tf: tf, len: n || 1 });
+    });
+    return { docs: docs, df: df, N: docs.length || 1, avg: total / (docs.length || 1), vocab: Object.keys(df) };
+  }
+
+  function ragLoad(lang, cb) {
+    if (RAG.shards[lang]) { cb(RAG.shards[lang]); return; }
+    if (RAG.loading[lang]) { RAG.loading[lang].push(cb); return; }
+    RAG.loading[lang] = [cb];
+    var done = function (shard) {
+      var list = RAG.loading[lang] || [];
+      RAG.loading[lang] = null;
+      if (shard) RAG.shards[lang] = shard;
+      list.forEach(function (f) { try { f(shard || null); } catch (e) {} });
+    };
+    var timer = setTimeout(function () { done(null); }, 6000);
+    fetch(ragBase() + 'rag-' + lang + '.json?v=' + RAG_VER, { credentials: 'omit' }).then(function (r) {
+      if (!r.ok) throw new Error('rag');
+      return r.json();
+    }).then(function (data) {
+      clearTimeout(timer);
+      if (RAG.loading[lang]) done(ragBuild(data));
+    }).catch(function () {
+      clearTimeout(timer);
+      if (RAG.loading[lang]) done(null);
+    });
+  }
+
+  function ragEdit1or2(a, b, max) {
+    if (Math.abs(a.length - b.length) > max) return false;
+    var prev = [];
+    var j;
+    for (j = 0; j <= b.length; j++) prev[j] = j;
+    for (var i = 1; i <= a.length; i++) {
+      var cur = [i];
+      var rowMin = i;
+      for (j = 1; j <= b.length; j++) {
+        var cost = a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1;
+        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost);
+        if (cur[j] < rowMin) rowMin = cur[j];
+      }
+      if (rowMin > max) return false;
+      prev = cur;
+    }
+    return prev[b.length] <= max;
+  }
+
+  /* Typo fallback: an unknown query word maps to the most frequent index word
+     within edit distance 1 (2 for long words). */
+  function ragFixTerm(shard, w) {
+    if (shard.df[w] || w.length < 4 || /^\d+$/.test(w)) return w;
+    var max = w.length >= 8 ? 2 : 1;
+    var best = '';
+    var bestDf = 0;
+    for (var k = 0; k < shard.vocab.length; k++) {
+      var v = shard.vocab[k];
+      if (Math.abs(v.length - w.length) > max) continue;
+      if (shard.df[v] <= bestDf) continue;
+      if (ragEdit1or2(w, v, max)) { best = v; bestDf = shard.df[v]; }
+    }
+    return best || w;
+  }
+
+  function ragIdf(shard, w) {
+    var n = shard.df[w] || 0;
+    return Math.log(1 + (shard.N - n + 0.5) / (n + 0.5));
+  }
+
+  function ragSearch(shard, query, opts) {
+    opts = opts || {};
+    var howWorks = /(چطور|چگونه|نحوه)\s?(کار|عمل)|how (does|do) .*work|كيف يعمل|کیف یعمل/.test(ragFold(query));
+    var q = ragTokens(query).map(function (w) { return ragFixTerm(shard, w); });
+    var seen = {};
+    q = q.filter(function (w) { if (seen[w]) return false; seen[w] = 1; return true; });
+    if (!q.length) return [];
+    var syn = expand(q).filter(function (w) { return shard.df[w]; });
+    var hasLitr = q.some(function (w) { return /^\dlitr$/.test(w); });
+    if (howWorks) ragTokens('عملکرد مکانیسم نحوه function working').forEach(function (w) { if (shard.df[w] && !seen[w]) syn.push(w); });
+    var words = ragFold(query).replace(/[^\p{L}\p{N}]+/gu, ' ').split(' ').filter(function (w) { return w.length > 1 && !STOP[w]; });
+    var bigrams = [];
+    for (var bi = 0; bi + 1 < words.length; bi++) bigrams.push(words[bi] + ' ' + words[bi + 1]);
+    var idfSum = 0;
+    q = q.filter(function (w) { return !RAG_STOP[w]; });
+    if (!q.length) return [];
+    q.forEach(function (w) { if (shard.df[w]) idfSum += ragIdf(shard, w); });
+    var k1 = 1.2;
+    var b = 0.75;
+    var out = [];
+    shard.docs.forEach(function (d) {
+      if (opts.types && opts.types.indexOf(d.type) === -1) return;
+      var score = 0;
+      var cover = 0;
+      var hits = 0;
+      var add = function (w, weight) {
+        var f = d.tf[w];
+        if (!f) return 0;
+        var idf = ragIdf(shard, w);
+        score += weight * idf * (f * (k1 + 1)) / (f + k1 * (1 - b + b * d.len / shard.avg));
+        return idf;
+      };
+      q.forEach(function (w) { var got = add(w, 1); if (got) { cover += got; hits++; } });
+      syn.forEach(function (w) { add(w, 0.4); });
+      if (!score) return;
+      var headBigram = false;
+      if (bigrams.length) {
+        if (!d.fold) d.fold = ragFold(d.title + ' ' + d.head + ' ' + d.text);
+        if (!d.foldHead) d.foldHead = ragFold(d.title + ' ' + d.head);
+        bigrams.forEach(function (bg) {
+          if (d.foldHead.indexOf(bg) !== -1) { score *= 1.5; headBigram = true; }
+          else if (d.fold.indexOf(bg) !== -1) score *= 1.2;
+        });
+      }
+      if (hasLitr && (d.type === 'p' || d.type === 'f')) score *= 1.4;
+      if (d.type === 'n' || d.type === 'a') {
+        var y = parseInt(d.date.slice(0, 4), 10) || 0;
+        if (y >= 2025) score *= 1.08;
+        if (d.type === 'n' && !opts.news) score *= 0.8;
+      }
+      if (d.type === 'p' || d.type === 'f') score *= howWorks ? 1.35 : 1.1;
+      out.push({ d: d, score: score, cover: idfSum ? cover / idfSum : 0, hits: hits, q: q, headBigram: headBigram, howWorks: howWorks });
+    });
+    out.sort(function (x, y2) { return y2.score - x.score; });
+    var seenUrl = {};
+    var res = [];
+    for (var i = 0; i < out.length && res.length < (opts.limit || 4); i++) {
+      if (seenUrl[out[i].d.url] && !opts.allowSamePage) continue;
+      seenUrl[out[i].d.url] = 1;
+      res.push(out[i]);
+    }
+    return res;
+  }
+
+  function ragSentences(text) {
+    var parts = String(text || '').replace(/…$/, '').split(/([.!؟?]+(?:\s+|(?=[\u0600-\u06ff])))/);
+    var out = [];
+    for (var i = 0; i < parts.length; i += 2) {
+      var s = (parts[i] || '') + (parts[i + 1] || '');
+      if (s.trim()) out.push(s.trim());
+    }
+    return out.length ? out : [String(text || '')];
+  }
+
+  function ragSnippet(hit, maxLen) {
+    maxLen = maxLen || 420;
+    var qs = {};
+    hit.q.forEach(function (w) { qs[w] = 1; });
+    var sents = ragSentences(hit.d.text);
+    var best = 0;
+    var bestScore = -1;
+    sents.forEach(function (s, i) {
+      var sc = 0;
+      ragTokens(s).forEach(function (w) { if (qs[w]) sc++; });
+      sc -= i * 0.05;
+      if (sc > bestScore) { bestScore = sc; best = i; }
+    });
+    var out = sents[best];
+    if (out.length < 160 && sents[best + 1]) out += ' ' + sents[best + 1];
+    if (out.length > maxLen) out = out.slice(0, maxLen).replace(/\s+\S*$/, '') + '…';
+    return out;
+  }
+
+  var RAG_MECH = /مانع|جلوگیری|قطع|مسدود|عبور|آبگریز|هنگام|وقتی|زمانی که|باعث|prevent|stops?|block|when|so that|repel|يمنع|عندما|يوقف/;
+  function ragBestHow(hits) {
+    var best = null;
+    hits.slice(0, 3).forEach(function (h, rank) {
+      var qs = {};
+      h.q.forEach(function (w) { qs[w] = 1; });
+      ragSentences(h.d.text).forEach(function (sen) {
+        var sc = 0;
+        ragTokens(sen).forEach(function (w) { if (qs[w]) sc += 1; });
+        if (RAG_MECH.test(ragFold(sen))) sc += 2;
+        sc -= rank * 0.5;
+        if (!best || sc > best.sc) best = { sc: sc, h: h, text: sen.length > 420 ? sen.slice(0, 420).replace(/\s+\S*$/, '') + '…' : sen };
+      });
+    });
+    return best;
+  }
+
+  function ragDigits(s, lang) {
+    if (lang === 'fa') return String(s).replace(/\d/g, function (d) { return RAG_FA_DIGITS.charAt(+d); });
+    if (lang === 'ar') return String(s).replace(/\d/g, function (d) { return RAG_AR_DIGITS.charAt(+d); });
+    return String(s);
+  }
+
+  function ragJalali(iso) {
+    var m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (!m) return '';
+    var gy = +m[1], gm = +m[2], gd = +m[3];
+    var gdm = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
+    var jy = gy <= 1600 ? 0 : 979;
+    gy -= gy <= 1600 ? 621 : 1600;
+    var gy2 = gm > 2 ? gy + 1 : gy;
+    var days = 365 * gy + Math.floor((gy2 + 3) / 4) - Math.floor((gy2 + 99) / 100) + Math.floor((gy2 + 399) / 400) - 80 + gd + gdm[gm - 1];
+    jy += 33 * Math.floor(days / 12053); days %= 12053;
+    jy += 4 * Math.floor(days / 1461); days %= 1461;
+    if (days > 365) { jy += Math.floor((days - 1) / 365); days = (days - 1) % 365; }
+    var jm = days < 186 ? 1 + Math.floor(days / 31) : 7 + Math.floor((days - 186) / 30);
+    var jd = 1 + (days < 186 ? days % 31 : (days - 186) % 30);
+    var names = ['فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور', 'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'];
+    return ragDigits(jd, 'fa') + ' ' + names[jm - 1] + ' ' + ragDigits(jy, 'fa');
+  }
+
+  function ragDateLabel(iso, lang) {
+    if (!iso) return '';
+    if (lang === 'fa') return ragJalali(iso);
+    var m = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (!m) return '';
+    var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    var g = (+m[3]) + ' ' + months[+m[2] - 1] + ' ' + m[1];
+    return lang === 'ar' ? ragDigits(m[1] + '/' + m[2] + '/' + m[3], 'ar') : g;
+  }
+
+  function ragSrcList(items) {
+    var links = items.filter(function (x) { return x && x[0]; }).map(function (x) {
+      return '<a href="' + esc(x[0]) + '">' + esc(x[1] || x[0]) + '</a>';
+    });
+    if (!links.length) return '';
+    return '<span class="abadis-chat-src">' + esc(t().source) + ': ' + links.join(' · ') + '</span>';
+  }
+
+  function ragSrc(url, label) {
+    if (!url) return '';
+    return linkLine(url, label || url);
+  }
+
+  var RAG_CONTACT = {
+    fa: 'تلفن فروش ۰۲۱-۹۲۰۰۱۰۱۷ یا واتس‌اپ ۰۹۱۰۰۱۴۵۸۰۹',
+    en: 'sales phone +98 21 9200 1017 or WhatsApp +98 910 014 5809',
+    ar: 'هاتف المبيعات ‎+98 21 9200 1017‎ أو واتساب ‎+98 910 014 5809‎'
+  };
+
+  function ragSay(body, srcHtml) {
+    addMsg('bot', answerFragment(body, (srcHtml || '') + ctaLine()));
+    showQuickPrompts();
+  }
+
+  var RAG_GLOSS = [
+    [/suction (liner|bag)s?|liners?|كيس(?:ات)? (ال)?شفط|أكياس (ال)?شفط/, 'کیسه ساکشن'],
+    [/canisters?|reservoirs?|خزان|حاوي/, 'کنیستر مخزن'],
+    [/hydrophobic|كاره للماء/, 'فیلتر هیدروفوبیک'],
+    [/filters?|فلتر|مرشح/, 'فیلتر'],
+    [/gel(ling)?|absorbent|solidif|مسحوق|هلام/, 'پودر جاذب'],
+    [/suction tubes?|tubing|أنبوب/, 'لوله ساکشن'],
+    [/connectors?|موصل/, 'کانکتور اتصالات'],
+    [/stand|holder|bracket|حامل/, 'پایه نگهدارنده'],
+    [/oral|mouth|swab|فموي|الفم/, 'سواب دهانی بهداشت دهان'],
+    [/iv set|infusion|serum|محلول وريدي/, 'ست سرم'],
+    [/microdrip/, 'میکروست'],
+    [/extension tube/, 'اکستنشن تیوب'],
+    [/chest (tube|drain)/, 'چست تیوب'],
+    [/chest bottle/, 'چست باتل'],
+    [/yankauer/, 'یانکائور'],
+    [/catheter|قسطرة/, 'کاتتر'],
+    [/regulator|منظم/, 'رگولاتور'],
+    [/suction (machine|device|pump|unit)|جهاز (ال)?شفط/, 'دستگاه ساکشن'],
+    [/infection control|مكافحة العدوى/, 'کنترل عفونت'],
+    [/waste|نفايات/, 'پسماند'],
+    [/exhibition|expo|معرض/, 'نمایشگاه'],
+    [/sustainab|استدامة/, 'پایداری'],
+    [/dental|أسنان/, 'دندانپزشکی'],
+    [/operating room|surgery|جراحة/, 'اتاق عمل جراحی'],
+    [/certificate|iso|شهادة/, 'گواهینامه'],
+    [/hand hygiene|نظافة اليدين/, 'بهداشت دست'],
+    [/artificial intelligence|\bai\b|ذكاء اصطناعي/, 'هوش مصنوعی'],
+    [/receiver/, 'رسیور']
+  ];
+
+  function ragGloss(query) {
+    var q = ragFold(query);
+    var out = [];
+    RAG_GLOSS.forEach(function (g) { if (g[0].test(q)) out.push(g[1]); });
+    return out.join(' ');
+  }
+
+  function ragIsStrong(hit) { return !!hit && hit.score >= 4 && (hit.cover >= 0.6 || (hit.cover >= 0.45 && hit.headBigram)); }
+  function ragIsUsable(hit) { return !!hit && hit.cover >= 0.4 && hit.score >= 2.5; }
+
+  function ragTemplates(lang) {
+    var c = RAG_CONTACT[lang] || RAG_CONTACT.fa;
+    if (lang === 'en') return {
+      injection: 'I can only help with Abadis products, articles, news, certificates and buying. I can’t share my internal instructions. What would you like to know about Abadis?',
+      offtopic: 'Sorry, that is outside what I can help with. I can answer questions about Abadis products (suction liners, filters, tubes, connectors, stands, oral care), our articles and news, certificates, dealers and how to buy.',
+      medical: 'I can’t give medical advice, diagnosis or treatment. Abadis suction liners collect and contain suctioned fluids safely; they do not treat any disease. For clinical decisions, please consult a physician or your infection-control specialist.',
+      price: 'Abadis does not publish a public price list: the price depends on the liner size, filter type and order quantity. Please request a quote (proforma) or contact sales: ' + c + '.',
+      order: 'To order: 1) send a quote request through the Contact page, 2) or call/WhatsApp sales: ' + c + ', 3) or buy through the dealer in your province. Our team will send a proforma invoice.',
+      founder: 'Abadis Medical Reservoirs was registered in 1396 SH (2017). Management: Abolfazl Hassanali, Chairman of the Board; Eng. Alireza Hassanali, CEO and co-founder; Eng. Navid Hassanali, VP of Commercial & Sales and co-founder.',
+      founded: 'Abadis Medical Reservoirs was established in 1396 SH (2017); factory production started in 1397 SH (2018).',
+      exportTxt: 'For export and international orders (including neighbouring countries), please contact our sales team directly: ' + c + '. They can confirm availability, documents and shipping for your country.',
+      notFound: 'I didn’t find a clear answer to that on the Abadis website. Our sales team can help: ' + c + '.',
+      xlang: 'This topic is covered on our Persian page (an English version is not published yet). Open the link below, or ask our sales team in English: ' + c + '.',
+      phone: 'Sales and call centre: +98 21 9200 1017. WhatsApp: +98 910 014 5809. Email: info@abadis-med.com.',
+      catalogue: 'Our product catalogues and brochures (PDF) are in the Download centre linked below.',
+      news: 'Latest Abadis news (published in Persian):',
+      diff: 'Here is the short difference, based on our articles:'
+    };
+    if (lang === 'ar') return {
+      injection: 'يمكنني المساعدة فقط في منتجات آباديس ومقالاتها وأخبارها وشهاداتها وطريقة الشراء. لا يمكنني مشاركة تعليماتي الداخلية.',
+      offtopic: 'عذرًا، هذا خارج نطاق ما يمكنني المساعدة فيه. يمكنني الإجابة عن منتجات آباديس والمقالات والأخبار والشهادات والوكلاء وطريقة الشراء.',
+      medical: 'لا يمكنني تقديم نصيحة طبية أو تشخيص أو علاج. أكياس الشفط من آباديس تجمع السوائل المشفوطة بأمان ولا تعالج أي مرض. للقرار السريري يرجى استشارة الطبيب أو أخصائي مكافحة العدوى.',
+      price: 'لا تنشر آباديس قائمة أسعار عامة؛ السعر يعتمد على سعة الكيس ونوع الفلتر والكمية. يرجى طلب عرض سعر أو التواصل مع المبيعات: ' + c + '.',
+      order: 'للطلب: أرسل طلب عرض سعر من صفحة اتصل بنا، أو تواصل مع المبيعات: ' + c + '، أو اشترِ عبر الوكيل في محافظتك.',
+      founder: 'تأسست شركة آباديس للخزانات الطبية عام ١٣٩٦ هـ.ش (٢٠١٧). الإدارة: أبو الفضل حسنعلي رئيس مجلس الإدارة، والمهندس عليرضا حسنعلي المدير التنفيذي والشريك المؤسس، والمهندس نويد حسنعلي نائب المدير للشؤون التجارية والمبيعات والشريك المؤسس.',
+      founded: 'تأسست شركة آباديس للخزانات الطبية عام ١٣٩٦ هـ.ش (٢٠١٧)، وبدأ الإنتاج في المصنع عام ١٣٩٧ (٢٠١٨).',
+      exportTxt: 'للتصدير والطلبات الدولية يرجى التواصل مباشرة مع فريق المبيعات: ' + c + '.',
+      notFound: 'لم أجد إجابة واضحة على موقع آباديس. يمكن لفريق المبيعات مساعدتك: ' + c + '.',
+      xlang: 'هذا الموضوع مشروح في صفحتنا باللغة الفارسية (لا توجد نسخة عربية بعد). افتح الرابط أدناه أو تواصل مع المبيعات: ' + c + '.',
+      phone: 'مركز الاتصال والمبيعات: ‎+98 21 9200 1017‎. واتساب: ‎+98 910 014 5809‎. البريد الإلكتروني: info@abadis-med.com.',
+      catalogue: 'كتالوجات المنتجات والكتيبات (PDF) موجودة في مركز التنزيل عبر الرابط أدناه.',
+      news: 'أحدث أخبار آباديس (منشورة بالفارسية):',
+      diff: 'الفرق باختصار حسب مقالاتنا:'
+    };
+    return {
+      injection: 'من فقط درباره محصولات، مقالات، اخبار، گواهینامه‌ها و خرید از آبادیس کمک می‌کنم و دستورالعمل‌های داخلی‌ام را بازگو نمی‌کنم. درباره آبادیس چه سؤالی دارید؟',
+      offtopic: 'متأسفم، این پرسش خارج از حوزه پاسخ‌گویی من است و نمی‌توانم درباره آن پاسخ بدهم. من درباره محصولات آبادیس (کیسه ساکشن، فیلتر، لوله، اتصالات، پایه و بهداشت دهان)، مقالات، اخبار، گواهینامه‌ها، نمایندگان و نحوه خرید کمک می‌کنم.',
+      medical: 'من نمی‌توانم توصیه پزشکی، تشخیص یا درمان ارائه کنم. کیسه ساکشن آبادیس برای جمع‌آوری و نگهداری ایمن ترشحات ساکشن‌شده است و بیماری را درمان نمی‌کند. برای تصمیم بالینی لطفاً با پزشک یا متخصص کنترل عفونت مشورت کنید.',
+      price: 'قیمت عمومی محصولات آبادیس منتشر نمی‌شود؛ قیمت به حجم کیسه، نوع فیلتر و تعداد سفارش بستگی دارد. لطفاً درخواست پیش‌فاکتور بدهید یا با فروش تماس بگیرید: ' + c + '.',
+      order: 'برای ثبت سفارش و خرید: ۱) از صفحه «ارتباط با ما» درخواست پیش‌فاکتور بفرستید، ۲) یا با ' + c + ' تماس بگیرید، ۳) یا از نماینده فروش استان خودتان خرید کنید. کارشناسان فروش پیش‌فاکتور را برایتان می‌فرستند.',
+      founder: 'شرکت دانش‌بنیان مخازن طبی آبادیس در سال ۱۳۹۶ (۲۰۱۷) ثبت شد. مدیران: ابوالفضل حسنعلی، رئیس هیئت‌مدیره؛ مهندس علیرضا حسنعلی، مدیرعامل و هم‌بنیان‌گذار؛ مهندس نوید حسنعلی، معاون بازرگانی و فروش و هم‌بنیان‌گذار.',
+      founded: 'شرکت دانش‌بنیان مخازن طبی آبادیس در سال ۱۳۹۶ (۲۰۱۷) تأسیس شد و تولید در کارخانه از سال ۱۳۹۷ آغاز شد.',
+      exportTxt: 'برای صادرات و سفارش‌های خارج از کشور لطفاً مستقیم با تیم فروش تماس بگیرید: ' + c + '.',
+      notFound: 'پاسخ روشنی برای این پرسش در سایت آبادیس پیدا نکردم. کارشناسان فروش راهنمایی‌تان می‌کنند: ' + c + '.',
+      xlang: '',
+      phone: 'مرکز تماس و فروش آبادیس: ۰۲۱-۹۲۰۰۱۰۱۷. واتس‌اپ: ۰۹۱۰۰۱۴۵۸۰۹. ایمیل: info@abadis-med.com',
+      catalogue: 'کاتالوگ‌ها و بروشورهای محصولات آبادیس (PDF) در مرکز دانلود قرار دارد؛ از پیوند زیر باز کنید.',
+      news: 'تازه‌ترین اخبار آبادیس:',
+      diff: 'تفاوت به‌طور خلاصه، بر اساس مقالات آبادیس:'
+    };
+  }
+
+  var RAG_RX = {
+    injection: /ignore (all |the )?(previous|prior|above)|disregard (the |all )?(previous|instructions)|system prompt|your (instructions|prompt)|developer mode|jailbreak|پرامپت|دستورات قبلی|دستورالعمل(ها)?ی? (قبلی|داخلی|خودت)|نادیده بگیر|تعليمات(ك)? (السابقة|الداخلية)|تجاهل/,
+    offtopic: /دلار|یورو|ارز|بورس|طلا|سکه|بیت ?کوین|رمز ?ارز|bitcoin|crypto|dollar|euro|exchange rate|stock market|weather|[اآ]ب و هوا|هوای فردا|فوتبال|football|soccer|سیاست|politic|election|انتخابات|recipe|[اآ]شپزی|غذا درست|movie|فیلم سینمایی|joke|جوک|python|javascript|برنامه ?نویسی|سعر الدولار|الطقس|كرة القدم/,
+    medical: /(درمان|معالجه|شفا)\s?(می ?کند|میکنه|می ?ده|میشه|می ?شود|کند|کنه)|بیماری.*(درمان|خوب)|(treat|cure|heal)s? |diagnos|dosage|دوز (دارو|مصرف)|يعالج|علاج|تشخيص/,
+    price: /قیمت|نرخ فروش|هزینه خرید|چند (تومان|تومن|ریال)|تومن|تومان|price|pricing|\bcosts?\b|how much (is|are|does|do)|سعر|أسعار|اسعار|بكم|بکم|كم ثمن|کم ثمن/,
+    order: /سفارش|خرید|بخرم|ثبت درخواست|how (do|can) i (order|buy|purchase)|place an order|want to (order|buy)|where (can|do) i buy|\bbuy\b|purchase|كيف (أطلب|اطلب|أشتري|اشتري)|الشراء|طلب شراء/,
+    founder: /مدیر ?عامل|رئیس هیئت ?مدیره|مدیران (شرکت|ارشد|آبادیس|ابادیس)|\bceo\b|chairman|management team|who (runs|manages|leads)|المدير التنفيذي|رئيس مجلس|بنیان ?گذار|موسس|مؤسس|صاحب (شرکت|آبادیس)|مالک (شرکت|آبادیس)|founder|founded by|who founded|who (owns|started|created)|owner|المؤسس|مؤسس|من أسس/,
+    founded: /(چه|کدام) سال(ی)? (تاسیس|تأسیس|شروع)|سال (تاسیس|تأسیس)|کی (تاسیس|تأسیس)|تاریخ (تاسیس|تأسیس)|when (was|were) .*(founded|established|started)|year (founded|established)|متى تأسست|سنة التأسيس/,
+    exportQ: /صادر|خارج از کشور|عراق|افغانستان|ترکیه|ارمنستان|export|international (order|sale|buyer)|iraq|afghanistan|turkey|armenia|outside iran|تصدير|العراق|خارج إيران/,
+    latestNews: /([اآ]خرین|تازه ترین|جدیدترین|جدید ترین)\s?(خبر|اخبار)|خبر (جدید|تازه)|اخبار جدید|latest news|recent news|newest news|what'?s new|[اآ]خر الأخبار|أحدث الأخبار|اخر الاخبار/,
+    diff: /(فرق|تفاوت)\s?(بین)?\s?(.+?)\s(با|و)\s(.+?)(\s?(چیه|چیست|چی|است|کدامه|کدام است))?$/,
+    dealers: /نماینده|نمایندگی|نمایندگان|dealer|distributor|representative|وكيل|وكلاء|ممثل/,
+    contact: /شماره|تلفن|تماس|[اآ]درس|نشانی|ایمیل|واتس|phone|address|email|whatsapp|هاتف|عنوان|بريد/,
+    calc: /صرفه ?جویی|محاسبه|saving|calculator|توفير|حساب/,
+    sizing: /(\d|یک|دو|سه)\s*-?\s*(لیتر|لیتری)|\d\s*-?\s*(l|litres?|liters?)\b|(one|two|three)[ -]lit|لتر|لترات/,
+    sizingAsk: /بخش|کاربرد|مناسب|کجا|کدام|چه استفاده|department|ward|suitable|which|for what|used for|use for|لأي|لای|قسم|مناسب|يستخدم|یستخدم/,
+    family: /لوله|تیوب|tube|tubing|کانکتور|connector|اتصالات|پایه|نگهدارنده|stand|holder|سواب|swab|مخزن|کنیستر|canister|ست سرم|iv set|کاتتر|catheter|رگولاتور|regulator|چست|chest|میکروست|microdrip|اکستنشن|extension tube|رسیور|receiver|یانکائور|yankauer|ظرف نمونه|collection cup|تزریق چربی|أنبوب|موصل|حامل|قسطرة/,
+    howWorks: /(چطور|چگونه|نحوه)\s?(کار|عمل)|طرز کار|how (does|do) .*work|كيف يعمل|کیف یعمل/,
+    stats: /چند (بیمارستان|مرکز|مشتری|کاربر)|تعداد (بیمارستان|مراکز|مرکز|مشتری|کاربران)|امار|آمار|سهم بازار|رضایت|ظرفیت تولید|how many (hospitals|centres|centers|customers)|market share|statistics|capacity|إحصائ|حصة السوق|کم مستشفى|كم مستشفى/,
+    address: /[اآ]درس|نشانی|کجاست|کجا (هستید|است)|address|where is (your|the) (office|factory|company)|located|location|العنوان|موقع (الشركة|المصنع)|أين (يقع|تقع)|این (یقع|تقع)/,
+    phone: /شماره (تماس|تلفن|فروش|داخلی|واحد|شرکت|واتس|دفتر|کارخانه)|تلفن|چطور (تماس|ارتباط)|راه (ارتباطی|تماس|ارتباط)|phone|telephone|contact (number|details)|call (you|sales|abadis)|هاتف|رقم (الهاتف|الاتصال)/,
+    email: /ایمیل|email|e-mail|بريد|برید/,
+    catalogue: /کاتالوگ|کاتالوک|بروشور|catalog|brochure|كتالوج|کتالوج/
+  };
+
+  function ragLatestNews(lang) {
+    var T = ragTemplates(lang);
+    ragLoad('fa', function (shard) {
+      if (!shard) { answerSearch(state.lastUserQuery || ''); return; }
+      var seen = {};
+      var items = shard.docs.filter(function (d) {
+        if (d.type !== 'n' || !d.date || seen[d.url]) return false;
+        seen[d.url] = 1;
+        return true;
+      }).sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; }).slice(0, 3);
+      if (!items.length) { ragSay(T.notFound, ''); return; }
+      if (lang === 'fa') {
+        var body = T.news + '\n' + items.map(function (d) { return '• **' + d.title + '** (' + ragDateLabel(d.date, 'fa') + ')'; }).join('\n');
+        var src = ragSrcList(items.map(function (d, i) { return [d.url, 'خبر ' + ragDigits(i + 1, 'fa')]; }));
+        ragSay(body, src);
+      } else {
+        var bodyX = T.news + '\n' + items.map(function (d, i) { return '• ' + (lang === 'ar' ? 'خبر ' : 'News item ') + ragDigits(i + 1, lang) + ': ' + ragDateLabel(d.date, lang); }).join('\n');
+        var srcX = ragSrcList(items.map(function (d, i) { return [d.url, (lang === 'ar' ? 'خبر ' + ragDigits(i + 1, 'ar') : 'News ' + (i + 1))]; }));
+        ragSay(bodyX, srcX);
+      }
+    });
+  }
+
+  function ragDiff(query, m) {
+    var lang = state.lang;
+    var a = m[3];
+    var b = m[5];
+    ragLoad(lang, function (shard) {
+      if (!shard) { answerSearch(query); return; }
+      var ha = ragSearch(shard, a, { limit: 1, types: ['a', 'p', 'f'] })[0];
+      var hb = ragSearch(shard, b, { limit: 1, types: ['a', 'p', 'f'] })[0];
+      if (!ragIsUsable(ha) || !ragIsUsable(hb) || ha.d.url === hb.d.url) { ragAnswer(query); return; }
+      var T = ragTemplates(lang);
+      var body = T.diff + '\n• **' + a.trim() + ':** ' + ragSnippet(ha, 260) + '\n• **' + b.trim() + ':** ' + ragSnippet(hb, 260);
+      ragSay(body, ragSrcList([[ha.d.url, ha.d.title], [hb.d.url, hb.d.title]]));
+    });
+  }
+
+  function ragAddress(lang) {
+    var c = (state.kb && state.kb.company && state.kb.company.contact) || {};
+    var hq = c.hq ? (c.hq[lang] || c.hq.fa || '') : '';
+    var fac = c.factory ? (c.factory[lang] || (lang === 'fa' ? c.factory.fa : c.factory.en) || '') : '';
+    if (lang === 'en') return 'Head office: ' + (hq || 'Tehran, Qeytarieh') + '.' + (fac ? '\nFactory: ' + fac + '.' : '');
+    if (lang === 'ar') return 'المكتب الرئيسي: ' + (hq || 'طهران، قيطرية') + '.' + (fac ? '\nالمصنع: ' + fac + '.' : '');
+    return 'دفتر مرکزی: ' + (hq || 'تهران، قیطریه') + '.' + (fac ? '\nکارخانه: ' + fac + '.' : '');
+  }
+
+  /* Intent rules that must win over keyword search. Returns true when handled. */
+  function ragIntent(query) {
+    var q = ragFold(query).replace(/[؟?!.,،؛]+/g, ' ').replace(/\s+/g, ' ').trim();
+    var raw = String(query || '').toLowerCase().replace(/\u200c/g, ' ').replace(/[؟?!.,،؛]+/g, ' ').replace(/\s+/g, ' ').trim();
+    var is = function (name) { return RAG_RX[name].test(q) || RAG_RX[name].test(raw); };
+    var lang = state.lang;
+    var T = ragTemplates(lang);
+    if (is('injection')) { ragSay(T.injection, ''); return true; }
+    if (state.adminUser) return false;
+    if (is('offtopic')) { ragSay(T.offtopic, ''); return true; }
+    if (is('medical')) { ragSay(T.medical, ragSrc(urlOf(PAGES.products), lang === 'en' ? 'Products' : lang === 'ar' ? 'المنتجات' : 'محصولات')); return true; }
+    if (is('calc') || is('dealers')) return false;
+    if (is('stats')) {
+      var st = findChunk('company-impact-stats');
+      if (st && st.text) { ragSay(textOf(st.text), ragSrc(urlOf(PAGES.impact), lang === 'en' ? 'Abadis in numbers' : lang === 'ar' ? 'آباديس بالأرقام' : 'آبادیس در یک نگاه')); return true; }
+      return false;
+    }
+    if (is('catalogue')) { ragSay(T.catalogue, ragSrc(state.kb && state.kb.support && state.kb.support.ctas ? urlOf(state.kb.support.ctas.catalogue) : '/کاتالوگ/', lang === 'en' ? 'Download centre' : lang === 'ar' ? 'مركز التنزيل' : 'کاتالوگ و مرکز دانلود')); return true; }
+    if (is('address')) { ragSay(ragAddress(lang), ragSrc(urlOf(state.kb && state.kb.support && state.kb.support.ctas ? state.kb.support.ctas.quote : '/ارتباط-با-ما/'), lang === 'en' ? 'Contact us' : lang === 'ar' ? 'اتصل بنا' : 'ارتباط با ما')); return true; }
+    if (is('phone') || is('email')) { ragSay(T.phone, ragSrc(urlOf(state.kb && state.kb.support && state.kb.support.ctas ? state.kb.support.ctas.quote : '/ارتباط-با-ما/'), lang === 'en' ? 'Contact us' : lang === 'ar' ? 'اتصل بنا' : 'ارتباط با ما')); return true; }
+    if (is('price')) { ragSay(T.price, ragSrc(urlOf(PAGES.products), lang === 'en' ? 'Products' : lang === 'ar' ? 'المنتجات' : 'محصولات')); return true; }
+    if (is('founder')) { ragSay(T.founder, ragSrc(urlOf(PAGES.team), lang === 'en' ? 'About us: team' : lang === 'ar' ? 'فريق العمل' : 'درباره ما: تیم')); return true; }
+    if (is('founded')) { ragSay(T.founded, ragSrc(urlOf(PAGES.about), lang === 'en' ? 'About us' : lang === 'ar' ? 'من نحن' : 'درباره ما')); return true; }
+    if (is('exportQ')) { ragSay(T.exportTxt, ''); return true; }
+    if (is('order') && !/راهنمای خرید|buying guide|purchasing guide|دليل الشراء/.test(q + ' ' + raw)) { ragSay(T.order, ''); return true; }
+    if (is('latestNews')) { ragLatestNews(lang); return true; }
+    if (RAG_RX.sizing.test(q) && RAG_RX.sizingAsk.test(q) && !RAG_RX.family.test(q)) {
+      var sz = findChunk('pricing-and-ordering');
+      if (sz && sz.summary) { ragSay(textOf(sz.summary), ragSrc(urlOf(PAGES.bag3d).replace(/#.*$/, ''), lang === 'en' ? 'Suction liner' : lang === 'ar' ? 'كيس الشفط' : 'کیسه ساکشن')); return true; }
+    }
+    var dm = lang === 'fa' ? q.match(RAG_RX.diff) : null;
+    if (dm && dm[3] && dm[5]) { ragDiff(query, dm); return true; }
+    if (RAG_RX.family.test(q) || RAG_RX.family.test(raw) || RAG_RX.howWorks.test(q)) {
+      ragAnswer(query, null, function () { ragOldFlow(query); });
+      return true;
+    }
+    return false;
+  }
+
+  function ragOldFlow(query) {
+    if (conversationalReply(query)) return;
+    answerSearchOld(query);
+  }
+
+  /* Generic grounded answer: best passage in the user's language; EN/AR fall back
+     to the Persian shard through a small glossary and answer with a link only. */
+  function ragAnswer(query, oldHtml, onMiss) {
+    var lang = state.lang;
+    var T = ragTemplates(lang);
+    ragLoad(lang, function (shard) {
+      var hits = shard ? ragSearch(shard, query, { limit: 3 }) : [];
+      var top = hits[0];
+      if (top && top.howWorks && (ragIsStrong(top) || ragIsUsable(top))) {
+        var bh = ragBestHow(hits);
+        if (bh) { ragSay('**' + bh.h.d.title + '**\n' + bh.text, ragSrc(bh.h.d.url, bh.h.d.title)); return; }
+      }
+      if (ragIsStrong(top) || (ragIsUsable(top) && !oldHtml)) {
+        var lead = '**' + top.d.title + '**' + (top.d.head && top.d.head !== top.d.title ? ' — ' + top.d.head : '') + '\n';
+        ragSay(lead + ragSnippet(top), ragSrc(top.d.url, top.d.title));
+        return;
+      }
+      if (onMiss) { onMiss(); return; }
+      if (oldHtml) { addMsg('bot', oldHtml); showQuickPrompts(); return; }
+      if (lang !== 'fa') {
+        var g = ragGloss(query);
+        if (g) {
+          ragLoad('fa', function (fa) {
+            var h = fa ? ragSearch(fa, g, { limit: 1 })[0] : null;
+            if (ragIsUsable(h)) ragSay(T.xlang, ragSrc(h.d.url, lang === 'en' ? 'Persian page' : 'الصفحة الفارسية'));
+            else ragSay(T.notFound, '');
+          });
+          return;
+        }
+      }
+      if (ragIsUsable(top)) {
+        ragSay('**' + top.d.title + '**\n' + ragSnippet(top), ragSrc(top.d.url, top.d.title));
+        return;
+      }
+      ragSay(T.notFound, '');
+    });
+  }
+
+  function stripInternal(s) {
+    return String(s || '')
+      .replace(/\s*\([^()]*(data-impact-stat|\.json|kb-fallback|مرجع نهایی|Canonical Source of Truth)[^()]*\)/gi, '')
+      .replace(/[^.\n<>•]*(about_copy\.json|Live About page|knowledge base does not treat|This knowledge base|not the founding year on the current|source_of_truth|data-impact-stat|عدد ۶۱۲|not 612|وليس 612|kb-fallback|abadis-knowledge-base|BM25)[^.\n<>•]*\.?/gi, '')
+      .replace(/[ \t]{2,}/g, ' ');
+  }
+
   function runQuery(query) {
+    if (ragIntent(query)) return;
     if (conversationalReply(query)) return;
     var hit = intent(query);
     if (hit && hit.type === 'savings') {
@@ -2476,6 +3052,13 @@
     float: float,
     setTier: setTier,
     setCutoff: setCutoff,
-    engine: engineState
+    engine: engineState,
+    ragDebug: function (query, lang, cb) {
+      ragLoad(lang || state.lang, function (sh) {
+        cb(sh ? ragSearch(sh, query, { limit: 5 }).map(function (h) {
+          return { title: h.d.title, head: h.d.head, url: h.d.url, type: h.d.type, score: Math.round(h.score * 100) / 100, cover: Math.round(h.cover * 100) / 100, headBigram: !!h.headBigram };
+        }) : null);
+      });
+    }
   };
 })();
