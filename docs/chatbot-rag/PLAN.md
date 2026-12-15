@@ -92,3 +92,13 @@ Results: offline eval 23/23 (baseline 9/23). WebKit (Playwright, iPhone 13 viewp
 Payload (gzip): chatbot.js 61.8 KB (was 48.8 KB); KB JSON 786 KB (unchanged, loaded when the chat opens, as before); new shard loaded on first free-text question: FA 148 KB, EN 60 KB, AR 24 KB (+ FA 148 KB for an EN/AR cross-language fallback).
 
 Deploy note: `site.js` itself is cached for a year under `?v=20261205ltr` in every HTML page. Returning visitors keep the old chatbot until the HTML references to site.js get a new version. That is a site-wide change for the Abadis Site bot at deploy time.
+
+## 7. Digit shapes per language (24 Azar 1405 / 15 Dec 2026, after Hamid's preview review)
+
+Cause: the chat text itself held Western digits in English, but the widget font Kalameh is the "FaNum" build, which draws 0-9 as Persian digits. The site already fixes this for English pages with the digits-only font "KalamehLatinDigits", but the widget set its own font-family.
+
+Fix:
+- chatbot.css: declares KalamehLatinDigits (same 6 KB Inter digits subset the site uses) and applies it to the widget when its lang is en.
+- chatbot.js: at render time (end of setMsgContent) visible text nodes of each message are converted: EN turns Persian ۰-۹ and Arabic-Indic ٠-٩ into 0-9; AR turns Persian and Western digits into Arabic-Indic ٠-٩; FA unchanged. href attributes (tel:, wa.me, URLs) and URL-like runs in text are not touched.
+- Eval: every EN question fails on any Persian/Arabic-Indic digit; every AR question fails on Persian or Western digits. New tools/chatbot-rag/eval/digits.json has 16 targeted digit checks.
+- Cache-bust version of chatbot assets bumped to v=20261215dig.

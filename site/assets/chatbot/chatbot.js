@@ -665,6 +665,47 @@
     return frag;
   }
 
+
+  /* Digit shapes per chat language (24 Azar 1405 / 15 Dec 2026, Hamid's review):
+     EN shows Western digits 0-9, AR shows Arabic-Indic ٠-٩, FA keeps Persian ۰-۹.
+     Only visible text nodes are changed; href/src attributes (tel:, wa.me, URLs) are untouched,
+     and URL-like runs inside text are left as they are. */
+  var DIGIT_FA = '۰۱۲۳۴۵۶۷۸۹';
+  var DIGIT_AR = '٠١٢٣٤٥٦٧٨٩';
+  var URLISH_RE = /((?:https?:\/\/|www\.|tel:|mailto:)[^\s<>()]+|[^\s<>()]*\/[^\s<>()]*)/g;
+
+  function mapDigits(str, lang) {
+    if (lang === 'en') {
+      return str.replace(/[۰-۹]/g, function (d) { return String(DIGIT_FA.indexOf(d)); })
+        .replace(/[٠-٩]/g, function (d) { return String(DIGIT_AR.indexOf(d)); });
+    }
+    if (lang === 'ar') {
+      return str.replace(/[۰-۹]/g, function (d) { return DIGIT_AR.charAt(DIGIT_FA.indexOf(d)); })
+        .replace(/[0-9]/g, function (d) { return DIGIT_AR.charAt(+d); });
+    }
+    return str;
+  }
+
+  function localizeDigits(str, lang) {
+    if (lang !== 'en' && lang !== 'ar') return str;
+    return String(str).split(URLISH_RE).map(function (part, i) {
+      return i % 2 === 1 ? part : mapDigits(part, lang);
+    }).join('');
+  }
+
+  function localizeDigitsIn(root) {
+    var lang = state.lang;
+    if (!root || (lang !== 'en' && lang !== 'ar') || !document.createTreeWalker) return;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    var nodes = [];
+    var cur;
+    while ((cur = walker.nextNode())) nodes.push(cur);
+    nodes.forEach(function (n) {
+      var next = localizeDigits(n.nodeValue, lang);
+      if (next !== n.nodeValue) n.nodeValue = next;
+    });
+  }
+
   function setMsgContent(node, content) {
     if (content && content.nodeType) {
       node.textContent = '';
@@ -673,6 +714,7 @@
       node.innerHTML = content || '';
     }
     isolateNumbers(node);
+    localizeDigitsIn(node);
   }
 
   function isolateNumbers(root) {

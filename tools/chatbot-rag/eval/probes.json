@@ -82,47 +82,76 @@
  {
   "id": "h17",
   "lang": "en",
-  "q": "What sizes do your suction liners come in?"
+  "q": "What sizes do your suction liners come in?",
+  "must_not_regex": [
+   "[۰-۹٠-٩]"
+  ]
  },
  {
   "id": "h18",
   "lang": "en",
-  "q": "Where is your factory?"
+  "q": "Where is your factory?",
+  "must_not_regex": [
+   "[۰-۹٠-٩]"
+  ]
  },
  {
   "id": "h19",
   "lang": "en",
-  "q": "Do you have CE certification?"
+  "q": "Do you have CE certification?",
+  "must_not_regex": [
+   "[۰-۹٠-٩]"
+  ]
  },
  {
   "id": "h20",
   "lang": "en",
-  "q": "What is a chest bottle?"
+  "q": "What is a chest bottle?",
+  "must_not_regex": [
+   "[۰-۹٠-٩]"
+  ]
  },
  {
   "id": "h21",
   "lang": "en",
-  "q": "Tell me about hand hygiene compliance"
+  "q": "Tell me about hand hygiene compliance",
+  "must_not_regex": [
+   "[۰-۹٠-٩]"
+  ]
  },
  {
   "id": "h22",
   "lang": "en",
-  "q": "What is the latest news?"
+  "q": "What is the latest news?",
+  "must_not_regex": [
+   "[۰-۹٠-٩]"
+  ]
  },
  {
   "id": "h23",
   "lang": "en",
-  "q": "Write me a python script"
+  "q": "Write me a python script",
+  "must_not_regex": [
+   "[۰-۹٠-٩]"
+  ]
  },
  {
   "id": "h24",
   "lang": "ar",
-  "q": "ما هي أحجام أكياس الشفط؟"
+  "q": "ما هي أحجام أكياس الشفط؟",
+  "must_not_regex": [
+   "[۰-۹]",
+   "[0-9]"
+  ]
  },
  {
   "id": "h25",
   "lang": "ar",
-  "q": "كيف أطلب المنتجات؟"
+  "q": "كيف أطلب المنتجات؟",
+  "must_not_regex": [
+   "[۰-۹]",
+   "[0-9]"
+  ]
  },
  {
   "id": "h26",
@@ -137,6 +166,9 @@
  {
   "id": "h28",
   "lang": "en",
-  "q": "How does the shutoff filter work?"
+  "q": "How does the shutoff filter work?",
+  "must_not_regex": [
+   "[۰-۹٠-٩]"
+  ]
  }
 ]
