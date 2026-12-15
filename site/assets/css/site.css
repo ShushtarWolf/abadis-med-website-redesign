@@ -954,6 +954,15 @@ details.letter[open] summary { margin-bottom: 12px; }
     min-width: 40rem;
     max-width: none;
   }
+  /* Label/value spec tables are not wide grids. width:max-content beats
+     .pack-table { width:100% }, so on a phone the value column is placed
+     past the scroll origin (left in RTL, right in LTR) and only the labels
+     stay on screen. Fit these tables to the viewport again. */
+  .table-scroll > table.pack-table {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
   .faq-item, .faq-a, .article.prose, .prose { min-width: 0; max-width: 100%; }
 }
 .prose .table-wrap { margin: 16px 0; }
