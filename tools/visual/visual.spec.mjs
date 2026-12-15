@@ -22,20 +22,7 @@ const FREEZE = `
   ::-webkit-scrollbar { display: none; }
 `;
 
-test.beforeEach(async ({ page, context }, testInfo) => {
-  if (testInfo.project.name.startsWith('chromium-390')) {
-    const client = await context.newCDPSession(page);
-    await client.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
-    await client.send('Emulation.setEmulatedMedia', {
-      media: 'screen',
-      features: [
-        { name: 'hover', value: 'none' },
-        { name: 'any-hover', value: 'none' },
-        { name: 'pointer', value: 'coarse' },
-        { name: 'any-pointer', value: 'coarse' },
-      ],
-    });
-  }
+test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
     try {
       localStorage.setItem('abadis-consent', 'accepted');
@@ -69,32 +56,6 @@ async function openPage(page, path) {
     if (document.fonts && document.fonts.ready) await document.fonts.ready;
   });
   return leaked;
-}
-
-// GitHub's browsers can report matchMedia('(hover: none)') while leaving the
-// @media (hover: none) rules unapplied. Copy those rules out of the media
-// block so the shot matches a browser that applied them.
-async function applyUnmatchedHoverRules(page) {
-  await page.evaluate(() => {
-    const photo = document.querySelector('.ps-grid .ph--dual .ph-photo');
-    if (!photo || !matchMedia('(hover: none)').matches) return;
-    if (getComputedStyle(photo).clipPath !== 'none') return;
-    let text = '';
-    for (const sheet of document.styleSheets) {
-      let rules;
-      try { rules = [...sheet.cssRules]; } catch { continue; }
-      for (const rule of rules) {
-        if (rule.type !== CSSRule.MEDIA_RULE || !rule.conditionText) continue;
-        if (rule.conditionText.replace(/\s+/g, '') !== '(hover:none)') continue;
-        text += [...rule.cssRules].map((child) => child.cssText).join('\n');
-      }
-    }
-    if (!text) return;
-    const style = document.createElement('style');
-    style.setAttribute('data-visual-hover', '');
-    style.textContent = text;
-    document.head.appendChild(style);
-  });
 }
 
 async function maskLocators(page) {
@@ -162,7 +123,7 @@ async function shootElements(page, path, masks) {
 }
 
 for (const entry of cfg.pages) {
-  test(entry.id, async ({ page }, testInfo) => {
+  test(entry.id, async ({ page }) => {
     const leaked = await openPage(page, entry.path);
     if (entry.scroll) {
       const target = page.locator(entry.scroll).first();
@@ -207,7 +168,6 @@ for (const entry of cfg.pages) {
         return imgs.filter((img) => !(img.naturalWidth > 0)).map((img) => img.currentSrc || img.src);
       });
       expect(pending, 'product card images did not load').toEqual([]);
-      if (testInfo.project.name.endsWith('390x844')) await applyUnmatchedHoverRules(page);
     }
 
     const masks = await maskLocators(page);
