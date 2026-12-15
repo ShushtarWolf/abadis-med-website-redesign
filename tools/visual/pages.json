@@ -35,5 +35,20 @@
     { "id": "fa-article-suction-bag", "path": "/کیسه-ساکشن-چیست/" },
     { "id": "fa-contact", "path": "/ارتباط-با-ما/" },
     { "id": "fa-about", "path": "/درباره-ما/" }
+  ],
+  "elements": [
+    { "id": "fa-home-rail", "path": "/", "selector": "#products .h-scroller:has(.ph--dual)" },
+    { "id": "en-home-rail", "path": "/en/", "selector": "#products .h-scroller:has(.ph--dual)" },
+    { "id": "ar-home-rail", "path": "/arabic/", "selector": "#products .h-scroller:has(.ph--dual)" },
+    { "id": "fa-home-footer", "path": "/", "selector": "footer.site-footer" },
+    { "id": "fa-bag-glance", "path": "/محصولات/کیسه-ساکشن/", "selector": "#specs .table-scroll" },
+    { "id": "en-bag-glance", "path": "/en/products/suction-bag/", "selector": "#specs .table-scroll" },
+    { "id": "ar-bag-glance", "path": "/arabic/كيس-الشفط/", "selector": "#specs .table-scroll" },
+    { "id": "fa-pva-table", "path": "/محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند-2/", "selector": ".table-scroll:has(table.glance-table)" },
+    { "id": "ar-pva-table", "path": "/arabic/كيس-نفايات-pva/", "selector": ".table-scroll:has(table.glance-table)", "elementOnly": true },
+    { "id": "fa-filters-codes", "path": "/محصولات/فیلترها/", "selector": ".ptab .table-scroll, .ptab .table-wrap:not(.table-scroll)", "each": true },
+    { "id": "en-filters-codes", "path": "/en/products/filters/", "selector": ".ptab .table-scroll, .ptab .table-wrap:not(.table-scroll)", "each": true, "elementOnly": true },
+    { "id": "ar-filters-codes", "path": "/arabic/الفلتر/", "selector": ".ptab .table-scroll, .ptab .table-wrap:not(.table-scroll)", "each": true, "elementOnly": true },
+    { "id": "fa-article-faq", "path": "/کیسه-ساکشن-چیست/", "selector": "#visual-faq", "prepare": "faq" }
   ]
 }

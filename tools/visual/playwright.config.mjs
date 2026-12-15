@@ -29,7 +29,7 @@ for (const browserName of ['chromium', 'webkit']) {
 export default defineConfig({
   testDir: here,
   testMatch: /visual\.spec\.mjs$/,
-  timeout: 60_000,
+  timeout: 90_000,
   expect: {
     timeout: 15_000,
     toHaveScreenshot: {
