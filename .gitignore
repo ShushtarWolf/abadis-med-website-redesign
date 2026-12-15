@@ -7,3 +7,7 @@ tools/redesign/.media-cache/
 tools/test/node_modules/
 tools/test/out/
 staff-photos/
+data/chatbot-rag/corpus.jsonl
+tools/chatbot-rag/eval/node_modules/
+tools/chatbot-rag/eval/last_run.json
+__pycache__/
