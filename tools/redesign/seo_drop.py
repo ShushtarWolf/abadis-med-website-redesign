@@ -373,7 +373,8 @@ def _faq_html(pairs):
     bits = [FAQ_MARK, '<h2>سوالات متداول</h2>']
     for pair in pairs:
         bits.append('<h3>' + esc(pair['q']) + '</h3>')
-        bits.append('<p>' + esc(pair['a']) + '</p>')
+        # Old answers may carry list line breaks; keep them visible in the <p>.
+        bits.append('<p>' + esc(pair['a']).replace('\n', '<br>') + '</p>')
     return '\n'.join(bits) + '\n'
 
 
