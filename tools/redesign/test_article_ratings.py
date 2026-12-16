@@ -116,9 +116,12 @@ class ArticleRatingsTest(unittest.TestCase):
         self.assertEqual((SITE / 'liara_nginx.conf').read_bytes(), before['nginx'])
         pages = list(SITE.rglob('*.html'))
         texts = {p: p.read_text(encoding='utf-8') for p in pages}
-        rated = [p for p, text in texts.items() if 'aggregateRating' in text]
-        widgets = [p for p, text in texts.items() if 'class="art-rate"' in text]
-        endpoints = [p for p, text in texts.items() if 'data-vote-endpoint="https://abadis-med.com/rating"' in text]
+        rated = [p for p, text in texts.items() if 'CreativeWorkSeries' in text and 'aggregateRating' in text]
+        widgets = [p for p, text in texts.items() if '<!-- art-rate -->' in text]
+        endpoints = [
+            p for p, text in texts.items()
+            if '<!-- art-rate -->' in text and 'data-vote-endpoint="https://abadis-med.com/rating"' in text
+        ]
         self.assertEqual(len(rated), 101)
         self.assertEqual(len(widgets), 101)
         self.assertEqual(set(endpoints), set(widgets))
@@ -143,7 +146,12 @@ class ArticleRatingsTest(unittest.TestCase):
         data = json.loads(re.search(
             r'<script type="application/ld\+json" data-abadis-ld>(.*?)</script>', bag, re.S).group(1))
         node = next(n for n in data['@graph'] if n.get('@type') == 'Article')
-        self.assertEqual(node['aggregateRating'], ar.aggregate_dict(ar.lookup('/کیسه-ساکشن-چیست/')))
+        self.assertNotIn('aggregateRating', node)
+        series = [n for n in data['@graph'] if n.get('@type') == 'CreativeWorkSeries']
+        self.assertEqual(len(series), 1)
+        self.assertEqual(series[0]['name'], node['headline'])
+        self.assertEqual(series[0]['url'], node['url'])
+        self.assertEqual(series[0]['aggregateRating'], ar.aggregate_dict(ar.lookup('/کیسه-ساکشن-چیست/')))
         tag = (SITE / 'tag' / 'کیسه-ساکشن-چیست' / 'index.html').read_text(encoding='utf-8')
         self.assertNotIn('art-rate', tag)
         self.assertNotIn('aggregateRating', tag)

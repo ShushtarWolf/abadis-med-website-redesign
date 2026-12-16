@@ -76,6 +76,54 @@ LD_SNIPPET = {
     'محصولات/مخزن/index.html': 'ld-fa-canister.html',
 }
 
+# Product nodes from commit 34d2c04 (6 Dec). jsonld() used to emit Product only
+# when the HTML contained class="gal-main". The 11 Dec layout restore
+# (build_suction_bag_page.rebuild(..., preserve_seo=True), cinematic pages with
+# no gallery) rewrote those heads, and the next pass stored Organization only.
+# Six family pages came back from the approved HTML with the script removed
+# entirely, so preserve_seo had nothing to keep. These nodes are applied by
+# path, with no offers, price, or priceCurrency.
+_FROZEN_PRODUCT = None
+_PRICE_KEYS = ('offers', 'price', 'priceCurrency')
+
+
+def frozen_products():
+    global _FROZEN_PRODUCT
+    if _FROZEN_PRODUCT is None:
+        fp = os.path.join(os.path.dirname(__file__), 'data', 'product_jsonld.json')
+        _FROZEN_PRODUCT = json.load(open(fp, encoding='utf-8'))
+    return _FROZEN_PRODUCT
+
+
+def _reject_price(node, rel):
+    def walk(obj):
+        if isinstance(obj, dict):
+            for key, val in obj.items():
+                if key in _PRICE_KEYS:
+                    raise SystemExit('product JSON-LD must not carry a price: ' + rel)
+                walk(val)
+        elif isinstance(obj, list):
+            for item in obj:
+                walk(item)
+    walk(node)
+
+
+def frozen_product(rel):
+    node = frozen_products().get((rel or '').replace('\\', '/'))
+    if not node:
+        return None
+    node = json.loads(json.dumps(node))
+    _reject_price(node, rel)
+    return node
+
+
+def _finish_product_ld(page, rel):
+    """Product nodes are restored or removed by product_ratings, which runs last."""
+    from product_ratings import finalize_ld, page_kind
+    if page_kind(rel):
+        return finalize_ld(page, rel)
+    return page
+
 
 def jsonld(s, rel):
     snippet = LD_SNIPPET.get(rel.replace('\\', '/'))
@@ -86,7 +134,7 @@ def jsonld(s, rel):
             s = re.sub(r'<script type="application/ld\+json"[^>]*>.*?</script>\n?', '', s, flags=re.S)
             if 'price' in block.lower() or 'offer' in block.lower():
                 raise SystemExit('product JSON-LD must not carry a price: ' + rel)
-            return s.replace('</head>', block + '</head>', 1)
+            return _finish_product_ld(s.replace('</head>', block + '</head>', 1), rel)
     lang = lang_of(s)
     url = page_url(rel)
     name, desc = ORG[lang]
@@ -104,7 +152,11 @@ def jsonld(s, rel):
     img = re.search(r'<meta property="og:image" content="([^"]+)"', s)
     img = urllib.parse.urljoin(url, html.unescape(img.group(1))) if img else None
     cr = crumbs(s, url)
-    if 'class="gal-main' in s and h1:
+    # Path wins over the gallery marker so a cinematic rebuild cannot drop Product.
+    frozen = frozen_product(rel)
+    if frozen:
+        graph.append(frozen)
+    elif 'class="gal-main' in s and h1:
         p = {'@type': 'Product', 'name': h1, 'url': url, 'brand': {'@type': 'Brand', 'name': name},
              'manufacturer': {'@id': BASE + '#organization'}, 'inLanguage': lang}
         if md: p['description'] = md
@@ -119,11 +171,12 @@ def jsonld(s, rel):
         if t: a['datePublished'] = t.group(1)
         if md: a['description'] = md
         if img: a['image'] = img
-        from article_ratings import aggregate_for_url
+        graph.append(a)
+        # Review snippets reject AggregateRating on Article. Same values, sibling node.
+        from article_ratings import aggregate_for_url, series_node
         rating = aggregate_for_url(url)
         if rating:
-            a['aggregateRating'] = rating
-        graph.append(a)
+            graph.append(series_node(a, {'avg': rating['ratingValue'], 'votes': rating['ratingCount']}))
     if cr and len(cr) > 1:
         graph.append({'@type': 'BreadcrumbList', 'itemListElement': [
             {'@type': 'ListItem', 'position': i + 1, 'name': n, 'item': u} for i, (n, u) in enumerate(cr)]})
@@ -131,7 +184,58 @@ def jsonld(s, rel):
              json.dumps({'@context': 'https://schema.org', '@graph': graph}, ensure_ascii=False).replace('</', '<\\/') +
              '</script>\n')
     s = re.sub(r'<script type="application/ld\+json" data-abadis-ld>.*?</script>\n?', '', s, flags=re.S)
-    return s.replace('</head>', block + '</head>', 1)
+    return _finish_product_ld(s.replace('</head>', block + '</head>', 1), rel)
+
+def upsert_frozen_product(html, rel):
+    """Put the 6 Dec Product node on one page. Leave every other JSON-LD node."""
+    from product_ratings import finalize_ld, page_kind
+    if page_kind(rel):
+        return finalize_ld(html, rel)
+    node = frozen_product(rel)
+    if not node:
+        return html
+    match = re.search(
+        r'(<script type="application/ld\+json" data-abadis-ld>)(.*?)(</script>)',
+        html, re.S)
+    if not match:
+        return jsonld(html, rel)
+    try:
+        data = json.loads(match.group(2))
+    except json.JSONDecodeError:
+        return jsonld(html, rel)
+    graph = data.get('@graph') if isinstance(data, dict) else None
+    if not isinstance(graph, list):
+        return jsonld(html, rel)
+    kept = [n for n in graph if not (isinstance(n, dict) and n.get('@type') == 'Product')]
+    placed = False
+    out = []
+    for item in kept:
+        out.append(item)
+        if not placed and isinstance(item, dict) and item.get('@type') == 'Organization':
+            out.append(node)
+            placed = True
+    if not placed:
+        out.insert(0, node)
+    data['@graph'] = out
+    blob = json.dumps(data, ensure_ascii=False).replace('</', '<\\/')
+    return html[:match.start(2)] + blob + html[match.end(2):]
+
+
+def apply_frozen_products():
+    """Rewrite frozen product pages. A page with no votes does not get a Product node back."""
+    n = 0
+    for rel in frozen_products():
+        path = os.path.join(ROOT, rel)
+        if not os.path.isfile(path):
+            raise SystemExit('product JSON-LD: missing page ' + rel)
+        original = open(path, encoding='utf-8').read()
+        updated = upsert_frozen_product(original, rel)
+        if updated != original:
+            open(path, 'w', encoding='utf-8').write(updated)
+            n += 1
+    print(f'product JSON-LD: {n} pages updated, {len(frozen_products())} kept')
+    return n
+
 
 def fix_canonical(s, rel):
     parts = rel.split('/')
@@ -283,6 +387,7 @@ def main(only_rels=None):
         if s != s0:
             open(path, 'w', encoding='utf-8').write(s); stats['pages'] += 1
     if only_rels is None:
+        stats['product_jsonld'] = apply_frozen_products()
         stats['liara_rules'] = liara_conf()
     print(stats)
 

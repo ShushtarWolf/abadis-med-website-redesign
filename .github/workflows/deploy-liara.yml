@@ -26,7 +26,12 @@ permissions:
   contents: read
 
 jobs:
+  visual:
+    if: ${{ github.event.inputs.confirm == 'DEPLOY' }}
+    uses: ./.github/workflows/visual-regression.yml
+
   deploy:
+    needs: visual
     if: ${{ github.event.inputs.confirm == 'DEPLOY' }}
     runs-on: ubuntu-latest
     steps:

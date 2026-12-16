@@ -1,0 +1,92 @@
+# Screenshot check for approved pages. Fails when a viewport differs from
+# tools/visual/baselines/. Diff images are uploaded as visual-diffs.
+# To bless a reviewed design change, run this workflow on that branch with
+# "update baselines" set. It commits the new PNGs to the selected branch.
+name: Visual regression
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      update_baselines:
+        description: 'Regenerate committed screenshots and push them to this branch'
+        type: boolean
+        default: false
+  workflow_call:
+    inputs:
+      update_baselines:
+        description: 'Unused on the deploy call. The check job always runs.'
+        type: boolean
+        default: false
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.update_baselines != true }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: tools/visual/package-lock.json
+
+      - name: Install Playwright
+        working-directory: tools/visual
+        run: npm ci
+
+      - name: Install Chromium and WebKit
+        working-directory: tools/visual
+        run: npx playwright install --with-deps chromium webkit
+
+      - name: Compare approved pages to baselines
+        working-directory: tools/visual
+        run: npx playwright test
+
+      - name: Upload diff images
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-diffs
+          path: |
+            tools/visual/test-results
+            tools/visual/playwright-report
+          if-no-files-found: ignore
+          retention-days: 14
+
+  update-baselines:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.update_baselines == true }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: tools/visual/package-lock.json
+
+      - name: Regenerate baselines
+        run: bash tools/visual/update-baselines.sh
+
+      - name: Commit updated baselines
+        run: |
+          git add tools/visual/baselines
+          if git diff --cached --quiet; then
+            echo "Baselines already match this branch."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(tools): update visual regression baselines"
+          git push origin "HEAD:${GITHUB_REF_NAME}"

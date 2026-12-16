@@ -11,6 +11,15 @@ A small Flask app for the live star widget on abadis-med.com. It is ready to dep
 - `POST /vote` with JSON `{"url", "stars"}`. `stars` is an integer from 1 to 5. `url` may be a full URL, a path, or a slug. It is normalised to one article slug. Only slugs loaded by the seed are accepted (404). A bad body is 400. The response is the updated `{"slug", "average", "count", "already"}`.
 - `OPTIONS` on `/vote` and `/ratings/<slug>` answers the browser preflight.
 
+Product votes use the same visitor cookie, hashed IP, origin check and per-IP rate limit. Totals start at zero. Nothing is seeded.
+
+- `GET /products` → `{"products": [{"key", "average", "count"}, ...]}` for every product key. `count` is 0 and `average` is null until someone votes.
+- `GET /products/<key>` → `{"key", "average", "count"}`. A known key with no votes returns `count` 0 and `average` null. An unknown key is 404.
+- `POST /products/vote` with JSON `{"key", "stars"}`. `stars` is an integer from 1 to 5. The response is `{"key", "average", "count", "already"}`.
+- `python3 reset_products.py` deletes product votes and sets those totals back to zero, for every key or for the keys named on the command line. It is not an HTTP route. Use it to remove staff test votes before customers are asked to rate.
+
+The static site calls `https://abadis-med.com/rating/products` and `https://abadis-med.com/rating/products/vote`. Article `POST /vote` is unchanged.
+
 One vote per visitor per article. The visitor key is HMAC-SHA256 of the client IP (secret `IP_HASH_SECRET`) plus a random cookie, `abadis_vid`. The database stores the hash and the random cookie id only. It does not store the raw IP or any other personal data. The widget's script does not read the cookie, so it is `Secure` and `HttpOnly`. If the cookie is missing, the hashed IP still blocks a second vote.
 
 Through `https://abadis-med.com/rating/` the browser and the API are the same site. The cookie is then `SameSite=Lax` and `Path=/rating`, so it is only sent back to `/rating/`. On the public `abadis-ratings.liara.run` host (until that host expires, about 20 Dec) the cookie stays `SameSite=None` and `Path=/`. `Path=/rating` would not match `/vote` on that host, and `SameSite=Lax` would not be stored on a cross-site call. The script still dedupes by hashed IP when the cookie is absent.
@@ -69,7 +78,7 @@ Generate a secret locally with `python3 -c "import secrets; print(secrets.token_
 
 ## Schema and seed
 
-`schema.sql` creates `articles`, `votes`, and `rate_hits`. `python3 migrate.py` applies it and can be run again.
+`schema.sql` creates `articles`, `votes`, `rate_hits`, `products`, and `product_votes`. `python3 migrate.py` applies it and can be run again. The ten product keys are inserted with a sum of 0 and a count of 0. Running migrate again does not add a second row and does not change totals.
 
 `python3 seed.py` reads `tools/redesign/data/article_ratings.json` (override with `RATINGS_JSON`). It loads only the `ratings` group, and only rows whose average is from 1 to 5 and whose count is at least 1: 101 rows. The other 3 averages are above 5 and are skipped. The stored sum is average × count, so a new vote is `(sum + stars) / (count + 1)`. Running the seed again does not add those totals a second time, and it does not wipe votes already cast.
 
@@ -96,6 +105,8 @@ python3 -m unittest test_api.py
 ```
 
 They use `postgresql:///ratings_test` unless `DATABASE_URL` is already set.
+
+`migrate.py` has to be applied on the ratings service before the site that calls `/rating/products` is published. `reset_products.py` clears staff votes after a check and before customers rate.
 
 ## Deploy on Liara
 

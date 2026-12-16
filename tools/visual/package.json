@@ -1,0 +1,12 @@
+{
+  "name": "abadis-visual",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "playwright test",
+    "update-baselines": "playwright test --update-snapshots"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  }
+}

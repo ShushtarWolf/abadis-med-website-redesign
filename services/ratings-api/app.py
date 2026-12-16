@@ -1,8 +1,11 @@
-"""Article ratings API for Liara.
+"""Article and product ratings API.
 
 GET  /health
 GET  /ratings/<slug>  -> {slug, average, count}
 POST /vote            -> {url, stars} -> {slug, average, count, already}
+GET  /products        -> {products: [{key, average, count}, ...]}
+GET  /products/<key>  -> {key, average, count}
+POST /products/vote   -> {key, stars} -> {key, average, count, already}
 
 The visitor is an HMAC of the proxy-appended client IP plus a random cookie.
 Neither the raw IP nor any other personal data is stored.
@@ -10,6 +13,7 @@ Neither the raw IP nor any other personal data is stored.
 import json
 import logging
 import os
+import re
 from decimal import ROUND_HALF_UP, Decimal
 
 from flask import Flask, jsonify, request
@@ -273,6 +277,115 @@ def vote():
         attach_cookie(resp, cookie_id)
         return resp
     resp = jsonify(payload_for(row, already=row['already']))
+    attach_cookie(resp, cookie_id)
+    return resp
+
+
+_PRODUCT_KEY_RE = re.compile(r'^[a-z0-9-]{1,64}$')
+
+
+def product_public(row, already=None):
+    count = int(row['vote_count'])
+    if count < 1:
+        average = None
+    else:
+        average = public_average(row['vote_sum'], count)
+    body = {'key': row['key'], 'average': average, 'count': count}
+    if already is not None:
+        body['already'] = bool(already)
+    return body
+
+
+def product_key(value):
+    if not isinstance(value, str) or not _PRODUCT_KEY_RE.fullmatch(value.strip()):
+        return None
+    return value.strip()
+
+
+def parse_stars(payload):
+    if not isinstance(payload, dict):
+        raise ValueError('body')
+    stars = payload.get('stars')
+    if isinstance(stars, bool) or not isinstance(stars, int) or stars < 1 or stars > 5:
+        raise ValueError('stars')
+    return stars
+
+
+@app.route('/products', methods=['GET', 'OPTIONS'])
+def product_list():
+    if request.method == 'OPTIONS':
+        return ('', 204)
+    if not origin_allowed():
+        return forbid()
+    rows = db.list_products()
+    resp = jsonify(products=[product_public(row) for row in rows])
+    attach_cookie(resp, current_or_new_cookie())
+    return resp
+
+
+@app.route('/products/<key>', methods=['GET', 'OPTIONS'])
+def product_one(key):
+    if request.method == 'OPTIONS':
+        return ('', 204)
+    if not origin_allowed():
+        return forbid()
+    if key == 'vote' or not product_key(key):
+        resp = jsonify(error='not_found')
+        resp.status_code = 404
+        attach_cookie(resp, current_or_new_cookie())
+        return resp
+    row = db.get_product(key)
+    if row is None:
+        resp = jsonify(error='not_found')
+        resp.status_code = 404
+    else:
+        resp = jsonify(product_public(row))
+    attach_cookie(resp, current_or_new_cookie())
+    return resp
+
+
+@app.route('/products/vote', methods=['POST', 'OPTIONS'])
+def product_vote():
+    if request.method == 'OPTIONS':
+        return ('', 204)
+    if not origin_allowed():
+        return forbid()
+    key_secret = secret()
+    if len(key_secret) < 16:
+        return jsonify(error='misconfigured'), 500
+    ip = visitor_ip()
+    if not ip:
+        return jsonify(error='bad_request'), 400
+    digest = hash_ip(ip, key_secret)
+    if db.rate_limited(digest, rate_limit()):
+        resp = jsonify(error='rate_limited')
+        resp.status_code = 429
+        resp.headers['Retry-After'] = '60'
+        attach_cookie(resp, current_or_new_cookie())
+        return resp
+    payload = request.get_json(silent=True)
+    try:
+        stars = parse_stars(payload)
+        key = product_key(payload.get('key') if isinstance(payload, dict) else None)
+    except ValueError:
+        resp = jsonify(error='bad_request')
+        resp.status_code = 400
+        attach_cookie(resp, current_or_new_cookie())
+        return resp
+    if not key:
+        resp = jsonify(error='bad_request')
+        resp.status_code = 400
+        attach_cookie(resp, current_or_new_cookie())
+        return resp
+    cookie_id = current_or_new_cookie()
+    try:
+        row = db.cast_product_vote(key, stars, digest, cookie_id)
+    except db.UnknownKey:
+        resp = jsonify(error='not_found')
+        resp.status_code = 404
+        attach_cookie(resp, cookie_id)
+        return resp
+    resp = jsonify(product_public(row, already=row['already']))
     attach_cookie(resp, cookie_id)
     return resp
 
