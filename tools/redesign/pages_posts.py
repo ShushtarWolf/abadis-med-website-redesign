@@ -248,7 +248,11 @@ def build(write):
             head_title = (x.get('seo') or {}).get('title') or x['t']
             doc_title = f'{head_title} | آبادیس' if cat == 'articles' else f'{head_title} | {LABEL[cat]}'
             meta_desc = (x.get('seo') or {}).get('description') or excerpt(x)
-            write(f'{cat}/{x["id"]}/index.html', page(p, cat, doc_title, meta_desc, main, og=og, lightbox='data-gallery' in body, fa_path=f'{cat}/'))
+            own = u.unquote(x.get('path') or u.urlsplit(x.get('url') or '').path or '')
+            if own and not own.endswith('/'):
+                own += '/'
+            own = own.lstrip('/') or f'{cat}/{x["id"]}/'
+            write(f'{cat}/{x["id"]}/index.html', page(p, cat, doc_title, meta_desc, main, og=og, lightbox='data-gallery' in body, fa_path=own, canonical_path=own))
     try:
         import pages_home
         pages_home.build(write)
