@@ -28,6 +28,8 @@ permissions:
 jobs:
   visual:
     if: ${{ github.event.inputs.confirm == 'DEPLOY' }}
+    permissions:
+      contents: write
     uses: ./.github/workflows/visual-regression.yml
 
   deploy:
