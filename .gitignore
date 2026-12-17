@@ -6,6 +6,9 @@ tools/redesign/.img-raw/
 tools/redesign/.media-cache/
 tools/test/node_modules/
 tools/test/out/
+tools/visual/node_modules/
+tools/visual/test-results/
+tools/visual/playwright-report/
 staff-photos/
 data/chatbot-rag/corpus.jsonl
 tools/chatbot-rag/eval/node_modules/

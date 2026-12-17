@@ -1572,7 +1572,7 @@
    A path prefix is kept. Requests are <endpoint>/ratings/<slug> and
    <endpoint>/vote. */
 (function () {
-  var box = document.querySelector('.art-rate[data-vote-endpoint]');
+  var box = document.querySelector('.art-rate[data-vote-endpoint]:not(.product-rate)');
   if (!box) return;
   var buttons = box.querySelectorAll('button[data-vote]');
   var endpoint = (box.getAttribute('data-vote-endpoint') || '').replace(/^\s+|\s+$/g, '').replace(/\/+$/, '');

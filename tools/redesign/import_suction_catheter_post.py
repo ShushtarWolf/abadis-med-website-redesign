@@ -10,6 +10,12 @@ site/assets/img/c/ and registered in imgmap.json.
 """
 from __future__ import annotations
 
+# The Arabic edition of this article was removed from the site on 2026-12-15 at the
+# client's request (it is listed in tools/redesign/data/unpublished-posts.json with a
+# 301 to /arabic/articles/). This one-shot importer would recreate it, so it must not
+# be run again.
+raise SystemExit('import_suction_catheter_post.py already applied; running it again would recreate the removed Arabic edition')
+
 import hashlib
 import html
 import io

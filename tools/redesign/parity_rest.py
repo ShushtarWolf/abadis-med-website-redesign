@@ -586,8 +586,24 @@ def patch_pva():
             '<link rel="alternate" hreflang="ar" href="https://abadis-med.com/arabic/كيس-نفايات-pva/">\n'
             '<link rel="alternate" hreflang="x-default" href="https://abadis-med.com/محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند-2/">\n'
         )
-        if 'كيس-نفايات-pva' not in s2 and 'specialized-bags-waste' not in s2:
-            s2 = s2.replace('<link rel="canonical"', hl + '<link rel="canonical"', 1)
+        if lang == 'fa':
+            s2 = s2.replace('class="lang-link" href="../../en/products/filters/"', 'class="lang-link" href="../../en/products/specialized-bags-waste-management/"')
+            s2 = s2.replace('class="lang-link" href="../../arabic/الفلتر/"', 'class="lang-link" href="../../arabic/كيس-نفايات-pva/"')
+        elif lang == 'ar':
+            s2 = s2.replace('class="lang-link" href="../../محصولات/فیلترها/"', 'class="lang-link" href="../../محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند-2/"')
+            s2 = s2.replace('class="lang-link" href="../../en/products/filters/"', 'class="lang-link" href="../../en/products/specialized-bags-waste-management/"')
+            s2 = s2.replace('class="lang-link" href="../../arabic/الفلتر/"', 'class="lang-link" href="./"')
+        if lang == 'en':
+            if 'كيس-نفايات-pva' not in s2 and 'specialized-bags-waste' not in s2:
+                s2 = s2.replace('<link rel="canonical"', hl + '<link rel="canonical"', 1)
+        else:
+            s2 = re.sub(
+                r'<link rel="alternate" hreflang="[^"]*" href="https://abadis-med.com/(?:محصولات/فیلترها|en/products/filters|arabic/الفلتر)/">\n?',
+                '',
+                s2,
+            )
+            if 'hreflang="ar" href="https://abadis-med.com/arabic/كيس-نفايات-pva/"' not in s2:
+                s2 = s2.replace('<link rel="canonical"', hl + '<link rel="canonical"', 1)
         write(dest, s2)
         print('pva', lang, dest.stat().st_size)
     # responsive stack

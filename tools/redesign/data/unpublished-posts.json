@@ -2,6 +2,36 @@
   "version": 1,
   "posts": [
     {
+      "locale": "ar",
+      "id": "ar-suction-maintenance",
+      "kind": "articles",
+      "slug": "صيانة-وتطهير-جهاز-الشفط",
+      "target": "/arabic/articles/",
+      "sources": [
+        "/arabic/صيانة-وتطهير-جهاز-الشفط/"
+      ]
+    },
+    {
+      "locale": "ar",
+      "id": "ar-suction-pressure-drop",
+      "kind": "articles",
+      "slug": "انخفاض-ضغط-الشفط",
+      "target": "/arabic/articles/",
+      "sources": [
+        "/arabic/انخفاض-ضغط-الشفط/"
+      ]
+    },
+    {
+      "locale": "ar",
+      "id": "ar-suction-yankauer",
+      "kind": "articles",
+      "slug": "قسطرة-الشفط-اليانكاور",
+      "target": "/arabic/articles/",
+      "sources": [
+        "/arabic/قسطرة-الشفط-اليانكاور/"
+      ]
+    },
+    {
       "locale": "en",
       "id": "4405",
       "kind": "news",

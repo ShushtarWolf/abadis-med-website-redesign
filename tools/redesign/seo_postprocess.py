@@ -117,6 +117,14 @@ def frozen_product(rel):
     return node
 
 
+def _finish_product_ld(page, rel):
+    """Product nodes are restored or removed by product_ratings, which runs last."""
+    from product_ratings import finalize_ld, page_kind
+    if page_kind(rel):
+        return finalize_ld(page, rel)
+    return page
+
+
 def jsonld(s, rel):
     snippet = LD_SNIPPET.get(rel.replace('\\', '/'))
     if snippet:
@@ -126,7 +134,7 @@ def jsonld(s, rel):
             s = re.sub(r'<script type="application/ld\+json"[^>]*>.*?</script>\n?', '', s, flags=re.S)
             if 'price' in block.lower() or 'offer' in block.lower():
                 raise SystemExit('product JSON-LD must not carry a price: ' + rel)
-            return s.replace('</head>', block + '</head>', 1)
+            return _finish_product_ld(s.replace('</head>', block + '</head>', 1), rel)
     lang = lang_of(s)
     url = page_url(rel)
     name, desc = ORG[lang]
@@ -176,10 +184,13 @@ def jsonld(s, rel):
              json.dumps({'@context': 'https://schema.org', '@graph': graph}, ensure_ascii=False).replace('</', '<\\/') +
              '</script>\n')
     s = re.sub(r'<script type="application/ld\+json" data-abadis-ld>.*?</script>\n?', '', s, flags=re.S)
-    return s.replace('</head>', block + '</head>', 1)
+    return _finish_product_ld(s.replace('</head>', block + '</head>', 1), rel)
 
 def upsert_frozen_product(html, rel):
     """Put the 6 Dec Product node on one page. Leave every other JSON-LD node."""
+    from product_ratings import finalize_ld, page_kind
+    if page_kind(rel):
+        return finalize_ld(html, rel)
     node = frozen_product(rel)
     if not node:
         return html
@@ -211,7 +222,7 @@ def upsert_frozen_product(html, rel):
 
 
 def apply_frozen_products():
-    """Rewrite the twelve product pages that lost Product JSON-LD after 6 Dec."""
+    """Rewrite frozen product pages. A page with no votes does not get a Product node back."""
     n = 0
     for rel in frozen_products():
         path = os.path.join(ROOT, rel)

@@ -95,7 +95,9 @@ def check_jsonld(failures):
             url = '/'
         if not url.endswith('/'):
             url += '/'
-        has_widget = 'class="art-rate"' in text
+        # Article widgets use the art-rate comment. Product widgets reuse the
+        # class and are not article ratings.
+        has_widget = '<!-- art-rate -->' in text
         series_count = 0
         article_rating = False
         any_rating = False
@@ -145,22 +147,37 @@ def check_jsonld(failures):
     missing = set(shown) - rated_seen
     if missing:
         failures.add(f'rated pages missing from the tree: {len(missing)}')
+    import product_ratings as pr
+    ratings = pr.load_ratings()
     products = 0
     for url in PRODUCT_PAGES:
         fp = SITE / url.strip('/') / 'index.html'
         if not fp.is_file():
             failures.add('missing product page ' + url)
             continue
+        rel = url.strip('/') + '/index.html'
+        key = pr.SINGLES.get(rel)
+        votes = ratings[key]['count'] if key else 0
         found = False
         for raw in ld_blocks(fp.read_text(encoding='utf-8')):
             data = json.loads(raw)
             graph = data.get('@graph') if isinstance(data, dict) else [data]
             if any(isinstance(n, dict) and n.get('@type') == 'Product' for n in graph):
                 found = True
-        if not found:
-            failures.add('no Product schema ' + url)
-        else:
-            products += 1
+            if isinstance(data, dict):
+                for node in graph:
+                    if isinstance(node, dict) and node.get('@type') == 'ItemList':
+                        for el in node.get('itemListElement') or []:
+                            item = el.get('item') if isinstance(el, dict) else None
+                            if isinstance(item, dict) and item.get('@type') == 'Product':
+                                found = True
+        if votes > 0:
+            if not found:
+                failures.add('no Product schema ' + url)
+            else:
+                products += 1
+        elif found:
+            failures.add('Product schema on a page with no votes ' + url)
     bag = (SITE / 'کیسه-ساکشن-چیست' / 'index.html').read_text(encoding='utf-8')
     if '۴٫۸۱' not in bag or '۲۵۴ رأی' not in bag or bag.count('art-rate-star') < 5:
         failures.add('visible stars on /کیسه-ساکشن-چیست/ are not 4.81 from 254')
@@ -184,17 +201,44 @@ def seo_fields(html):
     }
 
 
+# Filter previews are noindex and are the only sitemap URLs this change drops.
+SITEMAP_DROPPED = {
+    b'https://abadis-med.com/products-options/filters/',
+    b'https://abadis-med.com/en/products-options/filters/',
+    b'https://abadis-med.com/arabic/products-options/filters/',
+}
+PREVIEW_ROBOTS = {
+    'site/products-options/filters/index.html',
+    'site/en/products-options/filters/index.html',
+    'site/arabic/products-options/filters/index.html',
+}
+PVA_PAGES = {
+    'site/محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند-2/index.html',
+    'site/arabic/كيس-نفايات-pva/index.html',
+}
+PVA_HREFLANG = (
+    ('fa-IR', 'https://abadis-med.com/محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند-2/'),
+    ('en', 'https://abadis-med.com/en/products/specialized-bags-waste-management/'),
+    ('ar', 'https://abadis-med.com/arabic/كيس-نفايات-pva/'),
+    ('x-default', 'https://abadis-med.com/محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند-2/'),
+)
+
+
 def check_seo(failures):
     base_sm = subprocess.check_output(['git', 'show', 'origin/main:site/sitemap.xml'], cwd=ROOT)
     new_sm = (SITE / 'sitemap.xml').read_bytes()
     def locs(blob):
         return re.findall(rb'<loc>([^<]*)</loc>', blob)
-    if locs(base_sm) != locs(new_sm):
-        failures.add(f'sitemap locs changed ({len(locs(base_sm))} -> {len(locs(new_sm))})')
-    elif len(locs(new_sm)) != 941:
-        failures.add(f'sitemap is {len(locs(new_sm))} urls, expected 941')
+    old_locs, new_locs = locs(base_sm), locs(new_sm)
+    removed = set(old_locs) - set(new_locs)
+    added = set(new_locs) - set(old_locs)
+    if added or removed != SITEMAP_DROPPED:
+        failures.add(
+            f'sitemap locs changed ({len(old_locs)} -> {len(new_locs)}); '
+            f'removed {sorted(removed)} added {sorted(added)}'
+        )
     else:
-        print('seo: sitemap 941 urls unchanged')
+        print(f'seo: sitemap {len(new_locs)} urls, filter previews removed')
     base_robots = subprocess.check_output(['git', 'show', 'origin/main:site/robots.txt'], cwd=ROOT)
     new_robots = (SITE / 'robots.txt').read_bytes()
     if base_robots != new_robots:
@@ -216,21 +260,34 @@ def check_seo(failures):
         old = subprocess.check_output(['git', 'show', f'origin/main:{rel}'], cwd=ROOT, text=True, errors='replace')
         new = path.read_text(encoding='utf-8')
         a, b = seo_fields(old), seo_fields(new)
+        lead = ''
+        if rel in PVA_PAGES:
+            lead_match = re.search(r'<p class="lead">(.*?)</p>', new, re.S)
+            if lead_match:
+                lead = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', lead_match.group(1))).strip()
         for key in ('title', 'canonical', 'robots', 'hreflang'):
-            if a[key] != b[key]:
-                failures.add(f'{key} changed {rel}')
+            if a[key] == b[key]:
+                continue
+            if key == 'robots' and rel in PREVIEW_ROBOTS and not a[key] and b[key] == 'noindex, nofollow':
+                continue
+            if key == 'hreflang' and rel in PVA_PAGES and b[key] == PVA_HREFLANG:
+                continue
+            failures.add(f'{key} changed {rel}')
         for key in ('description', 'og', 'twitter'):
             if a[key] == b[key]:
                 continue
-            allowed = rel == 'site/' + DESC_FIX and a[key].startswith(META_PREFIX) and b[key] == a[key][len(META_PREFIX):]
-            if not allowed:
-                failures.add(f'{key} changed {rel}')
-            else:
+            prefix_fix = rel == 'site/' + DESC_FIX and a[key].startswith(META_PREFIX) and b[key] == a[key][len(META_PREFIX):]
+            pva_fix = rel in PVA_PAGES and lead and b[key] == lead and ('فیلتر' in a[key] or 'الفلاتر' in a[key])
+            if prefix_fix:
                 desc_changes.append(key)
-    if set(desc_changes) != {'description', 'og', 'twitter'}:
+            elif not pva_fix:
+                failures.add(f'{key} changed {rel}')
+    # The old "متا:" prefix removal is already on main, so this diff is empty
+    # unless that page changes again. A partial description edit still fails.
+    if desc_changes and set(desc_changes) != {'description', 'og', 'twitter'}:
         failures.add(f'description fix keys: {desc_changes}')
     else:
-        print('seo: titles, canonicals, hreflang, robots meta unchanged; one description prefix removed')
+        print('seo: titles and canonicals unchanged; filter previews noindex; PVA descriptions corrected')
 
 
 def free_port():
