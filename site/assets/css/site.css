@@ -2361,3 +2361,61 @@ html { scroll-padding-top: var(--sticky-offset, 112px); }
 @media (max-width: 430px) {
   .art-rate { margin-top: 22px; padding: 14px; }
 }
+
+/* Article product CTA box. Approved by Hamid 16 Dec 2026 (mockup by Abadis SEO). Uses site tokens; Kalameh via font: inherit. */
+.article .apc {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  grid-template-areas: "media body" "media action";
+  align-content: center;
+  gap: 4px 18px;
+  align-items: center;
+  margin: 30px 0;
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  font: inherit;
+  line-height: 1.7;
+  text-align: start !important; text-align-last: start;
+}
+.article .apc__media {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1 / 1;
+  border-radius: 12px;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 40%, #f3fafa, #e8f3f3 70%);
+}
+.article .apc__media img { width: 100%; height: 100%; object-fit: contain; display: block; border-radius: 0; }
+.article .apc__media { grid-area: media; }
+.article .apc__body { grid-area: body; min-width: 0; align-self: end; }
+.article .apc__action { grid-area: action; align-self: start; }
+.article .apc__text { margin-bottom: 10px; }
+.article .apc__kicker {
+  display: inline-block;
+  margin: 0 0 6px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--chip-bg);
+  color: var(--chip-ink);
+  font-size: .78rem;
+  font-weight: 700;
+  line-height: 1.8;
+}
+.article .apc__title { margin: 0 0 4px; text-align: start; color: var(--ink); font-size: 1.12rem; font-weight: 800; line-height: 1.5; }
+.article .apc__text { margin: 0 0 12px; color: var(--muted); font-size: .95rem; line-height: 1.8; text-align: start !important; text-align-last: start; }
+.article .apc .btn { min-height: 44px; }
+.article .apc .btn svg { flex: 0 0 auto; }
+html[dir="ltr"] .article .apc .btn svg { transform: scaleX(-1); }
+
+/* Phone: image + text side by side (image smaller), button full width below */
+@media (max-width: 560px) {
+  .article .apc { grid-template-columns: 96px minmax(0, 1fr); grid-template-areas: "media body" "action action"; gap: 12px 14px; padding: 14px; margin: 24px 0; }
+  .article .apc__body { align-self: center; }
+  .article .apc__media { align-self: start; }
+  .article .apc__title { font-size: 1.02rem; }
+  .article .apc__text { font-size: .9rem; margin-bottom: 0; }
+  .article .apc .btn { width: 100%; }
+}
