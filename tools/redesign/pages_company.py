@@ -1262,50 +1262,77 @@ def dealers_widget(lang):
     <p class="prov-legend"><span><i></i>{esc(T["has"])} ({_num(lang, len(have))} {esc(T["prov"])})</span><span><i class="none"></i>{esc(T["none"])}</span><span>{_num(lang, total)} {esc(T["n"])}</span></p>{note}
     <div class="prov-grid" id="dealerList">{"".join(out)}</div>'''
 
+# Iraq card is the business card from the company (MADAR ALSAHA / MDR Suction Liner).
+# Latin legal name stays visible on FA and AR. Phone, email and website stay Latin.
+_IRAQ = {
+    'tel': '+9647748777783',
+    'mail': 'info@Madarhealth.com',
+    'web': 'www.madarhealth.com',
+    'brand': 'MDR Suction Liner',
+    'name_en': 'MADAR ALSAHA MEDICAL SUPPLIES TRADING L.L.C.',
+}
 INTL_REPS = {
-    # Source: live abadis-med.com /en/representatives/ and /arabic/قائمة-الممثلين/ (country list; empty countries have no published data).
+    # Foreign representatives only. Iran provinces stay on the FA dealers page.
     'en': {'list': 'List of Countries', 'title': 'Country Representative for {}', 'empty': 'For this country, please contact the Abadis Med international sales team.',
            'contact': 'Contact us', 'contact_href': 'en/contact-us/',
-           'labels': {'name': 'Company', 'tel': 'Tel', 'mail': 'Email', 'addr': 'Address', 'ceo': 'CEO', 'web': 'Website'},
+           'labels': {'name': 'Company', 'brand': 'Brand', 'tel': 'Tel', 'mail': 'Email', 'addr': 'Address', 'ceo': 'CEO', 'web': 'Website'},
            'countries': [('uae', 'UAE', None),
-                         ('iraq', 'Iraq', {'name': 'MADAR ALSAHA', 'tel': '+964 776 433 8731', 'mail': 'madaar.medicalservice@gmail.com', 'addr': 'Palestine Street, near Maysaloon Square, Baghdad, Iraq', 'ceo': 'Dr. Zia', 'web': 'www.madaarmed.com'}),
+                         ('iraq', 'Iraq', {**_IRAQ, 'name': 'MADAR ALSAHA MEDICAL SUPPLIES TRADING L.L.C.', 'addr': 'Baghdad, Al Arasat, Next to Bloom Hotel'}),
                          ('kenya', 'Kenya', None),
                          ('oman', 'Oman', {'name': 'Gulf Innovation Gate', 'tel': '+968 7708 6660', 'mail': 'info@gulfinnovationgate.com', 'addr': 'Omani House restaurant, No. 105, First Floor, Al Maha St, Busher, Muscat, Sultanate of Oman', 'ceo': 'Dr. Abadi', 'web': 'www.gulfinnovationgate.com'}),
                          ('tajikistan', 'Tajikistan', None),
                          ('uganda', 'Uganda', None)]},
     'ar': {'list': 'قائمة الدول', 'title': 'ممثل دولة {}', 'empty': 'لهذه الدولة، يرجى التواصل مع فريق المبيعات الدولية في آباديس.',
            'contact': 'اتصل بنا', 'contact_href': 'arabic/اتصل-بنا/',
-           'labels': {'name': 'الشركة', 'tel': 'الهاتف', 'mail': 'البريد الإلكتروني', 'addr': 'العنوان', 'ceo': 'المدير العام', 'web': 'الموقع الإلكتروني'},
+           'labels': {'name': 'الشركة', 'brand': 'العلامة', 'tel': 'الهاتف', 'mail': 'البريد الإلكتروني', 'addr': 'العنوان', 'ceo': 'المدير العام', 'web': 'الموقع الإلكتروني'},
            'countries': [('uae', 'الإمارات العربية المتحدة', None),
-                         ('iraq', 'العراق', {'tel': '+964 776 433 8731', 'mail': 'madaar.medicalservice@gmail.com', 'addr': 'شارع فلسطين، قرب ساحة الميسلون، بغداد، العراق', 'ceo': 'دكتور علي ضياء', 'web': 'www.madaarmed.com'}),
+                         ('iraq', 'العراق', {**_IRAQ, 'name': 'مدار الصحة لتجارة المستلزمات الطبية ذ.م.م', 'addr': 'بغداد، العرصات، بجانب فندق بلوم'}),
                          ('kenya', 'كينيا', None),
                          ('oman', 'عُمان', {'tel': '+968 7708 6660', 'mail': 'info@gulfinnovationgate.com', 'addr': 'مطعم البيت العُماني، رقم 105، الطابق الأول، شارع المها، بوشر، مسقط – سلطنة عُمان', 'ceo': 'الدكتور عبدي', 'web': 'www.gulfinnovationgate.com'}),
                          ('tajikistan', 'طاجيكستان', None),
                          ('uganda', 'أوغندا', None)]},
+    'fa': {'list': 'نماینده خارج از کشور', 'title': 'نماینده {}', 'empty': '',
+           'contact': 'ارتباط با ما', 'contact_href': 'contact/',
+           'labels': {'name': 'شرکت', 'brand': 'برند', 'tel': 'تلفن', 'mail': 'ایمیل', 'addr': 'آدرس', 'ceo': 'مدیر عامل', 'web': 'وب‌سایت'},
+           'countries': [('iraq', 'عراق', {**_IRAQ, 'name': 'مدار الصحه لتجارت ملزومات پزشکی ذ.م.م', 'addr': 'بغداد، عرصات، کنار هتل بلوم'})]},
 }
 
+def _intl_value(field, value, data):
+    if field == 'tel':
+        return f'<a href="tel:{re.sub(r"[^+0-9]", "", value)}" dir="ltr">{esc(value)}</a>'
+    if field == 'mail':
+        return f'<a href="mailto:{esc(value.lower())}" dir="ltr">{esc(value)}</a>'
+    if field == 'web':
+        host = value[8:] if value.startswith('https://') else value[7:] if value.startswith('http://') else value
+        return f'<a href="https://{esc(host)}" target="_blank" rel="noopener" dir="ltr">{esc(host)}</a>'
+    if field == 'name':
+        html = esc(value)
+        latin = data.get('name_en')
+        if latin and latin != value:
+            html += f'<br><bdi dir="ltr">{esc(latin)}</bdi>'
+        return html
+    if field == 'brand':
+        return f'<bdi dir="ltr">{esc(value)}</bdi>'
+    return esc(value)
+
 def intl_reps_widget(lang, p='../../'):
-    """International country representatives (EN/AR), as on the live site; Iran provinces stay on the FA dealers page."""
+    """Foreign country representatives. Iran provinces are not included."""
     T = INTL_REPS[lang]; L = T['labels']
     chips = ''.join(f'<a class="btn" href="#c-{k}" style="border-radius:999px;padding:6px 14px">{esc(n)}</a>' for k, n, _ in T['countries'])
     out = []
     for k, n, d in T['countries']:
         if d:
             rows = []
-            for f in ('name', 'tel', 'mail', 'addr', 'ceo', 'web'):
+            for f in ('name', 'brand', 'tel', 'mail', 'addr', 'ceo', 'web'):
                 v = d.get(f)
-                if not v: continue
-                if f == 'tel': h = f'<a href="tel:{re.sub(r"[^+0-9]", "", v)}" dir="ltr">{esc(v)}</a>'
-                elif f == 'mail': h = f'<a href="mailto:{esc(v)}" dir="ltr">{esc(v)}</a>'
-                elif f == 'web': h = f'<a href="https://{esc(v)}" target="_blank" rel="noopener" dir="ltr">{esc(v)}</a>'
-                else: h = esc(v)
-                rows.append(f'<dt>{esc(L[f])}:</dt><dd>{h}</dd>')
+                if not v or f not in L: continue
+                rows.append(f'<dt>{esc(L[f])}:</dt><dd>{_intl_value(f, v, d)}</dd>')
             body = f'<div class="dealer"><dl>{"".join(rows)}</dl></div>'
         else:
             body = f'<p class="prov-note">{esc(T["empty"])} <a href="{p}{T["contact_href"]}">{esc(T["contact"])}</a></p>'
         out.append(f'<div class="card prov-group reveal" id="c-{k}"><h2>{esc(T["title"].format(n))}</h2>{body}</div>')
-    return f'''<h2 class="reveal" style="margin-bottom:16px">{esc(T["list"])}</h2>
-    <div class="prov-chips reveal" id="intlReps">{chips}</div>
+    chip_row = f'\n    <div class="prov-chips reveal" id="intlReps">{chips}</div>' if len(T['countries']) > 1 else ''
+    return f'''<h2 class="reveal" style="margin-bottom:16px">{esc(T["list"])}</h2>{chip_row}
     <div class="prov-grid">{"".join(out)}</div>'''
 
 def dealers(write):
@@ -1314,6 +1341,7 @@ def dealers(write):
     main = f'''{page_hero(p, [('لیست نمایندگان', None)], 'لیست <em>نمایندگان</em>', esc(intro))}
   <section class="section"><div class="wrap">
     {dealers_widget('fa')}
+    {intl_reps_widget('fa', p)}
     {__import__('pages_home').membership_orbit(p, 'عضویت آبادیس', 'اهداف در حال حرکت')}
   </div></section>'''
     write('dealers/index.html', page(p, 'dealers', 'لیست نمایندگان', intro, main))
