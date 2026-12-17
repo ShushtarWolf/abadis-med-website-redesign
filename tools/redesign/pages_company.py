@@ -1291,10 +1291,6 @@ INTL_REPS = {
                          ('oman', 'عُمان', {'tel': '+968 7708 6660', 'mail': 'info@gulfinnovationgate.com', 'addr': 'مطعم البيت العُماني، رقم 105، الطابق الأول، شارع المها، بوشر، مسقط – سلطنة عُمان', 'ceo': 'الدكتور عبدي', 'web': 'www.gulfinnovationgate.com'}),
                          ('tajikistan', 'طاجيكستان', None),
                          ('uganda', 'أوغندا', None)]},
-    'fa': {'list': 'نماینده خارج از کشور', 'title': 'نماینده {}', 'empty': '',
-           'contact': 'ارتباط با ما', 'contact_href': 'contact/',
-           'labels': {'name': 'شرکت', 'brand': 'برند', 'tel': 'تلفن', 'mail': 'ایمیل', 'addr': 'آدرس', 'ceo': 'مدیر عامل', 'web': 'وب‌سایت'},
-           'countries': [('iraq', 'عراق', {**_IRAQ, 'name': 'مدار الصحه لتجارت ملزومات پزشکی ذ.م.م', 'addr': 'بغداد، عرصات، کنار هتل بلوم'})]},
 }
 
 def _intl_value(field, value, data):
@@ -1341,7 +1337,6 @@ def dealers(write):
     main = f'''{page_hero(p, [('لیست نمایندگان', None)], 'لیست <em>نمایندگان</em>', esc(intro))}
   <section class="section"><div class="wrap">
     {dealers_widget('fa')}
-    {intl_reps_widget('fa', p)}
     {__import__('pages_home').membership_orbit(p, 'عضویت آبادیس', 'اهداف در حال حرکت')}
   </div></section>'''
     write('dealers/index.html', page(p, 'dealers', 'لیست نمایندگان', intro, main))
