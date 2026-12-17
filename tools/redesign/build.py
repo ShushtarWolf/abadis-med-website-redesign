@@ -140,3 +140,7 @@ if __name__ == '__main__':
     article_ratings.apply()
     import product_ratings
     product_ratings.apply()
+    # Product CTA boxes in the top articles (approved 16 Dec 2026). Runs last so
+    # posts rebuilds and the ratings cache-bust keep the boxes and their CSS version.
+    import article_product_cta
+    article_product_cta.apply()
