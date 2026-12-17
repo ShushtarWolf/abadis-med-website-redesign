@@ -954,6 +954,15 @@ details.letter[open] summary { margin-bottom: 12px; }
     min-width: 40rem;
     max-width: none;
   }
+  /* Label/value spec tables are not wide grids. width:max-content beats
+     .pack-table { width:100% }, so on a phone the value column is placed
+     past the scroll origin (left in RTL, right in LTR) and only the labels
+     stay on screen. Fit these tables to the viewport again. */
+  .table-scroll > table.pack-table {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
   .faq-item, .faq-a, .article.prose, .prose { min-width: 0; max-width: 100%; }
 }
 .prose .table-wrap { margin: 16px 0; }
@@ -2317,57 +2326,4 @@ html { scroll-padding-top: var(--sticky-offset, 112px); }
 .art-rate-status:empty { display: none; }
 @media (max-width: 430px) {
   .art-rate { margin-top: 22px; padding: 14px; }
-}
-
-/* Product ratings. Same star buttons as articles. The size stays 44px
-   before the vote request returns, so the row does not jump. EN runs
-   left to right; the partial star shows its left side. */
-.product-rate-group .wrap {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-.product-rate-group .art-rate {
-  width: 100%;
-  margin-top: 0;
-  margin-inline: auto;
-  max-width: min(820px, 100%);
-}
-.art-rate.product-rate {
-  max-width: min(820px, 100%);
-  font-family: inherit;
-  font-synthesis: none;
-  letter-spacing: 0;
-}
-.product-rate-name {
-  margin: 0 0 6px;
-  font-family: inherit;
-  font-synthesis: none;
-  font-size: 16px;
-  font-weight: 800;
-  line-height: 1.5;
-  letter-spacing: 0;
-  color: var(--ink);
-}
-.art-rate.product-rate.is-unrated .art-rate-score { display: none; }
-.art-rate.product-rate[dir="ltr"] .art-rate-stars { direction: ltr; }
-.art-rate.product-rate[dir="ltr"] .art-rate-fg { right: auto; left: 0; }
-.art-rate.product-rate[dir="ltr"][data-vote-endpoint] .art-rate-stars button.art-rate-star .art-rate-fg {
-  right: auto;
-  left: 11px;
-}
-.art-rate.product-rate.is-static .art-rate-stars { gap: 0; }
-.art-rate.product-rate.is-static .art-rate-stars button.art-rate-star {
-  width: 44px;
-  height: 44px;
-  flex: 0 0 44px;
-  padding: 11px;
-}
-.art-rate.product-rate.is-static .art-rate-stars button.art-rate-star .art-rate-fg {
-  top: 11px;
-  right: 11px;
-}
-.art-rate.product-rate[dir="ltr"].is-static .art-rate-stars button.art-rate-star .art-rate-fg {
-  right: auto;
-  left: 11px;
 }
