@@ -1177,6 +1177,34 @@ def _num_text(lang, s):
     return s.translate(str.maketrans('0123456789', '٠١٢٣٤٥٦٧٨٩')) if lang == 'ar' else s
 def _pname(lang, n): return n if lang == 'fa' else PROV_T[lang].get(n, n)
 
+# dealers_i18n.json keys match after spaces/punctuation drop and digit unification.
+_DEALER_KEY_DROP = re.compile(r'[\s\u200c.,،؛:!?؟\-–—/\\()«»"\'`]+')
+_AR_LETTERS = str.maketrans({'پ': 'ب', 'چ': 'تش', 'ژ': 'ج', 'گ': 'ك', 'ک': 'ك', 'ی': 'ي'})
+
+def _dealer_key(text):
+    text = (text or '').translate(str.maketrans('۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩', '01234567890123456789'))
+    return _DEALER_KEY_DROP.sub('', text)
+
+def _dealer_i18n():
+    raw = load('dealers_i18n.json')
+    out = {}
+    for section in ('names', 'people', 'addresses'):
+        bucket = {}
+        for key, rec in (raw.get(section) or {}).items():
+            bucket.setdefault(_dealer_key(key), rec)
+        out[section] = bucket
+    return out
+
+def _dealer_text(maps, section, text, lang):
+    """EN/AR rendering of one Persian dealer field. Missing keys stay verbatim."""
+    rec = maps.get(section, {}).get(_dealer_key(text)) if maps else None
+    if not rec or lang not in rec:
+        return text
+    value = rec[lang]
+    if lang == 'ar':
+        value = _num_text('ar', value).translate(_AR_LETTERS)
+    return value
+
 def _iran_map(have, counts, lang='fa'):
     m = load('iran_provinces.json'); T = DEALER_T[lang]
     paths = []; dots = []
@@ -1190,8 +1218,9 @@ def _iran_map(have, counts, lang='fa'):
             """<script>document.querySelectorAll('.iran-map path.has').forEach(function(p){function go(){var b=document.querySelector('#provChips button[data-prov="'+p.dataset.prov+'"]');if(b&&b.getAttribute('aria-pressed')!=='true'){b.click();}document.querySelectorAll('.iran-map path.on').forEach(function(x){x.classList.remove('on')});p.classList.add('on');var g=document.querySelector('.prov-group[data-prov="'+p.dataset.prov+'"]');if(g)g.scrollIntoView({behavior:'smooth',block:'start'});}p.addEventListener('click',go);p.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}});});</script>""")
 
 def dealers_widget(lang):
-    """Map + province chips + dealer cards (same data on fa/en/ar)."""
+    """Map + province chips + dealer cards. FA stays verbatim; EN/AR use dealers_i18n.json."""
     T = DEALER_T[lang]; data = load('dealers.json'); groups = data['groups']
+    i18n = _dealer_i18n() if lang != 'fa' else None
     have = {g['province'] for g in groups if g.get('dealers')}
     counts = {g['province']: len(g.get('dealers') or []) for g in groups}
     total = sum(counts.values())
@@ -1207,16 +1236,24 @@ def dealers_widget(lang):
     def row(k, v):
         label = LABELS.get(lang, {}).get(k, k)
         if 'تلفن' in k or label in ('Phone', 'رقم الهاتف'):
+            # Phone text stays as published (Persian digits included). Only the tel: href is ASCII.
             num = re.sub(r'[^\d۰-۹]', '', v).translate(str.maketrans('۰۱۲۳۴۵۶۷۸۹', '0123456789'))
             v = f'<a href="tel:{num}" dir="ltr">{esc(v)}</a>'
-        else: v = esc(v)
+        else:
+            if lang != 'fa':
+                section = 'addresses' if k == 'آدرس' else 'people'
+                v = _dealer_text(i18n, section, v, lang)
+            v = esc(v)
         return f'<dt>{esc(label)}:</dt><dd>{v}</dd>'
     out = []
     for g in groups:
         pv, ds = g['province'], g.get('dealers') or []
         title = (g.get('title') or T['title'].format(pv)) if lang == 'fa' else T['title'].format(_pname(lang, pv))
-        lang_attr = "" if lang == "fa" else ' lang="fa" dir="rtl"'
-        ents = ''.join(f'<div class="dealer"{lang_attr}><h3>{esc(d["name"])}</h3>' + (f'<dl>{"".join(row(k, v) for k, v in d.get("rows") or [])}</dl>' if d.get('rows') else '') + '</div>' for d in ds)
+        # Cards follow the page: LTR on EN, RTL on AR. Do not pin them to Persian.
+        ents = ''.join(
+            f'<div class="dealer"><h3>{esc(_dealer_text(i18n, "names", d["name"], lang) if lang != "fa" else d["name"])}</h3>'
+            + (f'<dl>{"".join(row(k, v) for k, v in d.get("rows") or [])}</dl>' if d.get('rows') else '')
+            + '</div>' for d in ds)
         out.append(f'<div class="card prov-group reveal" data-prov="{esc(pv)}" id="p-{esc(pv.replace(" ", "-"))}"><h2>{esc(title)}</h2>{ents}</div>')
     note = f'<p class="prov-note">{esc(T["note"])}</p>' if T['note'] else ''
     return f'''<h2 class="reveal" style="margin-bottom:16px">{esc(T["list"])}</h2>
