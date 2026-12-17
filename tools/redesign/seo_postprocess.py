@@ -21,6 +21,44 @@ ORG = {
  'en': ('Abadis Medical Reservoirs', 'Knowledge-based manufacturer of disposable suction liner bags and infection-control supplies'),
  'ar': ('خزانات طبي آباديس', 'شركة قائمة على المعرفة لتصنيع أكياس الشفط أحادية الاستخدام ومستلزمات مكافحة العدوى'),
 }
+# Organization entity (Dec 2026 brand fix). ORG[lang][0] (registered name) is also the
+# Product brand in product_ratings.py, so it stays unchanged.
+ORG_SHORT = {'fa': 'آبادیس', 'en': 'Abadis', 'ar': 'آباديس'}
+ORG_ALT_BASE = ['Abadis', 'Abadis Med', 'آبادیس', 'آباديس']
+ORG_LOGO = {'@type': 'ImageObject', 'url': BASE + 'assets/img/abadis-logo-teal.png', 'width': 1070, 'height': 512}
+ORG_SAMEAS = ['https://www.instagram.com/abadis.med/', 'https://www.linkedin.com/company/abadis-medical-co/',
+              'https://www.aparat.com/abadismed', 'https://t.me/abadis_med',
+              'https://twitter.com/abadismed', 'https://www.youtube.com/channel/UC2J9yTFmf6fHLhKQ6y3gdCw']
+ORG_DESC = {
+    'fa': 'شرکت دانش‌بنیان آبادیس (مخازن طبی آبادیس)، تولیدکننده تجهیزات پزشکی مصرفی؛ کیسه ساکشن یکبار مصرف، مخزن، فیلتر و لوله ساکشن',
+    'en': 'Abadis Med, a knowledge-based manufacturer of disposable medical consumables: suction liner bags, canisters, filters and suction tubing',
+    'ar': 'شركة آباديس (خزانات طبي آباديس) المعرفية، المصنعة للمستلزمات الطبية الاستهلاكية: أكياس الشفط ذات الاستعمال الواحد والخزانات والفلاتر وأنابيب الشفط',
+}
+HOME_RELS = ('index.html', 'en/index.html', 'arabic/index.html')
+
+def org_alternate_names(lang):
+    names = ORG_ALT_BASE + [ORG[l][0] for l in ('fa', 'en', 'ar') if l != lang]
+    out = []
+    for n in names:
+        if n != ORG[lang][0] and n not in out:
+            out.append(n)
+    return out
+
+def organization_node(lang, full=True):
+    node = {'@type': 'Organization', '@id': BASE + '#organization', 'name': ORG[lang][0],
+            'alternateName': org_alternate_names(lang), 'url': BASE, 'logo': dict(ORG_LOGO)}
+    if full:
+        node['description'] = ORG_DESC[lang]
+    node['telephone'] = '+982192001017'
+    if full:
+        node['sameAs'] = list(ORG_SAMEAS)
+    return node
+
+def website_node(lang):
+    return {'@type': 'WebSite', '@id': BASE + '#website', 'name': ORG_SHORT[lang],
+            'alternateName': ORG[lang][0], 'url': BASE, 'inLanguage': ['fa-IR', 'en', 'ar'],
+            'publisher': {'@id': BASE + '#organization'}}
+
 NEWS_WORDS = ('اخبار', 'News', 'الأخبار', 'الاخبار', 'أخبار')
 
 def page_url(rel):
@@ -138,13 +176,10 @@ def jsonld(s, rel):
     lang = lang_of(s)
     url = page_url(rel)
     name, desc = ORG[lang]
-    org = {'@type': 'Organization', '@id': BASE + '#organization', 'name': name, 'alternateName': 'Abadis Med',
-           'url': BASE if lang == 'fa' else BASE + ('en/' if lang == 'en' else 'arabic/'),
-           'logo': BASE + 'assets/img/abadis-logo-teal.png', 'description': desc,
-           'telephone': '+982192001017',
-           'sameAs': ['https://www.instagram.com/abadis.med/', 'https://www.linkedin.com/company/abadis-medical-co/',
-                      'https://www.aparat.com/abadismed', 'https://t.me/abadis_med']}
+    org = organization_node(lang)
     graph = [org]
+    if rel.replace('\\', '/') in HOME_RELS:
+        graph.append(website_node(lang))
     h1 = re.search(r'<h1[^>]*>(.*?)</h1>', s, re.S)
     h1 = strip_tags(h1.group(1)) if h1 else ''
     md = re.search(r'<meta name="description" content="([^"]*)"', s)

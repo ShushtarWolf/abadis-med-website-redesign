@@ -44,12 +44,15 @@ def _absolute_og(p, og):
     return urllib.parse.urljoin(base, url)
 
 
-def head(p, title, desc, og=None, lang='fa', fa_path='', canonical_path=None, html_attrs=''):
+def head(p, title, desc, og=None, lang='fa', fa_path='', canonical_path=None, html_attrs='', brand_suffix=True):
     L = LANGS[lang]
     brand = L['brand']
     # Avoid double brand suffix. Article titles use the short brand-last form.
     stripped = title.rstrip()
-    if stripped.endswith(brand) or stripped.endswith('| آبادیس'):
+    if not brand_suffix:
+        # Homepage brand titles (approved Dec 2026) start with the brand and take no suffix.
+        full = stripped
+    elif stripped.endswith(brand) or stripped.endswith('| آبادیس'):
         full = stripped
     else:
         full = f'{stripped} — {brand}'
@@ -319,7 +322,8 @@ LIGHTBOX = lightbox_html('fa')
 
 
 def page(p, cur, title, desc, main, og=None, lightbox=False, scripts='', lang='fa', fa_path='',
-         canonical_path=None, extra_head='', main_class='', body_class='', html_attrs=''):
+         canonical_path=None, extra_head='', main_class='', body_class='', html_attrs='',
+         brand_suffix=True):
     if lang == 'fa' and not fa_path and cur:
         guess = {
             'about': 'about/', 'products': 'products/', 'news': 'news/', 'articles': 'articles/',
@@ -332,7 +336,8 @@ def page(p, cur, title, desc, main, og=None, lightbox=False, scripts='', lang='f
     if lang == 'fa' and canonical_path is None:
         canonical_path = fa_path
     lb = (lightbox_html(lang) + '\n') if lightbox else ''
-    html = head(p, title, desc, og, lang=lang, fa_path=fa_path, canonical_path=canonical_path, html_attrs=html_attrs)
+    html = head(p, title, desc, og, lang=lang, fa_path=fa_path, canonical_path=canonical_path, html_attrs=html_attrs,
+                brand_suffix=brand_suffix)
     if extra_head:
         html = html.replace('</head>', extra_head.rstrip() + '\n</head>', 1)
     if body_class:
