@@ -1,5 +1,8 @@
 {
   "platform": "flask",
   "app": "abadis-ratings",
-  "port": 8000
+  "port": 8000,
+  "flask": {
+    "pythonVersion": "3.12"
+  }
 }
