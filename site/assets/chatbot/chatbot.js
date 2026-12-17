@@ -2231,7 +2231,7 @@
    * so it keeps working when international internet is cut.
    * Built by tools/chatbot-rag/build_rag_corpus.py + build_rag_index.py.
    * ------------------------------------------------------------------------- */
-  var RAG_VER = '20261215';
+  var RAG_VER = '20261217';
   var RAG = { shards: {}, loading: {} };
   var RAG_TYPE_LABEL = {
     fa: { a: 'مقاله', n: 'خبر', p: 'محصول', f: 'پرسش متداول', b: 'درباره آبادیس', g: 'صفحه' },

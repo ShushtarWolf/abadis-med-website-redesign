@@ -22,7 +22,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 CORPUS = ROOT / 'data/chatbot-rag/corpus.jsonl'
 OUT = ROOT / 'site/assets/chatbot/rag'
-VERSION = '20261215'
+VERSION = '20261217'
 TYPES = {'article': 'a', 'news': 'n', 'product': 'p', 'faq': 'f', 'about': 'b', 'page': 'g'}
 CAP_CHUNKS = {'a': 5, 'n': 3, 'p': 12, 'f': 40, 'b': 12, 'g': 4}
 CAP_TEXT = {'a': 380, 'n': 320, 'p': 520, 'f': 600, 'b': 520, 'g': 360}
