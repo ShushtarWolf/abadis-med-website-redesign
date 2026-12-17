@@ -28,9 +28,23 @@ TITLE_TAILS = (
     ' | Abadis Med',
 )
 PERSIAN = re.compile(r'[\u0600-\u06FF]')
+# Matches hreflang alternate links whatever the attribute order (some pages
+# carry <link href="..." hreflang="..." rel="alternate"/>).
 HREFLANG_LINK = re.compile(
-    r'[ \t]*<link rel="alternate" hreflang="[^"]*" href="[^"]*"\s*/?>\n?'
+    r'[ \t]*<link\b(?=[^>]*\srel="alternate")(?=[^>]*\shreflang="[^"]*")[^>]*>\n?'
 )
+HREFLANG_TAG = re.compile(r'<link\b(?=[^>]*\srel="alternate")(?=[^>]*\shreflang="[^"]*")[^>]*>')
+
+
+def _hreflang_tags(head: str) -> list:
+    """(hreflang, href) pairs from a head, any attribute order."""
+    out = []
+    for tag in HREFLANG_TAG.findall(head):
+        hl = re.search(r'\shreflang="([^"]*)"', tag)
+        href = re.search(r'\shref="([^"]*)"', tag)
+        if hl and href:
+            out.append((hl.group(1), href.group(1)))
+    return out
 INTL_ORDER = ('iraq', 'oman', 'uae', 'kenya', 'tajikistan', 'uganda')
 ARCHIVE_KEYS = {
     'en/latest-news/', 'en/blog/', 'en/articles/',
@@ -319,6 +333,8 @@ def _set_hreflang(head: str, links) -> str:
     """links is a list of (hreflang, absolute unicode URL) or None to leave them."""
     if links is None:
         return head
+    existing = HREFLANG_LINK.search(head)
+    anchor = head[:existing.start()] if existing else None
     head = HREFLANG_LINK.sub('', head)
     if not links:
         return head
@@ -327,13 +343,12 @@ def _set_hreflang(head: str, links) -> str:
         for hl, href in links
     ]
     block = '\n'.join(lines) + '\n'
-    if re.search(r'<link rel="canonical" href="[^"]*">', head):
-        return re.sub(
-            r'(<link rel="canonical" href="[^"]*">\n?)',
-            r'\1' + block,
-            head,
-            count=1,
-        )
+    canonical = re.search(r'<link rel="canonical" href="[^"]*">\n?', head)
+    if canonical:
+        return head[:canonical.end()] + block + head[canonical.end():]
+    if anchor is not None:
+        # No canonical (e.g. noindex pages): keep the block where it already was.
+        return anchor + block + head[len(anchor):]
     return head.rstrip() + '\n' + block
 
 
@@ -425,10 +440,7 @@ def _apply_robots(head: str, key: str) -> str:
 
 def _has_real_alternate(head: str) -> bool:
     """True when a hreflang points at a real translation, not this page or an archive."""
-    for hl, href in re.findall(
-        r'<link rel="alternate" hreflang="([^"]*)" href="([^"]*)"',
-        head,
-    ):
+    for hl, href in _hreflang_tags(head):
         if hl in ('x-default', 'en'):
             continue
         if norm_key(html.unescape(href)) in ARCHIVE_KEYS:
@@ -440,11 +452,8 @@ def _has_real_alternate(head: str) -> bool:
 def read_page_hreflang(text: str) -> list:
     head = text.split('</head>', 1)[0]
     out = []
-    for m in re.finditer(
-        r'<link rel="alternate" hreflang="([^"]*)" href="([^"]*)"',
-        head,
-    ):
-        out.append((m.group(1), html.unescape(m.group(2))))
+    for hl, href in _hreflang_tags(head):
+        out.append((hl, html.unescape(href)))
     return out
 
 
@@ -658,7 +667,8 @@ def apply_pages():
         if '</head>' not in original:
             continue
         head, rest = _split_head(original)
-        if key in data['meta']:
+        # /en/ keeps its own title: the approved homepage brand title comes from #325.
+        if key in data['meta'] and key != 'en/':
             rel = path.relative_to(SITE).as_posix()
             head = _apply_meta(head, data['meta'][key], stats, frozen=rel in _frozen_rels())
         links = links_for_path(key)

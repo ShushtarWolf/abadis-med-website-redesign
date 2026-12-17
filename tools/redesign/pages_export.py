@@ -215,4 +215,7 @@ def build(write):
                     fa_path='export/', canonical_path=L['root'] + 'export/',
                     extra_head=h_css, html_attrs='data-slogan="t1"',
                     scripts=m_js + f'<script src="{p}assets/js/quote-form.js" defer></script>\n')
+        # Keep the export cache token from PR #331 so a rebuild does not
+        # send phones back to the cached site.css without the mobile fix.
+        html = html.replace('site.css?v=20261205e"', 'site.css?v=20261217a"', 1)
         write(rel, html)

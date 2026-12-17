@@ -1,0 +1,156 @@
+[
+ {
+  "id": "dg-en-founder",
+  "lang": "en",
+  "q": "Who founded Abadis Medical?",
+  "must_any": [
+   "1396"
+  ],
+  "must_not_regex": [
+   "[۰-۹٠-٩]"
+  ]
+ },
+ {
+  "id": "dg-en-phone",
+  "lang": "en",
+  "q": "What is your sales phone number?",
+  "must_any": [
+   "9200 1017"
+  ],
+  "must_not_regex": [
+   "[۰-۹٠-٩]"
+  ]
+ },
+ {
+  "id": "dg-en-stats",
+  "lang": "en",
+  "q": "How many hospitals use your products?",
+  "must_not_regex": [
+   "[۰-۹٠-٩]"
+  ]
+ },
+ {
+  "id": "dg-en-sizes",
+  "lang": "en",
+  "q": "What sizes do your suction liners come in?",
+  "must_any": [
+   "3 litres",
+   "3 litre",
+   "3 L"
+  ],
+  "must_not_regex": [
+   "[۰-۹٠-٩]"
+  ]
+ },
+ {
+  "id": "dg-en-news",
+  "lang": "en",
+  "q": "What is the latest news?",
+  "must_any": [
+   "2026"
+  ],
+  "must_not_regex": [
+   "[۰-۹٠-٩]"
+  ]
+ },
+ {
+  "id": "dg-en-certs",
+  "lang": "en",
+  "q": "Do you have CE certification?",
+  "must_any": [
+   "13485"
+  ],
+  "must_not_regex": [
+   "[۰-۹٠-٩]"
+  ]
+ },
+ {
+  "id": "dg-en-order",
+  "lang": "en",
+  "q": "How can I order?",
+  "must_not_regex": [
+   "[۰-۹٠-٩]"
+  ]
+ },
+ {
+  "id": "dg-en-savings",
+  "lang": "en",
+  "q": "savings for 5000 surgeries",
+  "must_not_regex": [
+   "[۰-۹٠-٩]"
+  ]
+ },
+ {
+  "id": "dg-en-kb-persian-digits",
+  "lang": "en",
+  "q": "business intelligence transforming the medical device industry references",
+  "must_not_regex": [
+   "[۰-۹٠-٩]"
+  ]
+ },
+ {
+  "id": "dg-ar-price",
+  "lang": "ar",
+  "q": "ما هو سعر كيس الشفط؟",
+  "must_not_regex": [
+   "[۰-۹]",
+   "[0-9]"
+  ]
+ },
+ {
+  "id": "dg-ar-sizes",
+  "lang": "ar",
+  "q": "ما هي أحجام أكياس الشفط؟",
+  "must_not_regex": [
+   "[۰-۹]",
+   "[0-9]"
+  ]
+ },
+ {
+  "id": "dg-ar-order",
+  "lang": "ar",
+  "q": "كيف أطلب المنتجات؟",
+  "must_not_regex": [
+   "[۰-۹]",
+   "[0-9]"
+  ]
+ },
+ {
+  "id": "dg-ar-phone",
+  "lang": "ar",
+  "q": "ما هو رقم هاتف المبيعات؟",
+  "must_not_regex": [
+   "[۰-۹]",
+   "[0-9]"
+  ]
+ },
+ {
+  "id": "dg-ar-news",
+  "lang": "ar",
+  "q": "ما آخر الأخبار؟",
+  "must_not_regex": [
+   "[۰-۹]",
+   "[0-9]"
+  ]
+ },
+ {
+  "id": "dg-ar-certs",
+  "lang": "ar",
+  "q": "هل لديكم شهادة ISO 13485؟",
+  "must_not_regex": [
+   "[۰-۹]",
+   "[0-9]"
+  ]
+ },
+ {
+  "id": "dg-fa-keep",
+  "lang": "fa",
+  "q": "شماره تماس فروش چیست؟",
+  "must_any": [
+   "۰۲۱"
+  ],
+  "must_not_regex": [
+   "[0-9]{4}"
+  ]
+ }
+]

@@ -34,7 +34,10 @@
     { "id": "fa-articles", "path": "/مقالات/" },
     { "id": "fa-article-suction-bag", "path": "/کیسه-ساکشن-چیست/" },
     { "id": "fa-contact", "path": "/ارتباط-با-ما/" },
-    { "id": "fa-about", "path": "/درباره-ما/" }
+    { "id": "fa-about", "path": "/درباره-ما/" },
+    { "id": "fa-export", "path": "/export/", "scroll": ".export-grid" },
+    { "id": "en-export", "path": "/en/export/", "scroll": ".export-grid" },
+    { "id": "ar-export", "path": "/arabic/export/", "scroll": ".export-grid" }
   ],
   "elements": [
     { "id": "fa-home-rail", "path": "/", "selector": "#products .h-scroller:has(.ph--dual)" },
