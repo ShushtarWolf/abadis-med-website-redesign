@@ -1391,7 +1391,7 @@ def patch_jsonld(html_s, lang):
     if not isinstance(graph, list):
         graph = [graph]
     graph = [n for n in graph if isinstance(n, dict) and n.get('@type') not in ('Product', 'BreadcrumbList')]
-    graph.append({
+    product = {
         '@type': 'Product',
         'name': meta['product_name'],
         'url': meta['product_url'],
@@ -1400,7 +1400,12 @@ def patch_jsonld(html_s, lang):
         'inLanguage': meta['lang'],
         'description': meta['product_desc'],
         'image': 'https://abadis-med.com/assets/img/og-image.jpg',
-    })
+    }
+    import product_ratings
+    votes = product_ratings.count_for_key('suction-bag')
+    if votes > 0:
+        product['@id'] = meta['product_url'].rstrip('/') + '/#product'
+        graph.append(product)
     graph.append({
         '@type': 'BreadcrumbList',
         'itemListElement': [

@@ -138,3 +138,5 @@ if __name__ == '__main__':
     # (https://abadis-med.com/rating) when that constant is set.
     import article_ratings
     article_ratings.apply()
+    import product_ratings
+    product_ratings.apply()

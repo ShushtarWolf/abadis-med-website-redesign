@@ -159,11 +159,19 @@ def build_home(write, lang):
     </div></section>'''
     def pc(x, label, tag):
         href = x['href'].split('abadis-med.com/', 1)[1]
-        return (f'<a class="post-card reveal" href="{p}{esc(href)}"><div class="ph"><img src="{img(x["local"])}" alt="{esc(x["t"])}" loading="lazy" decoding="async"></div>'
+        src = x.get('src') or img(x['local'])
+        return (f'<a class="post-card reveal" href="{p}{esc(href)}"><div class="ph"><img src="{src}" alt="{esc(x["t"])}" loading="lazy" decoding="async"></div>'
                 f'<div class="body"><span class="tag">{esc(tag)}</span><h3>{esc(x["t"])}</h3><span class="go">{esc(label)}</span></div></a>')
     import solutions_arch as S
     if lang == 'en':
         news_items, art_items = live[:6], live[6:]
+        # Newest slug article is not in the frozen live snapshot. Keep its
+        # homepage card on Figure 1, the same asset as the article lead.
+        art_items = [{
+            'href': 'https://abadis-med.com/en/suction-machine-maintenance-disinfection/',
+            'src': f'{p}assets/img/c/8404c673f07e-1200.webp',
+            't': 'A Comprehensive Guide to Hospital Suction Device Maintenance and Disinfection: The Role of Suction Liner Bags in Extending Equipment Service Life',
+        }] + list(art_items)
         art_go = t['art_read']
     else:
         # No Arabic articles on the live site: the next live news items fill the articles tab.
@@ -199,8 +207,7 @@ def build_home(write, lang):
       <p class="home-logo-cta reveal"><a class="btn btn-ghost" href="{_h(t, p, t['cust_href'])}">{esc(t['cust_btn'])}</a></p>
     </div></section>'''
     # Same order as the FA home: intro → about → products → impact → why → quick → stories → memberships → customers.
-    collab = H.strategic_collaboration_section(lang, p)
-    main = '\n'.join([hero, about, collab, products, impact, why, quick, stories, mem, cust])
+    main = '\n'.join([hero, about, products, impact, why, quick, stories, mem, cust])
     if lang == 'en': main = main.replace('←', '→')
     import w2_orbit
     extra_head = f'<link rel="preload" as="image" href="{p}assets/img/p/hero-bags.webp" type="image/webp">\n<link rel="stylesheet" href="{p}assets/css/home.css?v=20261205dn">\n{H.logo_scroll_css(p)}\n{H.counter_options_css(p)}\n{w2_orbit.assets(p)}\n{fingerprint_hero.head(p)}'

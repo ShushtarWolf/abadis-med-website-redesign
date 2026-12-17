@@ -1,0 +1,16 @@
+{
+  "fetched_at": "2026-12-15T09:48:00Z",
+  "source": "https://abadis-med.com/rating/products",
+  "products": {
+    "suction-bag": {"average": null, "count": 0},
+    "canister": {"average": null, "count": 0},
+    "connections": {"average": null, "count": 0},
+    "base-holder": {"average": null, "count": 0},
+    "suction-tube": {"average": null, "count": 0},
+    "oral-hygiene": {"average": null, "count": 0},
+    "pva-bag": {"average": null, "count": 0},
+    "filter-antibacterial": {"average": null, "count": 0},
+    "filter-flow-stop": {"average": null, "count": 0},
+    "filter-porous": {"average": null, "count": 0}
+  }
+}
