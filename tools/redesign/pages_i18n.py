@@ -296,8 +296,16 @@ def render_content_page(write, lang, site_path, wp, cur_key, chip):
         return rel
     if site_path in ('representatives/', 'قائمة-الممثلين/'):
         from pages_company import dealers_widget, intl_reps_widget
-        # Same Iran-province map as the FA page, then the country list already on EN/AR.
-        body = dealers_widget(lang) + '\n' + intl_reps_widget(lang, p)
+        # EN: foreign representatives first, Iranian provinces second.
+        # AR keeps the Iran map, then the country list.
+        if lang == 'en':
+            body = (
+                intl_reps_widget(lang, p)
+                + '\n<h2 class="reveal" style="margin-bottom:16px">Representatives in Iran</h2>\n'
+                + dealers_widget(lang)
+            )
+        else:
+            body = dealers_widget(lang) + '\n' + intl_reps_widget(lang, p)
         title = {'en': 'Representatives', 'ar': 'قائمة الممثلين'}[lang]
         desc = {'en': 'Abadis Med country representatives outside Iran: contacts and addresses.',
                 'ar': 'ممثلو آباديس في الدول خارج إيران: أرقام الاتصال والعناوين.'}[lang]
@@ -417,8 +425,10 @@ def build_posts(write, lang):
         # flip arrow for LTR via CSS; keep char
         if lang == 'en':
             main = main.replace('←', '→')
-        fa_path = 'news/' if lang == 'en' else 'news/'  # posts not 1:1 mapped
-        html = page(p, 'news', doc_title, desc, main, lang=lang, fa_path=fa_path, canonical_path=root + site_path)
+        # The post's own path, never the news archive, so hreflang does not
+        # inherit /en/latest-news/ or /en/blog/.
+        own = root + site_path
+        html = page(p, 'news', doc_title, desc, main, lang=lang, fa_path=own, canonical_path=own)
         write(rel, html)
 
 

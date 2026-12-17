@@ -244,6 +244,14 @@ def write_data():
         if key and key not in seen:
             seen.add(key)
             excluded.append(key)
+    rem_fp = DATA / 'sitemap_removals.csv'
+    if rem_fp.is_file():
+        with rem_fp.open(encoding='utf-8-sig', newline='') as fh:
+            for row in csv.DictReader(fh):
+                key = page_key(row.get('url') or '')
+                if key and key not in seen:
+                    seen.add(key)
+                    excluded.append(key)
 
     redirects = []
     seen_src = set()

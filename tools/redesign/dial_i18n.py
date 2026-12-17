@@ -22,12 +22,12 @@ DIAL_V = '20261213b'
 META = {
     'en/calculator/index.html': (
         'en',
-        'Savings calculator — Abadis Medical Reservoirs',
+        'Savings calculator | Abadis Med',
         'Estimate the water, washing and disinfection cost, and staff time a facility saves with Abadis disposable suction bags.',
     ),
     'en/reservoir-calculator/index.html': (
         'en',
-        'Reservoir calculator — Abadis Medical Reservoirs',
+        'Reservoir calculator | Abadis Med',
         'Estimate the water, washing and disinfection cost, and staff time a facility saves with Abadis disposable suction bags.',
     ),
     'arabic/الحوسبة/index.html': (

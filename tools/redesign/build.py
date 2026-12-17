@@ -128,6 +128,8 @@ if __name__ == '__main__':
         _run_groups(want, posts_scoped)
     import seo_drop
     seo_drop.apply()
+    import en_seo
+    en_seo.apply()
     # Dial pages keep their head. Re-apply the approved dial and the JS cache
     # bust after migration, when the live paths exist.
     from dial_i18n import ensure_dial_calculators, ensure_dial_cache, restore_frozen_jsonld

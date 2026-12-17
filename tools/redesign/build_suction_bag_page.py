@@ -209,7 +209,7 @@ UI = {
     ),
     'en': dict(
         h1='Suction Bag',
-        title='Disposable Suction Bag — Abadis Medical Reservoirs',
+        title='Suction Bag | Abadis Med',
         desc='The Abadis disposable suction bag is a safe and hygienic solution for collecting body fluids and secretions in hospitals, ambulances and treatment centres.',
         crumb=('Home', '../../../en/', 'Products', '../', 'Suction Bag'),
         quote='Request quote', quote_href='../../contact-us/',

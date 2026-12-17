@@ -60,6 +60,8 @@ LANGS = {
     'en': {
         'lang': 'en', 'dir': 'ltr', 'root': 'en/', 'og_locale': 'en_US',
         'brand': 'Abadis Medical Reservoirs',
+        # Document titles only. Logo alt, footer, og:site_name and JSON-LD stay on brand.
+        'title_suffix': 'Abadis Med',
         'home_label': 'Home',
         'skip': 'Skip to content',
         'nav_aria': 'Main menu',
@@ -625,10 +627,25 @@ def switcher_html(lang: str, fa_path: str, p: str) -> str:
             'ar': 'arabic/' + key,
         }
     defaults = {'fa': '', 'en': 'en/', 'ar': 'arabic/'}
+    strict = False
+    if not entry and key not in _SWITCHER_FA:
+        try:
+            from en_seo import switcher_entry
+            got = switcher_entry(key)
+        except Exception:
+            got = None
+        if got:
+            entry = got
+            strict = True
+        elif key and key not in m:
+            # A post with no translation must not send the switcher to the archive.
+            entry = {lang: key}
+            strict = True
     labels = {'fa': 'FA', 'en': 'EN', 'ar': 'AR'}
     names = {'fa': 'فارسی', 'en': 'English', 'ar': 'العربية'}
     parts = []
-    for i, code in enumerate(('fa', 'en', 'ar')):
+    shown = [code for code in ('fa', 'en', 'ar') if not strict or code in entry]
+    for i, code in enumerate(shown):
         if i:
             parts.append('<span class="lang-sep" aria-hidden="true">·</span>')
         rel = entry.get(code) if code in entry else None
@@ -697,7 +714,17 @@ def hreflang_links(site_path: str) -> list:
     Returns [] when the page is not in the translation map, or only one language
     exists (nothing to reciprocate). Every language version of the same entry
     gets the same list, including x-default = the FA URL.
+
+    Pair rows in hreflang_pairs.csv win over the section map, so a news post
+    does not inherit /en/latest-news/ or /en/blog/.
     """
+    try:
+        from en_seo import links_for_path
+        decided = links_for_path(site_path)
+    except Exception:
+        decided = None
+    if decided is not None:
+        return decided
     entry = translation_entry(site_path)
     if not entry:
         return []

@@ -176,15 +176,17 @@ def rendered(obj, key='rendered'):
 
 
 def qtrans(s, lang):
-    """Keep one language from a qTranslate string. Empty if that language is empty."""
+    """Keep one language from a qTranslate string. Strip every [:xx] marker."""
     s = s or ''
     if '[:' not in s:
         return s
-    parts = re.findall(r'\[:([a-z]{2}|[a-z]{2}_[A-Z]{2})\](.*?)(?=\[:)', s, flags=re.S)
+    parts = re.findall(r'\[:([a-z]{2}(?:_[A-Z]{2})?)\](.*?)(?=\[:|$)', s, flags=re.S)
     want = {'fa': 'fa', 'en': 'en', 'ar': 'ar'}.get(lang, lang)
     for code, text in parts:
-        if code.startswith(want) and text.strip():
-            return text.strip()
+        if code.lower().startswith(want):
+            text = re.sub(r'\[:[^\]]*\]', '', text).strip()
+            if text:
+                return text
     return ''
 
 
@@ -997,9 +999,13 @@ class Builder:
             '<link rel="stylesheet" href="../../assets/css/archives.css?v=20261115a">',
             1)
         s = s.replace('<title>Savings calculator — Abadis Medical Reservoirs</title>',
-                      '<title>Reservoir calculator — Abadis Medical Reservoirs</title>', 1)
+                      '<title>Reservoir calculator | Abadis Med</title>', 1)
+        s = s.replace('<title>Savings calculator | Abadis Med</title>',
+                      '<title>Reservoir calculator | Abadis Med</title>', 1)
         s = s.replace('content="Savings calculator — Abadis Medical Reservoirs"',
-                      'content="Reservoir calculator — Abadis Medical Reservoirs"', 1)
+                      'content="Reservoir calculator | Abadis Med"', 1)
+        s = s.replace('content="Savings calculator | Abadis Med"',
+                      'content="Reservoir calculator | Abadis Med"', 1)
         s = s.replace('https://abadis-med.com/en/calculator/', 'https://abadis-med.com/en/reservoir-calculator/')
         s = s.replace('href="../../en/calculator/"', 'href="../../en/reservoir-calculator/"')
         dest = SITE / 'en' / 'reservoir-calculator' / 'index.html'

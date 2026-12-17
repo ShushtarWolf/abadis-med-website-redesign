@@ -618,8 +618,23 @@ def fill_page(site_path, soup, videos_only=False):
     return {'path': site_path, 'ok': True, 'added': appended, 'heads': added[:12]}
 
 
+_ARCHIVE_KEYS = {
+    'en/latest-news/', 'en/blog/', 'en/articles/',
+    'آخرین-اخبار/', 'مقالات/', 'news/', 'articles/',
+    'arabic/الاخبار/', 'arabic/articles/',
+}
+
+
 def ensure_self_hreflang(fp, site_path, extras=None):
     text = fp.read_text(encoding='utf-8')
+    try:
+        from en_seo import links_for_path
+        decided = links_for_path(site_path)
+    except Exception:
+        decided = None
+    # A post with no translation must not gain archive alternates here.
+    if decided is not None and not decided:
+        return
     if 'rel="alternate" hreflang=' in text:
         fp.write_text(text, encoding='utf-8')
         return
@@ -628,7 +643,11 @@ def ensure_self_hreflang(fp, site_path, extras=None):
     lang = 'en' if site_path.startswith('/en/') else ('ar' if site_path.startswith('/arabic/') else 'fa-IR')
     lines = [f'<link rel="alternate" hreflang="{lang}" href="{self_url}">']
     xd = self_url
+    self_key = site_path.strip('/')
     for code, path in extras or []:
+        extra_key = path.strip('/')
+        if (extra_key + '/') in _ARCHIVE_KEYS and extra_key != self_key:
+            continue
         lines.append(f'<link rel="alternate" hreflang="{code}" href="{origin}{path}">')
         if code == 'fa-IR':
             xd = origin + path
