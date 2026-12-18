@@ -1247,6 +1247,14 @@ INTL_REPS = {
                          ('uganda', 'أوغندا', None)]},
 }
 
+def en_iran_reps_link_card(p='../../'):
+    """AS-16: compact English card on /en/representatives/ pointing to the FA list."""
+    return ('<div class="card prov-group reveal" id="iran-reps-link" lang="en" dir="ltr" style="margin-top:28px">'
+            '<h2>Representatives in Iran</h2>'
+            '<p class="prov-note">Looking for domestic distributors inside Iran? '
+            f'<a href="{p}لیست-نمایندگان/">View our Persian representatives directory</a></p></div>')
+
+
 def intl_reps_widget(lang, p='../../'):
     """International country representatives (EN/AR), as on the live site; Iran provinces stay on the FA dealers page."""
     T = INTL_REPS[lang]; L = T['labels']

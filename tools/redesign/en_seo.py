@@ -540,7 +540,45 @@ def _reorder_intl(block: str) -> str:
     return block[:spans[0][0]] + rebuilt + block[spans[-1][1]:]
 
 
+EN_IRAN_LINK_CARD = (
+    '\n<div class="card prov-group reveal" id="iran-reps-link" lang="en" dir="ltr" style="margin-top:28px">'
+    '<h2>Representatives in Iran</h2>'
+    '<p class="prov-note">Looking for domestic distributors inside Iran? '
+    '<a href="../../لیست-نمایندگان/">View our Persian representatives directory</a></p></div>'
+)
+
+
+def _strip_en_iran_block(text: str) -> str:
+    """AS-16: /en/representatives/ lists foreign reps only.
+
+    Drops the Farsi Iran province block (Iran/Provinces headings, Iran map and
+    its inline script, province chips, legend, dealer cards) below the Uganda
+    card and puts the compact English link card in its place. Idempotent.
+    """
+    uganda = '<div class="card prov-group reveal" id="c-uganda">'
+    u = text.find(uganda)
+    if u < 0:
+        return text
+    grid_close = '</div></div>'
+    g = text.find(grid_close, u)
+    if g < 0:
+        return text
+    start = g + len(grid_close)
+    end = text.find('\n</div></section>', start)
+    if end < 0:
+        return text
+    middle = text[start:end]
+    if middle == EN_IRAN_LINK_CARD:
+        return text
+    iran_markers = ('Representatives in Iran</h2>', '>Provinces</h2>', 'class="iran-map',
+                    'id="provChips"', 'id="dealerList"', 'id="iran-reps-link"')
+    if not any(m in middle for m in iran_markers):
+        return text
+    return text[:start] + EN_IRAN_LINK_CARD + text[end:]
+
+
 def _fix_representatives(text: str) -> str:
+    text = _strip_en_iran_block(text)
     prov = '<h2 class="reveal" style="margin-bottom:16px">Provinces</h2>'
     countries = '<h2 class="reveal" style="margin-bottom:16px">List of Countries</h2>'
     iran = '<h2 class="reveal" style="margin-bottom:16px">Representatives in Iran</h2>'
