@@ -1,3 +1,17 @@
+/* EN Latin digits: Kalameh FaNum draws 0-9 as Persian digits, so English chat text takes
+   U+0030-0039 from the digits-only Inter subset (same file the site uses for English pages). */
+@font-face {
+  font-family: "KalamehLatinDigits";
+  src: url("../fonts/latin-digits-inter.woff2") format("woff2"), local("Segoe UI"), local("Helvetica Neue"), local("Arial"), local("Roboto");
+  unicode-range: U+0030-0039;
+  font-weight: 100 900;
+  font-display: swap;
+}
+.abadis-chat[lang="en"],
+.abadis-chat[lang="en"] * {
+  font-family: "KalamehLatinDigits", Kalameh, Vazirmatn, "Segoe UI", Tahoma, sans-serif;
+}
+
 /* Abadis Sales & Academy AI Assistant — clean, mobile-first visitor widget */
 .abadis-chat {
   --ac-teal: #066163;

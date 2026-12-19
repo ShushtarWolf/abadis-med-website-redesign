@@ -44,15 +44,33 @@ def _absolute_og(p, og):
     return urllib.parse.urljoin(base, url)
 
 
-def head(p, title, desc, og=None, lang='fa', fa_path='', canonical_path=None, html_attrs=''):
+def _compose_title(title, lang, brand, suffix):
+    """EN titles use the short suffix, and only when the result is 48 characters or fewer."""
+    stripped = (title or '').rstrip()
+    if lang == 'en':
+        for tail in (
+            f' — {brand}', f' | {brand}', f' — {suffix}', f' | {suffix}',
+        ):
+            if stripped.endswith(tail):
+                stripped = stripped[:-len(tail)].rstrip()
+                break
+        candidate = f'{stripped} | {suffix}'
+        if len(candidate) <= 48:
+            return candidate
+        return stripped
+    if stripped.endswith(brand) or stripped.endswith('| آبادیس') or stripped.endswith(suffix):
+        return stripped
+    return f'{stripped} — {brand}'
+
+
+def head(p, title, desc, og=None, lang='fa', fa_path='', canonical_path=None, html_attrs='', brand_suffix=True):
     L = LANGS[lang]
     brand = L['brand']
-    # Avoid double brand suffix. Article titles use the short brand-last form.
-    stripped = title.rstrip()
-    if stripped.endswith(brand) or stripped.endswith('| آبادیس'):
-        full = stripped
+    if not brand_suffix:
+        # Homepage brand titles (approved Dec 2026) start with the brand and take no suffix.
+        full = (title or '').rstrip()
     else:
-        full = f'{stripped} — {brand}'
+        full = _compose_title(title, lang, brand, L.get('title_suffix') or brand)
     t = esc(full); d = esc(desc or '')
     ogi = _absolute_og(p, og)
     can_tag = ''
@@ -319,7 +337,8 @@ LIGHTBOX = lightbox_html('fa')
 
 
 def page(p, cur, title, desc, main, og=None, lightbox=False, scripts='', lang='fa', fa_path='',
-         canonical_path=None, extra_head='', main_class='', body_class='', html_attrs=''):
+         canonical_path=None, extra_head='', main_class='', body_class='', html_attrs='',
+         brand_suffix=True):
     if lang == 'fa' and not fa_path and cur:
         guess = {
             'about': 'about/', 'products': 'products/', 'news': 'news/', 'articles': 'articles/',
@@ -332,7 +351,8 @@ def page(p, cur, title, desc, main, og=None, lightbox=False, scripts='', lang='f
     if lang == 'fa' and canonical_path is None:
         canonical_path = fa_path
     lb = (lightbox_html(lang) + '\n') if lightbox else ''
-    html = head(p, title, desc, og, lang=lang, fa_path=fa_path, canonical_path=canonical_path, html_attrs=html_attrs)
+    html = head(p, title, desc, og, lang=lang, fa_path=fa_path, canonical_path=canonical_path, html_attrs=html_attrs,
+                brand_suffix=brand_suffix)
     if extra_head:
         html = html.replace('</head>', extra_head.rstrip() + '\n</head>', 1)
     if body_class:

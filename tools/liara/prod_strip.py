@@ -12,6 +12,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import urllib.parse
 
 LIMIT = 256 * 1024 * 1024
 STAGE_NAME = 'abadis-prod-site'
@@ -22,6 +23,11 @@ ROBOTS_RE = re.compile(
 )
 REFRESH_RE = re.compile(r'http-equiv="refresh"', re.I)
 STILL_ROBOTS_RE = re.compile(r'name="robots"', re.I)
+# Intentional SEO noindex added by the site build (#327). Kept as-is in production.
+NOINDEX_FOLLOW_TAG_RE = re.compile(r'<meta name="robots" content="noindex,follow">', re.I)
+ANY_ROBOTS_META_RE = re.compile(r'<meta\b[^>]*name="robots"[^>]*>', re.I)
+NOINDEX_RE = re.compile(r'noindex', re.I)
+SITE_ORIGIN_RE = re.compile(r'^https?://(?:www\.)?abadis-med\.com', re.I)
 NON_REAL_DIRS = frozenset({
     'why-abadis-options',
     'careers-options',
@@ -187,6 +193,7 @@ def make_stage(src: str) -> str:
 def strip_tree(stage: str) -> int:
     removed = 0
     kept = 0
+    noindex_follow = 0
     for dirpath, dirnames, filenames in os.walk(stage):
         dirnames.sort()
         for name in sorted(filenames):
@@ -202,6 +209,11 @@ def strip_tree(stage: str) -> int:
             found = len(ROBOTS_RE.findall(text))
             if found == 0:
                 if STILL_ROBOTS_RE.search(text):
+                    tags = ANY_ROBOTS_META_RE.findall(text)
+                    if (len(tags) == 1 and NOINDEX_FOLLOW_TAG_RE.fullmatch(tags[0])
+                            and len(STILL_ROBOTS_RE.findall(text)) == 1):
+                        noindex_follow += 1
+                        continue
                     print(f'{rel}: unexpected robots meta (not preview noindex strip)', file=sys.stderr)
                     return 1
                 continue
@@ -218,8 +230,57 @@ def strip_tree(stage: str) -> int:
     robots_path = os.path.join(stage, 'robots.txt')
     with open(robots_path, 'w', encoding='utf-8', newline='') as fh:
         fh.write(ROBOTS_TXT)
+    rc = check_sitemap(stage)
     print(f'removed {removed}')
     print(f'kept {kept}')
+    print(f'noindex_follow {noindex_follow}')
+    return rc
+
+
+def sitemap_file_for(stage: str, loc: str) -> str:
+    path = urllib.parse.unquote(urllib.parse.urlparse(loc.strip()).path)
+    rel = path.lstrip('/')
+    base = os.path.join(stage, rel)
+    if rel == '' or rel.endswith('/'):
+        return os.path.join(base, 'index.html')
+    if os.path.isdir(base):
+        return os.path.join(base, 'index.html')
+    if os.path.isfile(base):
+        return base
+    if os.path.isfile(base + '/index.html'):
+        return base + '/index.html'
+    return base
+
+
+def check_sitemap(stage: str) -> int:
+    """Hard-fail if any sitemap URL's HTML carries a robots meta or 'noindex'."""
+    sm = os.path.join(stage, 'sitemap.xml')
+    if not os.path.isfile(sm):
+        print('sitemap.xml not present in stage; sitemap noindex check skipped')
+        return 0
+    with open(sm, encoding='utf-8') as fh:
+        locs = re.findall(r'<loc>([^<]*)</loc>', fh.read())
+    bad = 0
+    missing = 0
+    checked = 0
+    for loc in locs:
+        if not SITE_ORIGIN_RE.match(loc.strip()):
+            continue
+        f = sitemap_file_for(stage, loc)
+        if not os.path.isfile(f):
+            missing += 1
+            continue
+        checked += 1
+        with open(f, encoding='utf-8', newline='') as fh:
+            text = fh.read()
+        if STILL_ROBOTS_RE.search(text) or NOINDEX_RE.search(text):
+            rel = os.path.relpath(f, stage).replace(os.sep, '/')
+            print(f'{rel}: sitemap URL has robots/noindex ({loc.strip()})', file=sys.stderr)
+            bad += 1
+    print(f'sitemap urls {len(locs)}; checked {checked}; sitemap noindex {bad}; sitemap missing files {missing}')
+    if bad:
+        print('sitemap URLs must not be noindexed; not deploying', file=sys.stderr)
+        return 1
     return 0
 
 

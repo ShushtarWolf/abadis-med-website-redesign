@@ -108,12 +108,23 @@ def patch_faq():
     print('faq ok')
 
 def patch_home_titles():
-    set_meta(SITE / 'en/index.html',
-             'Pioneer in Hospital Infection Control and Fluid Management — Abadis Medical Reservoirs',
-             'Abadis Med, a knowledge-based company: disposable suction liner bags and solutions for managing hospital fluid and infectious waste.')
-    set_meta(SITE / 'arabic/index.html',
-             'الرائد في مكافحة العدوى وإدارة السوائل الطبية في المستشفيات — خزانات طبي آباديس',
-             'شركة خزانات آباديس الطبية المعرفية: أكياس الشفط ذات الاستخدام الواحد وحلول إدارة السوائل والنفايات المعدية.')
+    # Homepage brand titles (Dec 2026). Keep in sync with pages_home_i18n.T; no brand suffix.
+    for rel, title, desc in (
+        ('en/index.html',
+         'Abadis — Manufacturer of Disposable Medical Consumables',
+         'Abadis Med, knowledge-based manufacturer of disposable medical consumables: suction liner bags, canisters, filters and suction tubing for hospitals.'),
+        ('arabic/index.html',
+         'آباديس — الشركة المصنعة للمستلزمات الطبية الاستهلاكية',
+         'آباديس (خزانات طبي آباديس)، شركة معرفية مصنعة للمستلزمات الطبية الاستهلاكية: أكياس الشفط ذات الاستعمال الواحد والخزانات والفلاتر وأنابيب الشفط للمستشفيات.'),
+    ):
+        set_meta(SITE / rel, title, desc)
+        path = SITE / rel
+        s = read(path)
+        t = htmllib.escape(title, quote=True)
+        d = htmllib.escape(desc, quote=True)
+        s = re.sub(r'(<meta name="twitter:title" content=")[^"]*"', lambda m: m.group(1) + t + '"', s, count=1)
+        s = re.sub(r'(<meta name="twitter:description" content=")[^"]*"', lambda m: m.group(1) + d + '"', s, count=1)
+        write(path, s)
     print('home titles ok')
 
 def patch_sustainability():
@@ -195,7 +206,7 @@ DIAL = {
     ('صرفه‌جویی در مصرف آب', 'Water saved'),
     ('>لیتر<', '>litres<'),
     ('هزینه شست‌وشو و ضدعفونی', 'Washing and disinfection cost'),
-    ('>تومان<', '>toman<'),
+    ('>تومان<', '>USD<'),
     ('زمان کادر درمان', 'Staff time'),
     ('>ساعت<', '>hours<'),
     ('مشاوره با کارشناس فروش', 'Talk to a sales specialist'),
@@ -241,7 +252,7 @@ DIAL = {
     ('صرفه‌جویی در مصرف آب', 'توفير الماء'),
     ('>لیتر<', '>لتر<'),
     ('هزینه شست‌وشو و ضدعفونی', 'تكلفة الغسيل والتعقيم'),
-    ('>تومان<', '>تومان<'),
+    ('>تومان<', '>دولار<'),
     ('زمان کادر درمان', 'وقت الكادر'),
     ('>ساعت<', '>ساعة<'),
     ('مشاوره با کارشناس فروش', 'التحدث مع أخصائي المبيعات'),

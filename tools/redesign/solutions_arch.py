@@ -297,6 +297,7 @@ RELATED = {
 }
 
 CATALOGUE = 'https://abadis-media.storage.iran.liara.site/wp-content/uploads/2024/12/%DA%A9%D8%A7%D8%AA%D8%A7%D9%84%D9%88%DA%AF-%D8%AC%D8%A7%D9%85%D8%B9-%D8%A2%D8%A8%D8%A7%D8%AF%DB%8C%D8%B3.pdf'
+EN_CATALOGUE = 'https://abadis-media.storage.iran.liara.site/en/wp-content/uploads/2025/02/Abadis-Catalouge.pdf'
 CONTACT = L('contact/', 'contact-us/', 'اتصل-بنا/')
 
 
@@ -877,7 +878,7 @@ def solution_main(p, lang, sol):
     cta_light = (f'<div class="ps-actions"><a class="btn btn-primary" href="{href(p, lang, CONTACT[lang])}">{esc(ui["quote"])}</a>'
                  f'<button class="btn btn-ghost" type="button" data-sol-open>{esc(ui["config"])}</button></div>')
     sales = (f'<p>{esc(ui["sales_p"])}</p>{cta_light}'
-             f'<div class="doc-links"><a href="{CATALOGUE}" target="_blank" rel="noopener" data-track="catalogue_download">{esc(ui["cat"])}</a>'
+             f'<div class="doc-links"><a href="{EN_CATALOGUE if lang == "en" else CATALOGUE}" target="_blank" rel="noopener" data-track="catalogue_download">{esc(ui["cat"])}</a>'
              f'<a href="{href(p, lang, CONTACT[lang])}">{esc(ui["quote"])}</a>'
              f'<a href="{href(p, lang, {"fa": "calculator/", "en": "calculator/", "ar": "الحوسبة/"}[lang])}">{esc(ui["s_econ"])}</a></div>')
     body = (

@@ -422,8 +422,10 @@ def build_posts(write, lang):
         # flip arrow for LTR via CSS; keep char
         if lang == 'en':
             main = main.replace('←', '→')
-        fa_path = 'news/' if lang == 'en' else 'news/'  # posts not 1:1 mapped
-        html = page(p, 'news', doc_title, desc, main, lang=lang, fa_path=fa_path, canonical_path=root + site_path)
+        # The post's own path, never the news archive, so hreflang does not
+        # inherit /en/latest-news/ or /en/blog/.
+        own = root + site_path
+        html = page(p, 'news', doc_title, desc, main, lang=lang, fa_path=own, canonical_path=own)
         write(rel, html)
 
 
