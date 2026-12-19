@@ -295,19 +295,9 @@ def render_content_page(write, lang, site_path, wp, cur_key, chip):
         ensure_dial_calculators()
         return rel
     if site_path in ('representatives/', 'قائمة-الممثلين/'):
-        from pages_company import dealers_widget, intl_reps_widget, en_iran_reps_link_card
-        # EN: foreign representatives first, Iranian provinces second.
-        # AR keeps the Iran map, then the country list.
-        if lang == 'en':
-            # AS-16: EN lists foreign representatives only. The Farsi Iran
-            # province block is replaced by a compact English card linking to
-            # the Persian representatives directory.
-            body = (
-                intl_reps_widget(lang, p)
-                + '\n' + en_iran_reps_link_card(p)
-            )
-        else:
-            body = dealers_widget(lang) + '\n' + intl_reps_widget(lang, p)
+        from pages_company import intl_reps_widget
+        # EN/AR list foreign representatives only. Iran provinces stay on the FA page.
+        body = intl_reps_widget(lang, p)
         title = {'en': 'Representatives', 'ar': 'قائمة الممثلين'}[lang]
         desc = {'en': 'Abadis Med country representatives outside Iran: contacts and addresses.',
                 'ar': 'ممثلو آباديس في الدول خارج إيران: أرقام الاتصال والعناوين.'}[lang]
@@ -376,7 +366,12 @@ def render_content_page(write, lang, site_path, wp, cur_key, chip):
         extra_js = factory_hero.scripts(p) + extra_js
     html = page(p, cur_key, title, desc, main, lang=lang, fa_path=fa_path, canonical_path=can,
                 scripts=extra_js, extra_head=extra_head, html_attrs=html_attrs, lightbox=lightbox)
-    write(rel if rel.endswith('.html') else rel + 'index.html', html)
+    written = rel if rel.endswith('.html') else rel + 'index.html'
+    write(written, html)
+    # Boss path for the Arabic foreign-reps page. Same depth, so the same relative URLs work.
+    # Canonical stays the /arabic/ page written above.
+    if lang == 'ar' and site_path == 'قائمة-الممثلين/':
+        write('ar/representatives/index.html', html)
     return rel
 
 
