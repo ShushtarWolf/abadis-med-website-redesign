@@ -1230,10 +1230,10 @@ INTL_REPS = {
     'en': {'list': 'List of Countries', 'title': 'Country Representative for {}', 'empty': 'For this country, please contact the Abadis Med international sales team.',
            'contact': 'Contact us', 'contact_href': 'en/contact-us/',
            'labels': {'name': 'Company', 'tel': 'Tel', 'mail': 'Email', 'addr': 'Address', 'ceo': 'CEO', 'web': 'Website'},
-           'countries': [('uae', 'UAE', None),
-                         ('iraq', 'Iraq', {'name': 'MADAR ALSAHA', 'tel': '+964 776 433 8731', 'mail': 'madaar.medicalservice@gmail.com', 'addr': 'Palestine Street, near Maysaloon Square, Baghdad, Iraq', 'ceo': 'Dr. Zia', 'web': 'www.madaarmed.com'}),
-                         ('kenya', 'Kenya', None),
+           'countries': [('iraq', 'Iraq', {'name': 'MADAR ALSAHA', 'tel': '+964 776 433 8731', 'mail': 'madaar.medicalservice@gmail.com', 'addr': 'Palestine Street, near Maysaloon Square, Baghdad, Iraq', 'ceo': 'Dr. Zia', 'web': 'www.madaarmed.com'}),
                          ('oman', 'Oman', {'name': 'Gulf Innovation Gate', 'tel': '+968 7708 6660', 'mail': 'info@gulfinnovationgate.com', 'addr': 'Omani House restaurant, No. 105, First Floor, Al Maha St, Busher, Muscat, Sultanate of Oman', 'ceo': 'Dr. Abadi', 'web': 'www.gulfinnovationgate.com'}),
+                         ('uae', 'UAE', None),
+                         ('kenya', 'Kenya', None),
                          ('tajikistan', 'Tajikistan', None),
                          ('uganda', 'Uganda', None)]},
     'ar': {'list': 'قائمة الدول', 'title': 'ممثل دولة {}', 'empty': 'لهذه الدولة، يرجى التواصل مع فريق المبيعات الدولية في آباديس.',
@@ -1246,6 +1246,14 @@ INTL_REPS = {
                          ('tajikistan', 'طاجيكستان', None),
                          ('uganda', 'أوغندا', None)]},
 }
+
+def en_iran_reps_link_card(p='../../'):
+    """AS-16: compact English card on /en/representatives/ pointing to the FA list."""
+    return ('<div class="card prov-group reveal" id="iran-reps-link" lang="en" dir="ltr" style="margin-top:28px">'
+            '<h2>Representatives in Iran</h2>'
+            '<p class="prov-note">Looking for domestic distributors inside Iran? '
+            f'<a href="{p}لیست-نمایندگان/">View our Persian representatives directory</a></p></div>')
+
 
 def intl_reps_widget(lang, p='../../'):
     """International country representatives (EN/AR), as on the live site; Iran provinces stay on the FA dealers page."""

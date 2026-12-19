@@ -26,11 +26,11 @@ WHY_CHECKS = [
     'تحویل در کوتاه ترین زمان ممکن',
 ]
 ZAGROS_LEAD = 'کاشت نهال بلوط در ارتفاعات زاگرس؛ تا مکانی به نام آبادیس و به یاد صنعت سلامت کشور ثبت شود.'
-HOME_DESC = ('شرکت دانش‌بنیان مخازن طبی آبادیس؛ تولیدکننده کیسه ساکشن یکبار مصرف و '
-             'راهکارهای مدیریت سیالات و زباله‌های عفونی بیمارستانی.')
-# Ends with brand so layout.head does not double-suffix.
-# Hero positioning: Alireza, 17 Oct 2026.
-HOME_TITLE = 'پیشرو در کنترل عفونت و مدیریت مایعات بیمارستانی — مخازن طبی آبادیس'
+HOME_DESC = ('آبادیس، تولیدکننده دانش‌بنیان تجهیزات پزشکی مصرفی؛ کیسه ساکشن یکبار مصرف، '
+             'مخزن، فیلتر و لوله ساکشن برای بیمارستان‌ها و مراکز درمانی در سراسر ایران.')
+# Starts with the brand; rendered with brand_suffix=False so layout.head adds no suffix.
+# Approved by Hamid, 15 Dec 2026.
+HOME_TITLE = 'آبادیس تولید کننده تجهیزات پزشکی مصرفی'
 CALC_TEASER = 'جهت محاسبه آنلاین میزان صرفه‌جویی در مصرف آب و زباله‌های عفونی مرکز خود می‌توانید روی دکمه زیر کلیک نمایید.'
 # Live home counters (abadis-med.com, read 2026-10-24) still showed 612
 # active customers. The redesign publishes the customers-map total: 1,284
@@ -793,6 +793,6 @@ def build(write):
         fa_path='', canonical_path='',
         extra_head=extra_head, scripts=scripts,
         main_class='home-page', body_class='home', lightbox=True,
-        html_attrs='data-slogan="t1"',
+        html_attrs='data-slogan="t1"', brand_suffix=False,
     )
     write('index.html', html)

@@ -293,7 +293,14 @@ def refresh_posts_sitemap():
         idx = SITE / key.rstrip('/') / 'index.html'
         if not idx.is_file() or _is_stub(idx) or sitemap_omit(key):
             continue
-        added.append('  <url><loc>' + _xml_loc(key) + '</loc></url>\n')
+        links = hreflang_links(key)
+        alt = ''
+        if links:
+            alt = ''.join(
+                f'<xhtml:link rel="alternate" hreflang="{escape(hl)}" href="{_xml_loc(href[len(SITE_ORIGIN) + 1:])}"/>'
+                for hl, href in links
+            )
+        added.append('  <url><loc>' + _xml_loc(key) + '</loc>' + alt + '</url>\n')
         seen.add(key)
     if added:
         updated = updated.replace('</urlset>', ''.join(added) + '</urlset>', 1)

@@ -244,6 +244,14 @@ def write_data():
         if key and key not in seen:
             seen.add(key)
             excluded.append(key)
+    rem_fp = DATA / 'sitemap_removals.csv'
+    if rem_fp.is_file():
+        with rem_fp.open(encoding='utf-8-sig', newline='') as fh:
+            for row in csv.DictReader(fh):
+                key = page_key(row.get('url') or '')
+                if key and key not in seen:
+                    seen.add(key)
+                    excluded.append(key)
 
     redirects = []
     seen_src = set()
@@ -373,7 +381,8 @@ def _faq_html(pairs):
     bits = [FAQ_MARK, '<h2>سوالات متداول</h2>']
     for pair in pairs:
         bits.append('<h3>' + esc(pair['q']) + '</h3>')
-        bits.append('<p>' + esc(pair['a']) + '</p>')
+        # Old answers may carry list line breaks; keep them visible in the <p>.
+        bits.append('<p>' + esc(pair['a']).replace('\n', '<br>') + '</p>')
     return '\n'.join(bits) + '\n'
 
 

@@ -1523,12 +1523,12 @@
   var base = cur ? cur.getAttribute('src').replace(/assets\/js\/site\.js.*$/, '') : '/';
   var css = document.createElement('link');
   css.rel = 'stylesheet';
-  css.href = base + 'assets/chatbot/chatbot.css?v=20261205ltr';
+  css.href = base + 'assets/chatbot/chatbot.css?v=20261217rag';
   document.head.appendChild(css);
   var cb = document.createElement('script');
-  cb.src = base + 'assets/chatbot/chatbot.js?v=20261205ltr';
+  cb.src = base + 'assets/chatbot/chatbot.js?v=20261217rag';
   cb.defer = true;
-  cb.setAttribute('data-kb', base + 'assets/data/abadis-knowledge-base.json?v=20261205ltr');
+  cb.setAttribute('data-kb', base + 'assets/data/abadis-knowledge-base.json?v=20261217rag');
   document.head.appendChild(cb);
 })();
 

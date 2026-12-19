@@ -14,7 +14,7 @@ from parity_apply import _dial_from_fa
 
 ROOT = Path(__file__).resolve().parents[2]
 SITE = ROOT / 'site'
-DIAL_V = '20261211a'
+DIAL_V = '20261213b'
 
 # Dec 6 titles and descriptions (f74c11d4e). The currency-form rebuild
 # rewrote them; a later rebuild must put these back and leave every
@@ -22,12 +22,12 @@ DIAL_V = '20261211a'
 META = {
     'en/calculator/index.html': (
         'en',
-        'Savings calculator — Abadis Medical Reservoirs',
+        'Savings calculator | Abadis Med',
         'Estimate the water, washing and disinfection cost, and staff time a facility saves with Abadis disposable suction bags.',
     ),
     'en/reservoir-calculator/index.html': (
         'en',
-        'Reservoir calculator — Abadis Medical Reservoirs',
+        'Reservoir calculator | Abadis Med',
         'Estimate the water, washing and disinfection cost, and staff time a facility saves with Abadis disposable suction bags.',
     ),
     'arabic/الحوسبة/index.html': (
