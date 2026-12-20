@@ -344,16 +344,8 @@ def liara_conf():
     return r.get('redirect_rules', 0)
 
 
-NOT_FOUND_MAIN = """<main id="main">
-  <section class="page-hero">
-    <div class="wrap">
-      <p class="crumbs"><a href="/">خانه</a> › خطای ۴۰۴</p>
-      <h1>صفحه مورد نظر پیدا نشد</h1>
-      <p class="lead">ممکن است نشانی صفحه تغییر کرده باشد یا دیگر وجود نداشته باشد. از پیوندهای زیر استفاده کنید.</p>
-    </div>
-  </section>
-  <section class="section"><div class="wrap" style="max-width:900px">
-    <div class="cta-actions" style="display:flex;flex-wrap:wrap;gap:12px">
+ERROR_PAGE_RELS = ('404.html', '403.html', '50x.html')
+ERROR_QUICK_LINKS = """    <div class="cta-actions" style="display:flex;flex-wrap:wrap;gap:12px">
       <a class="btn" href="/">صفحه اصلی</a>
       <a class="btn" href="/محصولات/">محصولات</a>
       <a class="btn" href="/solutions/">راهکارها</a>
@@ -361,30 +353,106 @@ NOT_FOUND_MAIN = """<main id="main">
       <a class="btn" href="/آخرین-اخبار/">اخبار</a>
       <a class="btn" href="/کاتالوگ/">دانلود کاتالوگ</a>
       <a class="btn" href="/ارتباط-با-ما/">تماس با ما</a>
+    </div>"""
+
+def _error_main(crumb, heading, lead, en_heading, en_body, ar_heading, ar_body):
+    return f"""<main id="main">
+  <section class="page-hero">
+    <div class="wrap">
+      <p class="crumbs"><a href="/">خانه</a> › {crumb}</p>
+      <h1>{heading}</h1>
+      <p class="lead">{lead}</p>
     </div>
+  </section>
+  <section class="section"><div class="wrap" style="max-width:900px">
+{ERROR_QUICK_LINKS}
     <div lang="en" dir="ltr" style="margin-top:40px">
-      <h2>Page not found</h2>
-      <p>The page you are looking for may have moved. <a href="/en/">Go to the English home page</a> or <a href="/en/products/">browse products</a>.</p>
+      <h2>{en_heading}</h2>
+      <p>{en_body}</p>
     </div>
     <div lang="ar" dir="rtl" style="margin-top:24px">
-      <h2>الصفحة غير موجودة</h2>
-      <p>ربما تم نقل الصفحة التي تبحث عنها. <a href="/arabic/">الذهاب إلى الصفحة الرئيسية بالعربية</a> أو <a href="/arabic/منتجات/">تصفح المنتجات</a>.</p>
+      <h2>{ar_heading}</h2>
+      <p>{ar_body}</p>
     </div>
   </div></section>
 </main>"""
 
-def make_404():
-    s = open(os.path.join(ROOT, 'پرسش-های-متداول' if os.path.isfile(os.path.join(ROOT, 'پرسش-های-متداول', 'index.html')) else 'faq', 'index.html'), encoding='utf-8').read()
+NOT_FOUND_MAIN = _error_main(
+    'خطای ۴۰۴',
+    'صفحه مورد نظر پیدا نشد',
+    'ممکن است نشانی صفحه تغییر کرده باشد یا دیگر وجود نداشته باشد. از پیوندهای زیر استفاده کنید.',
+    'Page not found',
+    'The page you are looking for may have moved. <a href="/en/">Go to the English home page</a> or <a href="/en/products/">browse products</a>.',
+    'الصفحة غير موجودة',
+    'ربما تم نقل الصفحة التي تبحث عنها. <a href="/arabic/">الذهاب إلى الصفحة الرئيسية بالعربية</a> أو <a href="/arabic/منتجات/">تصفح المنتجات</a>.',
+)
+FORBIDDEN_MAIN = _error_main(
+    'خطای ۴۰۳',
+    'دسترسی به این نشانی مجاز نیست',
+    'این نشانی برای بازدید عمومی در دسترس نیست. از پیوندهای زیر برای ادامه استفاده کنید.',
+    'Access denied',
+    'You do not have permission to view this address. <a href="/en/">Go to the English home page</a> or <a href="/en/products/">browse products</a>.',
+    'غير مصرح بالوصول',
+    'ليست لديك صلاحية لعرض هذا العنوان. <a href="/arabic/">الذهاب إلى الصفحة الرئيسية بالعربية</a> أو <a href="/arabic/منتجات/">تصفح المنتجات</a>.',
+)
+SERVER_ERROR_MAIN = _error_main(
+    'خطای سرور',
+    'خطای موقت سرور',
+    'سرور موقتاً نتوانست این صفحه را نشان دهد. کمی بعد دوباره تلاش کنید یا از پیوندهای زیر استفاده کنید.',
+    'Temporary server error',
+    'The server could not complete this request. Please try again shortly, or <a href="/en/">go to the English home page</a> or <a href="/en/products/">browse products</a>.',
+    'خطأ مؤقت في الخادم',
+    'تعذر على الخادم إكمال هذا الطلب مؤقتاً. يرجى المحاولة بعد قليل، أو <a href="/arabic/">الذهاب إلى الصفحة الرئيسية بالعربية</a> أو <a href="/arabic/منتجات/">تصفح المنتجات</a>.',
+)
+ERROR_PAGES = (
+    ('404.html', 'صفحه پیدا نشد (۴۰۴) | مخازن طبی آبادیس',
+     'صفحه مورد نظر در مخازن طبی آبادیس پیدا نشد. از پیوندهای صفحه اصلی، محصولات و تماس استفاده کنید.',
+     NOT_FOUND_MAIN),
+    ('403.html', 'دسترسی مجاز نیست (۴۰۳) | مخازن طبی آبادیس',
+     'دسترسی به این نشانی در مخازن طبی آبادیس مجاز نیست. از پیوندهای صفحه اصلی، محصولات و تماس استفاده کنید.',
+     FORBIDDEN_MAIN),
+    ('50x.html', 'خطای موقت سرور | مخازن طبی آبادیس',
+     'خطای موقت سرور در مخازن طبی آبادیس. کمی بعد دوباره تلاش کنید یا از پیوندهای صفحه استفاده کنید.',
+     SERVER_ERROR_MAIN),
+)
+
+def _set_error_meta(s, title, desc):
+    title_esc = html.escape(title, quote=True)
+    desc_esc = html.escape(desc, quote=True)
+    s = re.sub(r'<title>.*?</title>', f'<title>{title}</title>', s, count=1, flags=re.S)
+    s = re.sub(r'<meta name="description" content="[^"]*">',
+               f'<meta name="description" content="{desc_esc}">', s, count=1)
+    s = re.sub(r'<meta property="og:title" content="[^"]*">',
+               f'<meta property="og:title" content="{title_esc}">', s, count=1)
+    s = re.sub(r'<meta property="og:description" content="[^"]*">',
+               f'<meta property="og:description" content="{desc_esc}">', s, count=1)
+    s = re.sub(r'<meta name="twitter:title" content="[^"]*">',
+               f'<meta name="twitter:title" content="{title_esc}">', s, count=1)
+    s = re.sub(r'<meta name="twitter:description" content="[^"]*">',
+               f'<meta name="twitter:description" content="{desc_esc}">', s, count=1)
+    return s
+
+def _error_shell():
+    faq = os.path.join(ROOT, 'پرسش-های-متداول' if os.path.isfile(os.path.join(ROOT, 'پرسش-های-متداول', 'index.html')) else 'faq', 'index.html')
+    s = open(faq, encoding='utf-8').read()
     s = re.sub(r'(href|src|srcset)="\.\./', r'\1="/', s)
-    s = re.sub(r'<main id="main">.*?</main>', lambda m: NOT_FOUND_MAIN, s, flags=re.S)
-    s = re.sub(r'<title>.*?</title>', '<title>صفحه پیدا نشد (۴۰۴) | مخازن طبی آبادیس</title>', s, count=1, flags=re.S)
     s = re.sub(r'<meta name="robots" content="[^"]*">', '<meta name="robots" content="noindex, follow">', s)
     if 'name="robots"' not in s:
         s = s.replace('</title>', '</title>\n<meta name="robots" content="noindex, follow">', 1)
     s = re.sub(r'<link rel="(canonical|alternate)"[^>]*>\n?', '', s)
     s = re.sub(r'<meta property="og:url"[^>]*>\n?', '', s)
     s = re.sub(r'<script type="application/ld\+json" data-abadis-ld>.*?</script>\n?', '', s, flags=re.S)
-    open(os.path.join(ROOT, '404.html'), 'w', encoding='utf-8').write(s)
+    return s
+
+def make_error_pages():
+    shell = _error_shell()
+    for rel, title, desc, main in ERROR_PAGES:
+        s = re.sub(r'<main id="main">.*?</main>', lambda m, body=main: body, shell, flags=re.S)
+        s = _set_error_meta(s, title, desc)
+        open(os.path.join(ROOT, rel), 'w', encoding='utf-8').write(s)
+
+def make_404():
+    make_error_pages()
 
 
 def main(only_rels=None):
@@ -394,7 +462,7 @@ def main(only_rels=None):
     docs = load_docs()
     stats = dict(pages=0, ld=0, docs=0)
     if only_rels is None:
-        make_404()
+        make_error_pages()
         paths = glob.glob(os.path.join(ROOT, '**', '*.html'), recursive=True)
     else:
         # Posts pipeline: do not restamp product, company, or other pages.
@@ -411,7 +479,7 @@ def main(only_rels=None):
         top = rel.split('/')[0]
         if top not in SKIP_DIRS and '<head' in s:
             s = fix_canonical(s, rel)
-            if rel != '404.html':
+            if rel not in ERROR_PAGE_RELS:
                 s = jsonld(s, rel); stats['ld'] += 1
                 from i18n import restore_hreflang_html
                 s = restore_hreflang_html(s, rel)
