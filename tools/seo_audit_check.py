@@ -216,6 +216,11 @@ PVA_PAGES = {
     'site/محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند-2/index.html',
     'site/arabic/كيس-نفايات-pva/index.html',
 }
+ERROR_PAGES = {
+    'site/404.html',
+    'site/403.html',
+    'site/50x.html',
+}
 PVA_HREFLANG = (
     ('fa-IR', 'https://abadis-med.com/محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند-2/'),
     ('en', 'https://abadis-med.com/en/products/specialized-bags-waste-management/'),
@@ -257,6 +262,15 @@ def check_seo(failures):
         if not path.is_file():
             failures.add('html removed ' + rel)
             continue
+        present = subprocess.run(
+            ['git', 'cat-file', '-e', f'origin/main:{rel}'],
+            cwd=ROOT, capture_output=True,
+        )
+        if present.returncode != 0:
+            if rel in ERROR_PAGES:
+                continue
+            failures.add('html added ' + rel)
+            continue
         old = subprocess.check_output(['git', 'show', f'origin/main:{rel}'], cwd=ROOT, text=True, errors='replace')
         new = path.read_text(encoding='utf-8')
         a, b = seo_fields(old), seo_fields(new)
@@ -278,9 +292,10 @@ def check_seo(failures):
                 continue
             prefix_fix = rel == 'site/' + DESC_FIX and a[key].startswith(META_PREFIX) and b[key] == a[key][len(META_PREFIX):]
             pva_fix = rel in PVA_PAGES and lead and b[key] == lead and ('فیلتر' in a[key] or 'الفلاتر' in a[key])
+            error_fix = rel == 'site/404.html'
             if prefix_fix:
                 desc_changes.append(key)
-            elif not pva_fix:
+            elif not pva_fix and not error_fix:
                 failures.add(f'{key} changed {rel}')
     # The old "متا:" prefix removal is already on main, so this diff is empty
     # unless that page changes again. A partial description edit still fails.

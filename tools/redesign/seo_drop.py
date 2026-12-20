@@ -581,7 +581,7 @@ def _head_fixes(text, rel, titles, descriptions):
     text = _set_one_meta(text, og, name='twitter:image')
     if 'name="twitter:card"' not in text and '</head>' in text:
         text = text.replace('</head>', '<meta name="twitter:card" content="summary_large_image">\n</head>', 1)
-    if rel != '404.html':
+    if rel not in ('404.html', '403.html', '50x.html'):
         current = ''
         for link in re.finditer(r'<link\b[^>]*>', text.split('</head>', 1)[0]):
             attrs = _tag_attrs(link.group(0))
@@ -779,13 +779,13 @@ def counts():
             if attrs.get('property') == 'og:image':
                 og_href = html.unescape(attrs.get('content', ''))
                 break
-        if rel == '404.html':
+        if rel in ('404.html', '403.html', '50x.html'):
             pass
         elif not can_href:
             no_can += 1
         elif not can_href.startswith('https://') and not can_href.startswith('http://'):
             rel_can += 1
-        if rel == '404.html':
+        if rel in ('404.html', '403.html', '50x.html'):
             pass
         elif not og_href or (not og_href.startswith('https://') and not og_href.startswith('http://')):
             rel_og += 1
