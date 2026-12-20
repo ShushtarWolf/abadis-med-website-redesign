@@ -339,6 +339,12 @@ STANDARD_CERT_CAPTION = {
 def standard_cert_caption(file_id, lang, fallback=''):
     caps = STANDARD_CERT_CAPTION.get(file_id) or {}
     return caps.get(lang) or fallback
+
+
+def cert_tile_class(file_id):
+    return 'cert-tile n3-card cert-tile--landscape' if file_id == 'f703c9a486' else 'cert-tile n3-card'
+
+
 _CERT_LEAD = {
     'fa': 'همهٔ {} مجوز، گواهینامه و تقدیرنامهٔ منتشرشده در سایت آبادیس.',
     'en': 'All {} licences, certificates and awards published on the Abadis site.',
@@ -1031,10 +1037,8 @@ def split_standards_certs(html, lang):
         return html
     region = region[:gi + len(marker)] + group + region[gi + len(marker):]
     # Remaining general certificates: 29 after the two standards move out.
-    general_n = len(re.findall(r'class="cert-tile', region)) - len(tiles)
-    if general_n < 0:
-        general_n = 0
-    lead = _cert_count_text(lang, general_n)
+    total_n = len(re.findall(r'class="cert-tile', region))
+    lead = _cert_count_text(lang, total_n)
     region = re.sub(
         r'(<p class="reveal" style="margin-bottom:18px">)(.*?)(</p>)',
         rf'\1{esc(lead)}\3',
@@ -1155,8 +1159,9 @@ def certs_section_from_live(lang, prefix):
         src = f'{prefix}assets/img/live/{c["file"]}.webp'
         if is_standard_cert(c['file']):
             alt = standard_cert_caption(c['file'], lang, STANDARD_CERT_LABEL.get(lang, h2))
+            aria = alt if c['file'] in STANDARD_CERT_CAPTION else alt
             standards.append(
-                f'<figure class="cert-item"><a class="cert-tile n3-card" href="{src}" data-gallery="certs" data-w="{w}" data-h="{h}">'
+                f'<figure class="cert-item"><a class="{cert_tile_class(c["file"])}" href="{src}" data-gallery="certs" data-w="{w}" data-h="{h}" aria-label="{esc(aria)}">'
                 f'<img src="{src}" width="{w}" height="{h}" alt="{esc(alt)}" loading="lazy" decoding="async"></a>'
                 f'<figcaption>{esc(alt)}</figcaption></figure>'
             )
@@ -1181,7 +1186,7 @@ def certs_section_from_live(lang, prefix):
         cert_blocks.append(f'<div class="cert-group" id="certs-{key}">{h3}<div class="cert-wall">{"".join(grouped[key])}</div></div>')
     if not cert_blocks:
         return ''
-    lead = _cert_count_text(lang, n)
+    lead = _cert_count_text(lang, n + len(standards))
     return (
         f'  <section class="section" id="certs"><div class="wrap">\n'
         f'    <h2 class="reveal" style="margin-bottom:8px">{esc(h2)}</h2>\n'
@@ -1263,7 +1268,7 @@ def about(write):
             cap = f'مجوز / گواهی‌نامه آبادیس {label_n}'
             aria = f'نمایش بزرگ‌تر: مجوز و گواهی {label_n}'
         tile = (
-            f'<a class="cert-tile n3-card" href="{src}" data-gallery="certs" data-w="{w}" data-h="{h}" aria-label="{esc(aria)}">'
+            f'<a class="{cert_tile_class(c["file"])}" href="{src}" data-gallery="certs" data-w="{w}" data-h="{h}" aria-label="{esc(aria)}">'
             f'<img src="{src}" width="{w}" height="{h}" alt="{esc(cap)}" loading="lazy" decoding="async"></a>'
         )
         if is_standard_cert(c['file']):
@@ -1274,7 +1279,7 @@ def about(write):
     std = standards_group_html(standards, 'fa', reveal=True)
     if std:
         cert_blocks.append(std)
-    general_n = n
+    general_n = n + len(standards)
     for key, label in CERT_GROUPS['fa']:
         if not grouped[key]:
             continue
