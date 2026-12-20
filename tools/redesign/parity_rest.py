@@ -501,6 +501,22 @@ def patch_articles():
                 write(fp, fs2)
         print('EN', slug, len(body))
 
+# Approved 20 Dec 2026 by Hamid: FA/AR PVA meta, og and twitter descriptions.
+PVA_SEO_DESC = {
+    'fa': 'کیسه زباله PVA آبادیس، کیسه محلول در آب برای جمع‌آوری و انتقال لباس، ملحفه و منسوجات قابل شست‌وشو؛ در شست‌وشوی سازگار، همراه محتویات در لباس‌شویی حل می‌شود.',
+    'ar': 'كيس نفايات PVA من آباديس، كيس يذوب في الماء لجمع الملابس والملاءات والمنسوجات القابلة للغسل ونقلها؛ يُدخل مع محتوياته إلى الغسالة إذا توافق مع عملية الغسيل.',
+}
+
+
+def apply_pva_seo_desc(s, lang):
+    d = H.escape(PVA_SEO_DESC[lang], quote=True)
+    for pat in (r'(<meta name="description" content=")[^"]*(")',
+                r'(<meta property="og:description" content=")[^"]*(")',
+                r'(<meta name="twitter:description" content=")[^"]*(")'):
+        s = re.sub(pat, lambda m: m.group(1) + d + m.group(2), s, count=1)
+    return s
+
+
 def patch_pva():
     img = 'https://abadis-media.storage.iran.liara.site/wp-content/uploads/2026/10/Premium-medical-laundry-bag-showcase.png'
     def page(lang):
@@ -604,6 +620,8 @@ def patch_pva():
             )
             if 'hreflang="ar" href="https://abadis-med.com/arabic/كيس-نفايات-pva/"' not in s2:
                 s2 = s2.replace('<link rel="canonical"', hl + '<link rel="canonical"', 1)
+        if lang in PVA_SEO_DESC:
+            s2 = apply_pva_seo_desc(s2, lang)
         write(dest, s2)
         print('pva', lang, dest.stat().st_size)
     # responsive stack
