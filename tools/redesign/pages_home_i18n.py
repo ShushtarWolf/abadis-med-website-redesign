@@ -7,8 +7,8 @@ AR_D = str.maketrans('0123456789', '٠١٢٣٤٥٦٧٨٩')
 
 T = {
  'en': dict(
-  root='en/', title='Pioneer in Hospital Infection Control and Fluid Management',
-  desc='Abadis Med, a knowledge-based company: disposable suction liner bags and solutions for managing hospital fluid and infectious waste.',
+  root='en/', title='Abadis — Manufacturer of Disposable Medical Consumables',
+  desc='Abadis Med, knowledge-based manufacturer of disposable medical consumables: suction liner bags, canisters, filters and suction tubing for hospitals.',
   kicker='Abadis Med · a knowledge-based group', h1='Pioneer in Hospital Infection Control & Fluid Management',
   sub='Iran’s first and largest knowledge-based manufacturer of closed-system disposable suction liner bags and hydrophobic shutoff filters — eliminating cross-contamination, canister washing water, and overflow damage across 1,284 healthcare centers in all 31 provinces.',
   cat='Download catalogue', quote='Request a quote / export cooperation', quote_href='export/#quote',
@@ -32,8 +32,8 @@ T = {
   mem_eb='Memberships', mem_h='Memberships', mem_alt='Abadis membership',
   cust_eb='Customers', cust_h='Customers', cust_btn='See the customer list', cust_href='our-customers/', prev='Previous', next='Next', cust_aria='Sample customers'),
  'ar': dict(
-  root='arabic/', title='الرائد في مكافحة العدوى وإدارة السوائل الطبية في المستشفيات',
-  desc='شركة مخازن طبية آباديس المعرفية: أكياس الشفط ذات الاستعمال الواحد وحلول إدارة السوائل والنفايات المعدية في المستشفيات.',
+  root='arabic/', title='آباديس — الشركة المصنعة للمستلزمات الطبية الاستهلاكية',
+  desc='آباديس (خزانات طبي آباديس)، شركة معرفية مصنعة للمستلزمات الطبية الاستهلاكية: أكياس الشفط ذات الاستعمال الواحد والخزانات والفلاتر وأنابيب الشفط للمستشفيات.',
   kicker='شركة مخازن طبية آباديس المعرفية', h1='الرائد في مكافحة العدوى وإدارة السوائل الطبية في المستشفيات',
   sub='أول وأكبر منتج معرفي لأكياس الشفط المغلقة ذات الاستخدام الواحد وفلاتر قطع التدفق في إيران؛ للقضاء على العدوى المتقاطعة وغسل الخزانات وطفح السوائل في ١٬٢٨٤ مركزاً علاجياً عبر جميع المحافظات الـ ٣١.',
   cat='تحميل الكتالوج', quote='طلب سعر / تعاون تصديري', quote_href='export/#quote',
@@ -159,11 +159,19 @@ def build_home(write, lang):
     </div></section>'''
     def pc(x, label, tag):
         href = x['href'].split('abadis-med.com/', 1)[1]
-        return (f'<a class="post-card reveal" href="{p}{esc(href)}"><div class="ph"><img src="{img(x["local"])}" alt="{esc(x["t"])}" loading="lazy" decoding="async"></div>'
+        src = x.get('src') or img(x['local'])
+        return (f'<a class="post-card reveal" href="{p}{esc(href)}"><div class="ph"><img src="{src}" alt="{esc(x["t"])}" loading="lazy" decoding="async"></div>'
                 f'<div class="body"><span class="tag">{esc(tag)}</span><h3>{esc(x["t"])}</h3><span class="go">{esc(label)}</span></div></a>')
     import solutions_arch as S
     if lang == 'en':
         news_items, art_items = live[:6], live[6:]
+        # Newest slug article is not in the frozen live snapshot. Keep its
+        # homepage card on Figure 1, the same asset as the article lead.
+        art_items = [{
+            'href': 'https://abadis-med.com/en/suction-machine-maintenance-disinfection/',
+            'src': f'{p}assets/img/c/8404c673f07e-1200.webp',
+            't': 'A Comprehensive Guide to Hospital Suction Device Maintenance and Disinfection: The Role of Suction Liner Bags in Extending Equipment Service Life',
+        }] + list(art_items)
         art_go = t['art_read']
     else:
         # No Arabic articles on the live site: the next live news items fill the articles tab.
@@ -199,13 +207,12 @@ def build_home(write, lang):
       <p class="home-logo-cta reveal"><a class="btn btn-ghost" href="{_h(t, p, t['cust_href'])}">{esc(t['cust_btn'])}</a></p>
     </div></section>'''
     # Same order as the FA home: intro → about → products → impact → why → quick → stories → memberships → customers.
-    collab = H.strategic_collaboration_section(lang, p)
-    main = '\n'.join([hero, about, collab, products, impact, why, quick, stories, mem, cust])
+    main = '\n'.join([hero, about, products, impact, why, quick, stories, mem, cust])
     if lang == 'en': main = main.replace('←', '→')
     import w2_orbit
     extra_head = f'<link rel="preload" as="image" href="{p}assets/img/p/hero-bags.webp" type="image/webp">\n<link rel="stylesheet" href="{p}assets/css/home.css?v=20261205dn">\n{H.logo_scroll_css(p)}\n{H.counter_options_css(p)}\n{w2_orbit.assets(p)}\n{fingerprint_hero.head(p)}'
     html = page(p, None, t['title'], t['desc'], main, lang=lang, fa_path='', canonical_path=t['root'],
                 extra_head=extra_head, scripts=fingerprint_hero.scripts(p) + H.logo_scroll_scripts(p) + H.counter_options_script(p) + H.customers_marquee_script(p), main_class='home-page', body_class='home', lightbox=True,
-                html_attrs='data-slogan="t1"')
+                html_attrs='data-slogan="t1"', brand_suffix=False)
     write(t['root'] + 'index.html', html)
     return t['root'] + 'index.html'

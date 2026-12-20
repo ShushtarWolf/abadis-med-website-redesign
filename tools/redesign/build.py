@@ -128,6 +128,8 @@ if __name__ == '__main__':
         _run_groups(want, posts_scoped)
     import seo_drop
     seo_drop.apply()
+    import en_seo
+    en_seo.apply()
     # Dial pages keep their head. Re-apply the approved dial and the JS cache
     # bust after migration, when the live paths exist.
     from dial_i18n import ensure_dial_calculators, ensure_dial_cache, restore_frozen_jsonld
@@ -138,3 +140,9 @@ if __name__ == '__main__':
     # (https://abadis-med.com/rating) when that constant is set.
     import article_ratings
     article_ratings.apply()
+    import product_ratings
+    product_ratings.apply()
+    # Product CTA boxes in the top articles (approved 16 Dec 2026). Runs last so
+    # posts rebuilds and the ratings cache-bust keep the boxes and their CSS version.
+    import article_product_cta
+    article_product_cta.apply()

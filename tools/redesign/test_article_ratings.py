@@ -116,9 +116,12 @@ class ArticleRatingsTest(unittest.TestCase):
         self.assertEqual((SITE / 'liara_nginx.conf').read_bytes(), before['nginx'])
         pages = list(SITE.rglob('*.html'))
         texts = {p: p.read_text(encoding='utf-8') for p in pages}
-        rated = [p for p, text in texts.items() if 'aggregateRating' in text]
-        widgets = [p for p, text in texts.items() if 'class="art-rate"' in text]
-        endpoints = [p for p, text in texts.items() if 'data-vote-endpoint="https://abadis-med.com/rating"' in text]
+        rated = [p for p, text in texts.items() if 'CreativeWorkSeries' in text and 'aggregateRating' in text]
+        widgets = [p for p, text in texts.items() if '<!-- art-rate -->' in text]
+        endpoints = [
+            p for p, text in texts.items()
+            if '<!-- art-rate -->' in text and 'data-vote-endpoint="https://abadis-med.com/rating"' in text
+        ]
         self.assertEqual(len(rated), 101)
         self.assertEqual(len(widgets), 101)
         self.assertEqual(set(endpoints), set(widgets))

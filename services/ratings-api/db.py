@@ -17,6 +17,24 @@ class UnknownSlug(LookupError):
     pass
 
 
+class UnknownKey(LookupError):
+    pass
+
+
+PRODUCT_KEYS = (
+    'suction-bag',
+    'canister',
+    'connections',
+    'base-holder',
+    'suction-tube',
+    'oral-hygiene',
+    'pva-bag',
+    'filter-antibacterial',
+    'filter-flow-stop',
+    'filter-porous',
+)
+
+
 def database_url():
     url = os.environ.get('DATABASE_URL', '').strip()
     if not url:
@@ -200,6 +218,105 @@ def cast_vote(slug, stars, ip_hash, cookie_id):
         if current is None:
             raise UnknownSlug(slug)
         return {**current, 'already': True}
+
+
+def ensure_products():
+    """Insert any missing product key. Does not change totals."""
+    with connect() as conn:
+        for key in PRODUCT_KEYS:
+            conn.execute(
+                'INSERT INTO products (key) VALUES (%s) ON CONFLICT (key) DO NOTHING',
+                (key,),
+            )
+
+
+def list_products():
+    with connect() as conn:
+        rows = conn.execute(
+            'SELECT key, vote_sum, vote_count FROM products'
+        ).fetchall()
+    by_key = {row['key']: row for row in rows}
+    return [by_key[key] for key in PRODUCT_KEYS if key in by_key]
+
+
+def get_product(key):
+    with connect() as conn:
+        return conn.execute(
+            'SELECT key, vote_sum, vote_count FROM products WHERE key = %s',
+            (key,),
+        ).fetchone()
+
+
+def cast_product_vote(key, stars, ip_hash, cookie_id):
+    """Add one product vote, or return the current totals when this visitor already voted."""
+    try:
+        with connect() as conn:
+            row = conn.execute(
+                '''SELECT key, vote_sum, vote_count FROM products
+                   WHERE key = %s FOR UPDATE''',
+                (key,),
+            ).fetchone()
+            if row is None:
+                raise UnknownKey(key)
+            duplicate = conn.execute(
+                '''SELECT 1 FROM product_votes
+                   WHERE key = %s
+                     AND (ip_hash = %s OR (%s::text IS NOT NULL AND cookie_id = %s))
+                   LIMIT 1''',
+                (key, ip_hash, cookie_id, cookie_id),
+            ).fetchone()
+            if duplicate:
+                current = conn.execute(
+                    'SELECT key, vote_sum, vote_count FROM products WHERE key = %s',
+                    (key,),
+                ).fetchone()
+                return {**current, 'already': True}
+            conn.execute(
+                '''INSERT INTO product_votes (key, stars, ip_hash, cookie_id)
+                   VALUES (%s, %s, %s, %s)''',
+                (key, stars, ip_hash, cookie_id),
+            )
+            updated = conn.execute(
+                '''UPDATE products
+                   SET vote_sum = vote_sum + %s, vote_count = vote_count + 1
+                   WHERE key = %s
+                   RETURNING key, vote_sum, vote_count''',
+                (Decimal(stars), key),
+            ).fetchone()
+            return {**updated, 'already': False}
+    except UnknownKey:
+        raise
+    except UniqueViolation:
+        current = get_product(key)
+        if current is None:
+            raise UnknownKey(key)
+        return {**current, 'already': True}
+
+
+def reset_products(keys=None):
+    """Delete product votes and set totals back to zero.
+
+    ``keys`` None clears every product. A key that is not in the table raises
+    UnknownKey and changes nothing.
+    """
+    chosen = list(PRODUCT_KEYS if keys is None else keys)
+    with connect() as conn:
+        if keys is not None:
+            found = conn.execute(
+                'SELECT key FROM products WHERE key = ANY(%s)',
+                (chosen,),
+            ).fetchall()
+            have = {row['key'] for row in found}
+            missing = [key for key in chosen if key not in have]
+            if missing:
+                raise UnknownKey(missing[0])
+        if chosen:
+            conn.execute('DELETE FROM product_votes WHERE key = ANY(%s)', (chosen,))
+            conn.execute(
+                'UPDATE products SET vote_sum = 0, vote_count = 0 WHERE key = ANY(%s)',
+                (chosen,),
+            )
+    return chosen
 
 
 def rate_limited(ip_hash, limit):

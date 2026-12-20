@@ -501,37 +501,20 @@ def patch_articles():
                 write(fp, fs2)
         print('EN', slug, len(body))
 
-# The FA and AR PVA pages are cloned from the filter shells, so they kept the
-# filter meta/og/twitter description and the filter hreflang alternates.
-# Descriptions use only the facts on the PVA page body. No EN PVA product page exists.
-PVA_SEO = {
+# Approved 20 Dec 2026 by Hamid: FA/AR PVA meta, og and twitter descriptions.
+PVA_SEO_DESC = {
     'fa': 'کیسه زباله PVA آبادیس، کیسه محلول در آب برای جمع‌آوری و انتقال لباس، ملحفه و منسوجات قابل شست‌وشو؛ در شست‌وشوی سازگار، همراه محتویات در لباس‌شویی حل می‌شود.',
     'ar': 'كيس نفايات PVA من آباديس، كيس يذوب في الماء لجمع الملابس والملاءات والمنسوجات القابلة للغسل ونقلها؛ يُدخل مع محتوياته إلى الغسالة إذا توافق مع عملية الغسيل.',
 }
-PVA_LANG_LINKS = (
-    ('../../en/products/filters/', '../../en/products/specialized-bags-waste-management/'),
-    ('../../arabic/الفلتر/', '../../arabic/كيس-نفايات-pva/'),
-    ('../../محصولات/فیلترها/', '../../محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند-2/'),
-)
 
 
-def pva_seo(s, desc, hl):
-    d = H.escape(desc, quote=True)
-    # a fresh clone of the filter shell also carries the filter og:title / twitter:title
-    t = re.search(r'<title>(.*?)</title>', s, re.S)
-    if t:
-        for pat in (r'(<meta property="og:title" content=")[^"]*"',
-                    r'(<meta name="twitter:title" content=")[^"]*"'):
-            s = re.sub(pat, lambda m: m.group(1) + t.group(1) + '"', s, count=1)
-    for pat in (r'(<meta name="description" content=")[^"]*"',
-                r'(<meta property="og:description" content=")[^"]*"',
-                r'(<meta name="twitter:description" content=")[^"]*"'):
-        s = re.sub(pat, lambda m: m.group(1) + d + '"', s, count=1)
-    s = re.sub(r'[ \t]*<link rel="alternate" hreflang="[^"]*" href="[^"]*"\s*/?>\n?', '', s)
-    # the cloned shell's FA/EN/AR switcher still linked to the filter pages
-    for bad, good in PVA_LANG_LINKS:
-        s = s.replace(f'class="lang-link" href="{bad}"', f'class="lang-link" href="{good}"')
-    return s.replace('<link rel="canonical"', hl + '<link rel="canonical"', 1)
+def apply_pva_seo_desc(s, lang):
+    d = H.escape(PVA_SEO_DESC[lang], quote=True)
+    for pat in (r'(<meta name="description" content=")[^"]*(")',
+                r'(<meta property="og:description" content=")[^"]*(")',
+                r'(<meta name="twitter:description" content=")[^"]*(")'):
+        s = re.sub(pat, lambda m: m.group(1) + d + m.group(2), s, count=1)
+    return s
 
 
 def patch_pva():
@@ -619,10 +602,26 @@ def patch_pva():
             '<link rel="alternate" hreflang="ar" href="https://abadis-med.com/arabic/كيس-نفايات-pva/">\n'
             '<link rel="alternate" hreflang="x-default" href="https://abadis-med.com/محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند-2/">\n'
         )
-        if 'كيس-نفايات-pva' not in s2 and 'specialized-bags-waste' not in s2:
-            s2 = s2.replace('<link rel="canonical"', hl + '<link rel="canonical"', 1)
-        if lang in PVA_SEO:
-            s2 = pva_seo(s2, PVA_SEO[lang], hl)
+        if lang == 'fa':
+            s2 = s2.replace('class="lang-link" href="../../en/products/filters/"', 'class="lang-link" href="../../en/products/specialized-bags-waste-management/"')
+            s2 = s2.replace('class="lang-link" href="../../arabic/الفلتر/"', 'class="lang-link" href="../../arabic/كيس-نفايات-pva/"')
+        elif lang == 'ar':
+            s2 = s2.replace('class="lang-link" href="../../محصولات/فیلترها/"', 'class="lang-link" href="../../محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند-2/"')
+            s2 = s2.replace('class="lang-link" href="../../en/products/filters/"', 'class="lang-link" href="../../en/products/specialized-bags-waste-management/"')
+            s2 = s2.replace('class="lang-link" href="../../arabic/الفلتر/"', 'class="lang-link" href="./"')
+        if lang == 'en':
+            if 'كيس-نفايات-pva' not in s2 and 'specialized-bags-waste' not in s2:
+                s2 = s2.replace('<link rel="canonical"', hl + '<link rel="canonical"', 1)
+        else:
+            s2 = re.sub(
+                r'<link rel="alternate" hreflang="[^"]*" href="https://abadis-med.com/(?:محصولات/فیلترها|en/products/filters|arabic/الفلتر)/">\n?',
+                '',
+                s2,
+            )
+            if 'hreflang="ar" href="https://abadis-med.com/arabic/كيس-نفايات-pva/"' not in s2:
+                s2 = s2.replace('<link rel="canonical"', hl + '<link rel="canonical"', 1)
+        if lang in PVA_SEO_DESC:
+            s2 = apply_pva_seo_desc(s2, lang)
         write(dest, s2)
         print('pva', lang, dest.stat().st_size)
     # responsive stack

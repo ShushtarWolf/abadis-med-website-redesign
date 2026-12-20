@@ -2,7 +2,7 @@
  "_note": "EN/AR renderings of dealers.json values, keyed by the Persian text (matched after removing spaces/punctuation and unifying digits). AR digits are converted to Arabic-Indic at render time.",
  "names": {
   "شرکت نیک طب": {
-   "en": "Nik Teb Company",
+   "en": "Nik Teb Co.",
    "ar": "شركة نيك طب"
   },
   "نیک طب": {
@@ -23,7 +23,7 @@
   },
   "مخازن طبی آبادیس": {
    "en": "Abadis Medical Reservoirs",
-   "ar": "خزانات آباديس الطبية"
+   "ar": "خزانات طبي آباديس"
   },
   "کالای پزشکی بوشهر درمان": {
    "en": "Bushehr Darman Medical Supplies",
@@ -35,7 +35,7 @@
   },
   "رادمان تجهیز آژمان": {
    "en": "Radman Tajhiz Azhman",
-   "ar": "رادمان تجهيز آژمان"
+   "ar": "رادمان تجهيز آجمان"
   },
   "جهان درمان": {
    "en": "Jahan Darman",

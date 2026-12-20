@@ -356,5 +356,110 @@ class RatingsApiTest(unittest.TestCase):
             self.assertNotIn('price', text, name)
 
 
+class ProductRatingsApiTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        db.migrate()
+
+    def setUp(self):
+        os.environ['ALLOWED_ORIGINS'] = ORIGIN
+        os.environ['RATE_PER_MIN'] = '10'
+        os.environ['IP_HASH_SECRET'] = 'test-secret-not-a-real-key'
+        with db.connect() as conn:
+            conn.execute('TRUNCATE product_votes, rate_hits RESTART IDENTITY')
+        db.ensure_products()
+        with db.connect() as conn:
+            conn.execute('UPDATE products SET vote_sum = 0, vote_count = 0')
+        self.client = api.app.test_client()
+
+    def post(self, key, stars, ip, cookie=None, origin=ORIGIN):
+        client = api.app.test_client()
+        if cookie:
+            client.set_cookie('abadis_vid', cookie)
+        return client.post(
+            '/products/vote',
+            json={'key': key, 'stars': stars},
+            headers={'Origin': origin, 'X-Forwarded-For': ip},
+        )
+
+    def test_zero_vote_read_vote_duplicate_unknown_and_reset(self):
+        self.assertEqual(len(db.PRODUCT_KEYS), 10)
+        listed = self.client.get('/products', headers={'Origin': ORIGIN})
+        self.assertEqual(listed.status_code, 200)
+        body = listed.get_json()
+        self.assertEqual([row['key'] for row in body['products']], list(db.PRODUCT_KEYS))
+        for row in body['products']:
+            self.assertEqual(row['count'], 0)
+            self.assertIsNone(row['average'])
+        empty = self.client.get('/products/suction-bag', headers={'Origin': ORIGIN})
+        self.assertEqual(empty.status_code, 200)
+        self.assertEqual(empty.get_json(), {'key': 'suction-bag', 'average': None, 'count': 0})
+        missing = self.client.get('/products/no-such-product', headers={'Origin': ORIGIN})
+        self.assertEqual(missing.status_code, 404)
+        bad = self.post('not a key', 5, '203.0.113.10')
+        self.assertEqual(bad.status_code, 400)
+        unknown = self.post('no-such-product', 5, '203.0.113.11')
+        self.assertEqual(unknown.status_code, 404)
+        for stars in (0, 6, True, 1.5, '5', None):
+            rv = self.post('canister', stars, '203.0.113.12')
+            self.assertEqual(rv.status_code, 400, stars)
+
+        first = self.post('canister', 4, '203.0.113.21')
+        self.assertEqual(first.status_code, 200)
+        self.assertEqual(first.get_json(), {
+            'key': 'canister', 'average': 4, 'count': 1, 'already': False,
+        })
+        again = self.post('canister', 1, '203.0.113.21')
+        self.assertEqual(again.get_json()['already'], True)
+        self.assertEqual(again.get_json()['count'], 1)
+        self.assertEqual(again.get_json()['average'], 4)
+        other = self.post('canister', 5, '203.0.113.22')
+        self.assertEqual(other.get_json()['already'], False)
+        self.assertEqual(other.get_json()['count'], 2)
+        self.assertEqual(other.get_json()['average'], 4.5)
+        cookie = first.headers['Set-Cookie']
+        token = cookie.split(';', 1)[0].split('=', 1)[1]
+        fresh_ip = self.post('canister', 1, '203.0.113.23', cookie=token)
+        self.assertEqual(fresh_ip.get_json()['already'], True)
+        self.assertEqual(fresh_ip.get_json()['count'], 2)
+        alone = self.client.get('/products/filter-porous', headers={'Origin': ORIGIN})
+        self.assertEqual(alone.get_json()['count'], 0)
+        self.assertIsNone(alone.get_json()['average'])
+
+        evil = self.post('canister', 5, '203.0.113.24', origin='https://evil.example')
+        self.assertEqual(evil.status_code, 403)
+
+        cleared = db.reset_products(['canister'])
+        self.assertEqual(cleared, ['canister'])
+        after = self.client.get('/products/canister', headers={'Origin': ORIGIN})
+        self.assertEqual(after.get_json()['count'], 0)
+        self.assertIsNone(after.get_json()['average'])
+        with db.connect() as conn:
+            left = conn.execute('SELECT COUNT(*) AS n FROM product_votes').fetchone()['n']
+        self.assertEqual(left, 0)
+
+        self.post('suction-bag', 5, '203.0.113.30')
+        self.post('pva-bag', 3, '203.0.113.31')
+        db.reset_products()
+        listed = self.client.get('/products', headers={'Origin': ORIGIN})
+        for row in listed.get_json()['products']:
+            self.assertEqual(row['count'], 0)
+            self.assertIsNone(row['average'])
+        with self.assertRaises(db.UnknownKey):
+            db.reset_products(['not-a-product'])
+        still = self.client.get('/products/base-holder', headers={'Origin': ORIGIN})
+        self.assertEqual(still.get_json()['count'], 0)
+
+    def test_product_rate_limit(self):
+        ip = '203.0.113.40'
+        for n in range(10):
+            rv = self.post('oral-hygiene', 5, ip)
+            self.assertEqual(rv.status_code, 200, n)
+        blocked = self.post('oral-hygiene', 5, ip)
+        self.assertEqual(blocked.status_code, 429)
+        self.assertEqual(blocked.headers['Retry-After'], '60')
+        self.assertNotIn(ip, blocked.get_data(as_text=True))
+
+
 if __name__ == '__main__':
     unittest.main()

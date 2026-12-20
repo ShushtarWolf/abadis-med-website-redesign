@@ -198,9 +198,21 @@ def doc_bar(slug, lang='fa'):
     if not docs: return ''
     from product_copy import DOC_LABELS
     labels = DOC_LABELS.get(lang, {})
-    links = ''.join(
-        f'<a href="{esc(h)}" target="_blank" rel="noopener" data-track="catalogue_download">{esc(labels.get(t, t))}</a>'
-        for h, t in docs)
+    bits = []
+    for h, t in docs:
+        if lang == 'en':
+            from en_seo import english_pdf
+            mapped = english_pdf(h)
+            if mapped == '':
+                continue
+            if mapped:
+                h = mapped
+        bits.append(
+            f'<a href="{esc(h)}" target="_blank" rel="noopener" data-track="catalogue_download">{esc(labels.get(t, t))}</a>'
+        )
+    links = ''.join(bits)
+    if not links:
+        return ''
     return f'''  <section class="section" id="docs" style="padding-top:0"><div class="wrap"><div class="doc-links">{links}</div></div></section>\n'''
 
 # Products hub. The two category labels are Hamid's (Oct 2026).
@@ -349,7 +361,7 @@ def write_products_hub(write, lang, summaries=None):
     if lang == 'fa' and summaries is None:
         summaries = fa_summaries()
     main = hub_main(ui['prefix'], lang, summaries)
-    css = f'<link rel="stylesheet" href="{ui["prefix"]}assets/css/product-3d-pilot.css?v=20261109a">'
+    css = f'<link rel="stylesheet" href="{ui["prefix"]}assets/css/product-3d-pilot.css?v=20261216c">'
     html = page(ui['prefix'], 'products', ui['title'], ui['desc'], main, lang=lang,
                 fa_path=ui['fa_path'], canonical_path=ui['canonical'], extra_head=css)
     write(ui['rel'], html)

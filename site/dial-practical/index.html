@@ -473,11 +473,11 @@
         tubsEmpty: 'About the same as 200-litre bathtubs (approximate)',
         shifts: (n) => '≈ <b>' + n + '</b> eight-hour shifts',
         shiftsEmpty: 'About the same as eight-hour shifts',
-        sumSurg: (n, w, c, h) => 'With <b>' + n + '</b> surgeries a year: about <b>' + w + '</b> litres of water, <b>' + c + '</b> toman in washing and disinfection, and <b>' + h + '</b> hours of staff time.',
+        sumSurg: (n, w, c, h) => 'With <b>' + n + '</b> surgeries a year: about <b>' + w + '</b> litres of water, <b>' + c + '</b> in washing and disinfection, and <b>' + h + '</b> hours of staff time.',
         emptySurg: 'Turn the dial or type the number of surgeries per year.',
         hintA: 'Step 1: set the number of operating-room beds by turning the dial or typing a number',
         hintB: 'Step 2: set the number of ICU|CCU beds by turning the dial or typing a number',
-        sumBeds: (a, b, w, c, h) => 'With <b>' + a + '</b> operating-room beds and <b>' + b + '</b> ICU|CCU beds: about <b>' + w + '</b> litres of water, <b>' + c + '</b> toman in washing and disinfection, and <b>' + h + '</b> hours of staff time.',
+        sumBeds: (a, b, w, c, h) => 'With <b>' + a + '</b> operating-room beds and <b>' + b + '</b> ICU|CCU beds: about <b>' + w + '</b> litres of water, <b>' + c + '</b> in washing and disinfection, and <b>' + h + '</b> hours of staff time.',
         emptyBeds: 'Turn the dial or type the number of beds.',
         confirm: (n) => 'Save ' + n + ' operating-room beds and continue to step 2 →',
         editBeds: '↑ Change the number of operating-room beds',
@@ -487,11 +487,11 @@
         tubsEmpty: 'ما يعادل أحواض استحمام سعة ٢٠٠ لتر (تقريبي)',
         shifts: (n) => '≈ <b>' + n + '</b> وردية عمل من ٨ ساعات',
         shiftsEmpty: 'ما يعادل ورديات عمل من ٨ ساعات',
-        sumSurg: (n, w, c, h) => 'مع <b>' + n + '</b> عملية جراحية سنوياً: نحو <b>' + w + '</b> لتراً من الماء، و<b>' + c + '</b> تومان لتكلفة الغسيل والتعقيم، و<b>' + h + '</b> ساعة من وقت الكادر.',
+        sumSurg: (n, w, c, h) => 'مع <b>' + n + '</b> عملية جراحية سنوياً: نحو <b>' + w + '</b> لتراً من الماء، و<b>' + c + '</b> لتكلفة الغسيل والتعقيم، و<b>' + h + '</b> ساعة من وقت الكادر.',
         emptySurg: 'أدر القرص أو اكتب عدد العمليات الجراحية سنوياً.',
         hintA: 'الخطوة ١: اضبط عدد أسرة غرفة العمليات بتدوير القرص أو بكتابة الرقم',
         hintB: 'الخطوة ٢: اضبط عدد أسرة ICU|CCU بتدوير القرص أو بكتابة الرقم',
-        sumBeds: (a, b, w, c, h) => 'مع <b>' + a + '</b> سرير غرفة عمليات و<b>' + b + '</b> سرير ICU|CCU: نحو <b>' + w + '</b> لتراً من الماء، و<b>' + c + '</b> تومان لتكلفة الغسيل والتعقيم، و<b>' + h + '</b> ساعة من وقت الكادر.',
+        sumBeds: (a, b, w, c, h) => 'مع <b>' + a + '</b> سرير غرفة عمليات و<b>' + b + '</b> سرير ICU|CCU: نحو <b>' + w + '</b> لتراً من الماء، و<b>' + c + '</b> لتكلفة الغسيل والتعقيم، و<b>' + h + '</b> ساعة من وقت الكادر.',
         emptyBeds: 'أدر القرص أو اكتب عدد الأسرة.',
         confirm: (n) => 'تثبيت ' + n + ' سرير غرفة عمليات والانتقال إلى الخطوة ٢ ←',
         editBeds: '↑ تغيير عدد أسرة غرفة العمليات',
@@ -741,18 +741,19 @@
           });
           const L = dialCopy(A.lang || 'fa');
           sub.tubs.innerHTML = s.W > 0 ? L.tubs(fa(s.W / 200)) : L.tubsEmpty;
-          sub.read.innerHTML = s.C >= 1e6 ? '≈ <b>' + A.readableToman(s.C) + '</b>' : '&nbsp;';
+          const costLabel = A.formatCost;
+          sub.read.innerHTML = s.C >= 1e6 ? '≈ <b>' + A.readableCost(s.C) + '</b>' : '&nbsp;';
           sub.shifts.innerHTML = s.H > 0 ? L.shifts(fa(s.H / 8)) : L.shiftsEmpty;
           if (kind === 'surgery') {
             sum.innerHTML = s.disp.n > 0
-              ? L.sumSurg(fa(s.disp.n), fa(s.W), fa(s.C), fa(s.H))
+              ? L.sumSurg(fa(s.disp.n), fa(s.W), costLabel(s.C), fa(s.H))
               : L.emptySurg;
           } else {
             chA.classList.toggle('active', s.phase === 'a'); chB.classList.toggle('active', s.phase === 'b');
             chA.classList.toggle('held', s.phase === 'b'); chB.classList.toggle('idle', s.phase === 'a');
             hint.textContent = s.phase === 'a' ? L.hintA : L.hintB;
             sum.innerHTML = (s.disp.a + s.disp.b) > 0
-              ? L.sumBeds(fa(s.disp.a), fa(s.disp.b), fa(s.W), fa(s.C), fa(s.H))
+              ? L.sumBeds(fa(s.disp.a), fa(s.disp.b), fa(s.W), costLabel(s.C), fa(s.H))
               : L.emptyBeds;
           }
         };

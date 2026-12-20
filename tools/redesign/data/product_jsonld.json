@@ -119,36 +119,6 @@
     "description": "Oral Hygiene — Disposable suction toothbrush, Oral swab, Endotracheal tube holder",
     "image": "https://abadis-med.com/assets/img/og-image.jpg"
   },
-  "en/products/specialized-bags-waste-management/index.html": {
-    "@type": "Product",
-    "name": "Specialized Bags & Waste Management",
-    "url": "https://abadis-med.com/en/products/specialized-bags-waste-management/",
-    "brand": {
-      "@type": "Brand",
-      "name": "Abadis Medical Reservoirs"
-    },
-    "manufacturer": {
-      "@id": "https://abadis-med.com/#organization"
-    },
-    "inLanguage": "en",
-    "description": "PVA waste bag and disposable receiver",
-    "image": "https://abadis-med.com/assets/img/og-image.jpg"
-  },
-  "arabic/أكياس-متخصصة-وإدارة-النفايات/index.html": {
-    "@type": "Product",
-    "name": "أكياس متخصصة وإدارة النفايات",
-    "url": "https://abadis-med.com/arabic/أكياس-متخصصة-وإدارة-النفايات/",
-    "brand": {
-      "@type": "Brand",
-      "name": "خزانات طبي آباديس"
-    },
-    "manufacturer": {
-      "@id": "https://abadis-med.com/#organization"
-    },
-    "inLanguage": "ar",
-    "description": "كيس نفايات PVA ووعاء التجميع",
-    "image": "https://abadis-med.com/assets/img/og-image.jpg"
-  },
   "arabic/كيس-نفايات-pva/index.html": {
     "@type": "Product",
     "name": "كيس نفايات PVA",
