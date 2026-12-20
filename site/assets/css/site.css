@@ -1722,7 +1722,7 @@ video:not([controls]):not(.wp-video-shortcode):not(.is-playing) {
 #certs, .cert-group, #plant, #intro, #history, #principles, #why, #memberships, #partners, #team, #contact, #association, #org-chart { scroll-margin-top: 132px; }
 .cert-group h3 { font-size: 1.2rem; line-height: 1.35; font-weight: 700; margin: 0 0 12px; }
 .cert-wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
-.cert-wall--standards { grid-template-columns: repeat(2, minmax(180px, 280px)); justify-content: start; gap: 18px; }
+.cert-wall--standards { grid-template-columns: repeat(3, minmax(160px, 280px)); justify-content: start; gap: 18px; }
 @media (max-width: 767px) {
   .cert-wall--standards { grid-template-columns: minmax(0, 280px); justify-content: start; gap: 14px; }
 }

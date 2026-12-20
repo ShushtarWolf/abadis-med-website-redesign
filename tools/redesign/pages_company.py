@@ -324,9 +324,21 @@ CERT_GROUPS = {
     'ar': (('imed', 'IMED'), ('patent', 'براءات الاختراع'), ('operate', 'رخصة التشغيل'), ('awards', 'الجوائز والمقالات')),
 }
 
-# ICR Verification of Conformity and IGC ISO 13485, shown apart from the other certificates.
-STANDARD_CERT_FILES = ('0f5a37b3bc', '4711667d25')
+# ICR Verification of Conformity, IGC ISO 13485, and BRSM ISO 13485, shown apart from the other certificates.
+STANDARD_CERT_FILES = ('0f5a37b3bc', '4711667d25', 'f703c9a486')
 STANDARD_CERT_LABEL = {'fa': 'استانداردها', 'en': 'Standards', 'ar': 'المعايير'}
+STANDARD_CERT_CAPTION = {
+    'f703c9a486': {
+        'fa': 'گواهینامه ISO 13485:2016 — BRSM / NACI',
+        'en': 'ISO 13485:2016 certificate — BRSM / NACI',
+        'ar': 'شهادة ISO 13485:2016 — BRSM / NACI',
+    },
+}
+
+
+def standard_cert_caption(file_id, lang, fallback=''):
+    caps = STANDARD_CERT_CAPTION.get(file_id) or {}
+    return caps.get(lang) or fallback
 _CERT_LEAD = {
     'fa': 'همهٔ {} مجوز، گواهینامه و تقدیرنامهٔ منتشرشده در سایت آبادیس.',
     'en': 'All {} licences, certificates and awards published on the Abadis site.',
@@ -1142,7 +1154,7 @@ def certs_section_from_live(lang, prefix):
         w, h = Image.open(f).size
         src = f'{prefix}assets/img/live/{c["file"]}.webp'
         if is_standard_cert(c['file']):
-            alt = STANDARD_CERT_LABEL.get(lang, h2)
+            alt = standard_cert_caption(c['file'], lang, STANDARD_CERT_LABEL.get(lang, h2))
             standards.append(
                 f'<figure class="cert-item"><a class="cert-tile n3-card" href="{src}" data-gallery="certs" data-w="{w}" data-h="{h}">'
                 f'<img src="{src}" width="{w}" height="{h}" alt="{esc(alt)}" loading="lazy" decoding="async"></a>'
@@ -1157,6 +1169,8 @@ def certs_section_from_live(lang, prefix):
             f'<figcaption>{esc(alt)}</figcaption></figure>'
         )
     cert_blocks = []
+    std_rank = {fid: i for i, fid in enumerate(STANDARD_CERT_FILES)}
+    standards.sort(key=lambda tile: next((std_rank[fid] for fid in STANDARD_CERT_FILES if fid in tile), 99))
     std = standards_group_html(standards, lang)
     if std:
         cert_blocks.append(std)
@@ -1228,19 +1242,29 @@ def about(write):
         if not f.exists():
             continue
         pending.append((g, c, f))
-    ordered_pending = [t for t in pending if is_standard_cert(t[1]['file'])] + [t for t in pending if not is_standard_cert(t[1]['file'])]
+    std_rank = {fid: i for i, fid in enumerate(STANDARD_CERT_FILES)}
+    ordered_pending = sorted(
+        [t for t in pending if is_standard_cert(t[1]['file'])],
+        key=lambda t: std_rank.get(t[1]['file'], 99),
+    ) + [t for t in pending if not is_standard_cert(t[1]['file'])]
     for g, c, f in ordered_pending:
         w, h = Image.open(f).size
         src = f'{p}assets/img/live/{c["file"]}.webp'
         if is_standard_cert(c['file']):
             std_n += 1
             label_n = fa(std_n)
+            cap = standard_cert_caption(c['file'], 'fa', f'مجوز / گواهی‌نامه آبادیس {label_n}')
+            aria = standard_cert_caption(c['file'], 'fa', f'نمایش بزرگ‌تر: مجوز و گواهی {label_n}')
+            if c['file'] not in STANDARD_CERT_CAPTION:
+                aria = f'نمایش بزرگ‌تر: مجوز و گواهی {label_n}'
         else:
             n += 1
             label_n = fa(n)
+            cap = f'مجوز / گواهی‌نامه آبادیس {label_n}'
+            aria = f'نمایش بزرگ‌تر: مجوز و گواهی {label_n}'
         tile = (
-            f'<a class="cert-tile n3-card" href="{src}" data-gallery="certs" data-w="{w}" data-h="{h}" aria-label="نمایش بزرگ‌تر: مجوز و گواهی {label_n}">'
-            f'<img src="{src}" width="{w}" height="{h}" alt="مجوز / گواهی‌نامه آبادیس {label_n}" loading="lazy" decoding="async"></a>'
+            f'<a class="cert-tile n3-card" href="{src}" data-gallery="certs" data-w="{w}" data-h="{h}" aria-label="{esc(aria)}">'
+            f'<img src="{src}" width="{w}" height="{h}" alt="{esc(cap)}" loading="lazy" decoding="async"></a>'
         )
         if is_standard_cert(c['file']):
             standards.append(tile)
