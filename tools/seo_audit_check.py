@@ -262,13 +262,16 @@ def check_seo(failures):
         if not path.is_file():
             failures.add('html removed ' + rel)
             continue
-        try:
-            old = subprocess.check_output(['git', 'show', f'origin/main:{rel}'], cwd=ROOT, text=True, errors='replace')
-        except subprocess.CalledProcessError:
+        present = subprocess.run(
+            ['git', 'cat-file', '-e', f'origin/main:{rel}'],
+            cwd=ROOT, capture_output=True,
+        )
+        if present.returncode != 0:
             if rel in ERROR_PAGES:
                 continue
             failures.add('html added ' + rel)
             continue
+        old = subprocess.check_output(['git', 'show', f'origin/main:{rel}'], cwd=ROOT, text=True, errors='replace')
         new = path.read_text(encoding='utf-8')
         a, b = seo_fields(old), seo_fields(new)
         lead = ''
