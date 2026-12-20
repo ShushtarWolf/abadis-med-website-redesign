@@ -47,6 +47,9 @@ except ImportError: pass
 try:
     import pages_archives; GROUPS['archives'] = pages_archives.build
 except ImportError: pass
+try:
+    import pages_brandbook; GROUPS['brandbook'] = pages_brandbook.build
+except ImportError: pass
 
 def _site_snapshot():
     """WebP names plus a hash of HTML, so a posts build can tell that it changed the tree."""

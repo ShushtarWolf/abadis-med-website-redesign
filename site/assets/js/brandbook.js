@@ -1,0 +1,43 @@
+(function () {
+  var status = document.getElementById('bb-copy-status');
+  function announce(text) {
+    if (status) status.textContent = text;
+  }
+  function copyText(value) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(value);
+    }
+    return new Promise(function (resolve, reject) {
+      var ta = document.createElement('textarea');
+      ta.value = value;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.insetInlineStart = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy') ? resolve() : reject();
+      } catch (err) {
+        reject(err);
+      }
+      document.body.removeChild(ta);
+    });
+  }
+  document.querySelectorAll('[data-copy]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var hex = btn.getAttribute('data-copy') || '';
+      copyText(hex).then(function () {
+        btn.classList.add('is-copied');
+        var prev = btn.textContent;
+        btn.textContent = 'کپی شد';
+        announce('کد رنگ کپی شد');
+        window.setTimeout(function () {
+          btn.classList.remove('is-copied');
+          btn.textContent = prev;
+        }, 1600);
+      }).catch(function () {
+        announce('کپی انجام نشد');
+      });
+    });
+  });
+})();

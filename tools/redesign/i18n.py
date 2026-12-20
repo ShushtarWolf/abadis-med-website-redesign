@@ -285,6 +285,7 @@ SECONDARY = {
         # توسعه پایدار stays under آشنایی با ما (header + footer منو). Not repeated here.
         ('calculator', 'calculator/', 'محاسبه‌گر صرفه‌جویی'),
         ('zagros', 'csr/', 'نجات زاگرس'),
+        ('brandbook', 'brandbook/', 'کتابچه برند'),
     ],
     'en': [
         ('downloads', 'center-download/', 'Download Center'),
