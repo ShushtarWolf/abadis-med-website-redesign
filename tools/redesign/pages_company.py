@@ -324,6 +324,58 @@ CERT_GROUPS = {
     'ar': (('imed', 'IMED'), ('patent', 'براءات الاختراع'), ('operate', 'رخصة التشغيل'), ('awards', 'الجوائز والمقالات')),
 }
 
+# ICR Verification of Conformity, IGC ISO 13485, and BRSM ISO 13485, shown apart from the other certificates.
+STANDARD_CERT_FILES = ('0f5a37b3bc', '4711667d25', 'f703c9a486')
+STANDARD_CERT_LABEL = {'fa': 'استانداردها', 'en': 'Standards', 'ar': 'المعايير'}
+STANDARD_CERT_CAPTION = {
+    'f703c9a486': {
+        'fa': 'گواهینامه ISO 13485:2016 — BRSM / NACI',
+        'en': 'ISO 13485:2016 certificate — BRSM / NACI',
+        'ar': 'شهادة ISO 13485:2016 — BRSM / NACI',
+    },
+}
+
+
+def standard_cert_caption(file_id, lang, fallback=''):
+    caps = STANDARD_CERT_CAPTION.get(file_id) or {}
+    return caps.get(lang) or fallback
+
+
+def cert_tile_class(file_id):
+    return 'cert-tile n3-card cert-tile--landscape' if file_id == 'f703c9a486' else 'cert-tile n3-card'
+
+
+_CERT_LEAD = {
+    'fa': 'همهٔ {} مجوز، گواهینامه و تقدیرنامهٔ منتشرشده در سایت آبادیس.',
+    'en': 'All {} licences, certificates and awards published on the Abadis site.',
+    'ar': 'جميع التراخيص والشهادات والتقديرات المنشورة على موقع آباديس ({})',
+}
+
+
+def is_standard_cert(url_or_file):
+    """True for the ICR and IGC standard certificates."""
+    token = (url_or_file or '').lower()
+    return any(fid in token for fid in STANDARD_CERT_FILES)
+
+
+def _cert_count_text(lang, n):
+    if lang == 'fa':
+        shown = fa(n)
+    else:
+        shown = str(n)
+    return _CERT_LEAD.get(lang, _CERT_LEAD['en']).format(shown)
+
+
+def standards_group_html(tiles, lang, reveal=False):
+    if not tiles:
+        return ''
+    label = STANDARD_CERT_LABEL.get(lang, STANDARD_CERT_LABEL['en'])
+    cls = 'cert-group reveal' if reveal else 'cert-group'
+    return (
+        f'<div class="{cls}" id="certs-standards"><h3>{esc(label)}</h3>'
+        f'<div class="cert-wall cert-wall--standards">{"".join(tiles)}</div></div>'
+    )
+
 
 def _cert_base(url):
     path = urllib.parse.unquote(urllib.parse.urlsplit(url).path)
@@ -955,19 +1007,83 @@ def _normalize_why(fragment, lang, prefix):
     return about_motion.why_18_section(lang, prefix, section_mark(prefix, 'why'))
 
 
+def split_standards_certs(html, lang):
+    """Move the ICR and IGC tiles into a Standards group inside #certs. Idempotent."""
+    if not html or 'id="certs-standards"' in html:
+        return html
+    start = html.find('id="certs"')
+    if start < 0:
+        start = html.find('class="cert-groups"')
+    if start < 0:
+        return html
+    end = html.find('</section>', start)
+    if end < 0:
+        end = len(html)
+    region = html[start:end]
+    tiles = []
+    for fid in STANDARD_CERT_FILES:
+        m = re.search(
+            rf'(?:<figure class="cert-item">)?<a class="cert-tile[^"]*"[^>]*{fid}\.webp[\s\S]*?</a>(?:<figcaption>[\s\S]*?</figcaption></figure>)?',
+            region,
+        )
+        if not m:
+            return html
+        tiles.append(m.group(0))
+        region = region[:m.start()] + region[m.end():]
+    group = standards_group_html(tiles, lang, reveal=('cert-group reveal' in html[start:end]))
+    marker = '<div class="cert-groups">'
+    gi = region.find(marker)
+    if gi < 0:
+        return html
+    region = region[:gi + len(marker)] + group + region[gi + len(marker):]
+    # Remaining general certificates: 29 after the two standards move out.
+    total_n = len(re.findall(r'class="cert-tile', region))
+    lead = _cert_count_text(lang, total_n)
+    region = re.sub(
+        r'(<p class="reveal" style="margin-bottom:18px">)(.*?)(</p>)',
+        rf'\1{esc(lead)}\3',
+        region,
+        count=1,
+    )
+    if lang == 'fa':
+        def renumber_block(block, start_at=1):
+            n = start_at - 1
+            def renumber(m):
+                nonlocal n
+                n += 1
+                tag = m.group(0)
+                tag = re.sub(r'aria-label="نمایش بزرگ‌تر: مجوز و گواهی [^"]*"',
+                             f'aria-label="نمایش بزرگ‌تر: مجوز و گواهی {fa(n)}"', tag)
+                tag = re.sub(r'alt="مجوز / گواهی‌نامه آبادیس [^"]*"',
+                             f'alt="مجوز / گواهی‌نامه آبادیس {fa(n)}"', tag)
+                return tag
+            return re.sub(r'<a class="cert-tile[\s\S]*?</a>', renumber, block)
+        std_m = re.search(r'<div class="cert-group[^"]*" id="certs-standards">[\s\S]*?</div></div>', region)
+        if std_m:
+            region = region[:std_m.start()] + renumber_block(std_m.group(0)) + region[std_m.end():]
+        # Remaining groups keep their own ۱…۲۹ sequence.
+        rest_start = region.find('id="certs-imed"')
+        if rest_start < 0:
+            rest_start = region.find('id="certs-patent"')
+        if rest_start >= 0:
+            region = region[:rest_start] + renumber_block(region[rest_start:])
+    return html[:start] + region + html[end:]
+
+
 def _normalize_certs(fragment, lang):
     frag = (fragment or '').strip()
     if frag.startswith('<section') and 'id="certs"' in frag[:200]:
-        return frag
+        return split_standards_certs(frag, lang)
     groups = frag if 'cert-groups' in frag[:80] else _div_with_class(frag or '', 'cert-groups')
     if not groups:
         return ''
     title = esc(_CERT_TITLE.get(lang) or _CERT_TITLE['en'])
-    return (
+    return split_standards_certs(
         f'<section class="section" id="certs"><div class="wrap">'
         f'<h2 class="reveal" style="margin-bottom:8px">{title}</h2>'
         f'{groups}'
-        f'</div></section>'
+        f'</div></section>',
+        lang,
     )
 
 
@@ -1033,14 +1149,24 @@ def certs_section_from_live(lang, prefix):
     }
     h2, lead_tpl = titles.get(lang, titles['en'])
     grouped = {k: [] for k, _ in CERT_GROUPS.get(lang, CERT_GROUPS['en'])}
+    standards = []
     n = 0
     for g, _rank, _i, c in _ordered_certs(d['certs']):
         f = SITE / f'assets/img/live/{c["file"]}.webp'
         if not f.exists():
             continue
-        n += 1
         w, h = Image.open(f).size
         src = f'{prefix}assets/img/live/{c["file"]}.webp'
+        if is_standard_cert(c['file']):
+            alt = standard_cert_caption(c['file'], lang, STANDARD_CERT_LABEL.get(lang, h2))
+            aria = alt if c['file'] in STANDARD_CERT_CAPTION else alt
+            standards.append(
+                f'<figure class="cert-item"><a class="{cert_tile_class(c["file"])}" href="{src}" data-gallery="certs" data-w="{w}" data-h="{h}" aria-label="{esc(aria)}">'
+                f'<img src="{src}" width="{w}" height="{h}" alt="{esc(alt)}" loading="lazy" decoding="async"></a>'
+                f'<figcaption>{esc(alt)}</figcaption></figure>'
+            )
+            continue
+        n += 1
         alt = c.get('alt') or h2
         grouped[g].append(
             f'<figure class="cert-item"><a class="cert-tile n3-card" href="{src}" data-gallery="certs" data-w="{w}" data-h="{h}">'
@@ -1048,6 +1174,11 @@ def certs_section_from_live(lang, prefix):
             f'<figcaption>{esc(alt)}</figcaption></figure>'
         )
     cert_blocks = []
+    std_rank = {fid: i for i, fid in enumerate(STANDARD_CERT_FILES)}
+    standards.sort(key=lambda tile: next((std_rank[fid] for fid in STANDARD_CERT_FILES if fid in tile), 99))
+    std = standards_group_html(standards, lang)
+    if std:
+        cert_blocks.append(std)
     for key, label in CERT_GROUPS.get(lang, CERT_GROUPS['en']):
         if not grouped[key]:
             continue
@@ -1055,7 +1186,7 @@ def certs_section_from_live(lang, prefix):
         cert_blocks.append(f'<div class="cert-group" id="certs-{key}">{h3}<div class="cert-wall">{"".join(grouped[key])}</div></div>')
     if not cert_blocks:
         return ''
-    lead = lead_tpl.format(fa(n) if lang == 'fa' else str(n))
+    lead = _cert_count_text(lang, n + len(standards))
     return (
         f'  <section class="section" id="certs"><div class="wrap">\n'
         f'    <h2 class="reveal" style="margin-bottom:8px">{esc(h2)}</h2>\n'
@@ -1107,19 +1238,48 @@ def about(write):
     lead = copy['intro'][0]
     from PIL import Image
     grouped = {k: [] for k, _ in CERT_GROUPS['fa']}
+    standards = []
     n = 0
+    std_n = 0
+    pending = []
     for g, _rank, _i, c in _ordered_certs(d['certs']):
         f = SITE / f'assets/img/live/{c["file"]}.webp'
         if not f.exists():
             continue
-        n += 1
+        pending.append((g, c, f))
+    std_rank = {fid: i for i, fid in enumerate(STANDARD_CERT_FILES)}
+    ordered_pending = sorted(
+        [t for t in pending if is_standard_cert(t[1]['file'])],
+        key=lambda t: std_rank.get(t[1]['file'], 99),
+    ) + [t for t in pending if not is_standard_cert(t[1]['file'])]
+    for g, c, f in ordered_pending:
         w, h = Image.open(f).size
         src = f'{p}assets/img/live/{c["file"]}.webp'
-        grouped[g].append(
-            f'<a class="cert-tile n3-card" href="{src}" data-gallery="certs" data-w="{w}" data-h="{h}" aria-label="نمایش بزرگ‌تر: مجوز و گواهی {fa(n)}">'
-            f'<img src="{src}" width="{w}" height="{h}" alt="مجوز / گواهی‌نامه آبادیس {fa(n)}" loading="lazy" decoding="async"></a>'
+        if is_standard_cert(c['file']):
+            std_n += 1
+            label_n = fa(std_n)
+            cap = standard_cert_caption(c['file'], 'fa', f'مجوز / گواهی‌نامه آبادیس {label_n}')
+            aria = standard_cert_caption(c['file'], 'fa', f'نمایش بزرگ‌تر: مجوز و گواهی {label_n}')
+            if c['file'] not in STANDARD_CERT_CAPTION:
+                aria = f'نمایش بزرگ‌تر: مجوز و گواهی {label_n}'
+        else:
+            n += 1
+            label_n = fa(n)
+            cap = f'مجوز / گواهی‌نامه آبادیس {label_n}'
+            aria = f'نمایش بزرگ‌تر: مجوز و گواهی {label_n}'
+        tile = (
+            f'<a class="{cert_tile_class(c["file"])}" href="{src}" data-gallery="certs" data-w="{w}" data-h="{h}" aria-label="{esc(aria)}">'
+            f'<img src="{src}" width="{w}" height="{h}" alt="{esc(cap)}" loading="lazy" decoding="async"></a>'
         )
+        if is_standard_cert(c['file']):
+            standards.append(tile)
+        else:
+            grouped[g].append(tile)
     cert_blocks = []
+    std = standards_group_html(standards, 'fa', reveal=True)
+    if std:
+        cert_blocks.append(std)
+    general_n = n + len(standards)
     for key, label in CERT_GROUPS['fa']:
         if not grouped[key]:
             continue
@@ -1132,7 +1292,7 @@ def about(write):
     hero = factory_hero.hero(p, 'fa', skip_to='#intro').replace('id="intro"', 'id="plant"', 1)
     certs = f'''  <section class="section" id="certs"><div class="wrap">
     <h2 class="reveal" style="margin-bottom:8px">مجوزها و گواهینامه‌ها</h2>
-    <p class="reveal" style="margin-bottom:18px">همهٔ {fa(n)} مجوز، گواهینامه و تقدیرنامهٔ منتشرشده در سایت آبادیس.</p>
+    <p class="reveal" style="margin-bottom:18px">همهٔ {fa(general_n)} مجوز، گواهینامه و تقدیرنامهٔ منتشرشده در سایت آبادیس.</p>
     {certs_html}
   </div></section>'''
     team = f'''  <section class="section" id="team"><div class="wrap">
