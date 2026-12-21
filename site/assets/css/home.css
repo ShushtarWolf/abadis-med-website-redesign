@@ -476,6 +476,13 @@ video.home-or-fill:not(.is-playing) {
   align-self: flex-start; font-size: .74rem; font-weight: 800; line-height: 1.6;
   color: var(--chip-ink); background: var(--chip-bg); border-radius: 999px; padding: 2px 8px;
 }
+/* Desktop news titles stay within the approved three-line card height.
+   A fourth line lengthens the page and shifts the footer screenshot. */
+@media (min-width: 1100px) {
+  #news .post-card h3 {
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+  }
+}
 .h-box.ps-root:not(.js-ps):has(#news:target) .ps-panel,
 .h-box.ps-root:not(.js-ps):has(#articles:target) .ps-panel { display: none; }
 .h-box.ps-root:not(.js-ps):has(#news:target) #news,
