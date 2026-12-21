@@ -7,8 +7,8 @@ from pages_company import about_motion_tags, _SVG_PHONE_HERO, _SVG_WA_HERO
 EMAIL = 'info@abadis-med.com'
 TEL = '+982192001017'
 WA = 'https://wa.me/989100145809'
-CATALOGUE_FA = 'https://abadis-media.storage.iran.liara.site/wp-content/uploads/2024/12/%DA%A9%D8%A7%D8%AA%D8%A7%D9%84%D9%88%DA%AF-%D8%AC%D8%A7%D9%85%D8%B9-%D8%A2%D8%A8%D8%A7%D8%AF%DB%8C%D8%B3.pdf'
-CATALOGUE_EN = 'https://abadis-media.storage.iran.liara.site/en/wp-content/uploads/2025/02/Abadis-Catalouge.pdf'
+CATALOGUE_FA = '/media/wp-content/uploads/2024/12/%DA%A9%D8%A7%D8%AA%D8%A7%D9%84%D9%88%DA%AF-%D8%AC%D8%A7%D9%85%D8%B9-%D8%A2%D8%A8%D8%A7%D8%AF%DB%8C%D8%B3.pdf'
+CATALOGUE_EN = '/media/en/wp-content/uploads/2025/02/Abadis-Catalouge.pdf'
 
 EXPORT_SLOGANS = {
     'fa': [

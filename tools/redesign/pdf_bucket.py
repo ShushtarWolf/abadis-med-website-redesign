@@ -1,10 +1,11 @@
-"""Map a repo PDF under site/ to the Liara object bucket.
+"""Map a repo PDF under site/ to the same-origin /media/ proxy.
 
 A file site/<path>.pdf is served from
-https://abadis-media.storage.iran.liara.site/<path>.pdf
-with each path segment percent-encoded as UTF-8. The list of paths lives in
-data/site_pdfs.txt so a rebuild still emits bucket URLs after the files are
-removed from the repo. PDFs under docs/ are not site files and are not mapped.
+/media/<path>.pdf
+with each path segment percent-encoded as UTF-8. Nginx proxies /media/ to the
+Liara object bucket. The list of paths lives in data/site_pdfs.txt so a rebuild
+still emits proxy URLs after the files are removed from the repo. PDFs under
+docs/ are not site files and are not mapped.
 """
 import html
 import os
@@ -12,7 +13,9 @@ import posixpath
 import re
 import urllib.parse
 
-BUCKET = 'https://abadis-media.storage.iran.liara.site'
+BUCKET = '/media'
+BUCKET_ORIGIN = 'https://abadis-media.storage.iran.liara.site'
+PUBLIC_ORIGIN = 'https://abadis-med.com/media'
 _HERE = os.path.dirname(os.path.abspath(__file__))
 MANIFEST = os.path.join(_HERE, 'data', 'site_pdfs.txt')
 SITE = os.path.abspath(os.path.join(_HERE, '..', '..', 'site'))
@@ -30,6 +33,8 @@ _KNOWN = None
 def pdf_bucket_url(site_rel):
     """Public URL for a PDF path relative to site/."""
     rel = (site_rel or '').replace('\\', '/').lstrip('/')
+    if rel.startswith('media/'):
+        rel = rel[len('media/'):]
     parts = [p for p in rel.split('/') if p not in ('', '.')]
     return BUCKET + '/' + '/'.join(urllib.parse.quote(p, safe='') for p in parts)
 
@@ -94,6 +99,8 @@ def _strip_dot_segments(path):
 
 def _bucket_for_path(path, known):
     path = _strip_dot_segments((path or '').replace('\\', '/').lstrip('/'))
+    if path.startswith('media/'):
+        path = path[len('media/'):]
     if not path or not path.lower().endswith('.pdf'):
         return None
     if path in known:
@@ -376,7 +383,7 @@ def rewrite_tree(root, dry_run=False):
 
 def _count_replacements(old, new):
     # Each rewritten link introduces the bucket host. Count new hosts minus old hosts.
-    return max(0, new.count(BUCKET) - old.count(BUCKET))
+    return max(0, new.count(BUCKET + '/') - old.count(BUCKET + '/'))
 
 
 def _note_unmapped(text, rel, unmapped):
@@ -396,7 +403,7 @@ def _note_unmapped(text, rel, unmapped):
         idx = end if end > i else i + 4
         if bucket_for_reference(token, rel[5:] if rel.startswith('site/') and rel.endswith('.html') else ''):
             continue
-        if BUCKET in token:
+        if BUCKET + '/' in token or BUCKET_ORIGIN in token or PUBLIC_ORIGIN in token:
             continue
         interesting = (
             'abadis-med.com' in token
