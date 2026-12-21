@@ -146,3 +146,6 @@ if __name__ == '__main__':
     # posts rebuilds and the ratings cache-bust keep the boxes and their CSS version.
     import article_product_cta
     article_product_cta.apply()
+    # CTR titles/metas and invisible heading anchors for six top FA articles.
+    import top_fa_article_ctr
+    top_fa_article_ctr.apply()
