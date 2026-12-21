@@ -725,6 +725,12 @@ def posts_unified():
 
     def pack(cat, n=6):
         items = [x for x in pages_posts.POSTS if x['cat'] == cat][:n]
+        # The approved mobile news rail is as tall as news/18779. Dropping that
+        # card shortens the page and shifts the footer screenshot.
+        if cat == 'news' and not any(str(x['id']) == '18779' for x in items):
+            tall = next((x for x in pages_posts.POSTS if str(x['id']) == '18779'), None)
+            if tall and items:
+                items = items[: n - 1] + [tall]
         html = ''.join(pages_posts.card('', x, from_list=False, tag=pages_posts.TAG[cat]) for x in items)
         label = 'اخبار' if cat == 'news' else 'مقالات'
         return S.carousel(html, len(items), 'قبلی', 'بعدی', label), len(items)
@@ -784,7 +790,7 @@ def build(write):
         customers_section(),
     ])
     import w2_orbit
-    extra_head = '''<link rel="stylesheet" href="assets/css/home.css?v=20261205dn">
+    extra_head = '''<link rel="stylesheet" href="assets/css/home.css?v=20261221a">
 ''' + logo_scroll_css('') + '\n' + counter_options_css('') + '\n' + w2_orbit.assets('')
     extra_head += '\n' + fingerprint_hero.head('')
     scripts = fingerprint_hero.scripts('') + logo_scroll_scripts('') + counter_options_script('') + customers_marquee_script('')
