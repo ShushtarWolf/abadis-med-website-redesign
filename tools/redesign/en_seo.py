@@ -278,22 +278,41 @@ def _set_title(head: str, title: str) -> str:
     return re.sub(r'<title>.*?</title>', '<title>' + esc(title) + '</title>', head, count=1, flags=re.S)
 
 
+def _meta_attrs(tag: str) -> dict:
+    return dict(re.findall(r'([^\s=]+)="([^"]*)"', tag))
+
+
 def _meta_value(head: str, name=None, prop=None) -> str:
-    if name:
-        m = re.search(r'<meta name="' + re.escape(name) + r'" content="([^"]*)"', head)
-    else:
-        m = re.search(r'<meta property="' + re.escape(prop) + r'" content="([^"]*)"', head)
-    return html.unescape(m.group(1)) if m else ''
+    attr = 'name' if name else 'property'
+    key = name or prop
+    for m in re.finditer(r'<meta\b[^>]*>', head):
+        attrs = _meta_attrs(m.group(0))
+        if attrs.get(attr) == key:
+            return html.unescape(attrs.get('content', ''))
+    return ''
 
 
 def _set_meta(head: str, value: str, name=None, prop=None) -> str:
     attr = 'name' if name else 'property'
     key = name or prop
     tag = f'<meta {attr}="{key}" content="{esc(value)}">'
-    pat = r'<meta ' + attr + '="' + re.escape(key) + r'" content="[^"]*"\s*/?>'
-    if re.search(pat, head):
-        return re.sub(pat, tag, head, count=1)
-    return head.replace('</title>', '</title>\n' + tag, 1)
+    matches = []
+    for m in re.finditer(r'<meta\b[^>]*>', head):
+        if _meta_attrs(m.group(0)).get(attr) == key:
+            matches.append(m)
+    if not matches:
+        return head.replace('</title>', '</title>\n' + tag, 1)
+    seen = {'n': False}
+
+    def repl(m):
+        if _meta_attrs(m.group(0)).get(attr) != key:
+            return m.group(0)
+        if seen['n']:
+            return ''
+        seen['n'] = True
+        return tag
+
+    return re.sub(r'<meta\b[^>]*>', repl, head)
 
 
 def _drop_meta(head: str, name=None, prop=None) -> str:
