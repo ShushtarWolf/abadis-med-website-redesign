@@ -60,8 +60,9 @@ LANGS = {
     'en': {
         'lang': 'en', 'dir': 'ltr', 'root': 'en/', 'og_locale': 'en_US',
         'brand': 'Abadis Medical Reservoirs',
-        # Document titles only. Logo alt, footer, og:site_name and JSON-LD stay on brand.
+        # Document titles only. Logo alt, footer and Organization JSON-LD stay on brand.
         'title_suffix': 'Abadis Med',
+        'og_site_name': 'Abadis Med',
         'home_label': 'Home',
         'skip': 'Skip to content',
         'nav_aria': 'Main menu',

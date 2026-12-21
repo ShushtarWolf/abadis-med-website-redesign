@@ -24,6 +24,45 @@ ORG = {
 # Organization entity (Dec 2026 brand fix). ORG[lang][0] (registered name) is also the
 # Product brand in product_ratings.py, so it stays unchanged.
 ORG_SHORT = {'fa': 'آبادیس', 'en': 'Abadis', 'ar': 'آباديس'}
+# Google site name on the three homepages (WebSite JSON-LD).
+WEBSITE_NAME = {
+    'fa': 'مخازن طبی آبادیس',
+    'en': 'Abadis Med',
+    'ar': 'خزانات طبي آباديس',
+}
+WEBSITE_ALT = {
+    'fa': ['آبادیس', 'Abadis Med'],
+    'en': ['Abadis', 'Abadis Medical Reservoirs', 'مخازن طبی آبادیس'],
+    'ar': ['آباديس', 'Abadis Med'],
+}
+# Top-level section pages whose visible crumbs are missing or unused.
+# URLs match the SEO spec (percent-encoded FA/AR paths).
+SECTION_BREADCRUMBS = {
+    'محصولات/index.html': [
+        ('خانه', BASE),
+        ('محصولات', BASE + '%D9%85%D8%AD%D8%B5%D9%88%D9%84%D8%A7%D8%AA/'),
+    ],
+    'درباره-ما/index.html': [
+        ('خانه', BASE),
+        ('آشنایی با ما', BASE + '%D8%AF%D8%B1%D8%A8%D8%A7%D8%B1%D9%87-%D9%85%D8%A7/'),
+    ],
+    'فرصت-های-همکاری/index.html': [
+        ('خانه', BASE),
+        ('فرصت‌های همکاری', BASE + '%D9%81%D8%B1%D8%B5%D8%AA-%D9%87%D8%A7%DB%8C-%D9%87%D9%85%DA%A9%D8%A7%D8%B1%DB%8C/'),
+    ],
+    'en/about-us/index.html': [
+        ('Home', BASE + 'en/'),
+        ('About us', BASE + 'en/about-us/'),
+    ],
+    'arabic/من-نحن/index.html': [
+        ('الرئيسية', BASE + 'arabic/'),
+        ('من نحن', BASE + 'arabic/%D9%85%D9%86-%D9%86%D8%AD%D9%86/'),
+    ],
+    'arabic/careers/index.html': [
+        ('الرئيسية', BASE + 'arabic/'),
+        ('فرص التعاون', BASE + 'arabic/careers/'),
+    ],
+}
 ORG_ALT_BASE = ['Abadis', 'Abadis Med', 'آبادیس', 'آباديس']
 ORG_LOGO = {'@type': 'ImageObject', 'url': BASE + 'assets/img/abadis-logo-teal.png', 'width': 1070, 'height': 512}
 ORG_SAMEAS = ['https://www.instagram.com/abadis.med/', 'https://www.linkedin.com/company/abadis-medical-co/',
@@ -55,9 +94,15 @@ def organization_node(lang, full=True):
     return node
 
 def website_node(lang):
-    return {'@type': 'WebSite', '@id': BASE + '#website', 'name': ORG_SHORT[lang],
-            'alternateName': ORG[lang][0], 'url': BASE, 'inLanguage': ['fa-IR', 'en', 'ar'],
+    return {'@type': 'WebSite', '@id': BASE + '#website', 'name': WEBSITE_NAME[lang],
+            'alternateName': list(WEBSITE_ALT[lang]), 'url': BASE, 'inLanguage': ['fa-IR', 'en', 'ar'],
             'publisher': {'@id': BASE + '#organization'}}
+
+
+def breadcrumb_node(items):
+    return {'@type': 'BreadcrumbList', 'itemListElement': [
+        {'@type': 'ListItem', 'position': i + 1, 'name': n, 'item': u}
+        for i, (n, u) in enumerate(items)]}
 
 NEWS_WORDS = ('اخبار', 'News', 'الأخبار', 'الاخبار', 'أخبار')
 
@@ -212,9 +257,11 @@ def jsonld(s, rel):
         rating = aggregate_for_url(url)
         if rating:
             graph.append(series_node(a, {'avg': rating['ratingValue'], 'votes': rating['ratingCount']}))
-    if cr and len(cr) > 1:
-        graph.append({'@type': 'BreadcrumbList', 'itemListElement': [
-            {'@type': 'ListItem', 'position': i + 1, 'name': n, 'item': u} for i, (n, u) in enumerate(cr)]})
+    forced = SECTION_BREADCRUMBS.get(rel.replace('\\', '/'))
+    if forced:
+        graph.append(breadcrumb_node(forced))
+    elif cr and len(cr) > 1:
+        graph.append(breadcrumb_node(cr))
     block = ('<script type="application/ld+json" data-abadis-ld>' +
              json.dumps({'@context': 'https://schema.org', '@graph': graph}, ensure_ascii=False).replace('</', '<\\/') +
              '</script>\n')

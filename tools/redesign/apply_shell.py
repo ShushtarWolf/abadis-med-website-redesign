@@ -51,7 +51,7 @@ for rel, (p, cur, fa_path) in HAND.items():
     f = SITE / rel; s = f.read_text(encoding='utf-8')
     s, a = re.subn(r'<header class="header[^"]*" id="header">.*?</header>',
                    lambda m: header(p, cur, lang='fa', fa_path=fa_path), s, count=1, flags=re.S)
-    s, b = re.subn(r'<footer class="site-footer">.*?</footer>',
+    s, b = re.subn(r'<footer class="site-footer"[^>]*>.*?</footer>',
                    lambda m: footer(p, cur, lang='fa'), s, count=1, flags=re.S)
     s = inject_hreflang(s, p, fa_path)
     s = inject_form_meta(s)

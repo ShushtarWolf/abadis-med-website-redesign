@@ -410,7 +410,7 @@ def wrap_with_site_shell(title, active_key, main_inner):
     # Read site/articles/index.html to reuse exact site header & footer
     base = (ROOT / 'site/articles/index.html').read_text(encoding='utf-8')
     header_m = re.search(r'(<header class="header".*?</header>)', base, re.S)
-    footer_m = re.search(r'(<footer class="site-footer">.*?</footer>)', base, re.S)
+    footer_m = re.search(r'(<footer class="site-footer"[^>]*>.*?</footer>)', base, re.S)
     header_html = header_m.group(1) if header_m else ''
     footer_html = footer_m.group(1) if footer_m else ''
     return f'''<!DOCTYPE html>

@@ -43,7 +43,8 @@ def _cur(old_nav, lang, prefix):
             target = prefix + href[1:]
         else:
             target = prefix + root + href
-        if any(f.rstrip('/') == target.rstrip('/') for f in found):
+        target_path = target.split('#', 1)[0]
+        if any(f.split('#', 1)[0].rstrip('/') == target_path.rstrip('/') for f in found):
             return key
     return 'articles'
 
