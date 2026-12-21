@@ -1,5 +1,6 @@
 /* Cookie consent + optional English suggestion. One include on every page.
    Analytics (dataLayer / abadis:track in site.js) stays silent until consent is "accepted".
+   Microsoft Clarity loads only on abadis-med.com after consent, and never for crawlers.
    The language bar is a suggestion only: it never changes location by itself. */
 (function () {
   var CONSENT_KEY = 'abadis-consent';
@@ -86,6 +87,7 @@
     var reject = button('consent-reject', c.reject);
     accept.addEventListener('click', function () {
       write(CONSENT_KEY, 'accepted');
+      loadClarity();
       bar.remove();
       stack();
     });
@@ -105,6 +107,30 @@
   function isCrawler() {
     var ua = navigator.userAgent || '';
     return /bot|crawler|spider|slurp|facebookexternalhit|embedly|quora|pinterestbot|slackbot|telegrambot|discordbot|linkedinbot|twitterbot|applebot|semrush|ahrefs|mj12bot|dotbot|petalbot|bytespider|gptbot|claudebot|amazonbot|lighthouse|headless|wget\/|curl\//i.test(ua);
+  }
+
+  var clarityInjected = false;
+
+  function isProdHost() {
+    var host = location.hostname || '';
+    return host === 'abadis-med.com' || host === 'www.abadis-med.com';
+  }
+
+  function loadClarity() {
+    if (clarityInjected) return;
+    if (!isProdHost()) return;
+    if (abadisConsent() !== 'accepted') return;
+    if (isCrawler()) return;
+    if (window.clarity) {
+      clarityInjected = true;
+      return;
+    }
+    clarityInjected = true;
+    (function(c,l,a,r,i,t,y){
+      c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+      t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+      y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", "zw8dnnjtb1");
   }
 
   function isPersianPage() {
@@ -264,6 +290,7 @@
 
   function boot() {
     showConsent();
+    loadClarity();
     syncBanner();
     if (consent()) bootSuggestLater();
     document.addEventListener('click', function (e) {

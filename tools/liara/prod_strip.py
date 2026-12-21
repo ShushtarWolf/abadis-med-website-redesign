@@ -2,7 +2,7 @@
 """Copy a static site aside and strip preview noindex before a production deploy.
 
 The source directory is not modified. Redirect stubs, option galleries, full-page
-previews, and 404.html stay as they are. Every other HTML file loses exactly one
+previews, and the 403/404/50x error pages stay as they are. Every other HTML file loses exactly one
 robots meta. robots.txt allows crawling. sitemap.xml is left alone. The gzipped
 tarball of the staged site, honoring .liaraignore, must stay within 256 MiB.
 """
@@ -58,7 +58,7 @@ def keep(rel: str, text: str) -> bool:
         return True
     if '/_full/' in f'/{rel}' or 'products-options/' in rel:
         return True
-    return rel == '404.html' or rel.endswith('/404.html')
+    return rel in ('404.html', '403.html', '50x.html') or rel.endswith(('/404.html', '/403.html', '/50x.html'))
 
 
 def _translate(pat: str) -> str:
