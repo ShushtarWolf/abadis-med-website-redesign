@@ -70,6 +70,7 @@ def _compose_title(title, lang, brand, suffix):
 def head(p, title, desc, og=None, lang='fa', fa_path='', canonical_path=None, html_attrs='', brand_suffix=True):
     L = LANGS[lang]
     brand = L['brand']
+    og_name = L.get('og_site_name') or brand
     if not brand_suffix:
         # Homepage brand titles (approved Dec 2026) start with the brand and take no suffix.
         full = (title or '').rstrip()
@@ -99,7 +100,7 @@ def head(p, title, desc, og=None, lang='fa', fa_path='', canonical_path=None, ht
 <link rel="icon" href="{p}favicon.ico?v=20261128c" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="{p}assets/img/favicon-32.png?v=20261128c">
 <link rel="apple-touch-icon" href="{p}assets/img/apple-touch-icon.png?v=20261128c">
-{can_tag}{alts_block}<meta property="og:locale" content="{L['og_locale']}"><meta property="og:site_name" content="{esc(brand)}">
+{can_tag}{alts_block}<meta property="og:locale" content="{L['og_locale']}"><meta property="og:site_name" content="{esc(og_name)}">
 <meta property="og:title" content="{t}"><meta property="og:description" content="{d}">
 <meta property="og:image" content="{ogi}">
 <meta name="twitter:card" content="summary_large_image">
@@ -125,11 +126,19 @@ def _href(p, root, h):
     return p + root + h
 
 
+def _header_href(p, root, h):
+    """Header nav href. Products parent links omit the in-page #by-product hash."""
+    href = _href(p, root, h)
+    if href.endswith('#by-product'):
+        href = href[:-len('#by-product')]
+    return href
+
+
 def _nav_item(p, root, cur, item):
     k, h, l = item[0], item[1], item[2]
     kids = item[3] if len(item) > 3 else None
     if not kids:
-        return f'<a href="{_href(p, root, h)}"{CUR if k == cur else ""}>{l}</a>'
+        return f'<a href="{_header_href(p, root, h)}"{CUR if k == cur else ""}>{l}</a>'
     child_keys = {row[0] for row in kids}
     open_cur = CUR if (k == cur or cur in child_keys) else ''
     bits = []
@@ -138,13 +147,13 @@ def _nav_item(p, root, cur, item):
         badge = row[3] if len(row) > 3 and row[3] else ''
         mark = f'<span class="nav-soon">{badge}</span>' if badge else ''
         bits.append(
-            f'<a href="{_href(p, root, ch)}" role="menuitem"{CUR if ck == cur else ""}>{cl}{mark}</a>'
+            f'<a href="{_header_href(p, root, ch)}" role="menuitem"{CUR if ck == cur else ""}>{cl}{mark}</a>'
         )
     sub_cls = ' nav-sub--catalog' if k in ('products', 'solutions') else ''
     nav_attr = f' data-ps-nav="{k}"' if k in ('products', 'solutions') else ''
     return (
         f'<div class="nav-item has-sub"{nav_attr}>'
-        f'<a class="nav-parent" href="{_href(p, root, h)}"{open_cur} aria-haspopup="true" aria-expanded="false"><span>{l}</span>{NAV_CARET}</a>'
+        f'<a class="nav-parent" href="{_header_href(p, root, h)}"{open_cur} aria-haspopup="true" aria-expanded="false"><span>{l}</span>{NAV_CARET}</a>'
         f'<div class="nav-sub{sub_cls}" role="menu">{"".join(bits)}</div>'
         f'</div>'
     )
@@ -287,7 +296,7 @@ def footer(p, cur=None, lang='fa'):
     secl = '\n        '.join(
         f'<a href="{_href(p, root, h)}"{CUR if k == cur else ""}>{_footer_label(lang, k, l)}</a>'
         for k, h, l in sec)
-    return f'''<footer class="site-footer">
+    return f'''<footer class="site-footer" data-nosnippet>
   <div class="wrap foot-inner">
     <div class="foot-col foot-col-brand">
       <div class="foot-brand">
