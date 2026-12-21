@@ -614,6 +614,16 @@ def nginx_line(src, dst):
     pat = re.escape(key).replace('\\/', '/').replace('\\-', '-')
     if dst.startswith('https://') or dst.startswith('http://'):
         target = 'https://' + dst.split('://', 1)[1]
+        target = target.replace(
+            'https://abadis-media.storage.iran.liara.site',
+            'https://$host/media',
+        ).replace(
+            'https://abadis-med.com/media',
+            'https://$host/media',
+        ).replace(
+            'https://www.abadis-med.com/media',
+            'https://$host/media',
+        )
     else:
         path = dst if dst.startswith('/') else '/' + dst
         if not path.endswith('/'):
@@ -625,6 +635,10 @@ def nginx_line(src, dst):
 def redirects_lines(src, dst):
     if dst.startswith('https://') or dst.startswith('http://'):
         dest = 'https://' + dst.split('://', 1)[1]
+        dest = dest.replace(
+            'https://abadis-media.storage.iran.liara.site',
+            'https://abadis-med.com/media',
+        )
     else:
         path = dst if dst.startswith('/') else '/' + dst
         if not path.endswith('/'):

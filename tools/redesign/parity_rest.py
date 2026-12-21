@@ -518,7 +518,7 @@ def apply_pva_seo_desc(s, lang):
 
 
 def patch_pva():
-    img = 'https://abadis-media.storage.iran.liara.site/wp-content/uploads/2026/10/Premium-medical-laundry-bag-showcase.png'
+    img = '/media/wp-content/uploads/2026/10/Premium-medical-laundry-bag-showcase.png'
     def page(lang):
         if lang == 'fa':
             return dict(

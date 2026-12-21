@@ -493,7 +493,7 @@ def _img_c_public_map():
         p = path if str(path).startswith('/') else '/' + str(path)
         if '/wp-content/uploads/' not in p:
             continue
-        found[src] = 'https://abadis-media.storage.iran.liara.site' + p
+        found[src] = '/media' + p
     _IMG_C_PUBLIC = found
     return found
 

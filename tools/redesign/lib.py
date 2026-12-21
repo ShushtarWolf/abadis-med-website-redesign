@@ -54,6 +54,58 @@ def load(name):
 PAGES = load('pages.json')
 IMGMAP = load('imgmap.json')
 
+# Files recovered after the WordPress move. Browsers fetch them from /media/,
+# which Nginx proxies to the Liara bucket with a non-browser User-Agent.
+# The old abadis-med.com uploads 404. Paths stay the WordPress upload paths.
+BUCKET_ORIGIN = 'https://abadis-media.storage.iran.liara.site'
+MEDIA_PUBLIC = '/media/wp-content/uploads/'
+MEDIA_PUBLIC_ABS = SITE_ORIGIN + MEDIA_PUBLIC
+
+
+def public_media_url(url, absolute=False):
+    """Map a Liara bucket URL onto the same-origin /media/ proxy.
+
+    HTML src/href use the root-relative form. Pass absolute=True for og:image,
+    twitter:image, JSON-LD and sitemaps.
+    """
+    if not url:
+        return url
+    raw = str(url).strip()
+    if raw.startswith('//'):
+        raw = 'https:' + raw
+    path = ''
+    query = ''
+    frag = ''
+    if raw.startswith('http://') or raw.startswith('https://'):
+        parts = u.urlsplit(raw)
+        host = (parts.netloc or '').lower()
+        if host.startswith('www.'):
+            host = host[4:]
+        if host == 'abadis-media.storage.iran.liara.site':
+            path = parts.path or '/'
+        elif host == 'abadis-med.com' and (parts.path or '').startswith('/media/'):
+            path = parts.path[len('/media'):] or '/'
+        else:
+            return url
+        query = parts.query
+        frag = parts.fragment
+    elif raw.startswith('/media/'):
+        parts = u.urlsplit(raw)
+        path = (parts.path or '/')[len('/media'):] or '/'
+        query = parts.query
+        frag = parts.fragment
+    else:
+        return url
+    if not path.startswith('/'):
+        path = '/' + path
+    out = ('/media' + path) if not absolute else (SITE_ORIGIN + '/media' + path)
+    if query:
+        out += '?' + query
+    if frag:
+        out += '#' + frag
+    return out
+
+
 def _load_bucket():
     """Source URL -> {url, w, h} for images uploaded to the abadis-media bucket."""
     found = {}
@@ -69,8 +121,11 @@ def _load_bucket():
         return found
     for src, rec in items.items():
         if isinstance(rec, dict) and rec.get('url'):
-            found[src] = rec
-            found[rec['url']] = rec
+            public = dict(rec)
+            public['url'] = public_media_url(rec['url'])
+            found[src] = public
+            found[rec['url']] = public
+            found[public['url']] = public
     return found
 
 _BUCKET = _load_bucket()
@@ -86,7 +141,10 @@ def _bucket_rec(url):
             return rec
     base = os.environ.get('ABADIS_MEDIA_PUBLIC_BASE', '').strip().rstrip('/')
     if base and (url == base or url.startswith(base + '/')):
-        return {'url': url, 'w': 0, 'h': 0}
+        return {'url': public_media_url(url), 'w': 0, 'h': 0}
+    public = public_media_url(url)
+    if public != url and (public.startswith('/media/') or public.startswith(SITE_ORIGIN + '/media/')):
+        return {'url': public, 'w': 0, 'h': 0}
     return None
 
 FA = str.maketrans('0123456789', '۰۱۲۳۴۵۶۷۸۹')
@@ -124,9 +182,6 @@ for k, v in IMGMAP.items():
     if v.get('ok') and v.get('file'): _IMG_BY_PATH[_key(k)] = v['file']
 _done = {}
 
-# Files recovered after the WordPress move. They are served from the media bucket;
-# the old abadis-med.com uploads 404. Paths stay the WordPress upload paths.
-MEDIA_PUBLIC = 'https://abadis-media.storage.iran.liara.site/wp-content/uploads/'
 RECOVERED_IMAGES = {
     '2017/08/suction_bag.jpg': ('2017/08/suction_bag.webp', 500, 500),
     '2017/08/compare.png': ('2017/08/compare.webp', 346, 142),
@@ -154,13 +209,14 @@ for _src, (_dest, _w, _h) in RECOVERED_IMAGES.items():
 
 def bucket_url(rel):
     rel = rel or ''
-    host = 'https://abadis-media.storage.iran.liara.site'
+    host = BUCKET_ORIGIN
     # A previous pass stored host + absolute URL. Collapse that instead of
     # prepending the uploads prefix again.
-    if rel.startswith('http://') or rel.startswith('https://'):
+    if rel.startswith('http://') or rel.startswith('https://') or rel.startswith('/media/'):
         while rel.startswith(host + 'http://') or rel.startswith(host + 'https://'):
             rel = rel[len(host):]
-        return rel
+        mapped = public_media_url(rel)
+        return mapped
     return MEDIA_PUBLIC + '/'.join(u.quote(part) for part in rel.split('/'))
 
 def upload_rel(url):
@@ -201,6 +257,8 @@ def upload_image_path(url):
     raw = html.unescape(str(url).strip())
     if raw.startswith('//'):
         raw = 'https:' + raw
+    if raw.startswith('/media/') or '/media/wp-content/uploads/' in raw:
+        return ''
     if raw.startswith('http://') or raw.startswith('https://'):
         parts = u.urlsplit(raw)
         host = parts.netloc.lower()
@@ -209,6 +267,8 @@ def upload_image_path(url):
         if host != 'abadis-med.com':
             return ''
         path = u.unquote(parts.path or '')
+        if path.startswith('/media/'):
+            return ''
     else:
         path = u.unquote(raw.split('#', 1)[0].split('?', 1)[0])
         if 'wp-content/uploads/' not in path:
@@ -689,7 +749,7 @@ JOB_MAP = {}
 def placed_src(prefix, r):
     """Page-relative src, or an absolute bucket URL unchanged."""
     src = (r or {}).get('src') or ''
-    if r and (r.get('external') or src.startswith(('http://', 'https://', '//'))):
+    if r and (r.get('external') or src.startswith(('http://', 'https://', '//', '/media/'))):
         return src
     return (prefix or '') + src
 
@@ -732,7 +792,9 @@ def rewrite_html(h, p, imgw=1000, drop_missing_img=True):
         src_url = html.unescape(src.group(1)) if src else ''
         # Restored article bodies already point at the media bucket. A rebuild
         # must not swap those for a local derivative or drop them.
-        if 'abadis-media.storage.iran.liara.site' in src_url:
+        if ('abadis-media.storage.iran.liara.site' in src_url
+                or src_url.startswith('/media/')
+                or '/media/' in src_url and 'abadis-med.com/media/' in src_url):
             return tag
         r = best_img(src_url, imgw) if src else None
         if not r: return '' if drop_missing_img else tag

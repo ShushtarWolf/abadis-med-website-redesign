@@ -414,6 +414,12 @@ def hop_ok(port, target):
         if not loc.startswith('https://'):
             return f'{target} external Location is not https: {loc[:120]}'
         return None
+    # /media/ is proxied to the Liara bucket. The old map sent these off-site,
+    # and hop_ok accepted that external 301 without fetching the object.
+    if nxt.startswith('/media/'):
+        if not loc.startswith('https://') and not loc.startswith('/'):
+            return f'{target} Location is not https: {loc[:120]}'
+        return None
     if not loc.startswith('https://') and not loc.startswith('/'):
         return f'{target} Location is not https: {loc[:120]}'
     # Relative Location stays on the visitor's https page. Absolute must be https.
@@ -660,7 +666,13 @@ def check_gsc_csv(port, failures):
         counts['C'] += 1
         status, loc, _body = request(port, request_target)
         offsite = bool(loc) and same_host_path(loc) is None and status in (301, 302, 307, 308)
-        if status not in (404, 410) and not offsite:
+        # Legacy uploads used to 301 off-site to the Liara bucket. They now 301
+        # to same-origin /media/, which Nginx proxies to that bucket.
+        media_hop = False
+        if loc and status in (301, 302, 307, 308):
+            landed = same_host_path(loc) or ''
+            media_hop = landed.startswith('/media/')
+        if status not in (404, 410) and not offsite and not media_hop:
             failures.add(f'old url should stay 404 {path} status {status} {loc}')
     print(f'gsc csv: {len(rows)} urls, A {counts["A"]} mapped, B {counts["B"]} feeds, C {counts["C"]} left 404')
 

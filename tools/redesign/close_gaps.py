@@ -1004,9 +1004,9 @@ def add_catalogues():
     # Approved redesign cards the live WordPress download centre does not list.
     for title, cover, pdf in (
         ('Fat Injection Device', 'assets/img/c/f34d4d810cc8-800.webp',
-         'https://abadis-media.storage.iran.liara.site/en/wp-content/uploads/2026/11/Abadis_Fat_Injection_Catalog_EN-1.pdf'),
+         '/media/en/wp-content/uploads/2026/11/Abadis_Fat_Injection_Catalog_EN-1.pdf'),
         ('Oral Suction Foam Swab', 'assets/img/c/778587e79110-800.webp',
-         'https://abadis-media.storage.iran.liara.site/en/wp-content/uploads/2026/11/Abadis_Disposable_Oral_Suction_Swab_Catalog_EN-1.pdf'),
+         '/media/en/wp-content/uploads/2026/11/Abadis_Disposable_Oral_Suction_Swab_Catalog_EN-1.pdf'),
     ):
         if title in et:
             continue
