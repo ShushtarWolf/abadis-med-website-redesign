@@ -1657,6 +1657,7 @@ def finish_sdg_html(html, lang, prefix='../'):
     html = html.replace('نرخ سالانه ۱۰ میلیون لیتر', 'نرخ سالانه بیش از ۱۲ میلیون لیتر')
     html = html.replace('10 million liters annually', 'over 12 million liters annually')
     html = html.replace('10 million liters per year', 'over 12 million liters per year')
+    html = html.replace('average annual saving of about 10 million liters', 'average annual saving of over 12 million liters')
     icons = sdg_icons(lang, prefix)
     m = _GOAL_HEAD.search(html)
     if m:
