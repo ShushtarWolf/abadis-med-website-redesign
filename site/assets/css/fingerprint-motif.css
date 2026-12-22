@@ -166,16 +166,26 @@
 
 /* Clean static fallback on iPhone Safari / narrow mobile (<= 480px) and reduced-motion */
 @media (max-width: 480px) {
+  /* Mobile: larger print centred in the section's top padding band so it peeks
+     above full-width cards (Contact, Products); faded out below that band so it
+     never sits behind headings or body text. Desktop rules unchanged. */
   .fp-wm-svg {
-    width: clamp(210px, 62vw, 280px);
+    width: 340px;
   }
   .fp-wm--end .fp-wm-svg {
-    inset-inline-end: -54px;
-    top: -32px;
+    inset-inline-end: auto;
+    inset-inline-start: -60px;
+    top: -150px;
   }
   .fp-wm--start .fp-wm-svg {
-    inset-inline-start: -54px;
-    bottom: -36px;
+    inset-inline-start: auto;
+    inset-inline-end: -60px;
+    bottom: auto;
+    top: -150px;
+  }
+  .fp-wm {
+    -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 50px, transparent 80px);
+    mask-image: linear-gradient(to bottom, #000 0, #000 50px, transparent 80px);
   }
 }
 
