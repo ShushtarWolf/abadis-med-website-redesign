@@ -359,6 +359,7 @@ def page(p, cur, title, desc, main, og=None, lightbox=False, scripts='', lang='f
             'calculator': 'calculator/', 'customers': 'customers/', 'experiences': 'academy/',
             'downloads': 'downloads/', 'install': 'install-guide/', 'faq': 'faq/',
             'careers': 'careers/', 'jobs': 'jobs/', 'export': 'export/',
+            'brandbook': 'brandbook/',
         }.get(cur, '')
         fa_path = fa_path or guess
     if lang == 'fa' and canonical_path is None:

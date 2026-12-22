@@ -9,7 +9,7 @@ Builds the Persian pages of the redesign preview into `site/` from crawl / REST 
 python3 tools/redesign/build.py            # all groups
 python3 tools/redesign/build.py products   # one group: products | about | dealers | calculator | csr |
                                            # contact | customers | experiences | downloads | install |
-                                           # faq | careers | posts
+                                           # faq | careers | posts | brandbook
 python3 tools/redesign/apply_shell.py      # re-apply shared header/footer to the hand-built pages
 python3 tools/redesign/url_migrate.py      # move pages to the live abadis-med.com URLs (build.py runs it last)
 ```
