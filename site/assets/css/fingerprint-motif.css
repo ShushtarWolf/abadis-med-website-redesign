@@ -1,0 +1,210 @@
+/* Abadis Med — F1 + F8 Fingerprint Motif Add-on (isolated, non-blocking, aria-hidden) */
+
+/* F1: Section watermarks — 6-8% light bands, 10-14% dark bands, zero CLS/overflow */
+[data-fp-band] {
+  position: relative;
+  overflow-x: clip;
+}
+
+[data-fp-band] > .wrap,
+[data-fp-band] > .about-hero-grid,
+[data-fp-band] > .cho-h3-center {
+  position: relative;
+  z-index: 1;
+}
+
+.fp-wm {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+  contain: layout style paint;
+}
+
+.fp-wm-svg {
+  position: absolute;
+  width: clamp(300px, 34vw, 480px);
+  height: auto;
+  display: block;
+  color: #066163;
+  opacity: 0.07;
+  pointer-events: none;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Corner positioning: inline-end = left in RTL / right in LTR; inline-start = right in RTL / left in LTR */
+.fp-wm--end .fp-wm-svg {
+  inset-inline-end: -72px;
+  top: -48px;
+}
+
+.fp-wm--start .fp-wm-svg {
+  inset-inline-start: -72px;
+  bottom: -56px;
+}
+
+/* Dark bands in light theme (.page-hero, .deep) — 10-14% opacity */
+.page-hero .fp-wm-svg,
+.deep .fp-wm-svg {
+  color: #6ff0d6;
+  opacity: 0.12;
+}
+
+/* Dark theme — all bands are dark: 10-14% opacity */
+[data-theme="dark"] .fp-wm-svg {
+  color: #6ff0d6;
+  opacity: 0.12;
+}
+
+/* Noir theme — violet accent at 11% */
+[data-theme="noir"] .fp-wm-svg {
+  color: #c4b5fd;
+  opacity: 0.11;
+}
+
+/* F8: Interactive "leave your mark" soft teal fingerprint ripple (GPU-composited only) */
+[data-fp-ripple="1"] {
+  position: relative;
+  overflow: hidden;
+}
+
+.fp-ripple {
+  position: absolute;
+  width: 148px;
+  height: 162px;
+  margin-left: -74px;
+  margin-top: -81px;
+  pointer-events: none;
+  user-select: none;
+  z-index: 3;
+  color: #5fd0d1;
+  opacity: 0;
+  transform: translate3d(0, 0, 0) scale(0.22);
+  will-change: transform, opacity;
+  animation: fpRippleExpand 680ms cubic-bezier(0.2, 0.75, 0.25, 1) forwards;
+}
+
+.fp-ripple--on-light {
+  color: #087673;
+}
+
+.sdg-logo .fp-ripple {
+  color: #b8f7c6;
+}
+
+[data-theme="dark"] .fp-ripple--on-light {
+  color: #6ff0d6;
+}
+
+[data-theme="noir"] .fp-ripple {
+  color: #c4b5fd;
+}
+
+.fp-ripple svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+@keyframes fpRippleExpand {
+  0% {
+    opacity: 0.78;
+    transform: translate3d(0, 0, 0) scale(0.22);
+  }
+  45% {
+    opacity: 0.46;
+    transform: translate3d(0, 0, 0) scale(0.92);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(1.48);
+  }
+}
+
+/* Contact form confirmation fingerprint seal (attaches strictly to existing .form-status state) */
+.form-status.fp-has-stamp {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.fp-stamp {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 28px;
+  height: 31px;
+  color: #087673;
+  pointer-events: none;
+  user-select: none;
+}
+
+[data-theme="dark"] .fp-stamp {
+  color: #6ff0d6;
+}
+
+[data-theme="noir"] .fp-stamp {
+  color: #c4b5fd;
+}
+
+.fp-stamp svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Subtle hover/focus highlight on interactive SDG impact tiles */
+.sdg-logo[data-fp-ripple="1"] {
+  cursor: pointer;
+  border-radius: 16px;
+}
+
+/* Clean static fallback on iPhone Safari / narrow mobile (<= 480px) and reduced-motion */
+@media (max-width: 480px) {
+  .fp-wm-svg {
+    width: clamp(210px, 62vw, 280px);
+  }
+  .fp-wm--end .fp-wm-svg {
+    inset-inline-end: -54px;
+    top: -32px;
+  }
+  .fp-wm--start .fp-wm-svg {
+    inset-inline-start: -54px;
+    bottom: -36px;
+  }
+}
+
+@media (max-width: 480px), (prefers-reduced-motion: reduce) {
+  .fp-ripple {
+    display: none !important;
+    animation: none !important;
+  }
+  .fp-static-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 20px;
+    margin-inline-start: 6px;
+    opacity: 0.72;
+    pointer-events: none;
+    user-select: none;
+    flex: 0 0 auto;
+  }
+  .fp-static-mark svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+}
+
+@media (min-width: 481px) and (prefers-reduced-motion: no-preference) {
+  .fp-static-mark {
+    display: none;
+  }
+}
