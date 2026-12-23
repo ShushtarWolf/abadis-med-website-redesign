@@ -44,3 +44,53 @@
 @media (prefers-reduced-motion: reduce) {
   .site-footer { animation: none !important; transform: none !important; }
 }
+
+/* F1 fingerprint watermark on the dark footer. Decorative only.
+   Distinct class names so the section-band mobile mask in fingerprint-motif.css
+   cannot hide this print. Clipped to the footer; inner wrappers stay above it. */
+.site-footer {
+  position: relative;
+  overflow: hidden;
+  overflow-x: clip;
+}
+.site-footer > .wrap {
+  position: relative;
+  z-index: 1;
+}
+.fp-foot-wm {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+  contain: layout style paint;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.fp-foot-wm-svg {
+  position: absolute;
+  display: block;
+  width: clamp(280px, 32vw, 460px);
+  height: auto;
+  color: #6ff0d6;
+  opacity: 0.12;
+  pointer-events: none;
+  transform: translate3d(0, 0, 0);
+  /* Opposite the brand/logo column in both RTL and LTR */
+  inset-inline-end: -128px;
+  top: -72px;
+}
+[data-theme="noir"] .fp-foot-wm-svg {
+  color: #c4b5fd;
+  opacity: 0.11;
+}
+@media (max-width: 480px) {
+  /* Corner peek on the dark footer — no 50–80px section-band mask.
+     Cropped so ridges stay off the logo, brand line, and accordions. */
+  .fp-foot-wm-svg {
+    width: 250px;
+    inset-inline-end: -118px;
+    top: -64px;
+  }
+}
