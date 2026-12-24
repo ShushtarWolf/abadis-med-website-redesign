@@ -1,0 +1,55 @@
+/* Homepage #impact fingerprint watermark — approved mockup 1D.
+   Distinct class names so fingerprint-motif.css section-band rules cannot
+   restyle this print, and so this file cannot restyle other watermarks.
+   Phone target (414-wide frame): 560px print at inline-end -230 / top -300,
+   color #6ff0d6, opacity 0.15, no mask. LTR mirrors to the physical right. */
+
+#impact.impact {
+  position: relative;
+}
+
+#impact.impact > .wrap {
+  position: relative;
+  z-index: 1;
+}
+
+.fp-impact-wm {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+  contain: layout style paint;
+}
+
+.fp-impact-wm-svg {
+  position: absolute;
+  display: block;
+  width: 560px;
+  height: auto;
+  color: #6ff0d6;
+  opacity: 0.15;
+  pointer-events: none;
+  transform: translate3d(0, 0, 0);
+  /* RTL mockup: cropped by the top and left (inline-end) edges */
+  inset-inline-end: -230px;
+  top: -300px;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+[data-theme="noir"] .fp-impact-wm-svg {
+  color: #c4b5fd;
+  opacity: 0.15;
+}
+
+/* Desktop: keep the same corner crop, large enough to read as the 1D print
+   without covering the two-column counter and stats. */
+@media (min-width: 761px) {
+  .fp-impact-wm-svg {
+    width: 780px;
+    inset-inline-end: -300px;
+    top: -360px;
+  }
+}
