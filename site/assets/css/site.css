@@ -16,6 +16,13 @@
   font-display: swap;
 }
 
+/* Sticky header height. Fallbacks match the rendered bar; site.js writes the
+   live pixel height to --header-h so .anchors can sit flush underneath. */
+:root {
+  --header-h: 94px;
+  --anchors-h: 59px;
+}
+
 /* ---------- theme tokens ---------- */
 :root, [data-theme="light"] {
   --bg: #f3fafa; --bg-2: #e8f3f3; --surface: #ffffff; --surface-2: #f0f7f7;
@@ -244,6 +251,7 @@ a { color: var(--brand); }
 .header.open .mb-bars i:nth-child(3) { top: 5px; transform: rotate(-45deg); }
 
 @media (max-width: 1180px) {
+  :root { --header-h: 85px; }
   /*
     Visual groups (RTL):  [theme] [lang]  ……  [menu] [logo]
     DOM stays logo → nav → menu → lang → theme; flex order + end-auto
@@ -261,7 +269,6 @@ a { color: var(--brand); }
   .nav { order: 5; }
   .logo { flex: none; }
   .logo img { flex: none; height: 64px; max-width: none; width: auto; object-fit: contain; }
-  .anchors { top: 88px; }
   /* the menu opens as its own floating panel; the header bar itself stays transparent */
   .nav {
     position: absolute; top: calc(100% + 4px); inset-inline: 12px; margin: 0;
@@ -528,7 +535,7 @@ h2 { font-size: clamp(1.55rem, 3.2vw, 2.25rem); font-weight: 900; line-height: 1
 /* ---------- product page ---------- */
 .crumbs { font-size: .85rem; color: rgba(255,255,255,.75); margin-bottom: 8px; }
 .crumbs a { color: inherit; }
-.anchors { position: sticky; top: 96px; z-index: 50; background: var(--header-bg); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+.anchors { position: sticky; top: var(--header-h); z-index: 50; background: var(--header-bg); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
 .anchors .wrap { display: flex; gap: 6px; overflow-x: auto; padding-block: 10px; scrollbar-width: none; }
 .anchors a { white-space: nowrap; text-decoration: none; color: var(--ink); font-weight: 700; font-size: .88rem; padding: 6px 12px; border-radius: 999px; background: var(--surface-2); }
 .size-block { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 30px 24px; box-shadow: var(--shadow); margin-bottom: 26px; scroll-margin-top: 130px; }
@@ -1719,7 +1726,8 @@ video:not([controls]):not(.wp-video-shortcode):not(.is-playing) {
 .why-list { columns: 3 220px; column-gap: 26px; }
 .why-list li { break-inside: avoid; }
 .cert-groups { display: flex; flex-direction: column; gap: 32px; }
-#certs, .cert-group, #plant, #intro, #history, #principles, #why, #memberships, #partners, #team, #contact, #association, #org-chart { scroll-margin-top: 132px; }
+#certs, .cert-group, #plant, #intro, #history, #principles, #why, #memberships, #partners, #team, #contact, #association, #org-chart { scroll-margin-top: calc(var(--header-h) + var(--anchors-h) + 12px); }
+.faq-group, .guide-block { scroll-margin-top: calc(var(--header-h) + var(--anchors-h) + 12px); }
 .cert-group h3 { font-size: 1.2rem; line-height: 1.35; font-weight: 700; margin: 0 0 12px; }
 .cert-wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
 .cert-wall--standards { grid-template-columns: repeat(3, minmax(160px, 280px)); justify-content: start; align-items: start; gap: 18px; }
@@ -1873,6 +1881,7 @@ body.academy { background: #f3f8f8; }
    with the play button and language switch, pushes the theme toggle off-screen.
    Keep the ≤430 phone header until the full lockup fits (500px). */
 @media (max-width: 499px) {
+  :root { --header-h: 75px; }
   .header { padding: 10px 12px; gap: 8px; flex-wrap: nowrap; }
   .logo { flex: none; min-width: 0; }
   .logo img {
@@ -1896,6 +1905,7 @@ body.academy { background: #f3f8f8; }
    chips so the theme toggle stays on screen. The 431–499px lockup rule
    above is unchanged. */
 @media (max-width: 380px) {
+  :root { --header-h: 71px; }
   .header { padding: 8px; gap: 4px; }
   .lang-switch { gap: 2px; }
   .lang-link {
