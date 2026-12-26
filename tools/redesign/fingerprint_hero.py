@@ -5,7 +5,7 @@ Kalameh only, shared header/nav, products CTA, FA/EN/AR strings.
 """
 from html import escape as esc
 
-V = '20261127b'
+V = '20261226a'
 
 T = {
     'fa': dict(
