@@ -54,6 +54,25 @@ def patch_csr():
         s, n = re.subn(r'<main\b[^>]*>.*?</main>', block, s, count=1, flags=re.S)
         if n != 1:
             raise SystemExit('csr main ' + lang)
+        # The FA page keeps the lightbox after </main>; EN/AR CSR copies only <main>,
+        # so gallery clicks would otherwise leave the page and never show the caption.
+        if 'id="lightbox"' not in s:
+            lb = {
+                'en': ('Image gallery', 'Close', 'Previous image', 'Next image'),
+                'ar': ('معرض الصور', 'إغلاق', 'الصورة السابقة', 'الصورة التالية'),
+            }[lang]
+            s = s.replace(
+                '</main>\n',
+                '</main>\n'
+                f'<div class="lb" id="lightbox" role="dialog" aria-modal="true" aria-label="{lb[0]}" hidden>\n'
+                '  <span class="lb-count"></span>\n'
+                f'  <button class="lb-close" type="button" aria-label="{lb[1]}">×</button>\n'
+                f'  <button class="lb-prev" type="button" aria-label="{lb[2]}">›</button>\n'
+                '  <figure><img decoding="async" loading="lazy" alt=""><figcaption></figcaption></figure>\n'
+                f'  <button class="lb-next" type="button" aria-label="{lb[3]}">‹</button>\n'
+                '</div>\n',
+                1,
+            )
         if 'zagros-hero.css' not in s:
             s = s.replace('</head>', head_extra + '</head>', 1)
         if 'wall-of-honor.js' not in s:
@@ -113,6 +132,51 @@ CSR_SRC = {
  'مجتمع عدالت': _c('Edalat complex', 'مجمّع عدالت'),
  'غدیر': _c('Ghadir', 'غدير'),
  'انجمن حمایت زندانیان': _c('Prisoners’ support association', 'جمعية دعم السجناء'),
+ 'مقایسه درخت بلوط زاگرس در سال‌های ۱۴۰۲ و ۱۴۰۵؛ نجات زاگرس، مسئولیت اجتماعی آبادیس': _c(
+    'Comparison of a Zagros oak in 2023 and 2026; Save Zagros, Abadis social responsibility',
+    'مقارنة شجرة بلوط في زاغروس بين عامي ٢٠٢٣ و٢٠٢٦؛ إنقاذ زاغروس، المسؤولية الاجتماعية لآباديس'),
+ 'کانستر ساکشن آبادیس پر از بلوط، نماد پویش نجات زاگرس': _c(
+    'Abadis suction canister filled with acorns, symbol of the Save Zagros campaign',
+    'عبوة شفط آباديس مليئة بالبلوط، رمز حملة إنقاذ زاغروس'),
+ 'پوستر قرعه‌کشی بزرگ آبادیس به مناسبت روز پرستار سال ۱۳۹۸': _c(
+    'Abadis grand raffle poster for Nurses’ Day 2019',
+    'ملصق يانصيب آباديس الكبير بمناسبة يوم التمريض عام ٢٠١٩'),
+ 'پوستر روز پرستار سال ۱۳۹۹ آبادیس با شعار اگر یک زندگی را نجات دادید، قهرمانید': _c(
+    'Abadis Nurses’ Day 2020 poster: if you saved one life, you are a hero',
+    'ملصق يوم التمريض لعام ٢٠٢٠ لآباديس: إذا أنقذت حياة واحدة فأنت بطل'),
+ 'پوستر روز پرستار سال ۱۳۹۹ آبادیس با شعار و اگر صد زندگی، پرستار': _c(
+    'Abadis Nurses’ Day 2020 poster: and if one hundred lives, you are a nurse',
+    'ملصق يوم التمريض لعام ٢٠٢٠ لآباديس: وإذا أنقذت مئة حياة فأنت ممرض'),
+ 'پوستر روز پرستار سال ۱۴۰۰ آبادیس با شعار دلتنگ لبخندتان هستیم و قرعه‌کشی ۱۸ آذر': _c(
+    'Abadis Nurses’ Day 2021 poster, Missing Your Smiles, raffle on 9 December',
+    'ملصق يوم التمريض لعام ٢٠٢١ لآباديس بشعار اشتقنا لابتسامتكم وسحب في ٩ ديسمبر'),
+ 'پوستر روز پرستار سال ۱۴۰۲ آبادیس با شعار دیدار دوباره لبخندتان را جشن می‌گیریم': _c(
+    'Abadis Nurses’ Day 2023 poster: we celebrate seeing your smiles again',
+    'ملصق يوم التمريض لعام ٢٠٢٣ لآباديس: نحتفل بلقاء ابتسامتكم من جديد'),
+ 'پوستر قرعه‌کشی روز پرستار سال ۱۴۰۳ آبادیس با شعار پرستاری، نجات جان‌ها در سکوت است': _c(
+    'Abadis Nurses’ Day 2024 raffle poster: nursing is saving lives in silence',
+    'ملصق سحب يوم التمريض لعام ٢٠٢٤ لآباديس: التمريض إنقاذ الأرواح في صمت'),
+ 'پوستر قرعه‌کشی روز پرستار سال ۱۴۰۴ آبادیس با شعار هر تپش امید، با دستان پرستاری زنده است': _c(
+    'Abadis Nurses’ Day 2025 raffle poster: every pulse of hope lives through a nurse’s hands',
+    'ملصق سحب يوم التمريض لعام ٢٠٢٥ لآباديس: كل نبضة أمل تحيا بأيدي ممرض'),
+ 'پوستر مسابقه روز پرستار سال ۱۴۰۵ آبادیس با جوایز ۳۰، ۲۰ و ۱۰ میلیون تومان': _c(
+    'Abadis Nurses’ Day 2026 contest poster with prizes of 30, 20, and 10 million tomans',
+    'ملصق مسابقة يوم التمريض لعام ٢٠٢٦ لآباديس بجوائز ٣٠ و٢٠ و١٠ ملايين تومان'),
+ 'لوح تقدیر مجتمع آموزشی عدالت به آقای ابوالفضل حسنعلی': _c(
+    'Certificate of appreciation from Edalat Educational Complex to Abolfazl Hassanali',
+    'شهادة تقدير من مجمع عدالت التعليمي إلى السيد أبو الفضل حسنعلي'),
+ 'تقدیرنامه موسسه خیریه نیک‌آفرینان غدیر به آقای ابوالفضل حسنعلی': _c(
+    'Letter of appreciation from the Ghadir Nik-Afarinan Charity Institute to Abolfazl Hassanali',
+    'رسالة تقدير من مؤسسة نيك‌آفرينان غدير الخيرية إلى السيد أبو الفضل حسنعلي'),
+ 'لوح سپاس انجمن حمایت زندانیان مرکز به مدیرعامل شرکت مخازن طبی آبادیس': _c(
+    'Letter of thanks from the Central Prisoners’ Support Association to the managing director of Abadis Medical Reservoirs',
+    'لوحة شكر من جمعية دعم السجناء المركزية إلى المدير العام لشركة خزانات آباديس الطبية'),
+ 'تقدیرنامه انجمن حمایت زندانیان مرکز به آقای حسنعلی برای آزادی زندانیان محکوم به دیه': _c(
+    'Letter of appreciation from the Central Prisoners’ Support Association to Mr Hassanali for freeing prisoners held for diyeh',
+    'رسالة تقدير من جمعية دعم السجناء المركزية إلى السيد حسنعلي للمساعدة في إطلاق سراح سجناء محكومين بالدية'),
+ 'تقدیرنامه آموزشگاه استثنایی عدالت به آقای ابوالفضل حسنعلی برای اهدای ویلچر به کودکان با نیاز ویژه': _c(
+    'Letter of appreciation from Edalat Exceptional School to Abolfazl Hassanali for donating wheelchairs to children with special needs',
+    'رسالة تقدير من مدرسة عدالت لذوي الاحتياجات الخاصة إلى السيد أبو الفضل حسنعلي لإهداء كراسٍ متحركة لأطفال ذوي احتياجات خاصة'),
  'گالری تصاویر': _c('Image gallery', 'معرض الصور'),
  'بستن': _c('Close', 'إغلاق'),
  'تصویر قبلی': _c('Previous image', 'الصورة السابقة'),
