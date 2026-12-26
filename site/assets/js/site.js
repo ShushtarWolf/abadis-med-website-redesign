@@ -105,6 +105,24 @@
     }
   })();
 
+  /* Live header height for the sticky .anchors bar (and matching scroll margins). */
+  (() => {
+    const hdr = header || document.querySelector('.header');
+    if (!hdr) return;
+    const sync = () => {
+      const h = Math.round(hdr.getBoundingClientRect().height);
+      if (h > 0) root.style.setProperty('--header-h', h + 'px');
+      const bar = document.querySelector('.anchors');
+      if (!bar) return;
+      const ah = Math.round(bar.getBoundingClientRect().height);
+      if (ah > 0) root.style.setProperty('--anchors-h', ah + 'px');
+    };
+    sync();
+    addEventListener('resize', sync, { passive: true });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(sync);
+    if (window.ResizeObserver) new ResizeObserver(sync).observe(hdr);
+  })();
+
   /* ---------- header ----------
      Transparent in every theme. `.scrolled` only fades in an untinted blur;
      `.on-light` (light theme only) switches the ink + logo to teal while the
