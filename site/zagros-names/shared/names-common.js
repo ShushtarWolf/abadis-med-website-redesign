@@ -13,7 +13,7 @@
   }
   var namesP = null;
   function loadNames() {
-    if (!namesP) namesP = fetch(BASE + '../names.json').then(function (r) {
+    if (!namesP) namesP = fetch(BASE + '../names.json?v=20261226a').then(function (r) {
       if (!r.ok) throw new Error('names.json ' + r.status);
       return r.json();
     });
@@ -24,7 +24,7 @@
     if (!centersP) {
       var family = false;
       try { family = new URLSearchParams(location.search).get('dataset') === 'family'; } catch (e) {}
-      var url = family ? (BASE + '../names.json') : (BASE + '../../assets/data/iran-hospitals-centers.json');
+      var url = family ? (BASE + '../names.json?v=20261226a') : (BASE + '../../assets/data/iran-hospitals-centers.json');
       centersP = fetch(url).then(function (r) {
         if (!r.ok) throw new Error('centers ' + r.status);
         return r.json();
