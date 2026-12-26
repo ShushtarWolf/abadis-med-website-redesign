@@ -6,6 +6,23 @@ from parity_apply import SITE, V, read, write
 
 CSR_BASE = '../../مسئولیت-اجتماعی/'
 
+CSR_LIGHTBOX = {
+    'en': '''<div class="lb" id="lightbox" role="dialog" aria-modal="true" aria-label="Image gallery" hidden>
+  <span class="lb-count"></span>
+  <button class="lb-close" type="button" aria-label="Close">×</button>
+  <button class="lb-prev" type="button" aria-label="Previous image">›</button>
+  <figure><img decoding="async" loading="lazy" alt=""><figcaption></figcaption></figure>
+  <button class="lb-next" type="button" aria-label="Next image">‹</button>
+</div>''',
+    'ar': '''<div class="lb" id="lightbox" role="dialog" aria-modal="true" aria-label="معرض الصور" hidden>
+  <span class="lb-count"></span>
+  <button class="lb-close" type="button" aria-label="إغلاق">×</button>
+  <button class="lb-prev" type="button" aria-label="الصورة السابقة">›</button>
+  <figure><img decoding="async" loading="lazy" alt=""><figcaption></figcaption></figure>
+  <button class="lb-next" type="button" aria-label="الصورة التالية">‹</button>
+</div>''',
+}
+
 def apply_pairs(text, pairs):
     for a, b in sorted(pairs, key=lambda x: -len(x[0])):
         text = text.replace(a, b)
@@ -54,6 +71,9 @@ def patch_csr():
         s, n = re.subn(r'<main\b[^>]*>.*?</main>', block, s, count=1, flags=re.S)
         if n != 1:
             raise SystemExit('csr main ' + lang)
+        # FA lightbox sits after </main>, so copying <main> alone drops it on EN/AR.
+        if 'id="lightbox"' not in s:
+            s = s.replace('</main>', '</main>\n' + CSR_LIGHTBOX[lang], 1)
         if 'zagros-hero.css' not in s:
             s = s.replace('</head>', head_extra + '</head>', 1)
         if 'wall-of-honor.js' not in s:
@@ -113,6 +133,15 @@ CSR_SRC = {
  'مجتمع عدالت': _c('Edalat complex', 'مجمّع عدالت'),
  'غدیر': _c('Ghadir', 'غدير'),
  'انجمن حمایت زندانیان': _c('Prisoners’ support association', 'جمعية دعم السجناء'),
+ 'قرعه‌کشی بزرگ آبادیس به مناسبت روز پرستار': _c('Abadis Nurses’ Day raffle', 'سحب آباديس بمناسبة يوم التمريض'),
+ 'جشن روز پرستار — اگر یک زندگی را نجات دادید، قهرمانید': _c('Nurses’ Day celebration — Saving one life makes you a hero', 'احتفالية يوم التمريض — إنقاذ حياة واحدة يجعلك بطلاً'),
+ 'جشن روز پرستار — و اگر ۱۰۰ زندگی، پرستار': _c('Nurses’ Day celebration — And saving a hundred lives makes you a nurse', 'احتفالية يوم التمريض — وإنقاذ مئة حياة يجعلك ممرضاً'),
+ 'پست ویژه قرعه‌کشی روز پرستار': _c('Nurses’ Day raffle announcement', 'إعلان سحب يوم التمريض'),
+ 'جشن روز پرستار': _c('Nurses’ Day celebration', 'احتفالية يوم التمريض'),
+ 'قرعه‌کشی روز پرستار ۱۴۰۳': _c('Nurses’ Day raffle 2024', 'سحب يوم التمريض ۱۴۰۳'),
+ 'قرعه‌کشی روز پرستار ۱۴۰۴': _c('Nurses’ Day raffle 2025', 'سحب يوم التمريض ۱۴۰۴'),
+ 'لوح سپاس انجمن حمایت از زندانیان': _c('Certificate of appreciation — Prisoners Support Association', 'شهادة تقدير — جمعية دعم السجناء'),
+ 'تقدیرنامه آموزشگاه استثنایی عدالت': _c('Certificate of appreciation — Edalat Special School', 'شهادة تقدير — مدرسة عدالت الخاصة'),
  'گالری تصاویر': _c('Image gallery', 'معرض الصور'),
  'بستن': _c('Close', 'إغلاق'),
  'تصویر قبلی': _c('Previous image', 'الصورة السابقة'),
