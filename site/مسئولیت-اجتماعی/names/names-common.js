@@ -17,7 +17,7 @@
   }
   var namesP = null;
   function loadNames() {
-    if (!namesP) namesP = fetch(BASE + '../names.json').then(function (r) {
+    if (!namesP) namesP = fetch(BASE + '../names.json?v=20261226a').then(function (r) {
       if (!r.ok) throw new Error('names.json ' + r.status);
       return r.json();
     });
