@@ -14,8 +14,9 @@ from icons import (
     TH_URL, MD_URL, VG_URL, TEL_URL, MAIL_URL,
 )
 
-# HQ pin already used on the FA contact page (and the EN map embed is the same place).
-MAPS_HQ = 'https://www.google.com/maps/search/?api=1&query=35.79866,51.44826'
+# HQ pin: Niloufar's Google Maps ftid (25 Dec 2026). Same CID as the EN/AR contact
+# embed (0xcb1043d42c92e72e) and the previous coordinate pin 35.79866,51.44826.
+MAPS_HQ = 'https://www.google.com/maps?ftid=0x3f8e05c6eb9ab067:0xcb1043d42c92e72e'
 # Only Neshan place linked on the site (FA contact «مسیریابی با نشان»). No separate factory pin.
 NESHAN_HQ = 'https://neshan.org/maps/places/9399a4513b6974a287127c06bd9269b9'
 
@@ -256,18 +257,19 @@ def footer_address_html(lang):
             f'aria-label="{aria}">{body}</a>'
         )
 
-    hq_href = factory_href = None
-    cue = ''
+    hq_href = MAPS_HQ
+    factory_href = None
+    hq_cue = 'Google Maps'
+    factory_cue = ''
     if lang == 'fa':
-        hq_href = factory_href = NESHAN_HQ
-        cue = 'مسیریابی با نشان'
+        factory_href = NESHAN_HQ
+        factory_cue = 'مسیریابی با نشان'
     elif lang == 'en':
-        hq_href = MAPS_HQ
         factory_href = 'https://www.google.com/maps/search/?api=1&query=' + urllib.parse.quote(
             L['addr_factory_val'], safe='')
-        cue = 'Google Maps'
-    return row(L['addr_hq'], L['addr_hq_val'], hq_href, cue) + '\n      ' + row(
-        L['addr_factory'], L['addr_factory_val'], factory_href, cue)
+        factory_cue = 'Google Maps'
+    return row(L['addr_hq'], L['addr_hq_val'], hq_href, hq_cue) + '\n      ' + row(
+        L['addr_factory'], L['addr_factory_val'], factory_href, factory_cue)
 
 
 FOOT_CERTS_MORE_ALT = {
