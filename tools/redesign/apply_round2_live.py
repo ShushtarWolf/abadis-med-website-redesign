@@ -28,7 +28,7 @@ def patch_about():
     ]
     for path, lang, prefix in jobs:
         text = path.read_text(encoding='utf-8')
-        # Keep EN/AR team as photo cards in WP order (no team-clip videos).
+        # Board portraits + coworker fingerprint, names/roles from team_order.py.
         text = team_order.rebuild_i18n_team(text, lang, prefix)
         path.write_text(inject_about_motion(text, lang, prefix), encoding='utf-8')
         print('about', lang, 'ab-orbit' , 'ab-orbit-fit' in path.read_text(encoding='utf-8'))
