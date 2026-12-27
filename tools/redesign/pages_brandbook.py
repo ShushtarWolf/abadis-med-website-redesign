@@ -334,6 +334,7 @@ def build(write):
     )
     write('brandbook/index.html', html)
     _rewrite_live_links()
+    _preserve_main_chrome_and_seo()
     refresh_fa_footer_links()
 
 
@@ -369,4 +370,30 @@ def _rewrite_live_links():
     html = path.read_text(encoding='utf-8')
     for old, new in LIVE_LINKS.items():
         html = html.replace(f'href="{old}"', f'href="{new}"')
+    path.write_text(html, encoding='utf-8')
+
+
+def _preserve_main_chrome_and_seo():
+    """Keep the live brandbook chrome and Organization JSON-LD after regeneration.
+
+    Current layout.py writes a products parent of ../products/ and a footer with
+    data-nosnippet. The brandbook page on main still uses ../products/#by-product
+    and a footer without data-nosnippet, so regeneration restores that chrome.
+    JSON-LD is normally added by seo_postprocess; scoped brandbook rebuilds must
+    write the same Organization block.
+    """
+    import re
+    from seo_postprocess import jsonld, lazy_images
+
+    path = SITE / 'brandbook' / 'index.html'
+    html = path.read_text(encoding='utf-8')
+    html = re.sub(
+        r'(<div class="nav-item has-sub" data-ps-nav="products"><a class="nav-parent" href=")[^"]+(")',
+        r'\1../products/#by-product\2',
+        html,
+        count=1,
+    )
+    html = html.replace('<footer class="site-footer" data-nosnippet>', '<footer class="site-footer">', 1)
+    html = jsonld(html, 'brandbook/index.html')
+    html = lazy_images(html)
     path.write_text(html, encoding='utf-8')
