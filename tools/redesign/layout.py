@@ -262,8 +262,8 @@ def footer_address_html(lang):
     hq_cue = 'Google Maps'
     factory_cue = ''
     if lang == 'fa':
-        factory_href = NESHAN_HQ
-        factory_cue = 'مسیریابی با نشان'
+        hq_href = factory_href = NESHAN_HQ
+        hq_cue = factory_cue = 'مسیریابی با نشان'
     elif lang == 'en':
         factory_href = 'https://www.google.com/maps/search/?api=1&query=' + urllib.parse.quote(
             L['addr_factory_val'], safe='')
