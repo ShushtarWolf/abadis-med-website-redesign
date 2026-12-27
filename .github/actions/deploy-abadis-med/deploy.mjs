@@ -4,9 +4,10 @@
  *
  * @liara/cli 9.7.0 `liara deploy` packs the site, POSTs the whole archive once
  * to /v2/projects/:app/sources, then creates a release. It does not retry, and
- * the sources POST disables the request timeout. This helper keeps the CLI's
- * archive builder, then uploads with progress logs, a stall abort, and upload-
- * only retries. Release creation is never retried.
+ * the sources POST disables the request timeout. This helper packs with
+ * tools/liara/pack_source.py (same ignore rules and gzip level 9, duplicate
+ * files stored as tar hardlinks), then uploads with progress logs, a stall
+ * abort, and upload-only retries. Release creation is never retried.
  */
 import { spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
@@ -15,7 +16,6 @@ import http from 'node:http';
 import https from 'node:https';
 import os from 'node:os';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
 
 const PINNED_CLI_VERSION = '9.7.0';
 const APP = 'abadis-med';
@@ -578,10 +578,16 @@ async function main() {
   log(`Port: ${PORT}`);
 
   const archivePath = path.join(os.tmpdir(), `abadis-med-source-${Date.now()}.tar.gz`);
-  const createArchive = (await import(pathToFileURL(path.join(cliRoot, 'lib', 'utils', 'create-archive.js')).href))
-    .default;
-  log('Creating an archive with the pinned Liara CLI packager...');
-  await createArchive(archivePath, staged, PLATFORM, () => {});
+  log('Creating an archive with duplicate files stored as tar hardlinks...');
+  const packed = spawnSync('python3', ['tools/liara/pack_source.py', staged, archivePath], {
+    encoding: 'utf8',
+    env: process.env,
+  });
+  if (packed.stdout) process.stdout.write(redact(packed.stdout));
+  if (packed.stderr) process.stderr.write(redact(packed.stderr));
+  if (packed.status !== 0 || !fs.existsSync(archivePath)) {
+    fail('Could not pack the staged site. Not deploying.');
+  }
   const sourceSize = fs.statSync(archivePath).size;
   log(`Compressed size: ${formatBytes(sourceSize)} (${sourceSize} bytes)`);
   if (sourceSize > MAX_SOURCE_SIZE) {
