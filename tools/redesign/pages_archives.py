@@ -28,6 +28,25 @@ from i18n import canonical_href
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CACHE = DATA / 'wp_archives.json'
+# Old FA job-ad posts and the empty EN Iraq representative page. Rebuilds must
+# not write these URLs; Liara 301s them (seo_drop_redirects.tsv).
+REMOVED_PATHS = {
+    '/مدیر-فروش/',
+    '/نیروی-فنی/',
+    '/کارشناس-فروش-2/',
+    '/کارشناس-صادرات/',
+    '/کارشناس-حسابداری/',
+    '/کارمند-وصول-مطالبات/',
+    '/کارشناس-تحقیقات-بازار/',
+    '/کارشناس-فروش/',
+    '/en/representatives_01/iraq/',
+}
+WASTE_FA = 'محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند/'
+WASTE_PATHS = {
+    '/محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند/',
+    '/en/products/specialized-bags-waste-management/',
+    '/arabic/أكياس-متخصصة-وإدارة-النفايات/',
+}
 CHECKLIST = os.environ.get(
     'ABADIS_URL_CHECKLIST',
     '/tmp/url-audit/url-audit/url-checklist-fa.csv',
@@ -362,6 +381,8 @@ def index_posts(rows):
             'date': row.get('date') or '',
             'excerpt': (row.get('excerpt') or {}).get('rendered') or '',
         }
+        if item['path'] in REMOVED_PATHS:
+            continue
         for tid in row.get('tags') or []:
             by_tag.setdefault(tid, []).append(item)
         for cid in row.get('categories') or []:
@@ -463,9 +484,10 @@ class Builder:
         prefix = '../' * depth if depth else './'
         # hreflang is filled by the caller via extra, here self only; alternates added in head_extra
         extra = self.head_extra(site_path, lang, prefix)
+        fa_path = WASTE_FA if site_path in WASTE_PATHS else ''
         html = page(
             prefix, cur, title, desc or title, main,
-            lang=lang, fa_path='', canonical_path=site_path.lstrip('/'),
+            lang=lang, fa_path=fa_path, canonical_path=site_path.lstrip('/'),
             extra_head=extra,
         )
         rel = site_path.strip('/') + '/index.html'
@@ -785,6 +807,7 @@ class Builder:
         # EN representatives archive + singles that are in the checklist
         en = self.data['cpt'].get('en') or {}
         reps = [self.cpt_item(r, 'en') for r in (en.get('representatives_01') or [])]
+        reps = [it for it in reps if it['path'] not in REMOVED_PATHS]
         base = '/en/representatives_01/'
         if self.wanted(base):
             self.listing(base, 'en', H1[('dealer-archive', 'en')](''), '', reps, 'dealer',
@@ -819,6 +842,8 @@ class Builder:
     def build_jobs(self):
         for row in self.data.get('jobs') or []:
             path = path_of(row.get('link') or '')
+            if path in REMOVED_PATHS:
+                continue
             title = rendered(row.get('title') or {})
             raw = (row.get('content') or {}).get('rendered') or ''
             body = lines_to_html(html_lines(raw), skip_title=title)
