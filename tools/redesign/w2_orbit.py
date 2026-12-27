@@ -58,6 +58,19 @@ _UI = {
 
 _ASSET_V = '20261213a'
 
+# About orbit node that lists trade-association and union memberships.
+_ABOUT_ASSOC_TITLE = {
+    'fa': 'تشکل‌ها',
+    'en': 'Associations',
+    'ar': 'التكتلات والهيئات',
+}
+_FA_DIGITS = str.maketrans('0123456789', '۰۱۲۳۴۵۶۷۸۹')
+_AR_DIGITS = str.maketrans('0123456789', '٠١٢٣٤٥٦٧٨٩')
+_STEM_G = re.compile(
+    r'<g class="stem-group[^"]*" data-idx="(\d+)"[^>]*>.*?</g>',
+    re.S,
+)
+
 
 def assets(prefix=''):
     return (
@@ -140,6 +153,55 @@ def _parts():
     return _CACHE
 
 
+def _digit_num(lang, n):
+    text = f'{n:02d}'
+    if lang == 'fa':
+        return text.translate(_FA_DIGITS)
+    if lang == 'ar':
+        return text.translate(_AR_DIGITS)
+    return text
+
+
+def _about_nodes(lang, nodes):
+    """Drop the trade-association node and renumber the rest. Other About nodes stay."""
+    title = _ABOUT_ASSOC_TITLE[lang]
+    kept = [dict(n) for n in nodes if n.get('title') != title]
+    if len(kept) != len(nodes) - 1:
+        raise RuntimeError('About orbit is missing the trade-association node for ' + lang)
+    out = []
+    for i, node in enumerate(kept, start=1):
+        old = str(node.get('num') or '')
+        new = _digit_num(lang, i)
+        node['num'] = new
+        tag = str(node.get('tag') or '')
+        if old and old in tag:
+            node['tag'] = tag.replace(old, new, 1)
+        out.append(node)
+    return out
+
+
+def _about_index_map(nodes):
+    """Map original About node indexes onto the orbit after the association node is removed."""
+    drop = next(i for i, n in enumerate(nodes) if n.get('title') in _ABOUT_ASSOC_TITLE.values())
+    mapping = {}
+    nxt = 0
+    for i in range(len(nodes)):
+        if i == drop:
+            continue
+        mapping[i] = nxt
+        nxt += 1
+    return drop, mapping
+
+
+def _remap_svg(svg, drop, mapping):
+    def repl(m):
+        idx = int(m.group(1))
+        if idx == drop:
+            return ''
+        return m.group(0).replace(f'data-idx="{idx}"', f'data-idx="{mapping[idx]}"', 1)
+    return _STEM_G.sub(repl, svg)
+
+
 def widget(lang, mode, prefix=''):
     """Two-column W2-2. mode is 'home' or 'about'. Starts un-animated for the scroll trigger."""
     lang = lang if lang in _UI else 'fa'
@@ -149,11 +211,22 @@ def widget(lang, mode, prefix=''):
     nodes = data['nodes']
     if len(nodes) != 8:
         raise RuntimeError('W2-2 %s/%s needs 8 nodes' % (lang, mode))
+    svg = parts['svg']
+    specs = parts['specs']
+    if mode == 'about':
+        drop, mapping = _about_index_map(nodes)
+        nodes = _about_nodes(lang, nodes)
+        svg = _remap_svg(svg, drop, mapping)
+        specs = [
+            (cls, style, mapping[idx], stem)
+            for cls, style, idx, stem in specs
+            if idx != drop
+        ]
     ui = _UI[lang]
     hub_title, hub_sub = _HUB[mode][lang]
     first = nodes[0]
     buttons = []
-    for cls, style, idx, stem in parts['specs']:
+    for cls, style, idx, stem in specs:
         nd = nodes[idx]
         active = ' is-active' if idx == 0 else ''
         # Drop a baked is-active from the prototype class string, then set it for node 0 only.
@@ -170,7 +243,7 @@ def widget(lang, mode, prefix=''):
     pills = ''.join(
         f'<button type="button" class="strip-pill{" is-active" if i == 0 else ""}" '
         f'data-idx="{i}" aria-label="{esc(nodes[i]["title"])}">{esc(nodes[i]["num"])}</button>'
-        for i in range(8)
+        for i in range(len(nodes))
     )
     kpis = ''.join(
         (f'<div class="w2-kpi"><b>{esc(a)}</b><span>{esc(b)}</span></div>' if b else f'<div class="w2-kpi w2-kpi--single"><b>{esc(a)}</b></div>')
@@ -185,7 +258,7 @@ def widget(lang, mode, prefix=''):
 <div class="w2-grid">
 <div class="w2-stage-fit">
 <div class="orb-stage orb-stage--w2" data-stage="w2" style="width:640px;height:610px;">
-{parts["svg"]}
+{svg}
 <div class="orb-hub" style="{parts["hub_style"]}">
 <span class="orb-hub-pulse"></span>
 <div class="orb-hub-q2">{parts["q2"]}</div>
