@@ -79,7 +79,14 @@
   "gProducts": "محصولات",
   "gCsr": "مسئولیت اجتماعی",
   "gNews": "اخبار",
-  "unlocked": "بازی دوباره باز شد!"
+  "unlocked": "بازی دوباره باز شد!",
+  "an_squirrel": "سنجاب ایرانی",
+  "an_chukar": "کبک",
+  "an_goat": "بز کوهی",
+  "an_deer": "گوزن زرد ایرانی",
+  "an_eagle": "عقاب طلایی",
+  "an_bear": "خرس قهوه‌ای",
+  "an_leopard": "پلنگ ایرانی"
  },
  "en": {
   "title": "Angry Bags",
@@ -161,7 +168,14 @@
   "gProducts": "Products",
   "gCsr": "CSR",
   "gNews": "News",
-  "unlocked": "Play is unlocked again!"
+  "unlocked": "Play is unlocked again!",
+  "an_squirrel": "Persian squirrel",
+  "an_chukar": "Chukar partridge",
+  "an_goat": "Wild goat",
+  "an_deer": "Persian fallow deer",
+  "an_eagle": "Golden eagle",
+  "an_bear": "Syrian brown bear",
+  "an_leopard": "Persian leopard"
  },
  "ar": {
   "title": "الأكياس الغاضبة",
@@ -243,6 +257,13 @@
   "gProducts": "المنتجات",
   "gCsr": "المسؤولية الاجتماعية",
   "gNews": "الأخبار",
-  "unlocked": "فُتحت اللعبة من جديد!"
+  "unlocked": "فُتحت اللعبة من جديد!",
+  "an_squirrel": "السنجاب الفارسي",
+  "an_chukar": "الحجل",
+  "an_goat": "الماعز البري",
+  "an_deer": "الأيل الأسمر الفارسي",
+  "an_eagle": "العقاب الذهبي",
+  "an_bear": "الدب البني السوري",
+  "an_leopard": "النمر الفارسي"
  }
 }

@@ -143,7 +143,7 @@
         ],
         [
           "bucket",
-          1560,
+          1370,
           "g"
         ]
       ]
@@ -407,5 +407,173 @@
     "perBagLeftOnWin": 500,
     "perStar": 1000,
     "note": "Score per run (= one level attempt). Must match backend/Code.gs SCORE."
+  },
+  "wildlife": {
+    "note": "Decorative Zagros wildlife. Animals arrive one at a time, arriveGapMs apart, as oaks grow. first/more/win stages as before. Ground animals sit on the background slope (lift = pixels above the ground line) near the oak slots. Never touches physics, score or savings. rare: alternate bear/leopard by level. Per-level override: level.wildlife = {spots:{id:{x,y,lift}}, hide:[ids]}.",
+    "grownAt": 0.3,
+    "firstTrees": 1,
+    "moreTrees": 3,
+    "rare": "alternate",
+    "animals": [
+      {
+        "id": "chukar_fly_a",
+        "species": "chukar",
+        "spr": "chukar_fly1",
+        "stage": "first",
+        "fly": true,
+        "x": 560,
+        "y": 210,
+        "h": 62,
+        "dir": -1,
+        "amp": 26,
+        "art": "right"
+      },
+      {
+        "id": "chukar_stand",
+        "species": "chukar",
+        "spr": "chukar_stand",
+        "stage": "first",
+        "x": 345,
+        "h": 46,
+        "face": -1,
+        "art": "right",
+        "lift": 48
+      },
+      {
+        "id": "squirrel_sit",
+        "species": "squirrel",
+        "spr": "squirrel_sit",
+        "stage": "first",
+        "x": 500,
+        "h": 44,
+        "face": 1,
+        "art": "right",
+        "lift": 138
+      },
+      {
+        "id": "squirrel_run",
+        "species": "squirrel",
+        "spr": "squirrel_run",
+        "stage": "first",
+        "x": 770,
+        "h": 40,
+        "face": 1,
+        "walk": 16,
+        "art": "right",
+        "lift": 62
+      },
+      {
+        "id": "goat",
+        "species": "goat",
+        "spr": "goat",
+        "stage": "more",
+        "x": 420,
+        "h": 82,
+        "face": 1,
+        "walk": 12,
+        "art": "left",
+        "lift": 88
+      },
+      {
+        "id": "deer",
+        "species": "deer",
+        "spr": "deer",
+        "stage": "more",
+        "x": 690,
+        "h": 80,
+        "face": -1,
+        "walk": 12,
+        "art": "left",
+        "lift": 118
+      },
+      {
+        "id": "eagle",
+        "species": "eagle",
+        "spr": "eagle",
+        "stage": "more",
+        "fly": true,
+        "x": 980,
+        "y": 150,
+        "h": 92,
+        "dir": -1,
+        "amp": 34,
+        "art": "right"
+      },
+      {
+        "id": "chukar_fly_b",
+        "species": "chukar",
+        "spr": "chukar_fly2",
+        "stage": "more",
+        "fly": true,
+        "x": 820,
+        "y": 250,
+        "h": 56,
+        "dir": 1,
+        "amp": 22,
+        "art": "right"
+      },
+      {
+        "id": "bear",
+        "species": "bear",
+        "spr": "bear",
+        "stage": "win",
+        "x": 585,
+        "h": 94,
+        "face": 1,
+        "walk": 18,
+        "art": "left",
+        "lift": 96
+      },
+      {
+        "id": "leopard",
+        "species": "leopard",
+        "spr": "leopard",
+        "stage": "win",
+        "x": 585,
+        "h": 78,
+        "face": 1,
+        "walk": 18,
+        "art": "left",
+        "lift": 96
+      }
+    ],
+    "flock": [
+      {
+        "spr": "chukar_fly2",
+        "dy": 0,
+        "dx": 0,
+        "h": 50,
+        "art": "right"
+      },
+      {
+        "spr": "chukar_fly1",
+        "dy": 46,
+        "dx": -90,
+        "h": 44,
+        "art": "right"
+      },
+      {
+        "spr": "chukar_fly2",
+        "dy": -40,
+        "dx": -150,
+        "h": 40,
+        "art": "right"
+      },
+      {
+        "spr": "chukar_fly1",
+        "dy": 80,
+        "dx": -230,
+        "h": 46,
+        "art": "right"
+      },
+      {
+        "spr": "chukar_fly2",
+        "dy": 20,
+        "dx": -300,
+        "h": 36,
+        "art": "right"
+      }
+    ],
+    "arriveGapMs": 2000
   }
 }

@@ -3,6 +3,8 @@
   'use strict';
   var M = Matter, Eng = M.Engine, Bodies = M.Bodies, Body = M.Body, Comp = M.Composite, Events = M.Events;
   var STORE = 'abadis-slingshot-v1', AB = window.AngryBagsApi;
+  var TEST = false;
+  try { TEST = new URLSearchParams(location.search).get('test') === '1'; } catch (e) {}
   var canvas = document.getElementById('view'), ctx = canvas.getContext('2d');
   var $ = function (id) { return document.getElementById(id); };
   var cfg, i18n, per, lang = 'fa', W, H, dpr = 1, view = { s: 1, ox: 0, oy: 0 };
@@ -53,7 +55,8 @@
       pop: function () { tone(520, 0.12, 'sine', 0.06, 900); },
       seed: function () { tone(880 + Math.random() * 300, 0.18, 'sine', 0.03, 1400); },
       free: function () { [523, 659, 784].forEach(function (f, i) { setTimeout(function () { tone(f, 0.3, 'sine', 0.05); }, i * 90); }); },
-      win: function () { [523, 659, 784, 1046].forEach(function (f, i) { setTimeout(function () { tone(f, 0.5, 'triangle', 0.05); }, i * 130); }); }
+      win: function () { [523, 659, 784, 1046].forEach(function (f, i) { setTimeout(function () { tone(f, 0.5, 'triangle', 0.05); }, i * 130); }); },
+      chirp: function (fly) { if (fly) { tone(1800, 0.09, 'sine', 0.022, 2400); setTimeout(function () { tone(2100, 0.08, 'sine', 0.018, 1600); }, 110); } else { tone(1400, 0.07, 'sine', 0.018, 1900); } }
     };
   })();
   function setSound(v) { soundOn = v; audio.on(v); var b = $('soundBtn'); b.textContent = v ? '🔊' : '🔇'; b.setAttribute('aria-pressed', v ? 'true' : 'false'); b.setAttribute('aria-label', t('sound')); try { localStorage.setItem('abadis-slingshot-sound', v ? '1' : '0'); } catch (e) {} }
@@ -77,6 +80,7 @@
       Bodies.rectangle(-400, 400, 100, 2000, { isStatic: true, label: 'wall' })
     ]);
     props = []; parts = []; floats = []; oaks = []; streams = []; actors = []; splashes = [];
+    resetWildlife();
     level = { idx: idx, def: L, bagsLeft: L.bags, used: 0, waste: 0, wasteTotal: 0, nurses: 0, nursesTotal: 0, freed: 0,
       water: 0, hours: 0, cost: 0, oaks: 0, jars: 0, start: performance.now(), settled: false, over: false, endAt: 0, idleSince: 0, wind: L.wind || 0, movers: [] };
     var tops = [];
@@ -159,23 +163,35 @@
     paintHud();
     maybeEnd();
   }
+  /* Oaks grow in background slots on the slope, away from jars, crates and the nurse. */
+  var OAK_SLOTS = [
+    { x: 385, lift: 108, s: 0.46 }, { x: 470, lift: 156, s: 0.38 }, { x: 555, lift: 86, s: 0.50 },
+    { x: 640, lift: 148, s: 0.36 }, { x: 735, lift: 74, s: 0.48 }, { x: 800, lift: 128, s: 0.38 },
+    { x: 430, lift: 176, s: 0.32 }, { x: 610, lift: 172, s: 0.32 }, { x: 760, lift: 168, s: 0.32 },
+    { x: 520, lift: 60, s: 0.46 }
+  ];
   function plantOak(x, near) {
-    var G = cfg.world.ground;
-    for (var i = 0; i < oaks.length; i++) if (Math.abs(oaks[i].x - x) < 42) return;
-    if (x < cfg.world.slingX + 140 || x > 1700) return;
-    oaks.push({ x: x, g: 0, t: performance.now(), s: 0.85 + Math.random() * 0.3, flip: Math.random() < 0.5 });
+    var slot = null;
+    for (var i = 0; i < OAK_SLOTS.length; i++) {
+      var used = oaks.some(function (o) { return o.slot === i; });
+      if (!used) { slot = i; break; }
+    }
+    if (slot == null) return;
+    var sp = OAK_SLOTS[slot];
+    oaks.push({ x: sp.x, lift: sp.lift, g: 0, t: performance.now(), s: sp.s, flip: slot % 2 === 1, slot: slot });
     level.oaks++;
     audio.seed();
-    void G; void near;
+    void x; void near;
   }
   function burstBag(b) {
     if (b.dead) return; b.dead = true; Comp.remove(engine.world, b);
     audio.pop();
     var x = b.position.x, y = b.position.y, vx = b.velocity.x, vy = b.velocity.y;
-    for (var i = 0; i < 7; i++) parts.push({ x: x, y: y, vx: vx * 0.3 + (Math.random() - 0.5) * 8, vy: Math.min(vy * 0.3, 0) - 3 - Math.random() * 6, life: 4000, t: performance.now(), acorn: true, r: 14, g: 0.32, plants: i < 2 });
+    for (var i = 0; i < 2; i++) parts.push({ x: x, y: y, vx: (Math.random() - 0.5) * 2.2, vy: 1 + Math.random() * 1.5, life: 900, t: performance.now(), acorn: true, r: 14, g: 1.15, plants: false });
     for (var j = 0; j < 22; j++) parts.push({ x: x, y: y, vx: (Math.random() - 0.5) * 10, vy: (Math.random() - 0.5) * 10, life: 700, t: performance.now(), c: j % 2 ? 'rgba(255,240,180,.95)' : 'rgba(255,255,255,.9)', r: 2 + Math.random() * 3, g: 0.05, glow: true });
     flying = null;
-    setTimeout(function () { if (level && !level.over) { loadBag(); paintHud(); } }, 650);
+    var owner = level;
+    setTimeout(function () { if (level === owner && !level.over) { loadBag(); paintHud(); } }, 180);
   }
   function fire(dx, dy) {
     var p = slingPt(), k = cfg.world.power;
@@ -222,7 +238,7 @@
         p.y = G - 10; if (!p.landed) { p.landed = true; p.vx *= 0.3; p.vy = 0; p.landT = now; if (p.plants) plantOak(p.x); }
         p.vx *= 0.9; p.vy = 0;
       }
-      return now - p.t < p.life && (!p.landed || now - p.landT < 900);
+      return now - p.t < p.life && !p.landed;
     });
     streams.forEach(function (s) { s.len = Math.min(s.max, s.len + dt * 0.18 * ts); });
     oaks.forEach(function (o) {
@@ -237,6 +253,11 @@
     floats = floats.filter(function (f) { return now - f.t < 1600; });
     splashes = splashes.filter(function (s) { return now - s.t < 900; });
     if (shake > 0) shake = Math.max(0, shake - dt * 0.03);
+    updateWildlife(dt, now);
+    if (level && !level.over && level.bagsLeft > 0 && !bag && !flying && !aim) {
+      if (!level.bagMissingSince) level.bagMissingSince = now;
+      else if (now - level.bagMissingSince > 450) { loadBag(); paintHud(); level.bagMissingSince = 0; }
+    } else if (level) level.bagMissingSince = 0;
     if (level && !level.over) {
       if (level.endAt && now > level.endAt) endLevel(true);
       else if (!level.endAt && level.waste === 0 && level.bagsLeft <= 0 && !flying && !bag) maybeEnd();
@@ -285,6 +306,155 @@
     var wind = level.wind * 0.00012 * (1000 / 60) * (1000 / 60);
     for (var i = 0; i < 70; i++) { vy += g; vx += wind; x += vx; y += vy; if (i % 3 === 2) pts.push([x, y]); if (y > cfg.world.ground) break; }
     return pts.slice(0, 18);
+  }
+
+  /* ---------- Zagros wildlife (decorative only) ----------
+     Driven by cfg.wildlife. Appears as oaks grow; drawn behind gameplay bodies.
+     Does not create physics bodies and does not change score or savings. */
+  var wild = { items: [], flock: [], labels: [], seen: {}, stage: 0, won: false };
+  function wildCfg() { return cfg.wildlife || null; }
+  function grownOaks() {
+    var wc = wildCfg(), at = wc && wc.grownAt != null ? wc.grownAt : 0.3, n = 0;
+    oaks.forEach(function (o) { if (o.g >= at) n++; });
+    return n;
+  }
+  function resetWildlife() { wild = { items: [], flock: [], labels: [], seen: {}, stage: 0, won: false, queue: [], queued: {}, lastArrive: -1e9 }; }
+  function rareSpecies() {
+    var wc = wildCfg(), r = (wc && wc.rare) || 'alternate';
+    if (r === 'bear' || r === 'leopard') return r;
+    return level && level.idx % 2 ? 'leopard' : 'bear';
+  }
+  function spawnWild(def, now) {
+    var ov = (level.def.wildlife && level.def.wildlife.spots && level.def.wildlife.spots[def.id]) || {};
+    var hide = level.def.wildlife && level.def.wildlife.hide;
+    if (hide && hide.indexOf(def.id) >= 0) return;
+    wild.items.push({
+      id: def.id, species: def.species, spr: def.spr, fly: !!def.fly,
+      x: ov.x != null ? ov.x : def.x, y: ov.y != null ? ov.y : (def.y || 0),
+      x0: ov.x != null ? ov.x : def.x, lift: ov.lift != null ? ov.lift : (def.lift || 0), h: def.h, dir: def.dir || 1, face: def.face || 1,
+      amp: def.amp || 20, walk: def.walk || 0, art: def.art || 'left', t: now, phase: Math.random() * 6.28
+    });
+    if (!wild.seen[def.species]) {
+      wild.seen[def.species] = true;
+      wild.labels.push({ species: def.species, id: def.id, t: now });
+      audio.chirp(!!def.fly);
+    }
+  }
+  function queueWild(def) {
+    if (wild.queued[def.id]) return;
+    wild.queued[def.id] = true;
+    wild.queue.push(def);
+  }
+  function updateWildlife(dt, now) {
+    var wc = wildCfg();
+    if (!wc || !level) return;
+    var g = grownOaks(), want = 0;
+    if (g >= (wc.firstTrees || 1)) want = 1;
+    if (g >= (wc.moreTrees || 3)) want = 2;
+    if (want > wild.stage) {
+      wc.animals.forEach(function (d) {
+        if (d.stage === 'first' && wild.stage < 1 && want >= 1) queueWild(d);
+        if (d.stage === 'more' && wild.stage < 2 && want >= 2) queueWild(d);
+      });
+      wild.stage = want;
+    }
+    var gap = wc.arriveGapMs || 1600;
+    if (wild.queue.length && now - wild.lastArrive >= gap) {
+      spawnWild(wild.queue.shift(), now);
+      wild.lastArrive = now;
+    }
+    var winning = level.waste === 0 && (level.endAt || (level.over && level.win));
+    if (winning && !wild.won) {
+      wild.won = true;
+      var rare = rareSpecies();
+      wc.animals.forEach(function (d) { if (d.stage === 'win' && d.species === rare) spawnWild(d, now); });
+      (wc.flock || []).forEach(function (f, i) {
+        wild.flock.push({ spr: f.spr, dx: f.dx || 0, dy: f.dy || 0, h: f.h || 44, art: f.art || 'left', t: now + i * 700, i: i });
+      });
+      audio.chirp(true);
+    }
+    var ts = now < slow ? 0.28 : 1;
+    wild.items.forEach(function (a) {
+      if (!a.fly) return;
+      a.x += a.dir * 0.018 * dt * ts;
+      var vl = -view.ox / view.s, vr = vl + W / view.s;
+      if (a.dir < 0 && a.x < vl - 180) a.x = vr + 140;
+      if (a.dir > 0 && a.x > vr + 180) a.x = vl - 140;
+    });
+    wild.labels = wild.labels.filter(function (l) { return now - l.t < 2600; });
+    wild.flock = wild.flock.filter(function (f) { return now - f.t < 8000; });
+  }
+  function drawWildlife(now) {
+    var G = cfg.world.ground;
+    wild.items.forEach(function (a) {
+      var im = img(a.spr); if (!im) return;
+      var fade = clamp((now - a.t) / 700, 0, 1);
+      var h = a.h, w = h * im.width / im.height;
+      var x = a.x, bob = 0, sy = 1, faceRight;
+      if (a.fly) {
+        bob = Math.sin(now / 480 + a.phase) * a.amp * 0.4;
+        sy = 1 + Math.sin(now / 150 + a.phase) * 0.055;
+        faceRight = a.dir > 0;
+      } else if (a.walk) {
+        var ph = (now - a.t) / 2600 + a.phase;
+        x = a.x0 + Math.sin(ph) * a.walk;
+        bob = Math.abs(Math.sin(now / 280 + a.phase)) * 2.2;
+        faceRight = Math.cos(ph) >= 0;
+        a.x = x;
+      } else {
+        bob = Math.sin(now / 520 + a.phase) * 1.4;
+        faceRight = a.face > 0;
+      }
+      var y = a.fly ? a.y + bob : G + 4 - bob - (a.lift || 0);
+      ctx.save();
+      ctx.globalAlpha = fade * 0.95;
+      if (!a.fly) shadow(x, G + 2 - (a.lift || 0), w * 0.28);
+      ctx.translate(x, y);
+      if (faceRight !== (a.art === 'right')) ctx.scale(-1, 1);
+      ctx.scale(1, sy);
+      if (a.fly) ctx.drawImage(im, -w / 2, -h / 2, w, h);
+      else ctx.drawImage(im, -w / 2, -h, w, h);
+      ctx.restore();
+    });
+    wild.flock.forEach(function (f) {
+      var im = img(f.spr); if (!im) return;
+      if (now < f.t) return;
+      var u = (now - f.t) / 7000;
+      var vl = -view.ox / view.s, vw = W / view.s;
+      var x = vl - 200 + u * (vw + 480) + f.dx;
+      var y = 200 + f.dy + Math.sin(now / 320 + f.i) * 9;
+      var h = f.h, w = h * im.width / im.height;
+      ctx.save();
+      ctx.globalAlpha = clamp(u < 0.08 ? u / 0.08 : (u > 0.88 ? (1 - u) / 0.12 : 1), 0, 1) * 0.95;
+      ctx.translate(x, y);
+      if (f.art !== 'right') ctx.scale(-1, 1);
+      ctx.scale(1, 1 + Math.sin(now / 120 + f.i) * 0.08);
+      ctx.drawImage(im, -w / 2, -h / 2, w, h);
+      ctx.restore();
+    });
+    wild.labels.forEach(function (l) {
+      var a = null;
+      wild.items.forEach(function (it) { if (it.id === l.id) a = it; });
+      if (!a) return;
+      var u = (now - l.t) / 2600;
+      var text = t('an_' + l.species);
+      var y = a.fly ? a.y - a.h * 0.72 - 8 : G - a.h - 22 - (a.lift || 0);
+      ctx.save();
+      ctx.globalAlpha = u < 0.12 ? u / 0.12 : (u > 0.75 ? Math.max(0, (1 - u) / 0.25) : 1);
+      ctx.font = '800 26px Kalameh, system-ui, sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.direction = lang === 'en' ? 'ltr' : 'rtl';
+      var tw = ctx.measureText(text).width;
+      var px = clamp(a.x, 30 + tw / 2, cfg.world.w - 30 - tw / 2);
+      var rw = tw + 28, rh = 40;
+      ctx.fillStyle = 'rgba(13,89,98,.9)';
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(px - rw / 2, y - rh / 2, rw, rh, 18); else ctx.rect(px - rw / 2, y - rh / 2, rw, rh);
+      ctx.fill();
+      ctx.fillStyle = '#f3fafa';
+      ctx.fillText(text, px, y + 1);
+      ctx.restore();
+    });
   }
 
   /* ---------- render ---------- */
@@ -347,11 +517,12 @@
       else { n = 'oak'; h = 150 + 70 * ((g - 0.65) / 0.35); }
       h *= o.s; var im = img(n); if (!im) return;
       var w = h * im.width / im.height, sway = Math.sin(now / 900 + o.x) * 0.02;
-      shadow(o.x, G + 2, w * 0.35);
-      ctx.save(); ctx.translate(o.x, G + 4); ctx.rotate(sway); if (o.flip) ctx.scale(-1, 1);
+      var base = G + 4 - (o.lift || 0);
+      shadow(o.x, base - 2, w * 0.28);
+      ctx.save(); ctx.translate(o.x, base); ctx.rotate(sway); if (o.flip) ctx.scale(-1, 1);
       var pop = Math.min(1, (now - o.t) / 300); ctx.scale(pop, pop);
       ctx.drawImage(im, -w / 2, -h, w, h); ctx.restore();
-      if (o.wet && g < 1) { ctx.fillStyle = 'rgba(200,255,200,' + (0.25 + 0.2 * Math.sin(now / 200)) + ')'; ctx.beginPath(); ctx.arc(o.x, G - h * 0.5, 6, 0, 7); ctx.fill(); }
+      if (o.wet && g < 1) { ctx.fillStyle = 'rgba(200,255,200,' + (0.25 + 0.2 * Math.sin(now / 200)) + ')'; ctx.beginPath(); ctx.arc(o.x, base - h * 0.5, 6, 0, 7); ctx.fill(); }
       void e;
     });
   }
@@ -410,9 +581,9 @@
     parts.forEach(function (p) {
       var u = (now - p.t) / p.life;
       if (p.acorn) {
-        var im = img('acorn'), r = 26;
+        var im = img('acorn'), r = 16;
         ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.vx * 0.05 + (p.landed ? 0 : now / 200));
-        ctx.globalAlpha = p.landed ? clamp(1 - (now - p.landT) / 900, 0, 1) : 1;
+        ctx.globalAlpha = clamp(1 - Math.max(0, u - 0.45) / 0.55, 0, 1);
         ctx.drawImage(im, -r / 2, -r * 0.6, r, r * im.height / im.width); ctx.restore(); ctx.globalAlpha = 1;
         return;
       }
@@ -458,6 +629,7 @@
     if (!level) return;
     drawStreams(now);
     drawOaks(now);
+    drawWildlife(now);
     var bodies = Comp.allBodies(engine.world);
     bodies.forEach(function (b) { if (b.kind && b.kind !== 'bag' && !b.isStatic && b.position.y > cfg.world.ground - b.h) shadow(b.position.x, cfg.world.ground + 2, b.w * 0.55); });
     bodies.forEach(function (b) { if (b.kind && b.kind !== 'bag') drawBody(b, now); });
@@ -502,7 +674,7 @@
   function show(id) { ['title', 'select', 'end', 'gate'].forEach(function (s) { $(s).hidden = s !== id; }); $('hud').hidden = !!id; $('savebar').hidden = !!id; $('rotate').classList.toggle('off', !!id); if (id !== 'gate') clearInterval(gateTimer); }
   /* ---------- replay gate ---------- */
   var gateTimer = 0, gateReturn = 'title';
-  function gate() { return AB.gateStatus(cfg.gate); }
+  function gate() { if (TEST) return { locked: false }; return AB.gateStatus(cfg.gate); }
   function clock(ms) { var s = Math.ceil(ms / 1000), m = Math.floor(s / 60), r = s % 60, h = Math.floor(m / 60); m = m % 60; return (h ? fmt(h) + ':' + (m < 10 ? fmt(0) : '') : '') + fmt(m) + ':' + (r < 10 ? fmt(0) : '') + fmt(r); }
   function siteLinks() {
     var L = { fa: [['../about/', 'gAbout'], ['../products/', 'gProducts'], ['../csr/', 'gCsr'], ['../news/', 'gNews']],
@@ -550,7 +722,7 @@
     L.score = L.jars * S.perJar + L.freed * S.perNurse + L.oaks * S.perOak + stars * S.perStar + (win ? Math.max(0, L.bagsLeft) * S.perBagLeftOnWin : 0);
     L.stars = stars; L.win = win; L.ms = Math.round(performance.now() - L.start);
     $('eScore').textContent = fmt(L.score);
-    var gated = !win || L.idx >= cfg.levels.length - 1; if (gated) AB.lockGate(); $('eGate').hidden = !gated; $('eGate').textContent = t('gEnd');
+    var gated = !win || L.idx >= cfg.levels.length - 1; if (gated && !TEST) AB.lockGate(); $('eGate').hidden = !gated || TEST; $('eGate').textContent = t('gEnd');
     paintEntry(); loadBoard();
     var nx = $('eNext'); nx.hidden = !win || L.idx >= cfg.levels.length - 1;
     setTimeout(function () { show('end'); $('hud').hidden = false; (nx.hidden ? $('eRetry') : nx).focus(); }, win ? 200 : 0);
@@ -594,7 +766,7 @@
     var g = $('lgrid'); g.innerHTML = '';
     cfg.levels.forEach(function (L, i) {
       var b = document.createElement('button'); b.type = 'button'; b.className = 'lcard'; b.style.backgroundImage = 'url(img/bg' + L.bg + '.webp)';
-      var lock = i + 1 > prog.unlocked; b.disabled = lock;
+      var lock = !TEST && i + 1 > prog.unlocked; b.disabled = lock;
       var s = prog.stars[L.id] || 0;
       b.innerHTML = '<em>' + (lock ? '🔒' : '★★★'.slice(0, s) + '<span style="opacity:.35;position:static;background:none;padding:0">' + '★★★'.slice(0, 3 - s) + '</span>') + '</em><span>' + fmt(i + 1) + ' · ' + t('l' + L.id) + '</span>';
       b.setAttribute('aria-label', t('level', { n: i + 1 }) + ' ' + t('l' + L.id) + (lock ? ' ' + t('locked') : ''));
@@ -608,7 +780,8 @@
     $('playBtn').textContent = t('play'); $('levelsBtn').textContent = t('levels');
     $('sTitle').textContent = t('levels'); $('selBack').textContent = t('back');
     $('eNext').textContent = t('next'); $('eRetry').textContent = t('retry'); $('eReal').textContent = t('realSavings'); $('eZag').textContent = t('zagros'); $('eShare').textContent = t('share'); $('eLevels').textContent = t('levels');
-    $('eReal').href = cfg.links.calculator; $('eZag').href = cfg.links.zagros;
+    if (TEST) { $('eReal').href = '../dial-practical/'; $('eZag').href = '../zagros-names/4-mix/'; }
+    else { $('eReal').href = cfg.links.calculator; $('eZag').href = cfg.links.zagros; }
     $('rotate').querySelector('span').textContent = t('rotate');
     $('menuBtn').setAttribute('aria-label', t('menu'));
     var hu = lang === 'en' ? '../en/' : lang === 'ar' ? '../arabic/' : '../';
@@ -678,7 +851,9 @@
     get fps() { return fps; }, get level() { return level; }, get prog() { return prog; }, get per() { return per; },
     view: function () { return view; }, sling: function () { return slingPt(); }, hasBag: function () { return !!bag; }, flying: function () { return !!flying; },
     bodies: function () { return Comp.allBodies(engine.world).filter(function (b) { return b.kind; }).map(function (b) { return { kind: b.kind, x: b.position.x, y: b.position.y }; }); },
-    start: function (i) { startLevel(i); }, end: function (w) { endLevel(!!w); }, gate: function () { return gate(); }
+    start: function (i) { startLevel(i); }, end: function (w) { endLevel(!!w); }, gate: function () { return gate(); },
+    wildlife: function () { return { stage: wild.stage, won: wild.won, items: wild.items.map(function (a) { return a.species; }), flock: wild.flock.length, labels: wild.labels.map(function (l) { return l.species; }), oaks: oaks.length, grown: grownOaks() }; },
+    test: function () { return TEST; }
   };
   function boot() {
     Promise.all([fetch('config.json').then(function (r) { return r.json(); }), fetch('i18n.json').then(function (r) { return r.json(); })]).then(function (r) {
@@ -691,7 +866,7 @@
       level = null;
       return loadImages(['bg1']).then(function () {
         requestAnimationFrame(frame);
-        return loadImages(['bg2', 'bg3', 'bg4', 'bg5', 'fork', 'pouch', 'bag', 'jar1', 'jar2', 'jar3', 'bucket', 'can', 'sink', 'plank', 'crate', 'stone', 'boulder', 'nurse_wash', 'nurse_wave', 'nurse_walk', 'acorn', 'sprout', 'sapling', 'oak', 'splash']);
+        return loadImages(['bg2', 'bg3', 'bg4', 'bg5', 'fork', 'pouch', 'bag', 'jar1', 'jar2', 'jar3', 'bucket', 'can', 'sink', 'plank', 'crate', 'stone', 'boulder', 'nurse_wash', 'nurse_wave', 'nurse_walk', 'acorn', 'sprout', 'sapling', 'oak', 'splash', 'squirrel_sit', 'squirrel_run', 'chukar_stand', 'chukar_fly1', 'chukar_fly2', 'eagle', 'goat', 'deer', 'bear', 'leopard']);
       });
     }).catch(function (e) { errors.push(String(e)); $('tTag').textContent = 'Failed to load.'; });
   }
