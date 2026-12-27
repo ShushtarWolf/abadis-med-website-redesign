@@ -125,8 +125,9 @@
         var x = q[0], o = q[1];
         if (x.kind === 'bag' && !x.burst && v > 1) { x.burst = performance.now() + 60; }
         if (WASTE[x.kind] && !x.dead) {
-          var thr = BREAK[x.kind] * (o.kind === 'bag' ? 0.7 : 1);
+          var thr = ((level.def.break && level.def.break[x.kind]) || BREAK[x.kind]) * (o.kind === 'bag' ? 0.7 : 1);
           if (v > thr) x.breakAt = performance.now();
+          else if (o.kind === 'bag' && level.def.bagBreak && level.def.bagBreak.indexOf(x.kind) >= 0) x.breakAt = performance.now();
           else if (v > 1.5) audio.thud(v);
         }
         if (x.kind === 'nurse' && !x.freed && o.label !== 'ground' && v > (o.kind === 'bag' ? 1.2 : 1.8)) x.freeAt = performance.now();
@@ -165,10 +166,10 @@
   }
   /* Oaks grow in background slots on the slope, away from jars, crates and the nurse. */
   var OAK_SLOTS = [
-    { x: 385, lift: 108, s: 0.46 }, { x: 470, lift: 156, s: 0.38 }, { x: 555, lift: 86, s: 0.50 },
-    { x: 640, lift: 148, s: 0.36 }, { x: 735, lift: 74, s: 0.48 }, { x: 800, lift: 128, s: 0.38 },
-    { x: 430, lift: 176, s: 0.32 }, { x: 610, lift: 172, s: 0.32 }, { x: 760, lift: 168, s: 0.32 },
-    { x: 520, lift: 60, s: 0.46 }
+    { x: 40, lift: 78, s: 0.72 }, { x: 300, lift: 150, s: 0.62 }, { x: 470, lift: 96, s: 0.74 },
+    { x: 640, lift: 168, s: 0.58 }, { x: 180, lift: 188, s: 0.52 }, { x: 760, lift: 120, s: 0.66 },
+    { x: 390, lift: 210, s: 0.48 }, { x: 560, lift: 70, s: 0.70 }, { x: 120, lift: 140, s: 0.56 },
+    { x: 700, lift: 200, s: 0.50 }
   ];
   function plantOak(x, near) {
     var slot = null;
@@ -389,7 +390,7 @@
     wild.items.forEach(function (a) {
       var im = img(a.spr); if (!im) return;
       var fade = clamp((now - a.t) / 700, 0, 1);
-      var h = a.h, w = h * im.width / im.height;
+      var h = a.h * 1.35, w = h * im.width / im.height;
       var x = a.x, bob = 0, sy = 1, faceRight;
       if (a.fly) {
         bob = Math.sin(now / 480 + a.phase) * a.amp * 0.4;
@@ -422,8 +423,8 @@
       var u = (now - f.t) / 7000;
       var vl = -view.ox / view.s, vw = W / view.s;
       var x = vl - 200 + u * (vw + 480) + f.dx;
-      var y = 200 + f.dy + Math.sin(now / 320 + f.i) * 9;
-      var h = f.h, w = h * im.width / im.height;
+      var y = 310 + f.dy * 0.6 + Math.sin(now / 320 + f.i) * 9;
+      var h = f.h * 1.3, w = h * im.width / im.height;
       ctx.save();
       ctx.globalAlpha = clamp(u < 0.08 ? u / 0.08 : (u > 0.88 ? (1 - u) / 0.12 : 1), 0, 1) * 0.95;
       ctx.translate(x, y);
@@ -464,7 +465,7 @@
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
     var s = Math.min(W / cfg.world.w, H / cfg.world.h);
     view.s = s; view.ox = (W - cfg.world.w * s) / 2; view.oy = (H - cfg.world.h * s) / 2;
-    if (W < H) { s = W / 1500; view.s = s; view.ox = -100 * s; view.oy = H * 0.72 - cfg.world.ground * s; }
+    if (W < H) { s = W / 1720; view.s = s; view.ox = 40 * s; view.oy = H * 0.72 - cfg.world.ground * s; }
     $('rotate').hidden = !(W < H && W < 700);
   }
   function img(n) { return IMG[n]; }
@@ -482,6 +483,23 @@
     if (by > vt) by = vt;
     if (by + bh < vt + vh) by = vt + vh - bh;
     var par = aim ? 0 : Math.sin(now / 9000) * 4;
+    /* Wide, short landscape: covering the width would crop the sky and mountains.
+       Fit the full background height instead and mirror it into the side gaps. */
+    if (by < vt - 1 && vh <= 920) {
+      bh = vh; bw = bh * 16 / 9;
+      bx = vl + (vw - bw) / 2; by = vt;
+      var lx = bx;
+      while (lx > vl - 2) {
+        ctx.save(); ctx.translate(lx, 0); ctx.scale(-1, 1); ctx.drawImage(bgi, -1, by, bw + 2, bh); ctx.restore();
+        lx -= bw;
+      }
+      var rx = bx + bw;
+      while (rx < vl + vw + 2) {
+        ctx.save(); ctx.translate(rx + bw, 0); ctx.scale(-1, 1); ctx.drawImage(bgi, -1, by, bw + 2, bh); ctx.restore();
+        rx += bw;
+      }
+      par = 0;
+    }
     ctx.drawImage(bgi, bx + par, by, bw, bh);
     if (vt + vh > by + bh - 2) { ctx.fillStyle = '#6b5232'; ctx.fillRect(vl, by + bh - 2, vw, vt + vh - by - bh + 4); }
     var G = cfg.world.ground;
@@ -493,19 +511,76 @@
   function drawStreams(now) {
     var G = cfg.world.ground;
     streams.forEach(function (s) {
-      var x0 = s.x - 30, x1 = s.x + s.len;
-      var g = ctx.createLinearGradient(x0, 0, x1 + 40, 0);
-      g.addColorStop(0, 'rgba(140,205,230,.0)'); g.addColorStop(0.08, 'rgba(140,205,230,.8)'); g.addColorStop(0.9, 'rgba(120,190,220,.75)'); g.addColorStop(1, 'rgba(120,190,220,0)');
-      ctx.fillStyle = g;
-      ctx.beginPath(); ctx.moveTo(x0, G - 4);
-      for (var x = x0; x <= x1 + 40; x += 16) ctx.lineTo(x, G - 4 - Math.sin(x * 0.05 + s.x) * 2);
-      for (var x2 = x1 + 40; x2 >= x0; x2 -= 16) ctx.lineTo(x2, G + 10 + Math.sin(x2 * 0.04) * 3);
-      ctx.closePath(); ctx.fill();
-      ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 1.6;
-      for (var j = 0; j < 5; j++) {
-        var u = ((now / 1800 + j / 5) % 1), hx = x0 + 20 + u * (x1 - x0);
-        ctx.beginPath(); ctx.moveTo(hx, G + 2); ctx.lineTo(hx + 14, G + 2); ctx.stroke();
+      var x0 = s.x - 34, x1 = s.x + Math.max(24, s.len) + 14;
+      var span = x1 - x0;
+      function taper(x) { var u = (x - x0) / span; return Math.sin(Math.PI * Math.min(1, Math.max(0, u))); }
+      function mid(x) { return G + 9 + Math.sin(x * 0.017 + s.x * 0.3) * 5; }
+      function half(x, side) {
+        var w = (side < 0 ? 13 : 19) + 5 * Math.sin(x * 0.043 + s.x + side * 1.7) + 3 * Math.sin(x * 0.11 + side);
+        return Math.max(2, w) * (0.25 + 0.75 * taper(x));
       }
+      function edge(x, side) { return mid(x) + side * half(x, side); }
+      function band(extra, fill) {
+        ctx.fillStyle = fill;
+        ctx.beginPath();
+        for (var x = x0 - extra; x <= x1 + extra; x += 6) { var y = edge(x, -1) - extra * 0.6; if (x === x0 - extra) ctx.moveTo(x, y); else ctx.lineTo(x, y); }
+        for (var xb = x1 + extra; xb >= x0 - extra; xb -= 6) ctx.lineTo(xb, edge(xb, 1) + extra * 0.6);
+        ctx.closePath(); ctx.fill();
+      }
+      band(9, 'rgba(58,44,26,.42)');           /* wet earth bank */
+      var g = ctx.createLinearGradient(0, G - 12, 0, G + 34);
+      g.addColorStop(0, 'rgba(156,214,234,.9)'); g.addColorStop(0.5, 'rgba(86,164,204,.88)'); g.addColorStop(1, 'rgba(44,112,158,.9)');
+      band(0, g);
+      /* lighter shallow patches and darker depth spots */
+      for (var k = 0; k < 4; k++) {
+        var px = x0 + span * (0.18 + 0.21 * k);
+        if (taper(px) < 0.3) continue;
+        ctx.fillStyle = k % 2 ? 'rgba(196,232,244,.5)' : 'rgba(36,96,140,.32)';
+        ctx.beginPath(); ctx.ellipse(px, mid(px) + (k % 2 ? -2 : 4), 14 + (k % 3) * 6, 4 + (k % 2) * 2, 0, 0, 7); ctx.fill();
+      }
+      /* small puddles beside the stream */
+      for (var q = 0; q < 2; q++) {
+        var qx = x0 + span * (0.35 + 0.3 * q), qy = edge(qx, 1) + 9;
+        if (taper(qx) < 0.3) continue;
+        ctx.fillStyle = 'rgba(58,44,26,.3)'; ctx.beginPath(); ctx.ellipse(qx, qy, 20, 7, 0, 0, 7); ctx.fill();
+        ctx.fillStyle = 'rgba(96,170,206,.7)'; ctx.beginPath(); ctx.ellipse(qx, qy, 15, 4.5, 0, 0, 7); ctx.fill();
+      }
+      ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 1.8; ctx.lineCap = 'round';
+      for (var j = 0; j < 5; j++) {
+        var u = ((now / 2400 + j / 5) % 1), hx = x0 + u * span;
+        if (taper(hx) < 0.35) continue;
+        var hy = mid(hx) - 3;
+        ctx.beginPath(); ctx.moveTo(hx, hy); ctx.quadraticCurveTo(hx + 7, hy - 2.5, hx + 15, hy); ctx.stroke();
+      }
+    });
+  }
+  function drawGreenery() {
+    var G = cfg.world.ground;
+    oaks.forEach(function (o) {
+      var a = Math.min(1, o.g / 0.7);
+      if (a <= 0.02) return;
+      var base = G + 3 - (o.lift || 0);
+      var rw = (55 + 75 * a) * Math.max(0.75, o.s + 0.2), rh = 11 + 11 * a;
+      ctx.save();
+      ctx.translate(o.x, base);
+      ctx.scale(1, rh / rw);
+      var g = ctx.createRadialGradient(0, 0, 3, 0, 0, rw);
+      g.addColorStop(0, 'rgba(66,124,40,' + (0.85 * a) + ')');
+      g.addColorStop(0.55, 'rgba(90,144,50,' + (0.58 * a) + ')');
+      g.addColorStop(1, 'rgba(120,160,70,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(0, 0, rw, 0, 7); ctx.fill();
+      ctx.restore();
+      /* grass tufts so the patch reads as grass */
+      ctx.save();
+      ctx.strokeStyle = 'rgba(44,100,32,' + (0.75 * a) + ')'; ctx.lineWidth = 2.2; ctx.lineCap = 'round';
+      for (var i = -3; i <= 3; i++) {
+        var gx = o.x + i * rw * 0.2, gy = base + rh * 0.3 * (1 - Math.abs(i) / 4) + ((i * 7) % 3) * 1.5;
+        var gh = (7 + 6 * a) * (1 - Math.abs(i) / 5);
+        ctx.beginPath(); ctx.moveTo(gx, gy); ctx.quadraticCurveTo(gx - 2, gy - gh * 0.6, gx - 5, gy - gh); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(gx + 2, gy); ctx.quadraticCurveTo(gx + 4, gy - gh * 0.6, gx + 7, gy - gh * 0.85); ctx.stroke();
+      }
+      ctx.restore();
     });
   }
   function drawOaks(now) {
@@ -521,6 +596,9 @@
       shadow(o.x, base - 2, w * 0.28);
       ctx.save(); ctx.translate(o.x, base); ctx.rotate(sway); if (o.flip) ctx.scale(-1, 1);
       var pop = Math.min(1, (now - o.t) / 300); ctx.scale(pop, pop);
+      /* soft dark rim so new trees stand out from the painted background oaks */
+      ctx.save(); ctx.shadowColor = 'rgba(28,20,8,.55)'; ctx.shadowBlur = 7;
+      ctx.drawImage(im, -w / 2, -h, w, h); ctx.drawImage(im, -w / 2, -h, w, h); ctx.restore();
       ctx.drawImage(im, -w / 2, -h, w, h); ctx.restore();
       if (o.wet && g < 1) { ctx.fillStyle = 'rgba(200,255,200,' + (0.25 + 0.2 * Math.sin(now / 200)) + ')'; ctx.beginPath(); ctx.arc(o.x, base - h * 0.5, 6, 0, 7); ctx.fill(); }
       void e;
@@ -628,6 +706,7 @@
     drawBg(now);
     if (!level) return;
     drawStreams(now);
+    drawGreenery();
     drawOaks(now);
     drawWildlife(now);
     var bodies = Comp.allBodies(engine.world);
