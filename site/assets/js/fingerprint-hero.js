@@ -64,15 +64,17 @@
 
   function resize() {
     var rect = root.getBoundingClientRect();
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    W = Math.max(1, Math.round(rect.width));
-    H = Math.max(1, Math.round(rect.height));
+    var nextDpr = Math.min(window.devicePixelRatio || 1, 2);
+    var nextW = Math.max(1, Math.round(rect.width));
+    var nextH = Math.max(1, Math.round(rect.height));
     originX = rect.left;
     originY = rect.top;
+    if (nextW === W && nextH === H && nextDpr === dpr) return;
+    dpr = nextDpr;
+    W = nextW;
+    H = nextH;
     cv.width = Math.round(W * dpr);
     cv.height = Math.round(H * dpr);
-    cv.style.width = W + 'px';
-    cv.style.height = H + 'px';
     ecv.width = Math.round(132 * dpr);
     ecv.height = Math.round(34 * dpr);
     desktop = W >= 860;
@@ -84,7 +86,20 @@
       stage.style.background = 'radial-gradient(circle at ' + cx + 'px ' + cy + 'px, rgba(34,150,140,.20), rgba(4,16,15,0) ' + Math.round(coverR * 0.7) + 'px)';
     }
   }
-  window.addEventListener('resize', resize);
+  function syncSize() { resize(); }
+  window.addEventListener('resize', syncSize);
+  window.addEventListener('orientationchange', syncSize);
+  window.addEventListener('pageshow', syncSize);
+  window.addEventListener('load', syncSize);
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', syncSize);
+  }
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(syncSize).observe(root);
+  }
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(syncSize);
+  }
   window.addEventListener('scroll', function () {
     var rect = root.getBoundingClientRect();
     originX = rect.left;
