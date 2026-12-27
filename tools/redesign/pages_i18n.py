@@ -364,6 +364,9 @@ def render_content_page(write, lang, site_path, wp, cur_key, chip):
         import factory_hero
         extra_head = factory_hero.head(p) + '\n' + extra_head
         extra_js = factory_hero.scripts(p) + extra_js
+        import team_order
+        extra_head = extra_head + '\n' + team_order.head(p)
+        extra_js = extra_js + team_order.scripts(p)
     html = page(p, cur_key, title, desc, main, lang=lang, fa_path=fa_path, canonical_path=can,
                 scripts=extra_js, extra_head=extra_head, html_attrs=html_attrs, lightbox=lightbox)
     written = rel if rel.endswith('.html') else rel + 'index.html'

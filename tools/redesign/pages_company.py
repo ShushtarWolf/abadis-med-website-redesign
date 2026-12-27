@@ -313,7 +313,7 @@ def apply_live_about(body, lang):
         if end > a:
             body = body[:a] + intro + body[end + 4:]
     return body
-# Team cards: photos only, in the live abadis-med.com order (see team_order.py). Hamid, 2026-11-17.
+# Team: board portraits + coworker fingerprint (see team_order.py).
 import team_order
 
 # About «مجوزها و گواهینامه‌ها»: Hamid's order. ISO, CE, export permits and
@@ -1088,12 +1088,9 @@ def _normalize_certs(fragment, lang):
 
 
 def _team_block(html, lang, prefix):
-    sec = _by_id(html, 'team')
-    if sec.strip().startswith('<section'):
-        return sec
     import team_order
     if lang == 'fa':
-        return ''
+        return team_order.fa_section(prefix, load('about_live.json')['team'])
     return team_order.i18n_section(lang, prefix)
 
 
@@ -1232,7 +1229,7 @@ def reflow_published_about(html, lang, prefix):
 
 def about(write):
     """About page from the LIVE abadis-med.com/درباره-ما/ (data/about_live.json, fetched 2026-10-14).
-    Team order is exactly live (team_order.py): desktop list on desktop, mobile list on mobile (the live site has two)."""
+    Team: three board portraits, then one fingerprint per remaining coworker (team_order.py)."""
     p = '../'; d = load('about_live.json')
     copy = about_copy('fa')
     lead = copy['intro'][0]
@@ -1295,10 +1292,7 @@ def about(write):
     <p class="reveal" style="margin-bottom:18px">همهٔ {fa(general_n)} مجوز، گواهینامه و تقدیرنامهٔ منتشرشده در سایت آبادیس.</p>
     {certs_html}
   </div></section>'''
-    team = f'''  <section class="section" id="team"><div class="wrap">
-    <h2 class="reveal" style="margin-bottom:20px">آشنایی با تیم اجرایی</h2>
-    {team_order.fa_grids(p, d['team'])}
-  </div></section>'''
+    team = team_order.fa_section(p, d['team'])
     main = about_main(
         'fa', p,
         plant=hero,
@@ -1310,8 +1304,8 @@ def about(write):
     )
     head_css, motion_js = about_motion_tags(p)
     write('about/index.html', page(p, 'about', 'آشنایی با ما', lead[:160], main, lightbox=True,
-          extra_head=factory_hero.head(p) + '\n' + head_css, html_attrs='data-slogan="t1"',
-          scripts=factory_hero.scripts(p) + motion_js + f'<script src="{p}assets/js/motion.js" defer></script>\n'))
+          extra_head=factory_hero.head(p) + '\n' + head_css + '\n' + team_order.head(p), html_attrs='data-slogan="t1"',
+          scripts=factory_hero.scripts(p) + motion_js + f'<script src="{p}assets/js/motion.js" defer></script>\n' + team_order.scripts(p)))
 
 
 def crumbs_html(p):
