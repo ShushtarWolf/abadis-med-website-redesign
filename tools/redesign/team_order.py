@@ -116,7 +116,7 @@ FORMER = {
     'en': (),
     'ar': (),
 }
-V = '20261227a'
+V = '20261227b'
 HEAD = {'en': 'Our Team', 'ar': 'التعرف على الفريق التنفيذي'}
 COPY = {
     'fa': dict(
@@ -163,8 +163,12 @@ def ensure_assets(html, prefix):
     js = scripts(prefix).strip()
     if 'team-fingerprint.css' not in html:
         html = html.replace('</head>', css + '\n</head>', 1)
+    else:
+        html = re.sub(r'team-fingerprint\.css\?v=[^"\']+', f'team-fingerprint.css?v={V}', html)
     if 'team-fingerprint.js' not in html:
         html = html.replace('</body>', js + '\n</body>', 1)
+    else:
+        html = re.sub(r'team-fingerprint\.js\?v=[^"\']+', f'team-fingerprint.js?v={V}', html)
     return html
 
 
@@ -173,7 +177,10 @@ def _people_fa(team):
     board, crew = [], []
     for name in FA_DESKTOP:
         m = desk[name]
-        row = {'name': name, 'role': m['role'], 'file': BOARD_PHOTO.get(name) or m['file'],
+        photo = BOARD_PHOTO.get(name) or m['file']
+        if photo == LOGO_TILE:
+            photo = ''
+        row = {'name': name, 'role': m['role'], 'file': photo,
                'status': 'former' if name in FORMER['fa'] else 'current'}
         (board if name in BOARD else crew).append(row)
     return board, crew
@@ -188,7 +195,10 @@ def _people_i18n(lang):
         rows = [(n, r, PHOTO.get(n) or LOGO_TILE, n) for n, r in AR]
         former = set(FORMER['ar'])
     for name, role, file, key in rows:
-        row = {'name': name, 'role': role, 'file': BOARD_PHOTO.get(key) or file,
+        photo = BOARD_PHOTO.get(key) or file
+        if photo == LOGO_TILE:
+            photo = ''
+        row = {'name': name, 'role': role, 'file': photo,
                'status': 'former' if name in former or key in former else 'current'}
         (board if key in BOARD else crew).append(row)
     return board, crew
@@ -213,9 +223,10 @@ def section(lang, p, team=None):
     people = []
     items = []
     for m in crew:
+        photo = f' data-photo="{p}assets/img/live/{m["file"]}.webp"' if m.get('file') else ''
         people.append(
             f'<span class="team-fp-person" data-name="{esc(m["name"])}" data-role="{esc(m["role"])}" '
-            f'data-status="{esc(m["status"])}"></span>'
+            f'data-status="{esc(m["status"])}"{photo}></span>'
         )
         items.append(f'<li><strong>{esc(m["name"])}</strong> — {esc(m["role"])}</li>')
     return (
@@ -227,7 +238,9 @@ def section(lang, p, team=None):
         f'<p class="team-fp-sub">{esc(t["sub"])}</p>'
         f'<div class="team-fp-stage" role="group" aria-label="{esc(t["list_label"])}">'
         f'<canvas aria-hidden="true"></canvas>'
-        f'<div class="team-fp-tip" id="team-fp-tip" hidden><strong></strong><span></span></div>'
+        f'<div class="team-fp-tip" id="team-fp-tip" hidden>'
+        f'<img alt="" width="72" height="90" decoding="async" hidden>'
+        f'<div><strong></strong><span></span></div></div>'
         f'{"".join(people)}'
         f'</div>'
         f'<div class="team-fp-legend"><span><i class="team-fp-dot" aria-hidden="true"></i>{esc(t["current"])}</span>'

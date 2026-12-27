@@ -146,8 +146,22 @@
     if (!btn) return;
     var name = people[i].getAttribute('data-name') || '';
     var role = people[i].getAttribute('data-role') || '';
+    var photo = people[i].getAttribute('data-photo') || '';
+    var img = tip.querySelector('img');
     tip.querySelector('strong').textContent = name;
     tip.querySelector('span').textContent = role;
+    if (photo) {
+      img.hidden = false;
+      img.alt = name;
+      if (img.getAttribute('src') !== photo) {
+        img.onload = function () { if (active === i) placeTip(i); };
+        img.src = photo;
+      }
+    } else {
+      img.hidden = true;
+      img.removeAttribute('src');
+      img.alt = '';
+    }
     tip.hidden = false;
     var x = parseFloat(btn.style.left);
     var y = parseFloat(btn.style.top);
