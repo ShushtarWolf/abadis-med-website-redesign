@@ -7,6 +7,16 @@ from lib import SITE, esc
 from layout import page
 
 BRAND = SITE / 'assets' / 'brand'
+ASSET_V = '20261227v3'
+BRAND_IMAGES = (
+    'fingerprint-ridges.svg',
+    'fingerprint-white.png',
+    'vertical.png',
+    'hist-1396.png',
+    'hist-1399.png',
+    'hist-1401.png',
+    'hist-1405.png',
+)
 LOGOS = [
     ('abadis-logo-teal.svg', SITE / 'assets/img/abadis-logo-teal.svg'),
     ('abadis-logo-white.svg', SITE / 'assets/img/abadis-logo-white.svg'),
@@ -61,6 +71,11 @@ def write_assets():
         raise SystemExit('brandbook logo missing: ' + ', '.join(missing))
     if len(FONTS) < 6:
         raise SystemExit('brandbook Kalameh files missing')
+    if not pdf.is_file():
+        raise SystemExit('brandbook PDF missing')
+    missing_img = [name for name in BRAND_IMAGES if not (BRAND / name).is_file()]
+    if missing_img:
+        raise SystemExit('brandbook image missing: ' + ', '.join(missing_img))
 
 
 def _logo(p, kind, alt, cls='logo'):
@@ -69,6 +84,19 @@ def _logo(p, kind, alt, cls='logo'):
         'white': 'abadis-logo-white.svg',
     }[kind]
     return f'<img class="{cls}" src="{p}assets/img/{src}?v=20261128c" width="646" height="309" alt="{esc(alt)}">'
+
+
+def _brand_img(p, name, alt, cls='', width=None, height=None):
+    cls_attr = f' class="{cls}"' if cls else ''
+    size = ''
+    if width:
+        size += f' width="{width}"'
+    if height:
+        size += f' height="{height}"'
+    return (
+        f'<img{cls_attr} src="{p}assets/brand/{name}?v={ASSET_V}"'
+        f'{size} alt="{esc(alt)}">'
+    )
 
 
 def _copy_btn(hex_code, light=False):
@@ -83,10 +111,13 @@ def main_html(p):
     a = p + 'assets/'
     logos = a + 'brand/abadis-logo-pack.zip'
     fonts = a + 'brand/kalameh-fanum.zip'
-    pdf = a + 'brand/abadis-brandbook.pdf'
-    kit = a + 'brand/abadis-brand-kit.zip'
+    pdf = a + 'brand/abadis-brandbook.pdf?v=' + ASSET_V
+    kit = a + 'brand/abadis-brand-kit.zip?v=' + ASSET_V
     teal = _logo(p, 'teal', 'مخازن طبی آبادیس')
     white = _logo(p, 'white', 'نسخه سفید نشان آبادیس')
+    vertical = _brand_img(p, 'vertical.png', 'لوگوی عمودی آبادیس', 'vert', 700, 937)
+    fp = _brand_img(p, 'fingerprint-white.png', 'نشان شعار اثر انگشت و جوانه', '', 558, 565)
+    fp_plain = _brand_img(p, 'fingerprint-white.png', '', '', 558, 565)
     return f'''  <div class="bb wrap">
     <section class="bb-hero">
       <div class="bb-hc" data-tone="dark">
@@ -109,26 +140,61 @@ def main_html(p):
       <a class="bb-qi" href="{kit}" download><div><b>بسته دارایی‌های برند</b><span>KIT</span></div><em>{DL}</em></a>
     </div>
 
+    <section class="bb-sec" id="name">
+      <div class="bb-sh"><h2>نام آبادیس</h2><span>معنا و روایت پزشک هخامنشی</span></div>
+      <div class="name-hero" data-tone="dark">
+        <div class="fa">آبادیس</div>
+        <div class="en ltr" dir="ltr">ABADIS</div>
+      </div>
+      <div class="bb-grid" style="margin-top:16px">
+        <article class="bb-c bb-s6 name-card">
+          <h3>آبادیس در زبان برند</h3>
+          <p>«آبادیس» برای ما یادآور آبادانی و رونق است. در زبان برند، با کنار هم گذاشتن «آباد» و «دیس» تصویری از زندگی سالم و طبیعت آباد می‌سازیم.</p>
+        </article>
+        <article class="bb-c bb-s6 name-card">
+          <h3>روایت پزشک هخامنشی</h3>
+          <p>در واژه‌نامهٔ آزاد واژه‌یاب، از «آبادیس» به‌عنوان نام یکی از پزشکان دورهٔ هخامنشی یاد شده است. این روایت، نام ما را به پیشینهٔ پزشکی ایران پیوند می‌دهد. برای تأیید تاریخی آن سند مستقلی در دست نیست.</p>
+        </article>
+        <article class="bb-c bb-s12 name-card">
+          <h3>نوشتن نام شرکت</h3>
+          <p>در متن رسمی، ابتدا «مخازن طبی آبادیس» و در ادامه «آبادیس» را بنویسید. نام انگلیسی برند را به صورت <span class="ltr" dir="ltr">Abadis Med</span> بنویسید.</p>
+        </article>
+      </div>
+    </section>
+
     <section class="bb-sec" id="logo">
       <div class="bb-sh"><h2>نشان تجاری</h2><span>نسخه‌ها، حریم امن و قواعد کاربرد</span></div>
       <div class="bb-grid">
-        <article class="bb-c bb-s4"><div class="bb-stage bb-st-l">{_logo(p, 'teal', 'لوگوی اصلی')}</div><div class="bb-cb"><b>نسخه اصلی پترول</b><p>برای پس‌زمینه سفید و روشن</p></div></article>
+        <article class="bb-c bb-s4"><div class="bb-stage bb-st-l">{_logo(p, 'teal', 'لوگوی کامل افقی')}</div><div class="bb-cb"><b>لوگوی کامل افقی</b><p>نسخه اصلی پترول، برای پس‌زمینه سفید و روشن</p></div></article>
         <article class="bb-c bb-s4"><div class="bb-stage bb-st-d" data-tone="dark">{white}</div><div class="bb-cb"><b>نسخه سفید</b><p>برای پس‌زمینه پترول و تیره</p></div></article>
+        <article class="bb-c bb-s4"><div class="bb-stage bb-st-l">{vertical}</div><div class="bb-cb"><b>لوگوی عمودی</b><p>نشان در بالا و نام فارسی و انگلیسی زیر آن</p></div></article>
         <article class="bb-c bb-s4"><div class="bb-stage bb-st-g"><div class="bb-cs"><b class="t ltr" dir="ltr">1x</b><b class="r ltr" dir="ltr">1x</b>{_logo(p, 'teal', 'حریم امن نشان', 'logo')}</div></div><div class="bb-cb"><b>حریم امن و حداقل ابعاد</b><p>حداقل ۱۱۰ پیکسل در وب و ۲۵ میلی‌متر در چاپ</p></div></article>
-        <article class="bb-c bb-s3 bb-dd bb-ok" data-tone="dark"><span class="bb-tag">{OK}مجاز</span><b>حفظ تناسبات و حریم امن</b><p>استفاده از فایل وکتور اصلی با حفظ تناسبات و حریم امن حداقل <span class="ltr" dir="ltr">1x</span> در چهار طرف.</p><div class="bb-mini">{_logo(p, 'white', 'نمونه کاربرد مجاز نشان')}</div></article>
-        <article class="bb-c bb-s3 bb-dd bb-no"><span class="bb-tag">{NO}ممنوع</span><b>کشیدگی یا چرخش</b><p>کشیدگی، فشردگی، چرخش یا افزودن سایه و افکت به نشان.</p><div class="bb-mini">{_logo(p, 'teal', 'نمونه کشیدگی نشان', 'logo bb-stretch')}</div></article>
-        <article class="bb-c bb-s3 bb-dd bb-no"><span class="bb-tag">{NO}ممنوع</span><b>رنگ غیرسازمانی</b><p>رنگ‌آمیزی نشان با رنگ‌های خارج از پالت سازمانی.</p><div class="bb-mini">{_logo(p, 'teal', 'نمونه رنگ غیرسازمانی نشان', 'logo bb-gray')}</div></article>
-        <article class="bb-c bb-s3 bb-dd bb-no"><span class="bb-tag">{NO}ممنوع</span><b>پس‌زمینه شلوغ</b><p>قرار دادن نشان روی تصاویر شلوغ یا پس‌زمینه با کنتراست پایین.</p><div class="bb-mini bb-busy">{_logo(p, 'teal', 'نمونه نشان روی پس‌زمینه شلوغ', 'logo bb-fade')}</div></article>
+        <article class="bb-c bb-s4 bb-dd bb-ok" data-tone="dark"><span class="bb-tag">{OK}مجاز</span><b>حفظ تناسبات و حریم امن</b><p>استفاده از فایل وکتور اصلی با حفظ تناسبات و حریم امن حداقل <span class="ltr" dir="ltr">1x</span> در چهار طرف.</p><div class="bb-mini">{_logo(p, 'white', 'نمونه کاربرد مجاز نشان')}</div></article>
+        <article class="bb-c bb-s4 bb-dd bb-no"><span class="bb-tag">{NO}ممنوع</span><b>کشیدگی یا چرخش</b><p>کشیدگی، فشردگی، چرخش یا افزودن سایه و افکت به نشان.</p><div class="bb-mini">{_logo(p, 'teal', 'نمونه کشیدگی نشان', 'logo bb-stretch')}</div></article>
+        <article class="bb-c bb-s4 bb-dd bb-no"><span class="bb-tag">{NO}ممنوع</span><b>رنگ غیرسازمانی</b><p>رنگ‌آمیزی نشان با رنگ‌های خارج از پالت سازمانی.</p><div class="bb-mini">{_logo(p, 'teal', 'نمونه رنگ غیرسازمانی نشان', 'logo bb-gray')}</div></article>
+        <article class="bb-c bb-s4 bb-dd bb-no"><span class="bb-tag">{NO}ممنوع</span><b>پس‌زمینه شلوغ</b><p>قرار دادن نشان روی تصاویر شلوغ یا پس‌زمینه با کنتراست پایین.</p><div class="bb-mini bb-busy">{_logo(p, 'teal', 'نمونه نشان روی پس‌زمینه شلوغ', 'logo bb-fade')}</div></article>
+        <article class="bb-c bb-s4 name-card"><h3>کاربرد لوگوی عمودی</h3><p>در مکاتبات اداری، روی جلد گزارش و روی وجه عمودی بسته‌بندی از ترکیب عمودی استفاده کنید. نشان و نام شرکت را برای جا شدن در قاب حذف نکنید.</p></article>
       </div>
+    </section>
+
+    <section class="bb-sec" id="history">
+      <div class="bb-sh"><h2>سیر تغییر لوگو</h2><span>از ۱۳۹۶ تا ۱۴۰۵</span></div>
+      <div class="bb-grid">
+        <article class="bb-c bb-s6 hist"><div class="pic">{_brand_img(p, 'hist-1396.png', 'لوگوی آبادیس در سال ۱۳۹۶', '', 1360, 1600)}</div><b>۱۳۹۶ / آبی و نارنجی</b><p>کیسه ساکشن یکبارمصرف. نسخه تاریخی، فقط برای نمایش سیر تغییر.</p></article>
+        <article class="bb-c bb-s6 hist"><div class="pic">{_brand_img(p, 'hist-1399.png', 'لوگوی آبادیس در سال ۱۳۹۹', '', 668, 668)}</div><b>۱۳۹۹ / آبی و سبز</b><p>همان محصول با رنگ تازه. نسخه تاریخی، فقط برای نمایش سیر تغییر.</p></article>
+        <article class="bb-c bb-s6 hist"><div class="pic">{_brand_img(p, 'hist-1401.png', 'لوگوی آبادیس در سال ۱۴۰۱', '', 710, 944)}</div><b>۱۴۰۱ / کنترل عفونت</b><p>معرفی یک خانواده از محصولات. نسخه تاریخی، فقط برای نمایش سیر تغییر.</p></article>
+        <article class="bb-c bb-s6 hist"><div class="pic">{_brand_img(p, 'hist-1405.png', 'لوگوی آبادیس در سال ۱۴۰۵', '', 711, 963)}</div><b>۱۴۰۵ / مراقبت ایمن‌تر</b><p>معرفی راهکارهای تخصصی. نشان کنونی برند.</p></article>
+      </div>
+      <p class="bb-note">هندسه مرکز نشان در چهار نسخه ثابت مانده است. ابتدا رنگ و سپس عبارت انگلیسی دور دایره تغییر کرد. لوگوهای قدیمی فقط به‌عنوان تاریخچه آمده‌اند و جایگزین نشان فعلی نیستند.</p>
     </section>
 
     <section class="bb-sec" id="color">
       <div class="bb-sh"><h2>پالت رنگی سازمانی</h2><span>خانواده پترول و نعنایی</span></div>
       <div class="bb-grid">
-        <article class="bb-c bb-s3 bb-color" style="background:#05686b;color:#fff" data-tone="dark"><div class="bb-role">اصلی</div><div><div class="bb-hx ltr" dir="ltr">#05686b</div><div class="bb-nm">پترول اصلی برند</div><div class="bb-us">لوگو، دکمه‌های اصلی، تیترهای تاکیدی</div>{_copy_btn('#05686b')}</div></article>
-        <article class="bb-c bb-s3 bb-color" style="background:#297873;color:#fff" data-tone="dark"><div class="bb-role">مکمل</div><div><div class="bb-hx ltr" dir="ltr">#297873</div><div class="bb-nm">سبز-آبی میانه</div><div class="bb-us">زیرعنوان‌ها، آیکون‌ها، سطوح مکمل</div>{_copy_btn('#297873')}</div></article>
+        <article class="bb-c bb-s3 bb-color fp-teal" style="color:#fff" data-tone="dark"><div class="bb-role">اصلی</div><div><div class="bb-hx ltr" dir="ltr">#05686b</div><div class="bb-nm">پترول اصلی برند</div><div class="bb-us">لوگو، دکمه‌های اصلی، تیترهای تاکیدی</div>{_copy_btn('#05686b')}</div></article>
+        <article class="bb-c bb-s3 bb-color fp-mid" style="color:#fff" data-tone="dark"><div class="bb-role">مکمل</div><div><div class="bb-hx ltr" dir="ltr">#297873</div><div class="bb-nm">سبز-آبی میانه</div><div class="bb-us">زیرعنوان‌ها، آیکون‌ها، سطوح مکمل</div>{_copy_btn('#297873')}</div></article>
         <article class="bb-c bb-s3 bb-color" style="background:#5eead4;color:#071c1e"><div class="bb-role">تاکیدی</div><div><div class="bb-hx ltr" dir="ltr">#5eead4</div><div class="bb-nm">نعنایی تاکیدی</div><div class="bb-us">برجسته‌سازی روی پس‌زمینه‌های تیره</div>{_copy_btn('#5eead4', light=True)}</div></article>
-        <article class="bb-c bb-s3 bb-color" style="background:#0b2e32;color:#fff" data-tone="dark"><div class="bb-role">تیره</div><div><div class="bb-hx ltr" dir="ltr">#0b2e32</div><div class="bb-nm">پترول عمیق</div><div class="bb-us">تیترها، نوارهای تیره، فوتر</div>{_copy_btn('#0b2e32')}</div></article>
+        <article class="bb-c bb-s3 bb-color fp-dark" style="color:#fff" data-tone="dark"><div class="bb-role">تیره</div><div><div class="bb-hx ltr" dir="ltr">#0b2e32</div><div class="bb-nm">پترول عمیق</div><div class="bb-us">تیترها، نوارهای تیره، فوتر</div>{_copy_btn('#0b2e32')}</div></article>
         <article class="bb-c bb-s3 bb-neu"><div class="bb-nd" style="background:#0a2e32"></div><div><b class="ltr" dir="ltr">#0a2e32</b><span>جوهر متن اصلی — متن اصلی صفحه</span>{_copy_btn('#0a2e32', light=True)}</div></article>
         <article class="bb-c bb-s3 bb-neu"><div class="bb-nd" style="background:#4e686b"></div><div><b class="ltr" dir="ltr">#4e686b</b><span>خاکستری-پترول توضیحی — زیرنویس‌ها و راهنماهای فرعی</span>{_copy_btn('#4e686b', light=True)}</div></article>
         <article class="bb-c bb-s3 bb-neu"><div class="bb-nd" style="background:#e8f3f3"></div><div><b class="ltr" dir="ltr">#e8f3f3</b><span>نعنایی ملایم سطح — تگ‌ها، برچسب‌ها و کارت‌های ثانویه</span>{_copy_btn('#e8f3f3', light=True)}</div></article>
@@ -172,6 +238,33 @@ def main_html(p):
         <article class="bb-c bb-s4 bb-lang"><div class="bb-ic">۰۲</div><b>لحن فارسی حرفه‌ای</b><p>نوشتار روان، تخصصی و صمیمی-حرفه‌ای، بدون ایموجی و بدون ادعاهای غیرمستند.</p></article>
         <article class="bb-c bb-s4 bb-lang"><div class="bb-ic">۰۳</div><b>نظم هندسی و سادگی</b><p>خطوط یکنواخت، گوشه‌های ملایم و ساختار شبکه‌ای خوانا بدون جلوه‌های حرکتی اضافی.</p></article>
       </div>
+    </section>
+
+    <section class="bb-sec" id="slogan">
+      <div class="bb-sh"><h2>نشان شعار</h2><span>اثر انگشت، جوانه و متن دوزبانه</span></div>
+      <div class="fp-card" data-tone="dark">
+        {fp}
+        <p class="slogan">ما به اندازه یک سرانگشت اثر می‌گذاریم</p>
+        <p class="sub">به شما، به طبیعت، به جهان</p>
+      </div>
+      <div class="bb-grid" style="margin-top:16px">
+        <article class="bb-c bb-s6 use"><b>اثر انگشت</b><p>واژهٔ «اثر» دو معنا را به هم وصل می‌کند. خطوط سرانگشت از هر انسان نشانی یگانه به جا می‌گذارند. همان دست با یک انتخاب کوچک می‌تواند بر مراقبت از بیمار اثر بگذارد.</p></article>
+        <article class="bb-c bb-s6 use"><b>جوانه</b><p>جوانه‌ای میان خطوط اثر انگشت می‌روید. ساقه و برگ‌ها از طبیعت الهام گرفته‌اند و نشان می‌دهند اثر تصمیم‌های ما، از مصرف آب تا مدیریت پسماند، از اتاق درمان فراتر می‌رود.</p></article>
+      </div>
+      <div class="banner" data-tone="dark">
+        {fp_plain}
+        <div><div class="t1">ما به اندازه یک سرانگشت اثر می‌گذاریم</div><div class="t2">به شما، به طبیعت، به جهان</div></div>
+      </div>
+      <div class="banner en" data-tone="dark">
+        <div><div class="t1">Our impact is as gentle as a fingertip</div><div class="t2">on you, on nature, on the world</div></div>
+        {fp_plain}
+      </div>
+      <div class="bb-grid" style="margin-top:16px">
+        <article class="bb-c bb-s4 use"><b>به شما</b><p>بیمار و کادر درمان در مرکز توجه ما قرار دارند.</p></article>
+        <article class="bb-c bb-s4 use"><b>به طبیعت</b><p>مصرف آب و سرنوشت پسماند در انتخاب‌های ما اهمیت دارد.</p></article>
+        <article class="bb-c bb-s4 use"><b>به جهان</b><p>دانش مراقبت ایمن‌تر را فراتر از مرزها به اشتراک می‌گذاریم.</p></article>
+      </div>
+      <p class="bb-note">در نسخه فارسی، نشان شعار سمت چپ نوشته است. در نسخه انگلیسی آن را سمت راست بگذارید. لوگوی شرکت جداگانه و در جایگاه اصلی خود می‌آید.</p>
     </section>
   </div>
 '''
@@ -230,17 +323,18 @@ def build(write):
     write_assets()
     p = '../'
     extra = (
-        f'<link rel="stylesheet" href="{p}assets/css/brandbook.css?v=20261220b8c">\n'
+        f'<link rel="stylesheet" href="{p}assets/css/brandbook.css?v={ASSET_V}">\n'
     )
     scripts = f'<script src="{p}assets/js/brandbook.js?v=20261220b8c" defer></script>\n'
     html = page(
         p, 'brandbook', 'کتابچه برند آبادیس مد',
-        'کتابچه برند آبادیس مد: نشان تجاری، پالت رنگی، تایپوگرافی کلمه و دارایی‌های رسمی هویت بصری.',
+        'کتابچه برند آبادیس مد: نام آبادیس، نشان تجاری، سیر تغییر لوگو، پالت رنگی، تایپوگرافی کلمه، نشان شعار و دارایی‌های رسمی هویت بصری.',
         main_html(p), fa_path='brandbook/', canonical_path='brandbook/',
         extra_head=extra, scripts=scripts, main_class='bb-page', body_class='bb-body',
     )
     write('brandbook/index.html', html)
     _rewrite_live_links()
+    _preserve_main_chrome_and_seo()
     refresh_fa_footer_links()
 
 
@@ -276,4 +370,30 @@ def _rewrite_live_links():
     html = path.read_text(encoding='utf-8')
     for old, new in LIVE_LINKS.items():
         html = html.replace(f'href="{old}"', f'href="{new}"')
+    path.write_text(html, encoding='utf-8')
+
+
+def _preserve_main_chrome_and_seo():
+    """Keep the live brandbook chrome and Organization JSON-LD after regeneration.
+
+    Current layout.py writes a products parent of ../products/ and a footer with
+    data-nosnippet. The brandbook page on main still uses ../products/#by-product
+    and a footer without data-nosnippet, so regeneration restores that chrome.
+    JSON-LD is normally added by seo_postprocess; scoped brandbook rebuilds must
+    write the same Organization block.
+    """
+    import re
+    from seo_postprocess import jsonld, lazy_images
+
+    path = SITE / 'brandbook' / 'index.html'
+    html = path.read_text(encoding='utf-8')
+    html = re.sub(
+        r'(<div class="nav-item has-sub" data-ps-nav="products"><a class="nav-parent" href=")[^"]+(")',
+        r'\1../products/#by-product\2',
+        html,
+        count=1,
+    )
+    html = html.replace('<footer class="site-footer" data-nosnippet>', '<footer class="site-footer">', 1)
+    html = jsonld(html, 'brandbook/index.html')
+    html = lazy_images(html)
     path.write_text(html, encoding='utf-8')
