@@ -548,7 +548,6 @@ def about_v2():
       </div>
       <figure class="video-slot reveal" data-video-slot="home-about">
         <img src="{_live('86201b7b17')}" alt="کارخانه دانش‌بنیان تجهیزات پزشکی آبادیس" width="1024" height="576" loading="lazy" decoding="async">
-        <figcaption>جای ویدیوی معرفی آبادیس (فایل ویدیو در انتظار)</figcaption>
       </figure>
     </div>
   </section>'''
