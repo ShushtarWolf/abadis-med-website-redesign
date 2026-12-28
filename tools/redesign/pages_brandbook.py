@@ -264,6 +264,7 @@ def main_html(p):
         <article class="bb-c bb-s4 use"><b>به طبیعت</b><p>مسئولیت ما به محصولی که تولید می‌کنیم محدود نمی‌شود.</p><p>مصرف بهینه منابع، کاهش اثرات زیست‌محیطی و مدیریت مسئولانه پسماند، بخشی از تصمیم‌های ماست.</p></article>
         <article class="bb-c bb-s4 use"><b>به جهان</b><p>دانش را توسعه می‌دهیم تا مرزهای مراقبت سلامت گسترده‌تر شوند.</p><p>با نوآوری، توسعه فناوری و به‌اشتراک‌گذاری دانش، برای آینده‌ای بهتر در سلامت تلاش می‌کنیم.</p></article>
       </div>
+      <p class="bb-band" data-tone="dark">آبادیس در پی آن است که با تکیه بر نوآوری و مسئولیت‌پذیری، به ارتقای سلامت انسان، حفظ طبیعت و ساختن آینده‌ای پایدار کمک کند.</p>
       <p class="bb-note">در نسخه فارسی، نشان شعار سمت چپ نوشته است. در نسخه انگلیسی آن را سمت راست بگذارید. لوگوی شرکت جداگانه و در جایگاه اصلی خود می‌آید.</p>
     </section>
   </div>
@@ -323,7 +324,7 @@ def build(write):
     write_assets()
     p = '../'
     extra = (
-        f'<link rel="stylesheet" href="{p}assets/css/brandbook.css?v=20261228s2">\n'
+        f'<link rel="stylesheet" href="{p}assets/css/brandbook.css?v=20261228s3">\n'
     )
     scripts = f'<script src="{p}assets/js/brandbook.js?v=20261220b8c" defer></script>\n'
     html = page(

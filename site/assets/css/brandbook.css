@@ -292,6 +292,14 @@
 .banner.en {
   background-position: left -50px center, 0 0;
 }
+.bb-band {
+  margin: 16px 0 0; background-color: #05686b; color: #fff; border-radius: 22px; padding: 16px 20px;
+  background-image: url("../brand/fingerprint-ridges.svg?v=20261227v3"), linear-gradient(#05686b, #05686b);
+  background-repeat: no-repeat;
+  background-position: left -40px center, 0 0;
+  background-size: 180px auto, auto;
+  font-size: 15px; font-weight: 700; line-height: 1.8;
+}
 
 @media (max-width: 1100px) {
   .bb-qbar { grid-template-columns: 1fr 1fr; }
@@ -321,4 +329,5 @@
   .banner img { height: 48px; }
   .banner .t1 { font-size: 14.5px; line-height: 1.45; }
   .banner .t2 { font-size: 12.5px; }
+  .bb-band { padding: 14px 16px; font-size: 14px; }
 }
