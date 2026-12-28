@@ -154,3 +154,7 @@ h2 { margin: 4px 0 10px; font-size: 24px; font-weight: 900; color: var(--teal); 
   .savebar .sbv { white-space: nowrap !important; }
   .savebar { font-size: 14px; }
 }
+
+/* Savings bar: shown at level start and briefly after each jar, then fades so the sky stays clear. */
+.savebar { transition: opacity .6s ease, transform .6s ease; }
+.savebar.away { opacity: 0; transform: translateX(-50%) translateY(-8px); }

@@ -98,6 +98,8 @@
       if (k === 'plank') opts.density = 0.0016;
       if (k === 'nurse') { opts.density = 0.003; opts.inertia = Infinity; }
       if (WASTE[k]) opts.density = k === 'sink' ? 0.004 : 0.0015;
+      /* The nurse's sink stays anchored beside her and upright; it still breaks on a hard hit. */
+      if (k === 'sink') { opts.isStatic = true; opts.inertia = Infinity; }
       b = Bodies.rectangle(x, yb - h / 2, w, h, opts);
       addBody(b, k, w, h);
       if (WASTE[k]) { level.waste++; level.wasteTotal++; }
@@ -146,7 +148,7 @@
     if (JAR[b.kind]) {
       level.jars++; level.water += per.water; level.hours += per.hours; level.cost += per.cost;
       floats.push({ x: x, y: y - 40, text: '+' + litres(per.water), t: performance.now(), c: '#1f6f9a' });
-      bump('cWater'); bump('cStaff'); bump('cMoney');
+      bump('cWater'); bump('cStaff'); bump('cMoney'); showSavebar(2600);
     }
     paintHud();
     if (level.waste === 0) { slow = performance.now() + 1300; audio.win(); maybeEnd(); if (!level.endAt) { var hn = $('hint'); hn.textContent = t('hintNurse'); hn.hidden = false; } }
@@ -158,28 +160,89 @@
   function freeNurse(b) {
     if (b.freed) return; b.freed = true; Comp.remove(engine.world, b);
     level.freed++; audio.free();
-    actors.push({ x: b.position.x + 30, y: cfg.world.ground, t: performance.now(), dir: 1 }); props.push({ x: b.position.x - b.w * 0.18, n: 'sink' });
+    var vb0 = viewBox(), nx = clamp(b.home.x, vb0.l + 150, vb0.r - 60);
+    actors.push({ x: nx + 34, y: cfg.world.ground, t: performance.now(), dir: -1 });
+    /* Levels that already have a sink keep that one; don't add a second sink beside her. */
+    var hasSink = Comp.allBodies(engine.world).some(function (o) { return o.kind === 'sink' && !o.dead; }) || props.some(function (p) { return p.n === 'sink'; });
+    if (!hasSink) props.push({ x: Math.min(nx - b.w * 0.18 - 6, vb0.r - 150), n: 'sink', angle: 0 });
     floats.push({ x: b.position.x, y: b.position.y - 120, text: t('freed'), t: performance.now(), c: '#0d5962', big: true });
     for (var i = 0; i < 14; i++) parts.push({ x: b.position.x, y: b.position.y - 60, vx: (Math.random() - 0.5) * 6, vy: -2 - Math.random() * 5, life: 1100, t: performance.now(), c: i % 2 ? '#ffe7a0' : '#bff0e6', r: 2 + Math.random() * 3, g: 0.08, glow: true });
     paintHud();
     maybeEnd();
   }
-  /* Oaks grow in background slots on the slope, away from jars, crates and the nurse. */
+  /* Oaks grow in background slots spread across the whole width, on the painted slope.
+     Slots are never behind the slingshot or HUD, and a slot hidden by gameplay objects is skipped. */
   var OAK_SLOTS = [
-    { x: 40, lift: 78, s: 0.72 }, { x: 300, lift: 150, s: 0.62 }, { x: 470, lift: 96, s: 0.74 },
-    { x: 640, lift: 168, s: 0.58 }, { x: 180, lift: 188, s: 0.52 }, { x: 760, lift: 120, s: 0.66 },
-    { x: 390, lift: 210, s: 0.48 }, { x: 560, lift: 70, s: 0.70 }, { x: 120, lift: 140, s: 0.56 },
-    { x: 700, lift: 200, s: 0.50 }
+    { x: 372, lift: 118, s: 0.60 }, { x: 1252, lift: 176, s: 0.50 }, { x: 812, lift: 150, s: 0.56 },
+    { x: 1502, lift: 214, s: 0.44 }, { x: 584, lift: 206, s: 0.46 }, { x: 1032, lift: 214, s: 0.44 },
+    { x: 1390, lift: 112, s: 0.58 }, { x: 470, lift: 214, s: 0.42 }, { x: 922, lift: 92, s: 0.62 },
+    { x: 1146, lift: 104, s: 0.60 }, { x: 690, lift: 104, s: 0.60 }, { x: 1560, lift: 130, s: 0.52 },
+    { x: 1090, lift: 262, s: 0.36 }, { x: 1300, lift: 262, s: 0.36 }, { x: 1450, lift: 270, s: 0.34 },
+    { x: 980, lift: 258, s: 0.36 }, { x: 1190, lift: 250, s: 0.38 }, { x: 740, lift: 250, s: 0.38 }
   ];
+  function viewBox() { return { l: -view.ox / view.s, t: -view.oy / view.s, r: (W - view.ox) / view.s, b: (H - view.oy) / view.s }; }
+  function hudBottomWorld() {
+    var bot = 0;
+    ['hud', 'savebar'].forEach(function (id) {
+      var el = $(id); if (!el || el.hidden) return;
+      if (id === 'savebar' && el.classList.contains('away')) return;
+      var r = el.getBoundingClientRect(); if (r.height) bot = Math.max(bot, r.bottom);
+    });
+    return (bot + 6 - view.oy) / view.s;
+  }
+  function overlapArea(a, b) {
+    var w = Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0), h = Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0);
+    return w > 0 && h > 0 ? w * h : 0;
+  }
+  function bodyBoxes(pad) {
+    pad = pad || 0;
+    var out = [];
+    if (!engine) return out;
+    Comp.allBodies(engine.world).forEach(function (b) {
+      if (!b.kind || b.kind === 'bag') return;
+      var hw = b.w / 2, hh = b.h / 2;
+      if (b.kind === 'nurse') { hw = b.h * 0.5; }
+      out.push({ x0: b.position.x - hw - pad, x1: b.position.x + hw + pad, y0: b.position.y - hh - pad, y1: b.position.y + hh + pad, kind: b.kind });
+    });
+    props.forEach(function (p) { out.push({ x0: p.x - 60 - pad, x1: p.x + 60 + pad, y0: cfg.world.ground - 106 - pad, y1: cfg.world.ground + pad, kind: 'sink' }); });
+    actors.forEach(function (a) { out.push({ x0: a.x - 60 - pad, x1: a.x + 60 + pad, y0: cfg.world.ground - 235 - pad, y1: cfg.world.ground + pad, kind: 'nurse' }); });
+    return out;
+  }
+  function oakBox(sp) {
+    var h = 220 * sp.s, w = h * 0.92, base = cfg.world.ground + 4 - sp.lift;
+    return { x0: sp.x - w / 2, x1: sp.x + w / 2, y0: base - h, y1: base };
+  }
+  function slingBox() { var sx = cfg.world.slingX; return { x0: sx - 95, x1: sx + 80, y0: cfg.world.slingY - 80, y1: cfg.world.ground + 10 }; }
+  function oakSlotScore(i) {
+    var sp = OAK_SLOTS[i], box = oakBox(sp), vb = viewBox(), pen = 0;
+    if (overlapArea(box, slingBox())) pen += 1e6;
+    if (box.x0 < vb.l + 8 || box.x1 > vb.r - 8) pen += 1e6;
+    if (box.y0 < hudBottomWorld()) pen += 1e5;
+    bodyBoxes(6).forEach(function (bb) { pen += overlapArea(box, bb); });
+    return pen;
+  }
   function plantOak(x, near) {
-    var slot = null;
+    var best = null, bestScore = Infinity, clear = [];
     for (var i = 0; i < OAK_SLOTS.length; i++) {
-      var used = oaks.some(function (o) { return o.slot === i; });
-      if (!used) { slot = i; break; }
+      if (oaks.some(function (o) { return o.slot === i; })) continue;
+      var sc = oakSlotScore(i);
+      if (sc <= 1) clear.push(i);
+      if (sc < bestScore - 1) { bestScore = sc; best = i; }
     }
-    if (slot == null) return;
-    var sp = OAK_SLOTS[slot];
-    oaks.push({ x: sp.x, lift: sp.lift, g: 0, t: performance.now(), s: sp.s, flip: slot % 2 === 1, slot: slot });
+    if (clear.length) {
+      /* among clear slots, pick the one farthest from the trees already planted, so trees spread out */
+      best = clear[0];
+      if (oaks.length) {
+        var bestD = -1;
+        clear.forEach(function (ci) {
+          var d = Math.min.apply(null, oaks.map(function (o) { return Math.abs(o.x - OAK_SLOTS[ci].x); }));
+          if (d > bestD) { bestD = d; best = ci; }
+        });
+      }
+    }
+    if (best == null) return;
+    var sp = OAK_SLOTS[best];
+    oaks.push({ x: sp.x, lift: sp.lift, g: 0, t: performance.now(), s: sp.s, flip: best % 2 === 1, slot: best });
     level.oaks++;
     audio.seed();
     void x; void near;
@@ -246,11 +309,11 @@
       var wet = streams.some(function (s) { return o.x > s.x - 40 && o.x < s.x + s.len + 40; });
       o.wet = wet; o.g = Math.min(1, o.g + dt / 1000 * (wet ? 0.55 : 0.22) * ts);
     });
+    /* A freed nurse stays beside her sink, fully inside the visible area. */
+    var vb = viewBox();
     actors.forEach(function (a) {
-      var age = now - a.t;
-      if (age > 1500) { a.x += a.dir * 0.11 * dt * ts; a.walk = true; }
+      a.x = clamp(a.x, vb.l + 70, vb.r - 50);
     });
-    actors = actors.filter(function (a) { return a.x > -200 && a.x < 2100; });
     floats = floats.filter(function (f) { return now - f.t < 1600; });
     splashes = splashes.filter(function (s) { return now - s.t < 900; });
     if (shake > 0) shake = Math.max(0, shake - dt * 0.03);
@@ -313,6 +376,8 @@
      Driven by cfg.wildlife. Appears as oaks grow; drawn behind gameplay bodies.
      Does not create physics bodies and does not change score or savings. */
   var wild = { items: [], flock: [], labels: [], seen: {}, stage: 0, won: false };
+  /* Drawn height relative to config h: squirrels small, chukar small, goat/deer medium, bear/leopard larger. */
+  var WILD_SCALE = { squirrel: 0.62, chukar: 0.72, goat: 1.0, deer: 1.08, eagle: 0.95, bear: 1.2, leopard: 1.15 };
   function wildCfg() { return cfg.wildlife || null; }
   function grownOaks() {
     var wc = wildCfg(), at = wc && wc.grownAt != null ? wc.grownAt : 0.3, n = 0;
@@ -325,21 +390,85 @@
     if (r === 'bear' || r === 'leopard') return r;
     return level && level.idx % 2 ? 'leopard' : 'bear';
   }
+  function wildSize(def) {
+    var im = img(def.spr), sp = def.species || 'chukar';
+    var h = (def.h || 44) * (WILD_SCALE[sp] || 1);
+    return { h: h, w: im ? h * im.width / im.height : h };
+  }
+  function wildBox(a, x) {
+    var sz = wildSize(a), G = cfg.world.ground;
+    x = x == null ? a.x : x;
+    if (a.fly) return { x0: x - sz.w / 2, x1: x + sz.w / 2, y0: a.y - sz.h / 2 - (a.amp || 20) * 0.4, y1: a.y + sz.h / 2 + (a.amp || 20) * 0.4 };
+    var feet = G + 4 - (a.lift || 0), wk = a.walk || 0;
+    return { x0: x - sz.w / 2 - wk, x1: x + sz.w / 2 + wk, y0: feet - sz.h, y1: feet + 2 };
+  }
+  function wildObstacles() {
+    var obs = bodyBoxes(10);
+    obs.push(slingBox());
+    var vb = viewBox(), hb = hudBottomWorld();
+    obs.push({ x0: vb.l - 500, x1: vb.r + 500, y0: vb.t - 500, y1: hb });
+    oaks.forEach(function (o) {
+      var box = oakBox(o);
+      /* keep animals off the trunk and canopy of new trees */
+      obs.push(box);
+    });
+    wild.items.forEach(function (o) { obs.push(wildBox(o)); });
+    return obs;
+  }
+  function wildFits(a, x, obs) {
+    var box = wildBox(a, x), vb = viewBox();
+    if (box.x0 < vb.l + 6 || box.x1 > vb.r - 6) return false;
+    for (var i = 0; i < obs.length; i++) if (overlapArea(box, obs[i])) return false;
+    return true;
+  }
+  function placeWild(a) {
+    var obs = wildObstacles(), vb = viewBox();
+    if (a.fly) {
+      var tries = [a.y, a.y - 30, a.y + 30, a.y - 60, 200, 230, 170];
+      for (var t = 0; t < tries.length; t++) {
+        a.y = tries[t];
+        for (var x = vb.l + 60; x < vb.r - 60; x += 24) if (wildFits(a, x, obs)) { a.x = x; return true; }
+      }
+      return false;
+    }
+    var lifts = [a.lift || 0, (a.lift || 0) + 30, (a.lift || 0) - 24, 40, 70, 100, 130, 160, 190];
+    var best = null;
+    for (var li = 0; li < lifts.length; li++) {
+      if (lifts[li] < 0) continue;
+      a.lift = lifts[li];
+      var cands = [];
+      for (var xx = vb.l + 40; xx < vb.r - 40; xx += 16) if (wildFits(a, xx, obs)) cands.push(xx);
+      if (cands.length) {
+        /* prefer a spot near the requested x, but spread out */
+        cands.sort(function (p, q) { return Math.abs(p - a.x0) - Math.abs(q - a.x0); });
+        a.x = cands[0];
+        return true;
+      }
+    }
+    void best;
+    return false;
+  }
   function spawnWild(def, now) {
     var ov = (level.def.wildlife && level.def.wildlife.spots && level.def.wildlife.spots[def.id]) || {};
     var hide = level.def.wildlife && level.def.wildlife.hide;
-    if (hide && hide.indexOf(def.id) >= 0) return;
-    wild.items.push({
+    if (hide && hide.indexOf(def.id) >= 0) return true;
+    if (wild.items.some(function (it) { return it.id === def.id; })) return true;
+    var a = {
       id: def.id, species: def.species, spr: def.spr, fly: !!def.fly,
       x: ov.x != null ? ov.x : def.x, y: ov.y != null ? ov.y : (def.y || 0),
       x0: ov.x != null ? ov.x : def.x, lift: ov.lift != null ? ov.lift : (def.lift || 0), h: def.h, dir: def.dir || 1, face: def.face || 1,
       amp: def.amp || 20, walk: def.walk || 0, art: def.art || 'left', t: now, phase: Math.random() * 6.28
-    });
+    };
+    if (a.fly && a.y > 250) a.y = 230;
+    if (!placeWild(a)) return false;
+    a.x0 = a.x;
+    wild.items.push(a);
     if (!wild.seen[def.species]) {
       wild.seen[def.species] = true;
       wild.labels.push({ species: def.species, id: def.id, t: now });
       audio.chirp(!!def.fly);
     }
+    return true;
   }
   function queueWild(def) {
     if (wild.queued[def.id]) return;
@@ -360,16 +489,19 @@
       wild.stage = want;
     }
     var gap = wc.arriveGapMs || 1600;
-    if (wild.queue.length && now - wild.lastArrive >= gap) {
-      spawnWild(wild.queue.shift(), now);
-      wild.lastArrive = now;
+    /* About one animal per grown tree, and never more than the level has trees. */
+    var cap = Math.min(g, oaks.length);
+    if (wild.queue.length && wild.items.length < cap && now - wild.lastArrive >= gap) {
+      var placed = spawnWild(wild.queue[0], now);
+      if (placed) wild.queue.shift();
+      wild.lastArrive = placed ? now : now - gap + 500;
     }
     var winning = level.waste === 0 && (level.endAt || (level.over && level.win));
     if (winning && !wild.won) {
       wild.won = true;
       var rare = rareSpecies();
-      wc.animals.forEach(function (d) { if (d.stage === 'win' && d.species === rare) spawnWild(d, now); });
-      (wc.flock || []).forEach(function (f, i) {
+      wc.animals.forEach(function (d) { if (d.stage === 'win' && d.species === rare && wild.items.length < Math.max(1, oaks.length) + 1) spawnWild(d, now); });
+      (wc.flock || []).slice(0, 3).forEach(function (f, i) {
         wild.flock.push({ spr: f.spr, dx: f.dx || 0, dy: f.dy || 0, h: f.h || 44, art: f.art || 'left', t: now + i * 700, i: i });
       });
       audio.chirp(true);
@@ -390,7 +522,7 @@
     wild.items.forEach(function (a) {
       var im = img(a.spr); if (!im) return;
       var fade = clamp((now - a.t) / 700, 0, 1);
-      var h = a.h * 1.35, w = h * im.width / im.height;
+      var h = a.h * (WILD_SCALE[a.species] || 1), w = h * im.width / im.height;
       var x = a.x, bob = 0, sy = 1, faceRight;
       if (a.fly) {
         bob = Math.sin(now / 480 + a.phase) * a.amp * 0.4;
@@ -413,7 +545,11 @@
       ctx.translate(x, y);
       if (faceRight !== (a.art === 'right')) ctx.scale(-1, 1);
       ctx.scale(1, sy);
-      if (a.fly) ctx.drawImage(im, -w / 2, -h / 2, w, h);
+      if (a.fly) {
+        ctx.save(); ctx.shadowColor = 'rgba(255,250,232,.95)'; ctx.shadowBlur = 7;
+        ctx.drawImage(im, -w / 2, -h / 2, w, h); ctx.drawImage(im, -w / 2, -h / 2, w, h); ctx.restore();
+        ctx.drawImage(im, -w / 2, -h / 2, w, h);
+      }
       else ctx.drawImage(im, -w / 2, -h, w, h);
       ctx.restore();
     });
@@ -423,13 +559,15 @@
       var u = (now - f.t) / 7000;
       var vl = -view.ox / view.s, vw = W / view.s;
       var x = vl - 200 + u * (vw + 480) + f.dx;
-      var y = 310 + f.dy * 0.6 + Math.sin(now / 320 + f.i) * 9;
-      var h = f.h * 1.3, w = h * im.width / im.height;
+      var y = 215 + f.dy * 0.5 + Math.sin(now / 320 + f.i) * 9;
+      var h = f.h * 0.72, w = h * im.width / im.height;
       ctx.save();
       ctx.globalAlpha = clamp(u < 0.08 ? u / 0.08 : (u > 0.88 ? (1 - u) / 0.12 : 1), 0, 1) * 0.95;
       ctx.translate(x, y);
       if (f.art !== 'right') ctx.scale(-1, 1);
       ctx.scale(1, 1 + Math.sin(now / 120 + f.i) * 0.08);
+      ctx.save(); ctx.shadowColor = 'rgba(255,250,232,.95)'; ctx.shadowBlur = 7;
+      ctx.drawImage(im, -w / 2, -h / 2, w, h); ctx.restore();
       ctx.drawImage(im, -w / 2, -h / 2, w, h);
       ctx.restore();
     });
@@ -484,20 +622,18 @@
     if (by + bh < vt + vh) by = vt + vh - bh;
     var par = aim ? 0 : Math.sin(now / 9000) * 4;
     /* Wide, short landscape: covering the width would crop the sky and mountains.
-       Fit the full background height instead and mirror it into the side gaps. */
-    if (by < vt - 1 && vh <= 920) {
-      bh = vh; bw = bh * 16 / 9;
-      bx = vl + (vw - bw) / 2; by = vt;
-      var lx = bx;
-      while (lx > vl - 2) {
-        ctx.save(); ctx.translate(lx, 0); ctx.scale(-1, 1); ctx.drawImage(bgi, -1, by, bw + 2, bh); ctx.restore();
-        lx -= bw;
-      }
-      var rx = bx + bw;
-      while (rx < vl + vw + 2) {
-        ctx.save(); ctx.translate(rx + bw, 0); ctx.scale(-1, 1); ctx.drawImage(bgi, -1, by, bw + 2, bh); ctx.restore();
-        rx += bw;
-      }
+       Fit the full background height and fill the side gaps with a softly blurred,
+       stretched strip of the background's own edge (no mirrored copy, no seam). */
+    /* Wide, short landscape: covering the width would crop the sky and mountains.
+       Fit the full background height and extend the sides by continuing the painting's own
+       edge columns outward (stretched sideways, softened vertically), fading in over the
+       painting's edge. No mirrored copy, so no repeated hills or rocks and no seam. */
+    /* Wide, short landscape: fitting the full background height would leave side gaps.
+       Instead use a slight zoom: scale the painting to cover the full view width and keep its
+       bottom (the ground) aligned, cropping only the top of the sky. No side fill, no mirror, no seam. */
+    if (by < vt - 1 && vh <= 920 && bw < vw) {
+      bw = vw; bh = bw * 9 / 16;
+      bx = vl; by = vt + vh - bh;
       par = 0;
     }
     ctx.drawImage(bgi, bx + par, by, bw, bh);
@@ -508,77 +644,130 @@
     ctx.fillStyle = gr; ctx.fillRect(vl, G - 20, vw, vt + vh - G + 20);
   }
   function shadow(x, y, w) { ctx.fillStyle = 'rgba(40,25,8,.28)'; ctx.beginPath(); ctx.ellipse(x, y, w, w * 0.16, 0, 0, 7); ctx.fill(); }
+  function groundBlocked() {
+    /* x-intervals on the play ground occupied by objects standing on it */
+    var G = cfg.world.ground, out = [];
+    if (engine) Comp.allBodies(engine.world).forEach(function (b) {
+      if (!b.kind || b.kind === 'bag') return;
+      var bb = b.bounds;
+      if (bb.max.y < G - 26) return;
+      out.push([bb.min.x - 10, bb.max.x + 10]);
+    });
+    props.forEach(function (p) { out.push([p.x - 62, p.x + 62]); });
+    actors.forEach(function (a) { out.push([a.x - 40, a.x + 40]); });
+    out.push([cfg.world.slingX - 80, cfg.world.slingX + 70]);
+    return out;
+  }
+  function freeRuns(x0, x1, blocked) {
+    var runs = [[x0, x1]];
+    blocked.forEach(function (bl) {
+      var next = [];
+      runs.forEach(function (r) {
+        if (bl[1] <= r[0] || bl[0] >= r[1]) { next.push(r); return; }
+        if (bl[0] > r[0]) next.push([r[0], bl[0]]);
+        if (bl[1] < r[1]) next.push([bl[1], r[1]]);
+      });
+      runs = next;
+    });
+    return runs.filter(function (r) { return r[1] - r[0] > 26; });
+  }
   function drawStreams(now) {
-    var G = cfg.world.ground;
+    var G = cfg.world.ground, blocked = groundBlocked();
     streams.forEach(function (s) {
       var x0 = s.x - 34, x1 = s.x + Math.max(24, s.len) + 14;
-      var span = x1 - x0;
-      function taper(x) { var u = (x - x0) / span; return Math.sin(Math.PI * Math.min(1, Math.max(0, u))); }
-      function mid(x) { return G + 9 + Math.sin(x * 0.017 + s.x * 0.3) * 5; }
-      function half(x, side) {
-        var w = (side < 0 ? 13 : 19) + 5 * Math.sin(x * 0.043 + s.x + side * 1.7) + 3 * Math.sin(x * 0.11 + side);
-        return Math.max(2, w) * (0.25 + 0.75 * taper(x));
-      }
-      function edge(x, side) { return mid(x) + side * half(x, side); }
-      function band(extra, fill) {
-        ctx.fillStyle = fill;
-        ctx.beginPath();
-        for (var x = x0 - extra; x <= x1 + extra; x += 6) { var y = edge(x, -1) - extra * 0.6; if (x === x0 - extra) ctx.moveTo(x, y); else ctx.lineTo(x, y); }
-        for (var xb = x1 + extra; xb >= x0 - extra; xb -= 6) ctx.lineTo(xb, edge(xb, 1) + extra * 0.6);
-        ctx.closePath(); ctx.fill();
-      }
-      band(9, 'rgba(58,44,26,.42)');           /* wet earth bank */
-      var g = ctx.createLinearGradient(0, G - 12, 0, G + 34);
-      g.addColorStop(0, 'rgba(156,214,234,.9)'); g.addColorStop(0.5, 'rgba(86,164,204,.88)'); g.addColorStop(1, 'rgba(44,112,158,.9)');
-      band(0, g);
-      /* lighter shallow patches and darker depth spots */
-      for (var k = 0; k < 4; k++) {
-        var px = x0 + span * (0.18 + 0.21 * k);
-        if (taper(px) < 0.3) continue;
-        ctx.fillStyle = k % 2 ? 'rgba(196,232,244,.5)' : 'rgba(36,96,140,.32)';
-        ctx.beginPath(); ctx.ellipse(px, mid(px) + (k % 2 ? -2 : 4), 14 + (k % 3) * 6, 4 + (k % 2) * 2, 0, 0, 7); ctx.fill();
-      }
-      /* small puddles beside the stream */
-      for (var q = 0; q < 2; q++) {
-        var qx = x0 + span * (0.35 + 0.3 * q), qy = edge(qx, 1) + 9;
-        if (taper(qx) < 0.3) continue;
-        ctx.fillStyle = 'rgba(58,44,26,.3)'; ctx.beginPath(); ctx.ellipse(qx, qy, 20, 7, 0, 0, 7); ctx.fill();
-        ctx.fillStyle = 'rgba(96,170,206,.7)'; ctx.beginPath(); ctx.ellipse(qx, qy, 15, 4.5, 0, 0, 7); ctx.fill();
-      }
-      ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 1.8; ctx.lineCap = 'round';
-      for (var j = 0; j < 5; j++) {
-        var u = ((now / 2400 + j / 5) % 1), hx = x0 + u * span;
-        if (taper(hx) < 0.35) continue;
-        var hy = mid(hx) - 3;
-        ctx.beginPath(); ctx.moveTo(hx, hy); ctx.quadraticCurveTo(hx + 7, hy - 2.5, hx + 15, hy); ctx.stroke();
-      }
+      freeRuns(x0, x1, blocked).forEach(function (run) { drawPool(run[0], run[1], s.x, now); });
     });
+  }
+  function drawPool(x0, x1, seed, now) {
+    var G = cfg.world.ground;
+    var span = x1 - x0, cy = G + 12;
+    function taper(x) { var u = (x - x0) / span; return Math.pow(Math.sin(Math.PI * Math.min(1, Math.max(0, u))), 0.55); }
+    function wob(x, k) { return Math.sin(x * 0.031 + seed * 0.7 + k) * 2.2 + Math.sin(x * 0.083 + k * 2.1) * 1.2; }
+    function top(x) { return cy - (9 + 2 * Math.sin(x * 0.02 + seed)) * taper(x) + wob(x, 0) * taper(x); }
+    function bot(x) { return cy + (17 + 3 * Math.sin(x * 0.017 + seed * 0.3)) * taper(x) + wob(x, 1.3) * taper(x); }
+    function path() {
+      ctx.beginPath();
+      for (var x = x0; x <= x1; x += 5) { if (x === x0) ctx.moveTo(x, top(x)); else ctx.lineTo(x, top(x)); }
+      for (var xb = x1; xb >= x0; xb -= 5) ctx.lineTo(xb, bot(xb));
+      ctx.closePath();
+    }
+    /* damp earth rim */
+    ctx.save();
+    ctx.translate(0, 0);
+    ctx.fillStyle = 'rgba(52,36,18,.38)';
+    ctx.beginPath();
+    for (var x = x0 - 6; x <= x1 + 6; x += 5) { var yt = top(Math.max(x0, Math.min(x1, x))) - 4; if (x === x0 - 6) ctx.moveTo(x, yt); else ctx.lineTo(x, yt); }
+    for (var xr = x1 + 6; xr >= x0 - 6; xr -= 5) ctx.lineTo(xr, bot(Math.max(x0, Math.min(x1, xr))) + 5);
+    ctx.closePath(); ctx.fill();
+    path();
+    var g = ctx.createLinearGradient(0, cy - 12, 0, cy + 22);
+    g.addColorStop(0, 'rgba(176,222,236,.92)');
+    g.addColorStop(0.35, 'rgba(92,168,206,.92)');
+    g.addColorStop(0.75, 'rgba(40,108,156,.94)');
+    g.addColorStop(1, 'rgba(26,78,124,.94)');
+    ctx.fillStyle = g; ctx.fill();
+    ctx.clip();
+    /* depth shading toward the near edge */
+    var dg = ctx.createLinearGradient(0, cy, 0, cy + 22);
+    dg.addColorStop(0, 'rgba(20,60,100,0)'); dg.addColorStop(1, 'rgba(14,48,86,.45)');
+    ctx.fillStyle = dg; ctx.fillRect(x0, cy, span, 26);
+    /* sky reflection band along the far edge */
+    ctx.strokeStyle = 'rgba(226,244,250,.55)'; ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (var xs = x0; xs <= x1; xs += 5) { var yy = top(xs) + 3; if (xs === x0) ctx.moveTo(xs, yy); else ctx.lineTo(xs, yy); }
+    ctx.stroke();
+    /* gentle moving ripples */
+    ctx.lineCap = 'round';
+    for (var j = 0; j < 7; j++) {
+      var u = ((now / 3200 + j / 7) % 1);
+      var rx = x0 + u * span;
+      if (taper(rx) < 0.45) continue;
+      var ry = cy - 2 + ((j * 7) % 13) - 4 + Math.sin(now / 700 + j) * 1.2;
+      var rw = 10 + (j % 3) * 6;
+      ctx.strokeStyle = j % 2 ? 'rgba(255,255,255,.62)' : 'rgba(210,238,248,.5)';
+      ctx.lineWidth = j % 2 ? 1.6 : 1.2;
+      ctx.beginPath(); ctx.moveTo(rx - rw, ry); ctx.quadraticCurveTo(rx, ry - 2.2, rx + rw, ry); ctx.stroke();
+    }
+    /* small sparkles */
+    for (var k = 0; k < 4; k++) {
+      var sx = x0 + span * (0.2 + 0.2 * k) + Math.sin(now / 1100 + k * 1.7) * 6;
+      if (taper(sx) < 0.5) continue;
+      var al = 0.35 + 0.35 * Math.sin(now / 380 + k * 2.1);
+      ctx.fillStyle = 'rgba(255,255,255,' + Math.max(0, al).toFixed(2) + ')';
+      ctx.beginPath(); ctx.ellipse(sx, cy + 4 + (k % 2) * 5, 4.5, 1.3, 0, 0, 7); ctx.fill();
+    }
+    ctx.restore();
   }
   function drawGreenery() {
     var G = cfg.world.ground;
-    oaks.forEach(function (o) {
-      var a = Math.min(1, o.g / 0.7);
+    oaks.forEach(function (o, oi) {
+      var a = Math.min(1, o.g / 0.75);
       if (a <= 0.02) return;
-      var base = G + 3 - (o.lift || 0);
-      var rw = (55 + 75 * a) * Math.max(0.75, o.s + 0.2), rh = 11 + 11 * a;
+      var base = G + 4 - (o.lift || 0);
+      var spread = (26 + 64 * a) * Math.max(0.7, o.s + 0.2);
+      var n = Math.round(6 + 22 * a);
+      var rnd = function (k) { var v = Math.sin(o.slot * 91.7 + k * 47.3 + oi * 3.1) * 43758.5453; return v - Math.floor(v); };
       ctx.save();
-      ctx.translate(o.x, base);
-      ctx.scale(1, rh / rw);
-      var g = ctx.createRadialGradient(0, 0, 3, 0, 0, rw);
-      g.addColorStop(0, 'rgba(66,124,40,' + (0.85 * a) + ')');
-      g.addColorStop(0.55, 'rgba(90,144,50,' + (0.58 * a) + ')');
-      g.addColorStop(1, 'rgba(120,160,70,0)');
-      ctx.fillStyle = g;
-      ctx.beginPath(); ctx.arc(0, 0, rw, 0, 7); ctx.fill();
-      ctx.restore();
-      /* grass tufts so the patch reads as grass */
-      ctx.save();
-      ctx.strokeStyle = 'rgba(44,100,32,' + (0.75 * a) + ')'; ctx.lineWidth = 2.2; ctx.lineCap = 'round';
-      for (var i = -3; i <= 3; i++) {
-        var gx = o.x + i * rw * 0.2, gy = base + rh * 0.3 * (1 - Math.abs(i) / 4) + ((i * 7) % 3) * 1.5;
-        var gh = (7 + 6 * a) * (1 - Math.abs(i) / 5);
-        ctx.beginPath(); ctx.moveTo(gx, gy); ctx.quadraticCurveTo(gx - 2, gy - gh * 0.6, gx - 5, gy - gh); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(gx + 2, gy); ctx.quadraticCurveTo(gx + 4, gy - gh * 0.6, gx + 7, gy - gh * 0.85); ctx.stroke();
+      for (var i = 0; i < n; i++) {
+        var u = (i + 0.5) / n * 2 - 1;
+        var gx = o.x + u * spread * (0.75 + 0.25 * rnd(i)) + (rnd(i + 40) - 0.5) * 8;
+        var gy = base + 2 + (rnd(i + 80) - 0.3) * 9 * (1 - Math.abs(u) * 0.5);
+        var grow = clamp(a * 1.6 - Math.abs(u) * 0.6, 0, 1);
+        if (grow <= 0.05) continue;
+        var gh = (13 + 15 * rnd(i + 120)) * grow * Math.max(0.8, o.s + 0.2);
+        var blades = 3 + Math.floor(rnd(i + 160) * 3);
+        for (var b = 0; b < blades; b++) {
+          var lean = (b - (blades - 1) / 2) * (0.45 + 0.2 * rnd(i + b));
+          var bh = gh * (0.65 + 0.35 * rnd(i * 3 + b));
+          var tone = rnd(i * 7 + b);
+          ctx.fillStyle = tone < 0.34 ? 'rgba(52,104,36,.92)' : tone < 0.7 ? 'rgba(78,132,44,.92)' : 'rgba(112,156,58,.9)';
+          var bx = gx + (b - (blades - 1) / 2) * 2.6;
+          ctx.beginPath();
+          ctx.moveTo(bx - 1.9, gy);
+          ctx.quadraticCurveTo(bx - 0.6 + lean * bh * 0.4, gy - bh * 0.6, bx + lean * bh, gy - bh);
+          ctx.quadraticCurveTo(bx + 1.6 + lean * bh * 0.4, gy - bh * 0.55, bx + 1.9, gy);
+          ctx.closePath(); ctx.fill();
+        }
       }
       ctx.restore();
     });
@@ -644,7 +833,7 @@
   }
   function drawActors(now) {
     actors.forEach(function (a) {
-      var age = now - a.t, n = age < 1500 ? 'nurse_wave' : 'nurse_walk', im = img(n); if (!im) return;
+      var age = now - a.t, n = 'nurse_wave', im = img(n); if (!im) return;
       var h = 235, w = h * im.width / im.height, bob = a.walk ? Math.abs(Math.sin(age / 160)) * 5 : Math.sin(age / 120) * 2;
       shadow(a.x, cfg.world.ground + 2, 34);
       drawImg(n, a.x - w / 2, cfg.world.ground - h - bob + 4, w, h, n === 'nurse_walk' && a.dir < 0);
@@ -728,6 +917,13 @@
   }
 
   /* ---------- UI ---------- */
+  var savebarTimer = 0;
+  function showSavebar(ms) {
+    var sb = $('savebar'); if (!sb) return;
+    sb.classList.remove('away');
+    clearTimeout(savebarTimer);
+    savebarTimer = setTimeout(function () { if (W >= H) sb.classList.add('away'); }, ms || 4500);
+  }
   function bump(id) { var el = $(id); el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
   function paintHud() {
     if (!level) return;
@@ -776,7 +972,7 @@
   }
   function startLevel(idx) {
     if (gate().locked) { openGate($('end').hidden ? 'title' : 'end'); return; }
-    show(null); buildLevel(idx);
+    show(null); buildLevel(idx); showSavebar(4000);
     var h = $('hint'); h.textContent = t('hintDrag'); h.hidden = level.idx > 0 && prog.stars[1] != null;
   }
   function endLevel(win) {
@@ -932,7 +1128,11 @@
     bodies: function () { return Comp.allBodies(engine.world).filter(function (b) { return b.kind; }).map(function (b) { return { kind: b.kind, x: b.position.x, y: b.position.y }; }); },
     start: function (i) { startLevel(i); }, end: function (w) { endLevel(!!w); }, gate: function () { return gate(); },
     wildlife: function () { return { stage: wild.stage, won: wild.won, items: wild.items.map(function (a) { return a.species; }), flock: wild.flock.length, labels: wild.labels.map(function (l) { return l.species; }), oaks: oaks.length, grown: grownOaks() }; },
-    test: function () { return TEST; }
+    test: function () { return TEST; },
+    plant: function () { plantOak(0, false); },
+    scores: function () { return OAK_SLOTS.map(function (sp, i) { return [sp.x, Math.round(oakSlotScore(i))]; }); },
+    oaks: function () { return oaks.map(function (o) { return [Math.round(o.x), o.lift, o.slot, +o.g.toFixed(2)]; }); },
+    wildpos: function () { return wild.items.map(function (a) { return [a.id, Math.round(a.x), Math.round(a.y), a.lift, a.fly]; }); }
   };
   function boot() {
     Promise.all([fetch('config.json').then(function (r) { return r.json(); }), fetch('i18n.json').then(function (r) { return r.json(); })]).then(function (r) {
