@@ -271,9 +271,10 @@
   width: 100%; max-width: none; text-align: left;
 }
 .fp-card .sub span { display: block; }
-.use { padding: 22px 24px; }
+.use { padding: 22px 24px; height: 100%; }
 .use b { display: block; font-size: 16px; font-weight: 900; color: #05686b; margin-bottom: 6px; }
 .use p { margin: 0; font-size: 13.5px; line-height: 1.8; color: var(--ink-2); }
+.use p + p { margin-top: 0.7em; }
 [data-theme="dark"] .use b, [data-theme="noir"] .use b { color: var(--brand); }
 .banner {
   margin-top: 16px; background-color: #05686b; color: #fff; border-radius: 22px; padding: 16px 20px;

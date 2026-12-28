@@ -260,9 +260,9 @@ def main_html(p):
         {fp_plain}
       </div>
       <div class="bb-grid" style="margin-top:16px">
-        <article class="bb-c bb-s4 use"><b>به شما</b><p>بیمار و کادر درمان در مرکز توجه ما قرار دارند.</p></article>
-        <article class="bb-c bb-s4 use"><b>به طبیعت</b><p>مصرف آب و سرنوشت پسماند در انتخاب‌های ما اهمیت دارد.</p></article>
-        <article class="bb-c bb-s4 use"><b>به جهان</b><p>دانش مراقبت ایمن‌تر را فراتر از مرزها به اشتراک می‌گذاریم.</p></article>
+        <article class="bb-c bb-s4 use"><b>به شما</b><p>سلامت و اطمینان، در مرکز تمام انتخاب‌های ما قرار دارند.</p><p>ما برای ایمنی بیمار، آسودگی کادر درمان و ارتقای کیفیت مراقبت تلاش می‌کنیم.</p></article>
+        <article class="bb-c bb-s4 use"><b>به طبیعت</b><p>مسئولیت ما به محصولی که تولید می‌کنیم محدود نمی‌شود.</p><p>مصرف بهینه منابع، کاهش اثرات زیست‌محیطی و مدیریت مسئولانه پسماند، بخشی از تصمیم‌های ماست.</p></article>
+        <article class="bb-c bb-s4 use"><b>به جهان</b><p>دانش را توسعه می‌دهیم تا مرزهای مراقبت سلامت گسترده‌تر شوند.</p><p>با نوآوری، توسعه فناوری و به‌اشتراک‌گذاری دانش، برای آینده‌ای بهتر در سلامت تلاش می‌کنیم.</p></article>
       </div>
       <p class="bb-note">در نسخه فارسی، نشان شعار سمت چپ نوشته است. در نسخه انگلیسی آن را سمت راست بگذارید. لوگوی شرکت جداگانه و در جایگاه اصلی خود می‌آید.</p>
     </section>
@@ -323,7 +323,7 @@ def build(write):
     write_assets()
     p = '../'
     extra = (
-        f'<link rel="stylesheet" href="{p}assets/css/brandbook.css?v=20261228s1">\n'
+        f'<link rel="stylesheet" href="{p}assets/css/brandbook.css?v=20261228s2">\n'
     )
     scripts = f'<script src="{p}assets/js/brandbook.js?v=20261220b8c" defer></script>\n'
     html = page(
