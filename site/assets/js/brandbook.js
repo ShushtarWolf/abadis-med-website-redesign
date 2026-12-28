@@ -23,20 +23,21 @@
       document.body.removeChild(ta);
     });
   }
+  var en = (document.documentElement.lang || '').toLowerCase().indexOf('en') === 0;
   document.querySelectorAll('[data-copy]').forEach(function (btn) {
     btn.addEventListener('click', function () {
       var hex = btn.getAttribute('data-copy') || '';
       copyText(hex).then(function () {
         btn.classList.add('is-copied');
         var prev = btn.textContent;
-        btn.textContent = 'کپی شد';
-        announce('کد رنگ کپی شد');
+        btn.textContent = en ? 'Copied' : 'کپی شد';
+        announce(en ? 'Color code copied' : 'کد رنگ کپی شد');
         window.setTimeout(function () {
           btn.classList.remove('is-copied');
           btn.textContent = prev;
         }, 1600);
       }).catch(function () {
-        announce('کپی انجام نشد');
+        announce(en ? 'Copy failed' : 'کپی انجام نشد');
       });
     });
   });

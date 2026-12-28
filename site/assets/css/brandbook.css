@@ -261,12 +261,20 @@
   background-position: left -80px center, right -80px center, 0 0;
   background-size: 250px auto, 250px auto, auto;
 }
-.fp-card img { height: 168px; width: auto; }
-.fp-card .slogan { margin: 10px 0 0; font-size: clamp(1.2rem, 3vw, 1.55rem); font-weight: 900; line-height: 1.5; }
-.fp-card .sub { margin: 4px 0 0; color: #5eead4; font-weight: 700; font-size: 16px; }
-.use { padding: 22px 24px; }
+.fp-card img { height: 168px; width: auto; margin-top: 10px; }
+.fp-card .slogan {
+  margin: 0; font-size: clamp(1.2rem, 3vw, 1.55rem); font-weight: 900; line-height: 1.5;
+  text-align: center; width: 100%;
+}
+.fp-card .sub {
+  margin: 4px 0 0; color: #5eead4; font-weight: 700; font-size: 16px;
+  width: 100%; max-width: none; text-align: left;
+}
+.fp-card .sub span { display: block; }
+.use { padding: 22px 24px; height: 100%; }
 .use b { display: block; font-size: 16px; font-weight: 900; color: #05686b; margin-bottom: 6px; }
 .use p { margin: 0; font-size: 13.5px; line-height: 1.8; color: var(--ink-2); }
+.use p + p { margin-top: 0.7em; }
 [data-theme="dark"] .use b, [data-theme="noir"] .use b { color: var(--brand); }
 .banner {
   margin-top: 16px; background-color: #05686b; color: #fff; border-radius: 22px; padding: 16px 20px;
@@ -284,6 +292,16 @@
 .banner.en {
   background-position: left -50px center, 0 0;
 }
+.bb-band {
+  margin: 16px 0 0; background-color: #05686b; color: #fff; border-radius: 22px; padding: 16px 20px;
+  background-image: url("../brand/fingerprint-ridges.svg?v=20261227v3"), linear-gradient(#05686b, #05686b);
+  background-repeat: no-repeat;
+  background-position: left -40px center, 0 0;
+  background-size: 180px auto, auto;
+  font-size: 15px; font-weight: 700; line-height: 1.8;
+}
+html[dir="ltr"] .fp-card img { margin-left: auto; margin-right: 0; }
+html[dir="ltr"] .bb-band { text-align: left; }
 
 @media (max-width: 1100px) {
   .bb-qbar { grid-template-columns: 1fr 1fr; }
@@ -313,4 +331,5 @@
   .banner img { height: 48px; }
   .banner .t1 { font-size: 14.5px; line-height: 1.45; }
   .banner .t2 { font-size: 12.5px; }
+  .bb-band { padding: 14px 16px; font-size: 14px; }
 }
