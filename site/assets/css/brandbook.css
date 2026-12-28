@@ -261,9 +261,16 @@
   background-position: left -80px center, right -80px center, 0 0;
   background-size: 250px auto, 250px auto, auto;
 }
-.fp-card img { height: 168px; width: auto; }
-.fp-card .slogan { margin: 10px 0 0; font-size: clamp(1.2rem, 3vw, 1.55rem); font-weight: 900; line-height: 1.5; }
-.fp-card .sub { margin: 4px 0 0; color: #5eead4; font-weight: 700; font-size: 16px; }
+.fp-card img { height: 168px; width: auto; margin-top: 10px; }
+.fp-card .slogan {
+  margin: 0; font-size: clamp(1.2rem, 3vw, 1.55rem); font-weight: 900; line-height: 1.5;
+  text-align: center; width: 100%;
+}
+.fp-card .sub {
+  margin: 4px 0 0; color: #5eead4; font-weight: 700; font-size: 16px;
+  width: 100%; max-width: none; text-align: left;
+}
+.fp-card .sub span { display: block; }
 .use { padding: 22px 24px; }
 .use b { display: block; font-size: 16px; font-weight: 900; color: #05686b; margin-bottom: 6px; }
 .use p { margin: 0; font-size: 13.5px; line-height: 1.8; color: var(--ink-2); }

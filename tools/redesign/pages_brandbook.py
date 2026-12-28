@@ -243,9 +243,9 @@ def main_html(p):
     <section class="bb-sec" id="slogan">
       <div class="bb-sh"><h2>نشان شعار</h2><span>اثر انگشت، جوانه و متن دوزبانه</span></div>
       <div class="fp-card" data-tone="dark">
-        {fp}
         <p class="slogan">ما به اندازه یک سرانگشت اثر می‌گذاریم</p>
-        <p class="sub">به شما، به طبیعت، به جهان</p>
+        {fp}
+        <p class="sub"><span>به شما</span><span>به طبیعت</span><span>به جهان</span></p>
       </div>
       <div class="bb-grid" style="margin-top:16px">
         <article class="bb-c bb-s6 use"><b>اثر انگشت</b><p>واژهٔ «اثر» دو معنا را به هم وصل می‌کند. خطوط سرانگشت از هر انسان نشانی یگانه به جا می‌گذارند. همان دست با یک انتخاب کوچک می‌تواند بر مراقبت از بیمار اثر بگذارد.</p></article>
@@ -323,7 +323,7 @@ def build(write):
     write_assets()
     p = '../'
     extra = (
-        f'<link rel="stylesheet" href="{p}assets/css/brandbook.css?v={ASSET_V}">\n'
+        f'<link rel="stylesheet" href="{p}assets/css/brandbook.css?v=20261228s1">\n'
     )
     scripts = f'<script src="{p}assets/js/brandbook.js?v=20261220b8c" defer></script>\n'
     html = page(
