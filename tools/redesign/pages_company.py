@@ -1117,10 +1117,9 @@ def extract_about_blocks(html, lang, prefix):
     """Pull the published galleries out of an About page. Narrative is rebuilt."""
     why = _normalize_why(_by_id(html, 'why'), lang, prefix)
     certs = _normalize_certs(_by_id(html, 'certs') or _div_with_class(html, 'cert-groups'), lang)
-    memberships = _by_id(html, 'memberships')
-    if not memberships.strip().startswith('<section'):
-        import about_motion
-        memberships = about_motion.membership_section(lang, prefix)
+    # Always rebuild from the generator so a published page cannot keep removed memberships.
+    import about_motion
+    memberships = about_motion.membership_section(lang, prefix)
     partners = _by_id(html, 'partners')
     if not partners.strip().startswith('<section'):
         partners = partners_section(lang, prefix)

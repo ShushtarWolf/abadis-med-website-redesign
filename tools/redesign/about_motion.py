@@ -75,11 +75,6 @@ _MEMBERS = [
         'en': ('Food and Drug Administration', 'Health licensing (IFDA)'),
         'ar': ('منظمة الغذاء والدواء', 'التراخيص الصحية (IFDA)'),
     }),
-    ('542e8af734.webp', False, {
-        'fa': ('انجمن تولیدکنندگان (AMEDAL)', 'تجهیزات و ملزومات پزشکی'),
-        'en': ('Manufacturers’ association', 'AMEDAL member'),
-        'ar': ('جمعية المنتجين (AMEDAL)', 'المعدات والمستلزمات الطبية'),
-    }),
     ('baae8d9cb8.webp', False, {
         'fa': ('اتاق بازرگانی ایران (ICCIMA)', 'صنایع، معادن و کشاورزی'),
         'en': ('Iran Chamber (ICCIMA)', 'Industries, mines, agriculture'),
@@ -94,11 +89,6 @@ _MEMBERS = [
         'fa': ('اتاق مشترک ایران و عمان', 'توسعه صادرات منطقه‌ای'),
         'en': ('Iran–Oman chamber', 'Regional export development'),
         'ar': ('الغرفة الإيرانية العُمانية', 'تطوير التصدير الإقليمي'),
-    }),
-    ('445859ab76.webp', False, {
-        'fa': ('انجمن مهندسان (ISOMEE)', 'مهندسی تجهیزات پزشکی'),
-        'en': ('Engineers’ association', 'ISOMEE member'),
-        'ar': ('جمعية المهندسين (ISOMEE)', 'هندسة المعدات الطبية'),
     }),
     ('033971ca21.webp', False, {
         'fa': ('خانه صنعت و معدن جوانان', 'صنعت و تجارت جوانان ایران'),
@@ -188,7 +178,7 @@ def goals_orbit(lang, prefix):
 
 
 def membership_section(lang, prefix):
-    """W2-2 honors orbit, then the nine membership logo cards. Partner logos stay elsewhere."""
+    """W2-2 honors orbit, then the membership logo cards. Partner logos stay elsewhere."""
     import w2_orbit
     lang = lang if lang in _MEM_H else 'fa'
     heading, lead = _MEM_H[lang]
