@@ -1409,7 +1409,7 @@ def build_c3_body():
 
 def wrap_page(title, active_opt, body_html):
     return f'''<!DOCTYPE html>
-<html lang="fa-IR" dir="rtl" data-theme="light">
+<html lang="fa-IR" dir="rtl" data-theme="noir">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
