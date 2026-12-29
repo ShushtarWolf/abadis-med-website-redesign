@@ -8,6 +8,7 @@
   var tip = root.querySelector('.team-fp-tip');
   var people = Array.prototype.slice.call(root.querySelectorAll('.team-fp-person'));
   if (!stage || !cv || !tip || !people.length) return;
+  shuffle(people);
 
   var TAU = Math.PI * 2;
   var ctx = cv.getContext('2d');
@@ -17,6 +18,15 @@
   var pinned = -1;
   var W = 0, H = 0, dpr = 1, size = 58;
 
+  function shuffle(list) {
+    for (var i = list.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = list[i];
+      list[i] = list[j];
+      list[j] = tmp;
+    }
+    return list;
+  }
   function hash(i, j) {
     var h = Math.imul(i, 374761393) ^ Math.imul(j, 668265263);
     h = Math.imul(h ^ (h >>> 13), 1274126177);
@@ -37,21 +47,22 @@
     var t = document.documentElement.getAttribute('data-theme');
     return t === 'dark' || t === 'noir';
   }
-  function fingerprint(cx, cy, R, opt) {
+  function fingerprint(cx, cy, R, opt, target) {
+    var cxt = target || ctx;
     var N = opt.N || 20, sp = R / N, A = 0.72, f = 1.7, ax = 0.86, thr = 0.68, seed = opt.seed || 0;
-    ctx.save();
-    ctx.translate(cx, cy);
-    ctx.rotate(opt.rot || 0);
-    ctx.lineJoin = 'round';
-    ctx.lineCap = 'round';
+    cxt.save();
+    cxt.translate(cx, cy);
+    cxt.rotate(opt.rot || 0);
+    cxt.lineJoin = 'round';
+    cxt.lineCap = 'round';
     var rgb = opt.rgb || '5,104,107';
     for (var k = 1; k <= N; k++) {
       var u = k / N, rb = k * sp, M = Math.min(180, Math.max(28, (TAU * rb * ax / 4.2) | 0));
       var edge = 1 - Math.pow(Math.max(0, (u - 0.76) / 0.24), 2);
       var a = (opt.alpha || 1) * (0.98 - 0.22 * u) * edge;
-      ctx.strokeStyle = 'rgba(' + rgb + ',' + Math.min(1, a).toFixed(3) + ')';
-      ctx.lineWidth = opt.lw || Math.max(1.1, R / 18);
-      ctx.beginPath();
+      cxt.strokeStyle = 'rgba(' + rgb + ',' + Math.min(1, a).toFixed(3) + ')';
+      cxt.lineWidth = opt.lw || Math.max(1.1, R / 18);
+      cxt.beginPath();
       var pen = false;
       for (var m = 0; m <= M; m++) {
         var th = m / M * TAU;
@@ -63,11 +74,11 @@
         var core = (1 - u) * (1 - u);
         var x = c * r * ax + Math.sin(k * 0.21) * core * sp * 5;
         var y = s * r - core * sp * N * 0.1;
-        if (pen) ctx.lineTo(x, y); else { ctx.moveTo(x, y); pen = true; }
+        if (pen) cxt.lineTo(x, y); else { cxt.moveTo(x, y); pen = true; }
       }
-      ctx.stroke();
+      cxt.stroke();
     }
-    ctx.restore();
+    cxt.restore();
   }
   function bigRidge(cx, cy, R, alpha, rgb) {
     var N = 48, sp = R / N, A = 0.75, f = 1.7, ax = 0.84, thr = 0.66;
@@ -163,8 +174,10 @@
       img.alt = '';
     }
     tip.hidden = false;
-    var x = parseFloat(btn.style.left);
-    var y = parseFloat(btn.style.top);
+    var stageRect = stage.getBoundingClientRect();
+    var btnRect = btn.getBoundingClientRect();
+    var x = btnRect.left - stageRect.left + btnRect.width / 2;
+    var y = btnRect.top - stageRect.top + btnRect.height / 2;
     var tw = tip.offsetWidth;
     var th = tip.offsetHeight;
     var left = Math.max(8, Math.min(W - tw - 8, x - tw / 2));
@@ -186,9 +199,11 @@
   function nearest(x, y) {
     var best = -1, bestD = 1e12;
     var maxD = Math.max(size * 1.45, 22);
+    var stageRect = stage.getBoundingClientRect();
     for (var i = 0; i < hits.length; i++) {
-      var bx = parseFloat(hits[i].style.left);
-      var by = parseFloat(hits[i].style.top);
+      var btnRect = hits[i].getBoundingClientRect();
+      var bx = btnRect.left - stageRect.left + btnRect.width / 2;
+      var by = btnRect.top - stageRect.top + btnRect.height / 2;
       var d = Math.hypot(x - bx, y - by);
       if (d < bestD) { bestD = d; best = i; }
     }
@@ -213,26 +228,16 @@
     }
     chosen.forEach(function (p, i) {
       var former = people[i].getAttribute('data-status') === 'former';
-      fingerprint(p.x, p.y, size, {
-        seed: i + 2,
-        rot: p.ang * 0.4,
-        lw: mobile ? 1.05 : 1.55,
-        alpha: former ? 0.45 : 1,
-        rgb: former ? ridge : mark
-      });
-      if (i === active) {
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, size * 1.15, 0, TAU);
-        ctx.strokeStyle = '#5eead4';
-        ctx.lineWidth = mobile ? 2 : 3;
-        ctx.stroke();
-      }
       var btn = hits[i];
       if (!btn) {
         btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'team-fp-hit';
         btn.setAttribute('aria-expanded', 'false');
+        var disc = document.createElement('canvas');
+        disc.className = 'team-fp-disc';
+        disc.setAttribute('aria-hidden', 'true');
+        btn.appendChild(disc);
         stage.appendChild(btn);
         hits.push(btn);
         btn.addEventListener('pointerenter', function () { if (pinned < 0) show(i, false); });
@@ -249,8 +254,42 @@
       btn.style.top = p.y + 'px';
       btn.style.width = hit + 'px';
       btn.style.height = hit + 'px';
+      var dx = ((i * 3) % 7) - 3;
+      var dy = ((i * 5) % 7) - 3;
+      if (!dx && !dy) { dx = 3; dy = -2; }
+      var rot = ((i % 5) - 2) * 0.55;
+      if (!rot) rot = 0.8;
+      btn.style.setProperty('--fp-dur', (8.2 + (i % 6) * 0.9).toFixed(2) + 's');
+      btn.style.setProperty('--fp-delay', (-(i * 0.67 + (i % 4) * 0.38)).toFixed(2) + 's');
+      btn.style.setProperty('--fp-dx', dx + 'px');
+      btn.style.setProperty('--fp-dy', dy + 'px');
+      btn.style.setProperty('--fp-rot', rot.toFixed(2) + 'deg');
+      btn.setAttribute('data-person', people[i].getAttribute('data-name') || '');
       btn.setAttribute('aria-label', (people[i].getAttribute('data-name') || '') + ' — ' + (people[i].getAttribute('data-role') || ''));
       btn.setAttribute('aria-controls', tip.id);
+      var discCv = btn.querySelector('.team-fp-disc');
+      var dsz = Math.ceil(Math.max(hit, size * 2.5));
+      discCv.width = Math.round(dsz * dpr);
+      discCv.height = Math.round(dsz * dpr);
+      discCv.style.width = dsz + 'px';
+      discCv.style.height = dsz + 'px';
+      var dctx = discCv.getContext('2d');
+      dctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      dctx.clearRect(0, 0, dsz, dsz);
+      fingerprint(dsz / 2, dsz / 2, size, {
+        seed: i + 2,
+        rot: p.ang * 0.4,
+        lw: mobile ? 1.05 : 1.55,
+        alpha: former ? 0.45 : 1,
+        rgb: former ? ridge : mark
+      }, dctx);
+      if (i === active) {
+        dctx.beginPath();
+        dctx.arc(dsz / 2, dsz / 2, size * 1.15, 0, TAU);
+        dctx.strokeStyle = '#5eead4';
+        dctx.lineWidth = mobile ? 2 : 3;
+        dctx.stroke();
+      }
     });
     if (active >= 0) placeTip(active);
   }
