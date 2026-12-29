@@ -18,7 +18,7 @@
   const NAMES = { light: 'روشن', dark: 'تیره', noir: 'نوآر' };
   const nextOf = (t) => THEMES[(THEMES.indexOf(t) + 1) % THEMES.length];
   function setTheme(t, save) {
-    if (!THEMES.includes(t)) t = 'noir';
+    if (!THEMES.includes(t)) t = 'light';
     root.dataset.theme = t;
     if (save) { try { localStorage.setItem(KEY, t); } catch (_) {} }
     if (toggle) {
@@ -29,9 +29,9 @@
     if (meta) meta.content = t === 'light' ? '#e8f3f3' : t === 'dark' ? '#061719' : '#0a0a12';
     document.dispatchEvent(new CustomEvent('themechange', { detail: t }));
   }
-  setTheme(root.dataset.theme || 'noir', false);
+  setTheme(root.dataset.theme || 'light', false);
   if (toggle) toggle.addEventListener('click', () => {
-    const next = nextOf(root.dataset.theme || 'noir');
+    const next = nextOf(root.dataset.theme || 'light');
     toggle.classList.remove('spin'); void toggle.offsetWidth; toggle.classList.add('spin');
     if (reduce) { setTheme(next, true); return; }
     if (document.startViewTransition) {
@@ -64,7 +64,7 @@
      directly underneath it, so nothing turns white-on-mint or teal-on-teal. */
   function tone() {
     if (!header) return;
-    const light = (root.dataset.theme || 'noir') === 'light';
+    const light = (root.dataset.theme || 'light') === 'light';
     const mobileMenu = menuBtnVisible();
     zones.forEach((z) => {
       let on = false;

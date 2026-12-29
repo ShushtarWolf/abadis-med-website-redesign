@@ -414,13 +414,13 @@ def wrap_with_site_shell(title, active_key, main_inner):
     header_html = header_m.group(1) if header_m else ''
     footer_html = footer_m.group(1) if footer_m else ''
     return f'''<!DOCTYPE html>
-<html lang="fa-IR" dir="rtl" data-theme="noir">
+<html lang="fa-IR" dir="rtl" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(title)}</title>
 <meta name="robots" content="noindex, nofollow">
-<script>(function(){{var t;try{{var q=new URLSearchParams(location.search).get('theme');if(q){{localStorage.setItem('abadis-theme',q)}}t=localStorage.getItem('abadis-theme')}}catch(e){{}}var d=document.documentElement;d.dataset.theme=(t==='light'||t==='dark'||t==='noir')?t:'noir';d.classList.add('js')}})();</script>
+<script>(function(){{var t;try{{var q=new URLSearchParams(location.search).get('theme');if(q){{localStorage.setItem('abadis-theme',q)}}t=localStorage.getItem('abadis-theme')}}catch(e){{}}var d=document.documentElement;d.dataset.theme=(t==='dark'||t==='noir')?t:'light';d.classList.add('js')}})();</script>
 <link rel="preload" href="../assets/fonts/kalameh/KalamehWeb-FaNum-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/fonts/kalameh/KalamehWeb-FaNum-Black.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../assets/css/site.css?v=20261205dn">
@@ -436,7 +436,7 @@ def wrap_with_site_shell(title, active_key, main_inner):
 {main_inner}
 </main>
 {footer_html}
-<script src="../assets/js/site.js?v=20261229a" defer></script>
+<script src="../assets/js/site.js?v=20261205ltr" defer></script>
 <script src="../assets/js/news-finalist.js" defer></script>
 <script>{SHARED_JS}</script>
 </body>

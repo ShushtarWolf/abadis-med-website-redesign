@@ -46,18 +46,18 @@
 <script>
 (function () {
   var themes = ['light', 'dark', 'noir'];
-  function setTheme(next) {
+  function setTheme(next, save) {
     document.documentElement.dataset.theme = next;
-    try { localStorage.setItem('abadis-theme', next); } catch (e) {}
+    if (save) { try { localStorage.setItem('abadis-theme', next); } catch (e) {} }
     var on = next === 'light';
     document.querySelectorAll('.logo, .theme-toggle').forEach(function (node) {
       node.classList.toggle('on-light', on);
     });
   }
-  setTheme(document.documentElement.dataset.theme || 'light');
+  setTheme(document.documentElement.dataset.theme || 'noir', false);
   document.getElementById('themeBtn').addEventListener('click', function () {
-    var cur = document.documentElement.dataset.theme || 'light';
-    setTheme(themes[(themes.indexOf(cur) + 1) % themes.length]);
+    var cur = document.documentElement.dataset.theme || 'noir';
+    setTheme(themes[(themes.indexOf(cur) + 1) % themes.length], true);
   });
   document.getElementById('layoutFloat').addEventListener('click', function () {
     if (window.AbadisChat) { window.AbadisChat.float(); window.AbadisChat.open(); }
