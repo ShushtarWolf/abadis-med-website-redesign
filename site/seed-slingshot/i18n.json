@@ -46,7 +46,7 @@
   "menu": "منو",
   "hintNurse": "ظرف‌ها تمام شد! حالا پرستار را آزاد کن",
   "home": "بازگشت به سایت",
-  "perBag": "هر کیسهٔ آبادیس (هر جراحی) صرفه‌جویی می‌کند:",
+  "perBag": "صرفه‌جویی هر کیسه آبادیس در هر جراحی:",
   "minute": "دقیقه",
   "runTotal": "مجموع این دور:",
   "jarsWord": "ظرف",
@@ -79,7 +79,14 @@
   "gProducts": "محصولات",
   "gCsr": "مسئولیت اجتماعی",
   "gNews": "اخبار",
-  "unlocked": "بازی دوباره باز شد!"
+  "unlocked": "بازی دوباره باز شد!",
+  "an_squirrel": "سنجاب ایرانی",
+  "an_chukar": "کبک",
+  "an_goat": "بز کوهی",
+  "an_deer": "گوزن زرد ایرانی",
+  "an_eagle": "عقاب طلایی",
+  "an_bear": "خرس قهوه‌ای",
+  "an_leopard": "پلنگ ایرانی"
  },
  "en": {
   "title": "Angry Bags",
@@ -128,7 +135,7 @@
   "menu": "Menu",
   "hintNurse": "Jars cleared! Now knock the nurse's station free",
   "home": "Back to site",
-  "perBag": "Each Abadis bag (per surgery) saves:",
+  "perBag": "Savings per Abadis bag in each surgery:",
   "minute": "min",
   "runTotal": "This run:",
   "jarsWord": "jars",
@@ -161,7 +168,14 @@
   "gProducts": "Products",
   "gCsr": "CSR",
   "gNews": "News",
-  "unlocked": "Play is unlocked again!"
+  "unlocked": "Play is unlocked again!",
+  "an_squirrel": "Persian squirrel",
+  "an_chukar": "Chukar partridge",
+  "an_goat": "Wild goat",
+  "an_deer": "Persian fallow deer",
+  "an_eagle": "Golden eagle",
+  "an_bear": "Syrian brown bear",
+  "an_leopard": "Persian leopard"
  },
  "ar": {
   "title": "الأكياس الغاضبة",
@@ -210,7 +224,7 @@
   "menu": "القائمة",
   "hintNurse": "انتهت الأوعية! حرّر الممرضة الآن",
   "home": "العودة إلى الموقع",
-  "perBag": "كل كيس من آباديس (لكل عملية جراحية) يوفّر:",
+  "perBag": "توفير كل كيس آباديس في كل عملية جراحية:",
   "minute": "دقيقة",
   "runTotal": "مجموع هذه الجولة:",
   "jarsWord": "أوعية",
@@ -243,6 +257,13 @@
   "gProducts": "المنتجات",
   "gCsr": "المسؤولية الاجتماعية",
   "gNews": "الأخبار",
-  "unlocked": "فُتحت اللعبة من جديد!"
+  "unlocked": "فُتحت اللعبة من جديد!",
+  "an_squirrel": "السنجاب الفارسي",
+  "an_chukar": "الحجل",
+  "an_goat": "الماعز البري",
+  "an_deer": "الأيل الأسمر الفارسي",
+  "an_eagle": "العقاب الذهبي",
+  "an_bear": "الدب البني السوري",
+  "an_leopard": "النمر الفارسي"
  }
 }

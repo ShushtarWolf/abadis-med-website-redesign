@@ -24,7 +24,7 @@
     "w": 1600,
     "h": 900,
     "ground": 832,
-    "slingX": 250,
+    "slingX": 165,
     "slingY": 610,
     "maxPull": 150,
     "power": 0.15
@@ -38,43 +38,43 @@
       "wind": 0,
       "items": [
         [
-          "crate",
-          990,
+          "bucket",
+          640,
           "g"
         ],
         [
           "crate",
-          1170,
+          900,
+          "g"
+        ],
+        [
+          "crate",
+          1100,
           "g"
         ],
         [
           "plank",
-          1080,
+          1000,
           0
         ],
         [
           "jar1",
-          1010,
-          2
-        ],
-        [
-          "bucket",
-          1080,
+          930,
           2
         ],
         [
           "jar3",
-          1150,
+          1070,
           2
         ],
         [
           "jar2",
-          1280,
+          1260,
           "g"
         ],
         [
           "nurse",
-          1390,
+          1490,
           "g"
         ]
       ]
@@ -82,13 +82,18 @@
     {
       "id": 2,
       "bg": 2,
-      "bags": 5,
+      "bags": 6,
       "par": 3,
       "wind": 0,
       "items": [
         [
+          "bucket",
+          620,
+          "g"
+        ],
+        [
           "stone",
-          860,
+          470,
           "g"
         ],
         [
@@ -98,55 +103,64 @@
         ],
         [
           "can",
-          960,
+          980,
           "g"
         ],
         [
           "crate",
-          1110,
+          1140,
           "g"
         ],
         [
           "crate",
-          1290,
+          1340,
           "g"
         ],
         [
           "plank",
-          1200,
+          1240,
           3
         ],
         [
           "crate",
-          1200,
+          1240,
           5
         ],
         [
           "jar2",
-          1120,
+          1160,
           5
         ],
         [
           "jar3",
-          1280,
+          1320,
           5
         ],
         [
           "jar1",
-          1200,
+          1240,
           6
         ],
         [
           "nurse",
-          1440,
-          "g"
-        ],
-        [
-          "bucket",
-          1560,
+          1520,
           "g"
         ]
-      ]
+      ],
+      "bagBreak": [
+        "can",
+        "bucket",
+        "jar1",
+        "jar2",
+        "jar3"
+      ],
+      "break": {
+        "jar1": 1.2,
+        "jar2": 1.2,
+        "jar3": 1.2,
+        "can": 1.4,
+        "bucket": 1.4
+      }
     },
     {
       "id": 3,
@@ -157,58 +171,58 @@
       "items": [
         [
           "rock",
-          690,
+          560,
           "g",
           70
         ],
         [
           "stone",
-          1000,
+          900,
           "g"
         ],
         [
           "stone",
-          1180,
+          1120,
           "g"
         ],
         [
           "plank",
-          1090,
+          1010,
           1
         ],
         [
           "stone",
-          1000,
+          900,
           3
         ],
         [
           "stone",
-          1180,
+          1120,
           3
         ],
         [
           "plank",
-          1090,
+          1010,
           4
         ],
         [
           "jar1",
-          1030,
+          940,
           6
         ],
         [
           "jar2",
-          1150,
+          1080,
           6
         ],
         [
           "jar3",
-          1090,
+          1010,
           3
         ],
         [
           "can",
-          1290,
+          1260,
           "g"
         ],
         [
@@ -218,7 +232,7 @@
         ],
         [
           "sink",
-          1530,
+          1540,
           "g"
         ]
       ],
@@ -233,59 +247,59 @@
       "items": [
         [
           "ledge",
-          1180,
+          1160,
           "g",
           380,
           150
         ],
         [
           "crate",
-          1050,
+          1020,
           0
         ],
         [
           "crate",
-          1310,
+          1300,
           0
         ],
         [
           "plank",
-          1180,
+          1160,
           1
         ],
         [
           "crate",
-          1180,
+          1160,
           3
         ],
         [
           "jar1",
-          1080,
+          1060,
           3
         ],
         [
           "jar3",
-          1280,
+          1260,
           3
         ],
         [
           "jar2",
-          1180,
+          1160,
           4
         ],
         [
           "bucket",
-          880,
+          760,
           "g"
         ],
         [
           "jar1",
-          970,
+          900,
           "g"
         ],
         [
           "nurse",
-          1470,
+          1520,
           "g"
         ]
       ],
@@ -300,30 +314,30 @@
       "items": [
         [
           "rock",
-          740,
+          620,
           "g",
           60
         ],
         [
           "mover",
-          960,
+          900,
           500,
           220,
           110
         ],
         [
           "jar1",
-          930,
+          870,
           1
         ],
         [
           "jar2",
-          1000,
+          940,
           1
         ],
         [
           "stone",
-          1220,
+          1200,
           "g"
         ],
         [
@@ -333,12 +347,12 @@
         ],
         [
           "plank",
-          1310,
+          1300,
           4
         ],
         [
           "crate",
-          1220,
+          1200,
           6
         ],
         [
@@ -348,42 +362,42 @@
         ],
         [
           "plank",
-          1310,
+          1300,
           7
         ],
         [
           "stone",
-          1310,
+          1300,
           9
         ],
         [
           "jar3",
-          1215,
+          1205,
           9
         ],
         [
           "jar1",
-          1405,
+          1395,
           9
         ],
         [
           "jar2",
-          1310,
+          1300,
           10
         ],
         [
           "can",
-          1110,
+          1080,
           "g"
         ],
         [
           "nurse",
-          1530,
+          1540,
           "g"
         ],
         [
           "nurse",
-          870,
+          760,
           "g"
         ]
       ],
@@ -407,5 +421,173 @@
     "perBagLeftOnWin": 500,
     "perStar": 1000,
     "note": "Score per run (= one level attempt). Must match backend/Code.gs SCORE."
+  },
+  "wildlife": {
+    "note": "Decorative Zagros wildlife. Animals arrive one at a time, arriveGapMs apart, as oaks grow. first/more/win stages as before. Ground animals sit on the background slope (lift = pixels above the ground line) near the oak slots. Never touches physics, score or savings. rare: alternate bear/leopard by level. Per-level override: level.wildlife = {spots:{id:{x,y,lift}}, hide:[ids]}.",
+    "grownAt": 0.3,
+    "firstTrees": 1,
+    "moreTrees": 3,
+    "rare": "alternate",
+    "animals": [
+      {
+        "id": "chukar_stand",
+        "species": "chukar",
+        "spr": "chukar_stand",
+        "stage": "first",
+        "x": 345,
+        "h": 46,
+        "face": -1,
+        "art": "right",
+        "lift": 48
+      },
+      {
+        "id": "goat",
+        "species": "goat",
+        "spr": "goat",
+        "stage": "first",
+        "x": 420,
+        "h": 82,
+        "face": 1,
+        "walk": 12,
+        "art": "left",
+        "lift": 88
+      },
+      {
+        "id": "chukar_fly_a",
+        "species": "chukar",
+        "spr": "chukar_fly1",
+        "stage": "more",
+        "fly": true,
+        "x": 560,
+        "y": 300,
+        "h": 62,
+        "dir": -1,
+        "amp": 26,
+        "art": "right"
+      },
+      {
+        "id": "deer",
+        "species": "deer",
+        "spr": "deer",
+        "stage": "more",
+        "x": 690,
+        "h": 80,
+        "face": -1,
+        "walk": 12,
+        "art": "left",
+        "lift": 118
+      },
+      {
+        "id": "squirrel_sit",
+        "species": "squirrel",
+        "spr": "squirrel_sit",
+        "stage": "more",
+        "x": 500,
+        "h": 44,
+        "face": 1,
+        "art": "right",
+        "lift": 138
+      },
+      {
+        "id": "eagle",
+        "species": "eagle",
+        "spr": "eagle",
+        "stage": "more",
+        "fly": true,
+        "x": 980,
+        "y": 280,
+        "h": 92,
+        "dir": -1,
+        "amp": 34,
+        "art": "right"
+      },
+      {
+        "id": "squirrel_run",
+        "species": "squirrel",
+        "spr": "squirrel_run",
+        "stage": "more",
+        "x": 770,
+        "h": 40,
+        "face": 1,
+        "walk": 16,
+        "art": "right",
+        "lift": 62
+      },
+      {
+        "id": "chukar_fly_b",
+        "species": "chukar",
+        "spr": "chukar_fly2",
+        "stage": "more",
+        "fly": true,
+        "x": 820,
+        "y": 330,
+        "h": 56,
+        "dir": 1,
+        "amp": 22,
+        "art": "right"
+      },
+      {
+        "id": "bear",
+        "species": "bear",
+        "spr": "bear",
+        "stage": "win",
+        "x": 585,
+        "h": 94,
+        "face": 1,
+        "walk": 18,
+        "art": "left",
+        "lift": 96
+      },
+      {
+        "id": "leopard",
+        "species": "leopard",
+        "spr": "leopard",
+        "stage": "win",
+        "x": 585,
+        "h": 78,
+        "face": 1,
+        "walk": 18,
+        "art": "left",
+        "lift": 96
+      }
+    ],
+    "flock": [
+      {
+        "spr": "chukar_fly2",
+        "dy": 0,
+        "dx": 0,
+        "h": 50,
+        "art": "right"
+      },
+      {
+        "spr": "chukar_fly1",
+        "dy": 46,
+        "dx": -90,
+        "h": 44,
+        "art": "right"
+      },
+      {
+        "spr": "chukar_fly2",
+        "dy": -40,
+        "dx": -150,
+        "h": 40,
+        "art": "right"
+      },
+      {
+        "spr": "chukar_fly1",
+        "dy": 80,
+        "dx": -230,
+        "h": 46,
+        "art": "right"
+      },
+      {
+        "spr": "chukar_fly2",
+        "dy": 20,
+        "dx": -300,
+        "h": 36,
+        "art": "right"
+      }
+    ],
+    "arriveGapMs": 1200
   }
 }

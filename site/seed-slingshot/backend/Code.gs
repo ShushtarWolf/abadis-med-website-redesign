@@ -19,7 +19,7 @@ var SHEET_NAME = 'entries';
 var TZ = 'Asia/Tehran';
 var SCORE = { perJar: 1000, perNurse: 1500, perOak: 50, perBagLeftOnWin: 500, perStar: 1000 }; // must match config.json "score"
 // per level id: jars (dirty reusable jars), nurses, bags. Must match config.json levels.
-var LEVELS = { 1: { jars: 3, nurses: 1, bags: 5 }, 2: { jars: 4, nurses: 1, bags: 5 }, 3: { jars: 3, nurses: 1, bags: 5 }, 4: { jars: 4, nurses: 1, bags: 5 }, 5: { jars: 5, nurses: 2, bags: 6 } };
+var LEVELS = { 1: { jars: 3, nurses: 1, bags: 5 }, 2: { jars: 4, nurses: 1, bags: 6 }, 3: { jars: 3, nurses: 1, bags: 5 }, 4: { jars: 4, nurses: 1, bags: 5 }, 5: { jars: 5, nurses: 2, bags: 6 } };
 var MAX_OAKS = 40;          // generous cap on oaks planted in one level
 var MIN_MS_PER_BAG = 1500;  // a bag cannot be aimed + fly + settle faster than this
 var PHONE_COOLDOWN_S = 20;  // one submission per phone per 20 s

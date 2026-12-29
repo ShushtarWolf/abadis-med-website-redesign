@@ -88,7 +88,7 @@ h2 { margin: 4px 0 10px; font-size: 24px; font-weight: 900; color: var(--teal); 
 .sbv { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
 .sbv .ic { width: 14px; height: 14px; }
 .sbv .ic.clock::after { left: 6px; top: 3px; width: 1.5px; height: 5px; box-shadow: 2px 3px 0 0 #0d5962; }
-.sb-tot { color: #ffe7a0; } .sb-tot b { color: #ffe7a0; }
+.sb-tot { display: none !important; }
 @media (max-height: 460px) { .savebar { font-size: 11px; padding: 3px 10px; top: calc(max(6px, env(safe-area-inset-top)) + 40px); } }
 @media (orientation: portrait) { .savebar { top: auto; bottom: max(10px, env(safe-area-inset-bottom)); font-size: 12px; width: calc(100% - 20px); } .rotate { bottom: max(96px, calc(env(safe-area-inset-bottom) + 90px)) !important; } .hint { bottom: max(140px, calc(env(safe-area-inset-bottom) + 134px)) !important; } }
 
@@ -125,3 +125,36 @@ h2 { margin: 4px 0 10px; font-size: 24px; font-weight: 900; color: var(--teal); 
 .gbar { display: block; height: 6px; border-radius: 6px; background: rgba(13,89,98,.15); overflow: hidden; }
 .gbar i { display: block; height: 100%; width: 0; background: var(--teal2); transition: width .5s; }
 .rotate.off { display: none; }
+
+/* Compact HUD: one row, readable per-bag savings, no duplicated totals. */
+@media (max-height: 520px) and (orientation: landscape) {
+  .hud { top: max(4px, env(safe-area-inset-top)); }
+  .pill { min-height: 30px; font-size: 13px; padding: 2px 10px; }
+  .pill.icon { width: 34px; min-height: 30px; }
+  .savebar {
+    top: calc(max(4px, env(safe-area-inset-top)) + 36px);
+    font-size: 14px;
+    padding: 3px 12px;
+    border-radius: 999px;
+    max-width: calc(100% - 16px);
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+  .sb-per { flex-wrap: nowrap; gap: 2px 8px; }
+  .sbv { white-space: nowrap; }
+}
+.savebar { font-size: 15px; }
+.sbv { white-space: nowrap; }
+
+.savebar, .savebar * { white-space: nowrap !important; }
+.sb-per { flex-wrap: nowrap !important; }
+@media (orientation: portrait) {
+  .savebar, .savebar .sb-per { white-space: normal !important; flex-wrap: wrap !important; }
+  .savebar .sb-per b { white-space: normal !important; }
+  .savebar .sbv { white-space: nowrap !important; }
+  .savebar { font-size: 14px; }
+}
+
+/* Savings bar: shown at level start and briefly after each jar, then fades so the sky stays clear. */
+.savebar { transition: opacity .6s ease, transform .6s ease; }
+.savebar.away { opacity: 0; transform: translateX(-50%) translateY(-8px); }
