@@ -897,4 +897,8 @@ src	dst
 /academy/login/	/
 /en/academy/login/	/en/
 /arabic/academy/login/	/arabic/
+/academy/_full/	/
+/en/academy/_full/	/en/
+/arabic/academy/_full/	/arabic/
+/ar/academy/_full/	/arabic/
 /experiences/	/

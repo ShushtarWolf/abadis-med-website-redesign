@@ -2171,6 +2171,16 @@ def _academy_main(p, lang, stories):
 </main>
 {script}'''
 
+def _drop_public_academy_pages():
+    """Academy backups live in archive/academy/, not under site/."""
+    import shutil
+    from lib import SITE
+    for rel in ('academy', 'en/academy', 'arabic/academy', 'ar/academy'):
+        path = SITE / rel
+        if path.is_dir():
+            shutil.rmtree(path)
+
+
 def experiences(write):
     """Public /academy/ pages were removed. Old experience URLs go to the FA homepage."""
     stub = (
@@ -2184,6 +2194,7 @@ def experiences(write):
     )
     write('experiences/index.html', stub)
     write('تجارب-ما/index.html', stub)
+    _drop_public_academy_pages()
 
 # ------------------------------------------------------------------ downloads
 def downloads(write):
