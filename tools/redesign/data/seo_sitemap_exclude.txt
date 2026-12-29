@@ -1,4 +1,8 @@
+academy/
 academy/login/
+en/academy/
+arabic/academy/
+ar/academy/
 arabic/academy/login/
 arabic/sustainability/
 arabic/الحلول/contamination-control/

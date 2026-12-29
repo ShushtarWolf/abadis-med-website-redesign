@@ -2017,9 +2017,9 @@
   "academy": {
     "status": "mock-shell-plus-live-articles",
     "note": {
-      "fa": "پوسته آکادمی در /academy/ نمونه رابط است و دوره واقعی ندارد. آموزش منتشرشده، مقالات و راهنمای نصب و پرسش‌های متداول است.",
-      "en": "The /academy/ shell is a mock interface and has no live course. Published education is the articles archive, the install guide and the FAQ.",
-      "ar": "واجهة /academy/ نموذج تجريبي بلا دورة فعلية. التعليم المنشور هو المقالات ودليل التركيب والأسئلة الشائعة."
+      "fa": "آموزش منتشرشده، مقالات و راهنمای نصب و پرسش‌های متداول است.",
+      "en": "Published education is the articles archive, the install guide and the FAQ.",
+      "ar": "التعليم المنشور هو المقالات ودليل التركيب والأسئلة الشائعة."
     },
     "url": {
       "fa": "/articles/",

@@ -166,7 +166,7 @@ def write_data():
         if row['category'] != 'canonical_alias':
             continue
         alias_to[page_key(row['path'])] = page_key(urllib.parse.urlparse(row['current_value']).path)
-    alias_to[page_key('/تجارب-ما/')] = 'academy/'
+    alias_to[page_key('/تجارب-ما/')] = ''
     seen_links = set()
     for row in links:
         if row['source'] != 'body' or not row['kind'].startswith('internal'):
@@ -273,7 +273,7 @@ def write_data():
         if row['category'] == 'canonical_alias':
             add_redirect(row['path'], urllib.parse.urlparse(row['current_value']).path)
         elif row['category'] == 'relative_canonical' and page_key(row['path']) == 'تجارب-ما/':
-            add_redirect('/تجارب-ما/', '/academy/')
+            add_redirect('/تجارب-ما/', '/')
     for row in en:
         add_redirect(row['old_path'], row['suggested_target_path'])
     for row in ar:
