@@ -116,7 +116,7 @@ FORMER = {
     'en': (),
     'ar': (),
 }
-V = '20261229a'
+V = '20261229b'
 HEAD = {'en': 'Our Team', 'ar': 'التعرف على الفريق التنفيذي'}
 COPY = {
     'fa': dict(
@@ -124,8 +124,6 @@ COPY = {
         board='هیئت مدیره',
         slogan='ما به اندازه یک سرانگشت اثر می‌گذاریم',
         sub='همکاران، جز هیئت مدیره، با اثر انگشت نمایش داده می‌شوند. هر اثر کوچک یک همکار است.',
-        current='همکار کنونی',
-        hint='با لمس هر اثر، نام و سمت نمایش داده می‌شود',
         list_label='فهرست همکاران',
     ),
     'en': dict(
@@ -133,8 +131,6 @@ COPY = {
         board='Board of Directors',
         slogan='We affect as much as a fingertip',
         sub='Colleagues other than the board are shown as fingerprints. Each small print is one colleague.',
-        current='Current colleague',
-        hint='Hover, tap, or focus a print to see the name and role',
         list_label='Colleague list',
     ),
     'ar': dict(
@@ -142,8 +138,6 @@ COPY = {
         board='مجلس الإدارة',
         slogan='نحن نؤثر بقدر طرف إصبع',
         sub='يظهر الزملاء، عدا مجلس الإدارة، كبصمات. كل بصمة صغيرة تمثّل زميلاً واحداً.',
-        current='زميل حالي',
-        hint='المس كل بصمة أو ركّز عليها لعرض الاسم والمنصب',
         list_label='قائمة الزملاء',
     ),
 }
@@ -243,8 +237,6 @@ def section(lang, p, team=None):
         f'<div><strong></strong><span></span></div></div>'
         f'{"".join(people)}'
         f'</div>'
-        f'<div class="team-fp-legend"><span><i class="team-fp-dot" aria-hidden="true"></i>{esc(t["current"])}</span>'
-        f'<span>{esc(t["hint"])}</span></div>'
         f'<ul class="sr-only">{"".join(items)}</ul>'
         f'</div></section>'
     )

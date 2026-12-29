@@ -180,31 +180,6 @@
   font-weight: 500;
   line-height: 1.55;
 }
-.team-fp-legend {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 12px 28px;
-  margin: 8px 0 8px;
-  padding: 0 12px;
-  color: var(--ink-2);
-  font-size: .98rem;
-  font-weight: 500;
-  line-height: 1.7;
-}
-.team-fp-dot {
-  display: inline-block;
-  width: 12px;
-  height: 12px;
-  margin-inline-end: 8px;
-  border-radius: 50%;
-  background: #05686b;
-  vertical-align: middle;
-}
-.team-fp-dot--former {
-  background: #fff;
-  border: 2px solid #297873;
-}
 [data-theme="dark"] .team-fp-kicker,
 [data-theme="noir"] .team-fp-kicker { color: #7fd4d0; }
 [data-theme="dark"] .team-fp h2,
@@ -222,8 +197,6 @@
 [data-theme="noir"] .team-fp-tip strong { color: #5eead4; }
 [data-theme="dark"] .team-fp-tip span,
 [data-theme="noir"] .team-fp-tip span { color: var(--muted); }
-[data-theme="dark"] .team-fp-dot,
-[data-theme="noir"] .team-fp-dot { background: #5eead4; }
 @media (max-width: 767px) {
   .team-fp-board { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 16px; }
   .team-fp-card { padding: 8px 6px 10px; border-radius: 14px; }
@@ -237,7 +210,6 @@
   .team-fp-tip img { width: 48px; height: 60px; border-radius: 8px; }
   .team-fp-tip strong { font-size: .82rem; }
   .team-fp-tip span { font-size: .72rem; }
-  .team-fp-legend { gap: 8px 14px; font-size: .78rem; }
 }
 @media (max-width: 390px) {
   .team-fp-board { gap: 6px; }
