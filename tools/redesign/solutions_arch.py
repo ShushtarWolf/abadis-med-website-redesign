@@ -322,10 +322,9 @@ def strip_rollout_badges(html):
     html = re.sub(
         r'\s*<p class="ps-hero-badge">(?:(?!</p>).)*ps-badge--(?:order|soon)(?:(?!</p>).)*</p>',
         '', html, flags=re.S)
-    def keep_media_soon(m):
-        tag = m.group(0)
-        return tag if 'ps-badge--on-media' in tag else ''
-    html = re.sub(r'<span class="ps-badge ps-badge--(?:order|soon)[^"]*">.*?</span>', keep_media_soon, html, flags=re.S)
+    # Exact class match, same as before. The mesvak overlay adds ps-badge--on-media,
+    # so this pattern leaves that span in place.
+    html = re.sub(r'<span class="ps-badge ps-badge--(?:order|soon)">.*?</span>', '', html, flags=re.S)
     return html
 
 
@@ -1303,7 +1302,7 @@ def stamp_mesvak_soon(html, lang):
     soon = {'fa': 'به زودی', 'en': 'Coming soon', 'ar': 'قريباً'}.get(lang, 'به زودی')
     badge = f'<span class="ps-badge ps-badge--soon ps-badge--on-media">{soon}</span>'
     return re.sub(
-        r'(<article class="ptab size-block" id="mesvak">[\s\S]*?<a class="gal-main"[^>]*>[\s\S]*?</img>)',
+        r'(<article class="ptab size-block" id="mesvak">[\s\S]*?<a class="gal-main"[^>]*>[\s\S]*?<img\b[^>]*>)',
         r'\1' + badge,
         html,
         count=1,
