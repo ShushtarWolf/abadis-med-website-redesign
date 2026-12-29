@@ -524,7 +524,6 @@ def contact():
       <label>موضوع<select name="topic"><option>استعلام قیمت</option><option>درخواست نمونه</option><option>نمایندگی و همکاری</option><option>صادرات</option><option>پشتیبانی و نصب</option></select></label>
       <label>پیام<textarea name="msg"></textarea></label>
       <button class="btn btn-primary" type="submit">آماده‌سازی ایمیل</button>
-      <p class="hint">این پیش‌نمایش سرور فرم ندارد؛ با زدن دکمه، ایمیل آماده در برنامهٔ ایمیل شما باز می‌شود.</p>
       <p class="form-status" id="formStatus" role="status"></p>
     </form>
   </div></section>
