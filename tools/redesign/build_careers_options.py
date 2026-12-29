@@ -980,7 +980,7 @@ def render_wizard_form(form_id_prefix):
     comp_html = render_list_field('آشنایی با کامپیوتر و نرم‌افزار', 'آشنایی با کامپیوتر', COMPUTER_COLS, 'نرم‌افزارهای تخصصی یا عمومی مورد تسلط خود را وارد نمایید.')
 
     return f'''
-    <form class="cf-form" id="{form_id_prefix}-form" data-abadis-form="careers" data-mailto-form="info@abadis-med.com" data-subject="ثبت درخواست همکاری">
+    <form class="cf-form" id="{form_id_prefix}-form" data-abadis-form="careers" data-mailto-form="forms@abadis-med.com" data-subject="ثبت درخواست همکاری">
       <input type="hidden" name="form_name" value="careers">
       <div class="cf-stepper" role="tablist" aria-label="مراحل فرم درخواست همکاری">
         <button type="button" class="cf-step-tab is-active" data-step-btn="1" role="tab" aria-selected="true">
@@ -1095,7 +1095,7 @@ def render_wizard_form(form_id_prefix):
           <button type="button" class="cf-btn-ghost" data-step-go="3">بازگشت به گام سوم</button>
           <button type="submit" class="cf-btn-submit">ثبت نهایی درخواست همکاری</button>
         </div>
-        <p class="cf-submit-note">پس از ثبت، خلاصه ساختاریافته فرم به واحد منابع انسانی (info@abadis-med.com) ارسال می‌گردد.</p>
+        <p class="cf-submit-note">پس از ثبت، خلاصه ساختاریافته فرم به واحد منابع انسانی (forms@abadis-med.com) ارسال می‌گردد.</p>
         <p class="form-status" role="status" aria-live="polite"></p>
       </div>
     </form>'''

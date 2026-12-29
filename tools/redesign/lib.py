@@ -23,24 +23,24 @@ def _env_flag(name: str, default: bool) -> bool:
 INDEXABLE = _env_flag('ABADIS_INDEXABLE', True)
 
 def _forms_enabled():
-    """Public site stays on mailto until ABADIS_FORMS_ENABLED is turned on."""
-    return os.environ.get('ABADIS_FORMS_ENABLED', '0').strip().lower() not in ('', '0', 'false', 'off', 'no')
+    """Forms post to the ratings app unless ABADIS_FORMS_ENABLED is turned off."""
+    return os.environ.get('ABADIS_FORMS_ENABLED', '1').strip().lower() not in ('0', 'false', 'off', 'no')
 
 def _form_endpoint():
-    # Flag defaults off. A URL in the environment or form_endpoint.txt is ignored until the flag is on.
     if not _forms_enabled():
         return ''
     value = os.environ.get('ABADIS_FORM_ENDPOINT', '').strip()
     if value:
         return value
     try:
-        return open(os.path.join(os.path.dirname(__file__), 'data', 'form_endpoint.txt'), encoding='utf-8').read().strip()
+        stored = open(os.path.join(os.path.dirname(__file__), 'data', 'form_endpoint.txt'), encoding='utf-8').read().strip()
     except OSError:
-        return ''
+        stored = ''
+    return stored or '/rating/forms/submit'
 
-# Empty ⇒ site.js keeps the mailto fallback. Never commit a live endpoint or secrets.
+# Same-origin path proxied to the ratings app. Empty ⇒ site.js still defaults to this path.
 FORM_ENDPOINT = _form_endpoint()
-FORM_MAILTO = 'info@abadis-med.com'
+FORM_MAILTO = 'forms@abadis-med.com'
 RAW = pathlib.Path(os.environ.get(
     'ABADIS_IMG_RAW',
     str(pathlib.Path(__file__).resolve().parent / '.img-raw'),

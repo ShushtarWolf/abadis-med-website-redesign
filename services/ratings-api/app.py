@@ -6,6 +6,7 @@ POST /vote            -> {url, stars} -> {slug, average, count, already}
 GET  /products        -> {products: [{key, average, count}, ...]}
 GET  /products/<key>  -> {key, average, count}
 POST /products/vote   -> {key, stars} -> {key, average, count, already}
+POST /forms/submit    -> website form delivery (see forms.py)
 
 The visitor is an HMAC of the proxy-appended client IP plus a random cookie.
 Neither the raw IP nor any other personal data is stored.
@@ -19,6 +20,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from flask import Flask, jsonify, request
 
 import db
+import forms
 from normalize import (
     COOKIE_NAME,
     article_slug,
@@ -35,8 +37,11 @@ from normalize import (
 log = logging.getLogger('ratings.ip')
 
 app = Flask(__name__)
-app.config['MAX_CONTENT_LENGTH'] = 2048
+# Votes stay capped at 2048 bytes in the handlers. Form posts need a higher
+# ceiling; forms.max_bytes() enforces FORM_MAX_BYTES on /forms/submit.
+app.config['MAX_CONTENT_LENGTH'] = 262144
 app.json.ensure_ascii = False
+_VOTE_MAX_BYTES = 2048
 
 _DEFAULT_ORIGIN = 'https://abadis-med.com'
 
@@ -182,9 +187,12 @@ def add_cors(resp):
     resp.headers['Cache-Control'] = 'no-store'
     resp.headers['Vary'] = 'Origin'
     origin = request.headers.get('Origin', '').rstrip('/')
-    if origin and origin in allowed_origins():
+    form_path = request.path.startswith('/forms')
+    allowed = forms.allowed_origins() if form_path else allowed_origins()
+    if origin and origin in allowed:
         resp.headers['Access-Control-Allow-Origin'] = origin
-        resp.headers['Access-Control-Allow-Credentials'] = 'true'
+        if not form_path:
+            resp.headers['Access-Control-Allow-Credentials'] = 'true'
         resp.headers['Access-Control-Allow-Methods'] = 'GET, POST, OPTIONS'
         resp.headers['Access-Control-Allow-Headers'] = 'Content-Type, Accept'
         resp.headers['Access-Control-Max-Age'] = '86400'
@@ -230,6 +238,11 @@ def ratings(slug):
     return resp
 
 
+def vote_body_too_large():
+    length = request.content_length
+    return length is not None and length > _VOTE_MAX_BYTES
+
+
 def parse_vote(payload):
     if not isinstance(payload, dict):
         raise ValueError('body')
@@ -259,6 +272,11 @@ def vote():
         resp = jsonify(error='rate_limited')
         resp.status_code = 429
         resp.headers['Retry-After'] = '60'
+        attach_cookie(resp, current_or_new_cookie())
+        return resp
+    if vote_body_too_large():
+        resp = jsonify(error='bad_request')
+        resp.status_code = 400
         attach_cookie(resp, current_or_new_cookie())
         return resp
     try:
@@ -363,6 +381,11 @@ def product_vote():
         resp.headers['Retry-After'] = '60'
         attach_cookie(resp, current_or_new_cookie())
         return resp
+    if vote_body_too_large():
+        resp = jsonify(error='bad_request')
+        resp.status_code = 400
+        attach_cookie(resp, current_or_new_cookie())
+        return resp
     payload = request.get_json(silent=True)
     try:
         stars = parse_stars(payload)
@@ -388,6 +411,18 @@ def product_vote():
     resp = jsonify(product_public(row, already=row['already']))
     attach_cookie(resp, cookie_id)
     return resp
+
+
+@app.route('/forms/submit', methods=['POST', 'OPTIONS'])
+def form_submit():
+    return forms.submit()
+
+
+@app.errorhandler(413)
+def too_large(_err):
+    if request.path.startswith('/forms'):
+        return jsonify(ok=False, error='too_large'), 413
+    return jsonify(error='bad_request'), 400
 
 
 if __name__ == '__main__':

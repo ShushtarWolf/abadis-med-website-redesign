@@ -563,8 +563,9 @@
      Validation is done here (form.noValidate) so multi-step forms (careers)
      never fail silently: the first step with a missing/invalid field is opened,
      the fields are outlined with an inline message, and an alert is shown. */
-  const formEndpoint = (document.querySelector('meta[name="abadis-form-endpoint"]')?.content || '').trim();
-  const formMailtoDefault = (document.querySelector('meta[name="abadis-form-mailto"]')?.content || 'info@abadis-med.com').trim();
+  const formEndpoint = (document.querySelector('meta[name="abadis-form-endpoint"]')?.content || '').trim()
+    || '/rating/forms/submit';
+  const formMailtoDefault = 'forms@abadis-med.com';
   document.querySelectorAll('.form-offline-hint').forEach((el) => { el.hidden = !!formEndpoint; });
 
   const formLang = (document.documentElement.lang || 'fa').slice(0, 2).toLowerCase();
@@ -580,7 +581,7 @@
       mailto: 'برنامهٔ ایمیل شما با متن درخواست باز شد؛ ایمیل را از همان‌جا ارسال کنید تا به دست ما برسد.',
       fallback: (to) => 'اگر برنامهٔ ایمیل باز نشد، متن درخواست را کپی کنید و به ' + to + ' بفرستید.',
       copy: 'کپی متن درخواست', copied: 'متن درخواست کپی شد.', openMail: 'باز کردن دوبارهٔ ایمیل',
-      serverFail: 'ارسال از طریق سرور ممکن نشد؛ ایمیل آماده باز می‌شود.',
+      serverFail: 'ارسال انجام نشد. می‌توانید متن را کپی کنید و به forms@abadis-med.com بفرستید.',
     },
     en: {
       required: 'This field is required.',
@@ -593,7 +594,7 @@
       mailto: 'Your email app has opened with your application. Send the email from there so it reaches us.',
       fallback: (to) => 'If your email app did not open, copy the application text and send it to ' + to + '.',
       copy: 'Copy application text', copied: 'Application text copied.', openMail: 'Open email again',
-      serverFail: 'Sending through the server failed; your email app will open with the message.',
+      serverFail: 'The form could not be sent. You can copy the text and email it to forms@abadis-med.com.',
     },
     ar: {
       required: 'هذا الحقل مطلوب.',
@@ -606,7 +607,7 @@
       mailto: 'تم فتح تطبيق البريد الإلكتروني مع طلبك. أرسل الرسالة من هناك لتصل إلينا.',
       fallback: (to) => 'إذا لم يُفتح تطبيق البريد، انسخ نص الطلب وأرسله إلى ' + to + '.',
       copy: 'نسخ نص الطلب', copied: 'تم نسخ نص الطلب.', openMail: 'فتح البريد مرة أخرى',
-      serverFail: 'تعذّر الإرسال عبر الخادم؛ سيُفتح تطبيق البريد مع الرسالة.',
+      serverFail: 'تعذّر إرسال النموذج. يمكنكم نسخ النص وإرساله إلى forms@abadis-med.com.',
     },
   };
   const T = FORM_TXT[formLang] || FORM_TXT.fa;
@@ -626,7 +627,7 @@
   }
 
   function mailtoParts(form, fd) {
-    const to = form.dataset.mailtoForm || formMailtoDefault;
+    const to = formMailtoDefault;
     let subject = form.dataset.subject || 'درخواست از وب‌سایت';
     if (form.id === 'leadForm' && fd.get('topic')) subject += ' — ' + fd.get('topic');
     const body = form.id === 'leadForm'
@@ -802,6 +803,7 @@
     form.addEventListener('change', onEdit);
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (form.dataset.formSending === '1') return;
       if (!validateForm(form)) return;
       const btn = form.querySelector('[type="submit"]');
       const fd = new FormData(form);
@@ -816,16 +818,13 @@
         if (fd.has(k)) fd.set(k, asciiDigits(fd.get(k)));
       });
       if (!fd.get('form_name')) fd.set('form_name', form.dataset.abadisForm || form.id || 'form');
+      fd.set('lang', formLang);
+      fd.set('page', location.pathname);
 
-      if (!formEndpoint) {
-        showMailtoDone(form, openMailto(form, fd));
-        return;
-      }
-
+      form.dataset.formSending = '1';
       if (btn) btn.disabled = true;
       setFormStatus(form, T.sending, false);
       try {
-        // give up after 15 s (endpoint unreachable) and fall back to mailto
         const ctl = typeof AbortController === 'function' ? new AbortController() : null;
         const timer = ctl ? setTimeout(() => ctl.abort(), 15000) : 0;
         const res = await fetch(formEndpoint, {
@@ -841,9 +840,9 @@
         form.reset();
       } catch (err) {
         setFormStatus(form, T.serverFail, true);
-        const m = openMailto(form, fd);
-        showMailtoDone(form, m);
+        showMailtoDone(form, mailtoParts(form, fd));
       } finally {
+        form.dataset.formSending = '0';
         if (btn) btn.disabled = false;
       }
     });
@@ -1463,10 +1462,61 @@
     var wa = document.getElementById('sol-wa');
     if (wa) wa.href = 'https://wa.me/989100145809?text=' + encodeURIComponent(text);
     var mail = document.getElementById('sol-mail');
+    var sub = form.getAttribute('data-subject') || 'Abadis';
     if (mail) {
-      var sub = form.getAttribute('data-subject') || 'Abadis';
-      mail.href = 'mailto:info@abadis-med.com?subject=' + encodeURIComponent(sub) + '&body=' + encodeURIComponent(text);
+      mail.href = 'mailto:forms@abadis-med.com?subject=' + encodeURIComponent(sub) + '&body=' + encodeURIComponent(text);
     }
+    var lang = (document.documentElement.lang || 'fa').slice(0, 2).toLowerCase();
+    var status = document.getElementById('sol-send-status');
+    if (!status && box) {
+      status = document.createElement('p');
+      status.id = 'sol-send-status';
+      status.className = 'form-status';
+      status.setAttribute('role', 'status');
+      status.setAttribute('aria-live', 'polite');
+      box.appendChild(status);
+    }
+    var sending = { fa: 'در حال ارسال…', en: 'Sending…', ar: 'جارٍ الإرسال…' };
+    var sent = {
+      fa: 'پیام شما ثبت شد. به‌زودی با شما تماس می‌گیریم.',
+      en: 'Your message has been received. We will contact you soon.',
+      ar: 'تم استلام رسالتك. سنتواصل معك قريبًا.',
+    };
+    var fail = {
+      fa: 'ارسال انجام نشد. می‌توانید خلاصه را در واتس‌اپ بفرستید یا به forms@abadis-med.com ایمیل کنید.',
+      en: 'The form could not be sent. You can send the summary on WhatsApp or email forms@abadis-med.com.',
+      ar: 'تعذّر إرسال النموذج. يمكنكم إرسال الملخص عبر واتساب أو مراسلة forms@abadis-med.com.',
+    };
+    if (form.dataset.formSending === '1') return;
+    form.dataset.formSending = '1';
+    if (status) { status.textContent = sending[lang] || sending.fa; status.classList.remove('is-error', 'is-success'); }
+    var fd = new FormData();
+    fd.set('form_name', 'solution');
+    fd.set('lang', lang);
+    fd.set('page', location.pathname);
+    fd.set('subject', sub);
+    fd.set('summary', text);
+    form.querySelectorAll('[name]').forEach(function (el) {
+      if (el.name) fd.set(el.name, el.value || '');
+    });
+    var endpoint = (document.querySelector('meta[name="abadis-form-endpoint"]') || {}).content || '';
+    endpoint = String(endpoint).trim() || '/rating/forms/submit';
+    var ctl = typeof AbortController === 'function' ? new AbortController() : null;
+    var timer = ctl ? setTimeout(function () { ctl.abort(); }, 15000) : 0;
+    fetch(endpoint, {
+      method: 'POST',
+      body: fd,
+      headers: { Accept: 'application/json' },
+      signal: ctl ? ctl.signal : undefined,
+    }).then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      if (status) { status.textContent = sent[lang] || sent.fa; status.classList.add('is-success'); }
+    }).catch(function () {
+      if (status) { status.textContent = fail[lang] || fail.fa; status.classList.add('is-error'); }
+    }).finally(function () {
+      clearTimeout(timer);
+      form.dataset.formSending = '0';
+    });
   });
 
 })();
