@@ -89,10 +89,10 @@
     "description": "بهداشت دهان — مسواک ساکشن یکبارمصرف، سواب دهانی، نگهدارنده لوله تراشه",
     "image": "https://abadis-med.com/assets/img/og-image.jpg"
   },
-  "محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند-2/index.html": {
+  "محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند/index.html": {
     "@type": "Product",
     "name": "کیسه زباله PVA",
-    "url": "https://abadis-med.com/محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند-2/",
+    "url": "https://abadis-med.com/محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند/",
     "brand": {
       "@type": "Brand",
       "name": "مخازن طبی آبادیس"
@@ -119,10 +119,25 @@
     "description": "Oral Hygiene — Disposable suction toothbrush, Oral swab, Endotracheal tube holder",
     "image": "https://abadis-med.com/assets/img/og-image.jpg"
   },
-  "arabic/كيس-نفايات-pva/index.html": {
+  "en/products/specialized-bags-waste-management/index.html": {
+    "@type": "Product",
+    "name": "PVA waste bag",
+    "url": "https://abadis-med.com/en/products/specialized-bags-waste-management/",
+    "brand": {
+      "@type": "Brand",
+      "name": "Abadis Medical Reservoirs"
+    },
+    "manufacturer": {
+      "@id": "https://abadis-med.com/#organization"
+    },
+    "inLanguage": "en",
+    "description": "The PVA waste bag is designed for collecting and transporting washable clothing, bed linen, and textiles. When compatible with the laundry process, the bag can be placed in the washing machine together with its contents and dissolves under specified conditions, reducing the need to open the bag and manually unload the items.",
+    "image": "https://abadis-med.com/assets/img/og-image.jpg"
+  },
+  "arabic/أكياس-متخصصة-وإدارة-النفايات/index.html": {
     "@type": "Product",
     "name": "كيس نفايات PVA",
-    "url": "https://abadis-med.com/arabic/كيس-نفايات-pva/",
+    "url": "https://abadis-med.com/arabic/أكياس-متخصصة-وإدارة-النفايات/",
     "brand": {
       "@type": "Brand",
       "name": "خزانات طبي آباديس"

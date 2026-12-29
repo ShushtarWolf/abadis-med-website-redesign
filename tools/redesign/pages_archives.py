@@ -927,6 +927,9 @@ class Builder:
         self.reservoir()
 
     def waste_category(self):
+        # The specialized-bags category URL now serves the PVA product page.
+        # Do not rewrite those URLs back into a two-card hub.
+        return
         # Live FA category (page 19862) has an empty body. Cards must not use
         # .reveal: iOS Safari skips the first IntersectionObserver callback when
         # html/body use overflow-x:clip, which leaves this short page blank.
