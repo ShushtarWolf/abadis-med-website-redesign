@@ -139,6 +139,13 @@ def product_block(p, it, lang='fa'):
                     if l: links.append(l)
     if links:
         main = links[0].replace('<a ', '<a class="gal-main" ', 1)
+        if gid == 'mesvak':
+            soon = {'fa': 'به زودی', 'en': 'Coming soon', 'ar': 'قريباً'}.get(lang, 'به زودی')
+            main = main.replace(
+                '</a>',
+                f'<span class="ps-badge ps-badge--soon ps-badge--on-media">{esc(soon)}</span></a>',
+                1,
+            )
         thumbs = ''.join(links[1:])
         media = f'<div class="size-media">{main}{f"<div class=gal-thumbs>{thumbs}</div>" if thumbs else ""}</div>'
     else:
@@ -580,8 +587,8 @@ def _suction_swab_item():
         'tables': [[['نام کالا', 'کد کالا'], ['سواب ساکشن دهانی اسفنجی یکبار مصرف', '040704']]],
     }
 
-# Catalog photos with the «به‌زودی» / Coming soon pill painted out.
-# A rebuild must keep these files; do not put the pill back on 040702.
+# Catalog photos with the painted-in «به‌زودی» / Coming soon pill removed.
+# A rebuild must keep these files. The live coming-soon label is an HTML overlay.
 MESVAK_PHOTO = {
     'fa': 'local:assets/img/c/1f7f84a09df2-1600.webp',
     'en': 'local:assets/img/c/0e401dbe12a7-1600.webp',
