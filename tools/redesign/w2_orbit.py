@@ -124,6 +124,21 @@ def _load():
     for node in fa['about']['nodes']:
         if node.get('bar_b_label') == 'سطح استاندارد پایه کارگاهی' and node.get('bar_b_pct') == 58:
             node['bar_b_label'] = 'سطح استاندارد میانگین پایه کارگاهی در ایران'
+    # About honors progress-bar labels requested by Abadis staff (text only).
+    _about_bar_labels = {
+        0: {'bar_b_label': 'مونتاژکاران وابسته به واردات قطعات نیمه‌ساخته در ایران'},
+        1: {
+            'bar_a_label': 'انطباق کامل آبادیس با ضوابط رگولاتوری وزارت بهداشت',
+            'bar_b_label': 'حداقل الزامات پایه تجهیزات مصرفی عمومی در ایران',
+        },
+        2: {'bar_a_label': 'امتیاز ممیزی آبادیس و پایداری فرایندهای تولید'},
+        3: {
+            'bar_a_label': 'میزان آمادگی آبادیس برای توسعه صادرات و حضور در بازارهای بین‌المللی',
+            'bar_b_label': 'میانگین آمادگی صادراتی تولیدکنندگان تجهیزات پزشکی در ایران',
+        },
+    }
+    for idx, fields in _about_bar_labels.items():
+        fa['about']['nodes'][idx].update(fields)
     i18n = json.loads(_I18N.read_text(encoding='utf-8'))
     return {
         'svg': svg.group(0),
