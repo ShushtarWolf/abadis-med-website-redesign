@@ -43,7 +43,7 @@ VOTE_ENDPOINT = 'https://abadis-med.com/rating'
 ASSET_VERSION = '20261212w'
 # Query on pages with no widget. JS is bumped with the form delivery change.
 UNRATED_CSS = '20261205e'
-UNRATED_JS = '20261229f'
+UNRATED_JS = '20261229g'
 
 ROOT = Path(__file__).resolve().parent
 DATA_PATH = ROOT / 'data' / 'article_ratings.json'
