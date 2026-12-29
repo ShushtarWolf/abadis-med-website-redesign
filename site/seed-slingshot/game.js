@@ -173,12 +173,15 @@
   /* Oaks grow in background slots spread across the whole width, on the painted slope.
      Slots are never behind the slingshot or HUD, and a slot hidden by gameplay objects is skipped. */
   var OAK_SLOTS = [
-    { x: 372, lift: 118, s: 0.60 }, { x: 1252, lift: 176, s: 0.50 }, { x: 812, lift: 150, s: 0.56 },
-    { x: 1502, lift: 214, s: 0.44 }, { x: 584, lift: 206, s: 0.46 }, { x: 1032, lift: 214, s: 0.44 },
-    { x: 1390, lift: 112, s: 0.58 }, { x: 470, lift: 214, s: 0.42 }, { x: 922, lift: 92, s: 0.62 },
-    { x: 1146, lift: 104, s: 0.60 }, { x: 690, lift: 104, s: 0.60 }, { x: 1560, lift: 130, s: 0.52 },
-    { x: 1090, lift: 262, s: 0.36 }, { x: 1300, lift: 262, s: 0.36 }, { x: 1450, lift: 270, s: 0.34 },
-    { x: 980, lift: 258, s: 0.36 }, { x: 1190, lift: 250, s: 0.38 }, { x: 740, lift: 250, s: 0.38 }
+    { x: 372, lift: 290, s: 0.6 }, { x: 1252, lift: 300, s: 0.5 }, { x: 812, lift: 285, s: 0.56 },
+    { x: 1502, lift: 320, s: 0.44 }, { x: 584, lift: 320, s: 0.46 }, { x: 1032, lift: 320, s: 0.44 },
+    { x: 1390, lift: 270, s: 0.58 }, { x: 470, lift: 315, s: 0.42 }, { x: 922, lift: 275, s: 0.62 },
+    { x: 1146, lift: 270, s: 0.6 }, { x: 690, lift: 270, s: 0.60 }, { x: 480, lift: 250, s: 0.5 },
+    { x: 300, lift: 250, s: 0.48 }, { x: 1090, lift: 350, s: 0.36 }, { x: 1300, lift: 355, s: 0.36 },
+    { x: 1450, lift: 360, s: 0.34 }, { x: 980, lift: 350, s: 0.36 }, { x: 1190, lift: 350, s: 0.38 },
+    { x: 740, lift: 350, s: 0.38 }, { x: 850, lift: 350, s: 0.36 }, { x: 580, lift: 350, s: 0.36 },
+    { x: 1530, lift: 230, s: 0.4 }, { x: 1370, lift: 240, s: 0.4 }, { x: 1000, lift: 250, s: 0.4 },
+    { x: 660, lift: 210, s: 0.44 }, { x: 930, lift: 200, s: 0.44 }, { x: 1180, lift: 210, s: 0.44 }
   ];
   function viewBox() { return { l: -view.ox / view.s, t: -view.oy / view.s, r: (W - view.ox) / view.s, b: (H - view.oy) / view.s }; }
   function hudBottomWorld() {
@@ -219,6 +222,15 @@
     if (box.x0 < vb.l + 8 || box.x1 > vb.r - 8) pen += 1e6;
     if (box.y0 < hudBottomWorld()) pen += 1e5;
     bodyBoxes(6).forEach(function (bb) { pen += overlapArea(box, bb); });
+    if (wild && level) {
+      var clearing = wildClearing();
+      if (clearing) {
+        /* Leave one open area on the lower slope for the larger animals. */
+        var full = oakBox(sp), h = full.y1 - full.y0, w = h * 0.92;
+        var trunk = { x0: sp.x - w * 0.24 - 6, x1: sp.x + w * 0.24 + 6, y0: full.y1 - h, y1: full.y1 + 4 };
+        if (overlapArea(trunk, clearing)) pen += 30000;
+      }
+    }
     return pen;
   }
   function plantOak(x, near) {
@@ -233,9 +245,16 @@
       /* among clear slots, pick the one farthest from the trees already planted, so trees spread out */
       best = clear[0];
       if (oaks.length) {
-        var bestD = -1;
+        var bestD = -Infinity;
         clear.forEach(function (ci) {
           var d = Math.min.apply(null, oaks.map(function (o) { return Math.abs(o.x - OAK_SLOTS[ci].x); }));
+          /* Spread trees, without sending them all to the outer edges. */
+          d = Math.min(d, 280);
+          var tree = oakBox(OAK_SLOTS[ci]);
+          wild.items.forEach(function (a) {
+            if (!a.fly && overlapArea(tree, wildBox(a))) d -= 400;
+          });
+          d -= OAK_SLOTS[ci].lift < 240 ? 80 : 0;
           if (d > bestD) { bestD = d; best = ci; }
         });
       }
@@ -377,14 +396,15 @@
      Does not create physics bodies and does not change score or savings. */
   var wild = { items: [], flock: [], labels: [], seen: {}, stage: 0, won: false };
   /* Drawn height relative to config h: squirrels small, chukar small, goat/deer medium, bear/leopard larger. */
-  var WILD_SCALE = { squirrel: 0.62, chukar: 0.72, goat: 1.0, deer: 1.08, eagle: 0.95, bear: 1.2, leopard: 1.15 };
+  var WILD_SCALE = { squirrel: 1.05, chukar: 1.15, goat: 1.5, deer: 1.62, eagle: 1.425, bear: 1.8, leopard: 1.725 };
+  var WILD_FLOCK_SCALE = 1.15;
   function wildCfg() { return cfg.wildlife || null; }
   function grownOaks() {
     var wc = wildCfg(), at = wc && wc.grownAt != null ? wc.grownAt : 0.3, n = 0;
     oaks.forEach(function (o) { if (o.g >= at) n++; });
     return n;
   }
-  function resetWildlife() { wild = { items: [], flock: [], labels: [], seen: {}, stage: 0, won: false, queue: [], queued: {}, lastArrive: -1e9 }; }
+  function resetWildlife() { wild = { items: [], flock: [], labels: [], seen: {}, stage: 0, won: false, queue: [], queued: {}, lastArrive: -1e9, lastCheck: -1e9, rareDone: false, flockDone: false }; }
   function rareSpecies() {
     var wc = wildCfg(), r = (wc && wc.rare) || 'alternate';
     if (r === 'bear' || r === 'leopard') return r;
@@ -392,82 +412,288 @@
   }
   function wildSize(def) {
     var im = img(def.spr), sp = def.species || 'chukar';
-    var h = (def.h || 44) * (WILD_SCALE[sp] || 1);
+    var h = (def.h || 44) * (def.celebration ? WILD_FLOCK_SCALE : (WILD_SCALE[sp] || 1));
     return { h: h, w: im ? h * im.width / im.height : h };
   }
   function wildBox(a, x) {
     var sz = wildSize(a), G = cfg.world.ground;
-    x = x == null ? a.x : x;
-    if (a.fly) return { x0: x - sz.w / 2, x1: x + sz.w / 2, y0: a.y - sz.h / 2 - (a.amp || 20) * 0.4, y1: a.y + sz.h / 2 + (a.amp || 20) * 0.4 };
+    x = x == null ? (a.fly ? a.x : (a.x0 != null && a.placed ? a.x0 : a.x)) : x;
+    if (a.fly) {
+      var vh = sz.h * 1.08, amp = (a.amp || 20) * 0.4;
+      return { x0: x - sz.w / 2 - 5, x1: x + sz.w / 2 + 5, y0: a.y - vh / 2 - amp - 3, y1: a.y + vh / 2 + amp + 3 };
+    }
     var feet = G + 4 - (a.lift || 0), wk = a.walk || 0;
-    return { x0: x - sz.w / 2 - wk, x1: x + sz.w / 2 + wk, y0: feet - sz.h, y1: feet + 2 };
+    return { x0: x - sz.w / 2 - wk - 5, x1: x + sz.w / 2 + wk + 5, y0: feet - sz.h - 4, y1: feet + 4 };
   }
-  function wildObstacles() {
-    var obs = bodyBoxes(10);
-    obs.push(slingBox());
-    var vb = viewBox(), hb = hudBottomWorld();
-    obs.push({ x0: vb.l - 500, x1: vb.r + 500, y0: vb.t - 500, y1: hb });
-    oaks.forEach(function (o) {
-      var box = oakBox(o);
-      /* keep animals off the trunk and canopy of new trees */
-      obs.push(box);
+  function wildBodyBoxes() {
+    var out = [], pad = 8, G = cfg.world.ground;
+    if (!engine) return out;
+    Comp.allBodies(engine.world).forEach(function (b) {
+      if (!b.kind || b.kind === 'bag' || b.dead || b.freed) return;
+      var im = img(b.spr), w = b.w, h = b.h, dw = w, dh = h;
+      var x0, y0, x1, y1;
+      if (b.kind === 'ledge') {
+        x0 = -w / 2 - 20; x1 = w / 2 + 24; y0 = -h / 2 - 8; y1 = h / 2;
+      } else {
+        if (im) {
+          if (b.kind === 'rock') { dw = w * 1.08; dh = dw * im.height / im.width; }
+          else if (b.kind === 'crate') { dw = w * 1.14; dh = h * 1.02; }
+          else if (b.kind === 'stone') { dw = w * 1.12; dh = h * 1.05; }
+          else if (b.kind === 'plank' || b.kind === 'mover') { dw = w * 1.04; dh = h * 1.6; }
+          else if (b.kind === 'nurse') { dh = h * 1.12; dw = dh * im.width / im.height; }
+          else { dh = h * 1.06; dw = dh * im.width / im.height; }
+        }
+        if (b.kind === 'nurse') {
+          x0 = -dw / 2 - dw * 0.08; x1 = x0 + dw; y0 = -dh / 2 - (dh - h); y1 = y0 + dh;
+        } else {
+          x0 = -dw / 2; x1 = dw / 2; y0 = -dh + h / 2; y1 = h / 2;
+        }
+      }
+      var c = Math.cos(b.angle), s = Math.sin(b.angle);
+      var box = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
+      [[x0, y0], [x0, y1], [x1, y0], [x1, y1]].forEach(function (p) {
+        var px = b.position.x + p[0] * c - p[1] * s, py = b.position.y + p[0] * s + p[1] * c;
+        box.x0 = Math.min(box.x0, px); box.x1 = Math.max(box.x1, px);
+        box.y0 = Math.min(box.y0, py); box.y1 = Math.max(box.y1, py);
+      });
+      if (b.kind === 'mover') {
+        box.x0 = Math.min(box.x0, b.x0 - b.amp + x0);
+        box.x1 = Math.max(box.x1, b.x0 + b.amp + x1);
+      }
+      box.x0 -= pad; box.y0 -= pad; box.x1 += pad; box.y1 += pad;
+      out.push(box);
     });
-    wild.items.forEach(function (o) { obs.push(wildBox(o)); });
+    props.forEach(function (p) {
+      var im = img(p.n), w = im ? 100 * im.width / im.height : 120;
+      out.push({ x0: p.x - w / 2 - pad, x1: p.x + w / 2 + pad, y0: G - 94 - pad, y1: G + 6 + pad });
+    });
+    actors.forEach(function (a) {
+      var im = img('nurse_wave'), w = im ? 235 * im.width / im.height : 120;
+      out.push({ x0: a.x - w / 2 - pad, x1: a.x + w / 2 + pad, y0: G - 235 - pad, y1: G + 4 + pad });
+    });
+    return out;
+  }
+  function wildHudBoxes() {
+    var out = [], els = [];
+    var hud = $('hud');
+    if (hud && !hud.hidden) Array.prototype.forEach.call(hud.querySelectorAll('.pill'), function (el) { els.push(el); });
+    /* Reserve the savings bar even while it is faded, so birds stay clear when it returns. */
+    ['savebar', 'hint'].forEach(function (id) { if ($(id) && !$(id).hidden) els.push($(id)); });
+    els.forEach(function (el) {
+      if (el.hidden) return;
+      var r = el.getBoundingClientRect(); if (!r.width || !r.height) return;
+      out.push({ x0: (r.left - view.ox) / view.s - 6, x1: (r.right - view.ox) / view.s + 6,
+        y0: (r.top - view.oy) / view.s - 6, y1: (r.bottom - view.oy) / view.s + (el.id === 'savebar' ? 8 / view.s : 0) + 6 });
+    });
+    return out;
+  }
+  function wildSceneBoxes() {
+    var base = wildBodyBoxes().concat(wildHudBoxes());
+    var s = slingPt(), fh = 300, fw = fh * 162 / 300;
+    base.push(slingBox());
+    base.push({ x0: s.x - fw * 0.55 - 6, x1: s.x + fw * 0.45 + 6, y0: s.y - 70, y1: s.y - fh * 0.12 + fh + 6 });
+    var ground = base.slice(), sky = base.slice(), canopies = [];
+    oaks.forEach(function (o) {
+      var full = oakBox(o), h = full.y1 - full.y0, im = img('oak');
+      var w = im ? h * im.width / im.height : h * 0.92;
+      /* Reserve the trunk and roots at full growth; canopies are only a preference. */
+      ground.push({ x0: o.x - w * 0.15 - 3, x1: o.x + w * 0.15 + 3, y0: full.y1 - h * 0.46, y1: full.y1 + 3 });
+      ground.push({ x0: o.x - w * 0.24 - 3, x1: o.x + w * 0.24 + 3, y0: full.y1 - h * 0.13, y1: full.y1 + 3 });
+      var tree = { x0: o.x - w / 2, x1: o.x + w / 2, y0: full.y0, y1: full.y1 };
+      sky.push(tree); canopies.push(tree);
+    });
+    return { ground: ground, sky: sky, trees: canopies };
+  }
+  function wildScene() {
+    var now = performance.now();
+    if (!wild.scene || now - wild.scene.t > 100 || wild.scene.t < 0) {
+      wild.scene = wildSceneBoxes(); wild.scene.t = now;
+    }
+    return wild.scene;
+  }
+  function wildObstacles(self) {
+    var sc = wildScene();
+    var obs = (self && self.fly ? sc.sky : sc.ground).slice();
+    wild.items.concat(wild.flock).forEach(function (o) {
+      if (o !== self && !o.hidden) obs.push(wildBox(o));
+    });
     return obs;
+  }
+  function wildSkyBottom() {
+    var vb = viewBox();
+    return 440;
   }
   function wildFits(a, x, obs) {
     var box = wildBox(a, x), vb = viewBox();
-    if (box.x0 < vb.l + 6 || box.x1 > vb.r - 6) return false;
+    if (box.x0 < vb.l + 6 || box.x1 > vb.r - 6 || box.y0 < vb.t + 4 || box.y1 > vb.b - 2) return false;
+    if (a.fly && box.y1 > wildSkyBottom()) return false;
     for (var i = 0; i < obs.length; i++) if (overlapArea(box, obs[i])) return false;
     return true;
   }
   function placeWild(a) {
-    var obs = wildObstacles(), vb = viewBox();
+    var obs = wildObstacles(a), vb = viewBox(), sz = wildSize(a), sc = wildScene();
+    var best = null, bestScore = Infinity;
+    var targetX = a.placed ? (a.fly ? a.x : a.x0) : a.x0;
+    var targetLift = a.homeLift != null ? a.homeLift : (a.lift || 0);
+    var others = wild.items.concat(wild.flock).filter(function (o) { return o !== a && !o.hidden; });
+    function consider(x, lift, y) {
+      if (a.fly) a.y = y; else a.lift = lift;
+      if (!wildFits(a, x, obs)) return;
+      var box = wildBox(a, x), score = 0;
+      if (a.fly) {
+        score = Math.abs(x - targetX) * 0.25 + Math.abs(y - a.homeY) * 0.5;
+        if (!a.placed) score = Math.abs(x - 1180) * 0.16 + Math.abs(y - 215) * 0.4;
+      } else {
+        score = Math.abs(x - targetX) * 0.30 + Math.abs(lift - targetLift) * 0.65;
+        if (lift > 160) score += (lift - 160) * 3;
+        if (wild.clearing && a.species !== 'bear' && a.species !== 'leopard') {
+          var used = overlapArea(box, wild.clearing);
+          if (used) score += 90 * used / Math.max(1, (box.x1 - box.x0) * (box.y1 - box.y0));
+        }
+        if (a.species === 'bear' || a.species === 'leopard') {
+          score = Math.abs(x - 650) * 0.18 + lift * 1.6;
+          if (lift > 140) score += (lift - 140) * 3;
+        }
+        sc.trees.forEach(function (tr) {
+          var area = overlapArea(box, tr);
+          if (area) score += 450 * area / Math.max(1, (box.x1 - box.x0) * (box.y1 - box.y0));
+        });
+      }
+      others.forEach(function (o) {
+        if (!!o.fly !== !!a.fly) return;
+        var ob = wildBox(o);
+        var gap = Math.max(0, Math.max(box.x0 - ob.x1, ob.x0 - box.x1));
+        if (gap < 100) score += (100 - gap) * 1.5;
+        if (a.fly && !a.placed) score -= Math.min(220, gap) * 0.35;
+      });
+      if (a.fly && !a.placed && !others.some(function (o) { return o.fly; })) {
+        /* First bird starts near the middle of the sky. */
+        score = Math.abs(x - 1080) * 0.25 + Math.abs(y - 215) * 0.4;
+      }
+      if (!a.fly) {
+        if (box.x0 < cfg.world.slingX + 80) score += 650;
+        else if (box.x1 > 1560) score += 120;
+      }
+      if (score < bestScore) { bestScore = score; best = { x: x, lift: lift, y: y }; }
+    }
+    var margin = sz.w / 2 + (a.fly ? 0 : (a.walk || 0)) + 12;
     if (a.fly) {
-      var tries = [a.y, a.y - 30, a.y + 30, a.y - 60, 200, 230, 170];
-      for (var t = 0; t < tries.length; t++) {
-        a.y = tries[t];
-        for (var x = vb.l + 60; x < vb.r - 60; x += 24) if (wildFits(a, x, obs)) { a.x = x; return true; }
-      }
-      return false;
+      var ys = [a.homeY, 230, 250, 270, 290, 310, 330, 350, 370, 210, 190, 170];
+      ys.forEach(function (y) {
+        if (y == null) return;
+        for (var x = vb.l + margin; x <= vb.r - margin; x += 20) consider(x, 0, y);
+      });
+    } else {
+      var lifts = [targetLift];
+      for (var l = 0; l <= 280; l += 20) if (l !== targetLift) lifts.push(l);
+      lifts.forEach(function (lift) {
+        for (var x = vb.l + margin; x <= vb.r - margin; x += 16) consider(x, lift, 0);
+      });
     }
-    var lifts = [a.lift || 0, (a.lift || 0) + 30, (a.lift || 0) - 24, 40, 70, 100, 130, 160, 190];
-    var best = null;
-    for (var li = 0; li < lifts.length; li++) {
-      if (lifts[li] < 0) continue;
-      a.lift = lifts[li];
-      var cands = [];
-      for (var xx = vb.l + 40; xx < vb.r - 40; xx += 16) if (wildFits(a, xx, obs)) cands.push(xx);
-      if (cands.length) {
-        /* prefer a spot near the requested x, but spread out */
-        cands.sort(function (p, q) { return Math.abs(p - a.x0) - Math.abs(q - a.x0); });
-        a.x = cands[0];
-        return true;
+    if (!best) return false;
+    a.x = best.x; a.x0 = best.x;
+    if (a.fly) a.y = best.y; else a.lift = best.lift;
+    a.placed = true; a.hidden = false;
+    return true;
+  }
+  function wildClearing() {
+    if (wild.clearing) return wild.clearing;
+    var wc = wildCfg(); if (!wc) return null;
+    var rd = null, rare = rareSpecies();
+    wc.animals.forEach(function (d) { if (d.stage === 'win' && d.species === rare) rd = d; });
+    if (!rd || !img(rd.spr)) return null;
+    var a = makeWild(rd, 0), vb = viewBox(), sz = wildSize(a);
+    var obs = wildBodyBoxes().concat(wildHudBoxes(), [slingBox()]);
+    var best = null, bestScore = Infinity;
+    var margin = sz.w / 2 + (a.walk || 0) + 12;
+    for (var lift = 0; lift <= 280; lift += 20) {
+      a.lift = lift;
+      for (var x = vb.l + margin; x <= vb.r - margin; x += 16) {
+        if (!wildFits(a, x, obs)) continue;
+        var score = Math.abs(x - 585) * 0.25 + lift * 1.4;
+        if (lift > 180) score += (lift - 180) * 3;
+        if (score < bestScore) { bestScore = score; best = { x: x, lift: lift, box: wildBox(a, x) }; }
       }
     }
-    void best;
-    return false;
+    if (!best) return null;
+    wild.clearing = best.box;
+    wild.clearingSpot = best;
+    return wild.clearing;
+  }
+  function makeWild(def, now) {
+    var ov = (level.def.wildlife && level.def.wildlife.spots && level.def.wildlife.spots[def.id]) || {};
+    var lift = ov.lift != null ? ov.lift : (def.lift || 0);
+    var y = ov.y != null ? ov.y : (def.y || 0);
+    if (def.fly && y > 250) y = 240;
+    return {
+      id: def.id, species: def.species, spr: def.spr, fly: !!def.fly,
+      x: ov.x != null ? ov.x : def.x, y: y, homeY: y,
+      x0: ov.x != null ? ov.x : def.x, lift: lift, homeLift: lift, h: def.h, dir: def.dir || 1, face: def.face || 1,
+      amp: def.amp || 20, walk: (def.species === 'bear' || def.species === 'leopard' || def.species === 'deer' || def.species === 'goat') ? Math.min(def.walk || 0, 4) : (def.walk || 0), art: def.art || 'left', t: now, phase: Math.random() * 6.28
+    };
+  }
+  function wildSnapshot() {
+    return {
+      items: wild.items.slice(), flock: wild.flock.slice(),
+      poses: wild.items.concat(wild.flock).map(function (a) {
+        return { a: a, x: a.x, x0: a.x0, y: a.y, lift: a.lift, placed: a.placed, hidden: a.hidden };
+      })
+    };
+  }
+  function wildRestore(s) {
+    wild.items = s.items.slice(); wild.flock = s.flock.slice();
+    s.poses.forEach(function (p) {
+      p.a.x = p.x; p.a.x0 = p.x0; p.a.y = p.y; p.a.lift = p.lift; p.a.placed = p.placed; p.a.hidden = p.hidden;
+    });
+  }
+  /* Rearrange the whole group only when an animal cannot fit beside the others. */
+  function repackWild(items, flock) {
+    var snap = wildSnapshot();
+    wild.items = []; wild.flock = [];
+    var all = items.concat(flock);
+    all.sort(function (p, q) {
+      var ps = wildSize(p), qs = wildSize(q);
+      return qs.w * qs.h - ps.w * ps.h;
+    });
+    for (var i = 0; i < all.length; i++) {
+      var a = all[i];
+      a.placed = false;
+      if (!placeWild(a)) {
+        wildRestore(snap);
+        /* New animals included in the attempted group must not be marked placed. */
+        all.forEach(function (b) {
+          if (!snap.poses.some(function (p) { return p.a === b; })) b.placed = false;
+        });
+        return false;
+      }
+      if (a.celebration) wild.flock.push(a); else wild.items.push(a);
+    }
+    return true;
+  }
+  function announceWild(a, now) {
+    if (!wild.seen[a.species]) {
+      wild.seen[a.species] = true;
+      wild.labels.push({ species: a.species, id: a.id, t: now });
+      audio.chirp(!!a.fly);
+    }
   }
   function spawnWild(def, now) {
-    var ov = (level.def.wildlife && level.def.wildlife.spots && level.def.wildlife.spots[def.id]) || {};
     var hide = level.def.wildlife && level.def.wildlife.hide;
     if (hide && hide.indexOf(def.id) >= 0) return true;
     if (wild.items.some(function (it) { return it.id === def.id; })) return true;
-    var a = {
-      id: def.id, species: def.species, spr: def.spr, fly: !!def.fly,
-      x: ov.x != null ? ov.x : def.x, y: ov.y != null ? ov.y : (def.y || 0),
-      x0: ov.x != null ? ov.x : def.x, lift: ov.lift != null ? ov.lift : (def.lift || 0), h: def.h, dir: def.dir || 1, face: def.face || 1,
-      amp: def.amp || 20, walk: def.walk || 0, art: def.art || 'left', t: now, phase: Math.random() * 6.28
-    };
-    if (a.fly && a.y > 250) a.y = 230;
-    if (!placeWild(a)) return false;
-    a.x0 = a.x;
-    wild.items.push(a);
-    if (!wild.seen[def.species]) {
-      wild.seen[def.species] = true;
-      wild.labels.push({ species: def.species, id: def.id, t: now });
-      audio.chirp(!!def.fly);
+    if (!img(def.spr)) return false;
+    var a = makeWild(def, now);
+    if (placeWild(a)) {
+      wild.items.push(a);
+      /* If a smaller animal blocks the lower meadow, rearrange to give the rare animal room there. */
+      if ((a.species === 'bear' || a.species === 'leopard' || a.species === 'deer' || a.species === 'goat') && a.lift > 120 && wild.items.length > 1) {
+        var snap = wildSnapshot(), oldLift = a.lift;
+        if (!repackWild(wild.items.slice(), wild.flock.slice()) || a.lift >= oldLift) wildRestore(snap);
+      }
     }
+    else if (!repackWild(wild.items.concat([a]), wild.flock.slice())) return false;
+    a.x0 = a.x;
+    announceWild(a, now);
     return true;
   }
   function queueWild(def) {
@@ -475,9 +701,83 @@
     wild.queued[def.id] = true;
     wild.queue.push(def);
   }
+  function wildCount() { return wild.items.length + wild.flock.length; }
+  function maintainWild() {
+    var bad = false;
+    wild.scene = null;
+    wild.items.concat(wild.flock).forEach(function (a) {
+      var x = a.fly ? a.x : a.x0;
+      if (a.hidden || !wildFits(a, x, wildObstacles(a))) {
+        if (!placeWild(a)) bad = true;
+      }
+    });
+    if (bad) {
+      var ok = repackWild(wild.items.slice(), wild.flock.slice());
+      if (!ok) {
+        /* Last resort: hide only animals with no clear spot, and retry later. */
+        wild.items.concat(wild.flock).forEach(function (a) {
+          var x = a.fly ? a.x : a.x0;
+          if (!a.hidden && !wildFits(a, x, wildObstacles(a))) a.hidden = true;
+        });
+      }
+    }
+  }
+  function updateWinWildlife(now) {
+    var wc = wildCfg(), cap = Math.max(0, oaks.length);
+    if (!wild.rareDone) {
+      var rare = rareSpecies(), rd = null;
+      wc.animals.forEach(function (d) { if (d.stage === 'win' && d.species === rare) rd = d; });
+      if (!rd || cap === 0) {
+        if (!rd) wild.rareDone = true;
+      } else if (img(rd.spr)) {
+        if (wildCount() < cap && spawnWild(rd, now)) wild.rareDone = true;
+        else if (wild.items.length) {
+          /* The rare visitor replaces one common animal when every tree already has one. */
+          var candidates = wild.items.slice().sort(function (p, q) {
+            var ps = wildSize(p), qs = wildSize(q);
+            return ps.w * ps.h - qs.w * qs.h;
+          });
+          var removed = candidates[0], snap = wildSnapshot();
+          var remaining = wild.items.filter(function (a) { return a !== removed; });
+          if (remaining.length + wild.flock.length < cap) {
+            var a = makeWild(rd, now);
+            wild.items = remaining;
+            var ok = placeWild(a);
+            if (ok) {
+              wild.items.push(a);
+              if (a.lift > 120 && wild.items.length > 1) {
+                var beforeRepack = wildSnapshot(), previousLift = a.lift;
+                if (!repackWild(wild.items.slice(), wild.flock.slice()) || a.lift >= previousLift) wildRestore(beforeRepack);
+              }
+            }
+            else ok = repackWild(remaining.concat([a]), wild.flock.slice());
+            if (ok) {
+              wild.rareDone = true;
+              wild.labels = wild.labels.filter(function (l) { return l.id !== removed.id; });
+              announceWild(a, now);
+            } else wildRestore(snap);
+          }
+        }
+      }
+    }
+    if (!wild.flockDone && wild.rareDone) {
+      wild.flockDone = true;
+      var room = Math.max(0, Math.min(3, cap - wildCount()));
+      (wc.flock || []).slice(0, room).forEach(function (f, i) {
+        if (!img(f.spr)) return;
+        var bird = {
+          id: 'flock' + i, celebration: true, species: 'chukar', spr: f.spr, fly: true,
+          x: 400 + i * 350, x0: 400 + i * 350, y: 240, homeY: 240 + i * 20,
+          h: f.h || 44, art: f.art || 'left', t: now, phase: i * 1.7, dir: 1, amp: 20, walk: 0, i: i
+        };
+        if (placeWild(bird)) wild.flock.push(bird);
+      });
+    }
+  }
   function updateWildlife(dt, now) {
     var wc = wildCfg();
     if (!wc || !level) return;
+    wild.flock = wild.flock.filter(function (f) { return now - f.t < 8000; });
     var g = grownOaks(), want = 0;
     if (g >= (wc.firstTrees || 1)) want = 1;
     if (g >= (wc.moreTrees || 3)) want = 2;
@@ -488,41 +788,50 @@
       });
       wild.stage = want;
     }
+    if (now - wild.lastCheck >= 200) {
+      wild.lastCheck = now;
+      if (wildCount()) maintainWild();
+    }
     var gap = wc.arriveGapMs || 1600;
+    var winning = level.waste === 0 && (level.endAt || (level.over && level.win));
     /* About one animal per grown tree, and never more than the level has trees. */
     var cap = Math.min(g, oaks.length);
-    if (wild.queue.length && wild.items.length < cap && now - wild.lastArrive >= gap) {
-      var placed = spawnWild(wild.queue[0], now);
-      if (placed) wild.queue.shift();
-      wild.lastArrive = placed ? now : now - gap + 500;
+    if (!winning && wild.queue.length && wildCount() < cap && now - wild.lastArrive >= gap) {
+      var placed = false;
+      for (var qi = 0; qi < wild.queue.length; qi++) {
+        if (spawnWild(wild.queue[qi], now)) { wild.queue.splice(qi, 1); placed = true; break; }
+      }
+      wild.lastArrive = placed ? now : now - gap + 1000;
     }
-    var winning = level.waste === 0 && (level.endAt || (level.over && level.win));
     if (winning && !wild.won) {
       wild.won = true;
-      var rare = rareSpecies();
-      wc.animals.forEach(function (d) { if (d.stage === 'win' && d.species === rare && wild.items.length < Math.max(1, oaks.length) + 1) spawnWild(d, now); });
-      (wc.flock || []).slice(0, 3).forEach(function (f, i) {
-        wild.flock.push({ spr: f.spr, dx: f.dx || 0, dy: f.dy || 0, h: f.h || 44, art: f.art || 'left', t: now + i * 700, i: i });
-      });
+      wild.lastWinTry = now;
+      maintainWild();
+      updateWinWildlife(now);
       audio.chirp(true);
+    } else if (wild.won && !wild.flockDone && now - wild.lastWinTry >= 500) {
+      wild.lastWinTry = now;
+      updateWinWildlife(now);
     }
     var ts = now < slow ? 0.28 : 1;
-    wild.items.forEach(function (a) {
-      if (!a.fly) return;
-      a.x += a.dir * 0.018 * dt * ts;
-      var vl = -view.ox / view.s, vr = vl + W / view.s;
-      if (a.dir < 0 && a.x < vl - 180) a.x = vr + 140;
-      if (a.dir > 0 && a.x > vr + 180) a.x = vl - 140;
+    wild.items.concat(wild.flock).forEach(function (a) {
+      if (!a.fly || a.hidden) return;
+      var old = a.x;
+      a.x += a.dir * (a.celebration ? 0.035 : 0.025) * dt * ts;
+      a.x0 = a.x;
+      if (!wildFits(a, a.x, wildObstacles(a))) {
+        a.x = old; a.x0 = old; a.dir = -a.dir;
+      }
     });
     wild.labels = wild.labels.filter(function (l) { return now - l.t < 2600; });
-    wild.flock = wild.flock.filter(function (f) { return now - f.t < 8000; });
   }
   function drawWildlife(now) {
     var G = cfg.world.ground;
-    wild.items.forEach(function (a) {
-      var im = img(a.spr); if (!im) return;
+    wild.items.concat(wild.flock).forEach(function (a) {
+      var im = img(a.spr); if (!im || a.hidden) return;
       var fade = clamp((now - a.t) / 700, 0, 1);
-      var h = a.h * (WILD_SCALE[a.species] || 1), w = h * im.width / im.height;
+      if (a.celebration) fade = Math.min(fade, clamp((8000 - (now - a.t)) / 700, 0, 1));
+      var sz = wildSize(a), h = sz.h, w = sz.w;
       var x = a.x, bob = 0, sy = 1, faceRight;
       if (a.fly) {
         bob = Math.sin(now / 480 + a.phase) * a.amp * 0.4;
@@ -553,39 +862,26 @@
       else ctx.drawImage(im, -w / 2, -h, w, h);
       ctx.restore();
     });
-    wild.flock.forEach(function (f) {
-      var im = img(f.spr); if (!im) return;
-      if (now < f.t) return;
-      var u = (now - f.t) / 7000;
-      var vl = -view.ox / view.s, vw = W / view.s;
-      var x = vl - 200 + u * (vw + 480) + f.dx;
-      var y = 215 + f.dy * 0.5 + Math.sin(now / 320 + f.i) * 9;
-      var h = f.h * 0.72, w = h * im.width / im.height;
-      ctx.save();
-      ctx.globalAlpha = clamp(u < 0.08 ? u / 0.08 : (u > 0.88 ? (1 - u) / 0.12 : 1), 0, 1) * 0.95;
-      ctx.translate(x, y);
-      if (f.art !== 'right') ctx.scale(-1, 1);
-      ctx.scale(1, 1 + Math.sin(now / 120 + f.i) * 0.08);
-      ctx.save(); ctx.shadowColor = 'rgba(255,250,232,.95)'; ctx.shadowBlur = 7;
-      ctx.drawImage(im, -w / 2, -h / 2, w, h); ctx.restore();
-      ctx.drawImage(im, -w / 2, -h / 2, w, h);
-      ctx.restore();
-    });
     wild.labels.forEach(function (l) {
       var a = null;
       wild.items.forEach(function (it) { if (it.id === l.id) a = it; });
-      if (!a) return;
+      if (!a || a.hidden) return;
       var u = (now - l.t) / 2600;
       var text = t('an_' + l.species);
-      var y = a.fly ? a.y - a.h * 0.72 - 8 : G - a.h - 22 - (a.lift || 0);
+      var sz = wildSize(a), vb = viewBox();
+      var y = a.fly ? a.y - sz.h / 2 - (a.amp || 20) * 0.4 - 24 : G - (a.lift || 0) - sz.h - 22;
       ctx.save();
       ctx.globalAlpha = u < 0.12 ? u / 0.12 : (u > 0.75 ? Math.max(0, (1 - u) / 0.25) : 1);
       ctx.font = '800 26px Kalameh, system-ui, sans-serif';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.direction = lang === 'en' ? 'ltr' : 'rtl';
       var tw = ctx.measureText(text).width;
-      var px = clamp(a.x, 30 + tw / 2, cfg.world.w - 30 - tw / 2);
+      var px = clamp(a.x, vb.l + 30 + tw / 2, vb.r - 30 - tw / 2);
       var rw = tw + 28, rh = 40;
+      var labelBox = { x0: px - rw / 2, x1: px + rw / 2, y0: y - rh / 2, y1: y + rh / 2 };
+      if (wildHudBoxes().some(function (hb) { return overlapArea(labelBox, hb); })) {
+        y = a.fly ? a.y + sz.h / 2 + (a.amp || 20) * 0.4 + 24 : y;
+      }
       ctx.fillStyle = 'rgba(13,89,98,.9)';
       ctx.beginPath();
       if (ctx.roundRect) ctx.roundRect(px - rw / 2, y - rh / 2, rw, rh, 18); else ctx.rect(px - rw / 2, y - rh / 2, rw, rh);
@@ -822,7 +1118,7 @@
       var bh = 104, bw = bh * 72 / 150, wob = bag.loaded && !aim ? Math.sin(now / 300) * 1.5 : 0;
       var pop = clamp((now - bag.pop) / 250, 0, 1); bh *= pop; bw *= pop;
       ctx.save(); ctx.translate(bag.x, bag.y); ctx.rotate(aim ? Math.atan2(s.y - bag.y, s.x - bag.x) * 0.15 : 0);
-      ctx.drawImage(img('bag'), -bw / 2, -bh * 0.62 + wob, bw, bh);
+      if (img('bag') && bw > 0 && bh > 0) ctx.drawImage(img('bag'), -bw / 2, -bh * 0.62 + wob, bw, bh);
       ctx.restore();
     }
     var pw = 84, ph = pw * 97 / 112;
@@ -907,7 +1203,7 @@
     drawPreview(now);
     drawSling(now);
     bodies.forEach(function (b) {
-      if (b.kind !== 'bag') return;
+      if (b.kind !== 'bag' || !img('bag')) return;
       var im = img('bag'), bh = 104, bw = bh * im.width / im.height;
       ctx.save(); ctx.translate(b.position.x, b.position.y); ctx.rotate(b.angle); ctx.drawImage(im, -bw / 2, -bh / 2, bw, bh); ctx.restore();
     });

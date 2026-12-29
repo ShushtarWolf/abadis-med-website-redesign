@@ -430,19 +430,6 @@
     "rare": "alternate",
     "animals": [
       {
-        "id": "chukar_fly_a",
-        "species": "chukar",
-        "spr": "chukar_fly1",
-        "stage": "first",
-        "fly": true,
-        "x": 560,
-        "y": 300,
-        "h": 62,
-        "dir": -1,
-        "amp": 26,
-        "art": "right"
-      },
-      {
         "id": "chukar_stand",
         "species": "chukar",
         "spr": "chukar_stand",
@@ -454,39 +441,29 @@
         "lift": 48
       },
       {
-        "id": "squirrel_sit",
-        "species": "squirrel",
-        "spr": "squirrel_sit",
-        "stage": "first",
-        "x": 500,
-        "h": 44,
-        "face": 1,
-        "art": "right",
-        "lift": 138
-      },
-      {
-        "id": "squirrel_run",
-        "species": "squirrel",
-        "spr": "squirrel_run",
-        "stage": "first",
-        "x": 770,
-        "h": 40,
-        "face": 1,
-        "walk": 16,
-        "art": "right",
-        "lift": 62
-      },
-      {
         "id": "goat",
         "species": "goat",
         "spr": "goat",
-        "stage": "more",
+        "stage": "first",
         "x": 420,
         "h": 82,
         "face": 1,
         "walk": 12,
         "art": "left",
         "lift": 88
+      },
+      {
+        "id": "chukar_fly_a",
+        "species": "chukar",
+        "spr": "chukar_fly1",
+        "stage": "more",
+        "fly": true,
+        "x": 560,
+        "y": 300,
+        "h": 62,
+        "dir": -1,
+        "amp": 26,
+        "art": "right"
       },
       {
         "id": "deer",
@@ -501,6 +478,17 @@
         "lift": 118
       },
       {
+        "id": "squirrel_sit",
+        "species": "squirrel",
+        "spr": "squirrel_sit",
+        "stage": "more",
+        "x": 500,
+        "h": 44,
+        "face": 1,
+        "art": "right",
+        "lift": 138
+      },
+      {
         "id": "eagle",
         "species": "eagle",
         "spr": "eagle",
@@ -512,6 +500,18 @@
         "dir": -1,
         "amp": 34,
         "art": "right"
+      },
+      {
+        "id": "squirrel_run",
+        "species": "squirrel",
+        "spr": "squirrel_run",
+        "stage": "more",
+        "x": 770,
+        "h": 40,
+        "face": 1,
+        "walk": 16,
+        "art": "right",
+        "lift": 62
       },
       {
         "id": "chukar_fly_b",
