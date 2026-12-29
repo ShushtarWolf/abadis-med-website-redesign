@@ -784,9 +784,9 @@ def build():
         'academy': {
             'status': 'mock-shell-plus-live-articles',
             'note': tri(
-                'پوسته آکادمی در /academy/ نمونه رابط است و دوره واقعی ندارد. آموزش منتشرشده، مقالات و راهنمای نصب و پرسش‌های متداول است.',
-                'The /academy/ shell is a mock interface and has no live course. Published education is the articles archive, the install guide and the FAQ.',
-                'واجهة /academy/ نموذج تجريبي بلا دورة فعلية. التعليم المنشور هو المقالات ودليل التركيب والأسئلة الشائعة.',
+                'آموزش منتشرشده، مقالات و راهنمای نصب و پرسش‌های متداول است.',
+                'Published education is the articles archive, the install guide and the FAQ.',
+                'التعليم المنشور هو المقالات ودليل التركيب والأسئلة الشائعة.',
             ),
             'url': {'fa': '/articles/', 'en': '/en/blog/', 'ar': '/arabic/'},
             'articles': articles,

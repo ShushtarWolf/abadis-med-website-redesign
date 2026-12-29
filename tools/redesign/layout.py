@@ -356,7 +356,7 @@ def page(p, cur, title, desc, main, og=None, lightbox=False, scripts='', lang='f
         guess = {
             'about': 'about/', 'products': 'products/', 'news': 'news/', 'articles': 'articles/',
             'dealers': 'dealers/', 'csr': 'csr/', 'sdgs': 'sdgs/', 'contact': 'contact/',
-            'calculator': 'calculator/', 'customers': 'customers/', 'experiences': 'academy/',
+            'calculator': 'calculator/', 'customers': 'customers/',
             'downloads': 'downloads/', 'install': 'install-guide/', 'faq': 'faq/',
             'careers': 'careers/', 'jobs': 'jobs/', 'export': 'export/',
             'brandbook': 'brandbook/',
