@@ -56,23 +56,13 @@
   line-height: 1.55;
 }
 .team-fp-slogan {
-  margin: 34px 12px 8px;
+  margin: 34px 12px 16px;
   text-align: center;
   color: #05686b;
   font-size: clamp(1.25rem, 2.6vw, 2rem);
   font-weight: 800;
   line-height: 1.45;
   letter-spacing: 0;
-}
-.team-fp-sub {
-  margin: 0 auto;
-  max-width: 860px;
-  padding: 0 8px;
-  text-align: center;
-  color: var(--ink-2);
-  font-size: 1.05rem;
-  font-weight: 500;
-  line-height: 1.9;
 }
 .team-fp-stage {
   position: relative;
@@ -203,8 +193,7 @@
   .team-fp-card img { height: 118px; border-radius: 10px; }
   .team-fp-card strong { margin-top: 8px; font-size: .78rem; line-height: 1.45; }
   .team-fp-card span { font-size: .68rem; line-height: 1.45; }
-  .team-fp-slogan { margin: 22px 8px 6px; }
-  .team-fp-sub { font-size: .86rem; line-height: 1.8; }
+  .team-fp-slogan { margin: 22px 8px 12px; }
   .team-fp-stage { aspect-ratio: 390 / 560; }
   .team-fp-tip { min-width: 132px; max-width: calc(100% - 16px); padding: 8px; border-radius: 12px; gap: 8px; }
   .team-fp-tip img { width: 48px; height: 60px; border-radius: 8px; }

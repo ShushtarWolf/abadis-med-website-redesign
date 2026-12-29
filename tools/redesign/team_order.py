@@ -116,28 +116,25 @@ FORMER = {
     'en': (),
     'ar': (),
 }
-V = '20261229b'
+V = '20261229c'
 HEAD = {'en': 'Our Team', 'ar': 'التعرف على الفريق التنفيذي'}
 COPY = {
     'fa': dict(
         kicker='آشنایی با تیم اجرایی',
         board='هیئت مدیره',
         slogan='ما به اندازه یک سرانگشت اثر می‌گذاریم',
-        sub='همکاران، جز هیئت مدیره، با اثر انگشت نمایش داده می‌شوند. هر اثر کوچک یک همکار است.',
         list_label='فهرست همکاران',
     ),
     'en': dict(
         kicker='Our Team',
         board='Board of Directors',
         slogan='We affect as much as a fingertip',
-        sub='Colleagues other than the board are shown as fingerprints. Each small print is one colleague.',
         list_label='Colleague list',
     ),
     'ar': dict(
         kicker='التعرف على الفريق التنفيذي',
         board='مجلس الإدارة',
         slogan='نحن نؤثر بقدر طرف إصبع',
-        sub='يظهر الزملاء، عدا مجلس الإدارة، كبصمات. كل بصمة صغيرة تمثّل زميلاً واحداً.',
         list_label='قائمة الزملاء',
     ),
 }
@@ -229,7 +226,6 @@ def section(lang, p, team=None):
         f'<h2>{esc(t["board"])}</h2>'
         f'<div class="team-fp-board">{"".join(cards)}</div>'
         f'<p class="team-fp-slogan">{esc(t["slogan"])}</p>'
-        f'<p class="team-fp-sub">{esc(t["sub"])}</p>'
         f'<div class="team-fp-stage" role="group" aria-label="{esc(t["list_label"])}">'
         f'<canvas aria-hidden="true"></canvas>'
         f'<div class="team-fp-tip" id="team-fp-tip" hidden>'
