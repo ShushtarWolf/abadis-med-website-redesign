@@ -58,6 +58,26 @@ async function openPage(page, path) {
   return leaked;
 }
 
+async function waitForLoadedImages(root) {
+  await root.evaluate(async (el) => {
+    const imgs = [...el.querySelectorAll('img')].filter((img) => {
+      const style = getComputedStyle(img);
+      if (style.display === 'none' || style.visibility === 'hidden') return false;
+      const box = img.getBoundingClientRect();
+      return box.width > 0 && box.height > 0;
+    });
+    for (const img of imgs) img.loading = 'eager';
+    await Promise.all(imgs.map((img) => new Promise((resolve) => {
+      if (img.complete) return resolve();
+      const done = () => resolve();
+      img.addEventListener('load', done, { once: true });
+      img.addEventListener('error', done, { once: true });
+      setTimeout(done, 8000);
+    })));
+    await Promise.all(imgs.map((img) => (img.decode ? img.decode().catch(() => {}) : null)));
+  });
+}
+
 async function maskLocators(page) {
   const masks = [];
   for (const sel of cfg.mask) {
@@ -101,17 +121,9 @@ async function shootElements(page, path, masks) {
     expect(indexes.length, `${item.id} has no visible match`).toBeGreaterThan(0);
     for (let nShot = 0; nShot < indexes.length; nShot++) {
       const one = loc.nth(indexes[nShot]);
+      await waitForLoadedImages(one);
       await one.scrollIntoViewIfNeeded({ timeout: 5_000 });
-      await one.evaluate(async (el) => {
-        const imgs = [...el.querySelectorAll('img')];
-        await Promise.all(imgs.map((img) => {
-          if (img.complete) return null;
-          return Promise.race([
-            img.decode().catch(() => {}),
-            new Promise((resolve) => setTimeout(resolve, 800)),
-          ]);
-        }));
-      });
+      await waitForLoadedImages(one);
       const name = item.each ? `${item.id}-${nShot + 1}.png` : `${item.id}.png`;
       await expect(one).toHaveScreenshot(name, {
         mask: masks,
