@@ -514,7 +514,7 @@ def contact():
         <dt>دفتر مرکزی:</dt><dd>ایران، تهران، قیطریه، خیابان اندرزگو، پلاک 104، واحد2</dd>
         <dt>کارخانه:</dt><dd>ایران،تهران،شهرک صنعتی شمس آباد، بلوار گلستان، کوچه گلشن ۱۹،پلاک۱۷</dd>
       </dl>
-      <div class="doc-links"><a href="{LIVE}/لیست-نمایندگان/" target="_blank" rel="noopener">لیست نمایندگان</a><a href="{LIVE}/ارتباط-با-ما/" target="_blank" rel="noopener">صفحهٔ فعلی ارتباط با ما</a></div>
+      <div class="doc-links"><a href="{LIVE}/لیست-نمایندگان/" target="_blank" rel="noopener">لیست نمایندگان</a></div>
     </div>
     <form class="card form reveal" id="leadForm">
       <h2 style="font-size:1.4rem">فرم درخواست</h2>
