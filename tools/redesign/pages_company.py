@@ -68,7 +68,7 @@ def principle_cards(lang):
         f'<h3>{esc(titles[i].rstrip(":"))}</h3>{bodies[i]}</article>'
         for i in range(4))
     why = (f'<article class="mv-card prose why-academy" id="why-academy"><p class="eyebrow">{esc(eyebrows[4])}</p>'
-           f'<p>{esc(academy)}</p><p><a class="more-link" href="../academy/">{esc(eyebrows[4])}</a></p></article>')
+           f'<p>{esc(academy)}</p></article>')
     return f'<div class="mv-grid">{cards}</div>{why}'
 
 
@@ -862,7 +862,7 @@ def history_section(lang):
 
 
 def principles_section(lang):
-    """Mission, vision, goals, values, the academy link, then achievements. Same sentences as the old intro."""
+    """Mission, vision, goals, values, the academy note, then achievements. Same sentences as the old intro."""
     d = about_copy(lang)
     achieve = (
         f'<h3 style="margin-top:22px">{esc(d["achieve_h"].rstrip(":"))}</h3>'
@@ -2171,36 +2171,30 @@ def _academy_main(p, lang, stories):
 </main>
 {script}'''
 
+def _drop_public_academy_pages():
+    """Academy backups live in archive/academy/, not under site/."""
+    import shutil
+    from lib import SITE
+    for rel in ('academy', 'en/academy', 'arabic/academy', 'ar/academy'):
+        path = SITE / rel
+        if path.is_dir():
+            shutil.rmtree(path)
+
+
 def experiences(write):
-    bl = B('/تجارب-ما/')
-    cards = []; cur = None
-    for b in bl:
-        if b['t'] == 'h':
-            cur = [b['text'], '']; cards.append(cur)
-        elif b['t'] == 'html' and cur:
-            cur[1] += rewrite_html(b['html'], '../')
-    stories = ''.join(
-        f'<article class="ac-card ac-exp" lang="fa" dir="rtl"><h3>{esc(t)}</h3><div class="prose">{h}</div></article>'
-        for t, h in cards)
-    specs = (
-        ('academy/index.html', '../', 'fa', ''),
-        ('en/academy/index.html', '../../', 'en', 'en/'),
-        ('arabic/academy/index.html', '../../', 'ar', 'arabic/'),
+    """Public /academy/ pages were removed. Old experience URLs go to the FA homepage."""
+    stub = (
+        '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8">'
+        '<meta name="robots" content="noindex,nofollow">'
+        '<link rel="canonical" href="https://abadis-med.com/">'
+        '<meta http-equiv="refresh" content="0; url=../">'
+        '<title>مخازن طبی آبادیس</title></head>'
+        '<body><p><a href="../">مخازن طبی آبادیس</a></p>'
+        '<script>location.replace("../")</script></body></html>'
     )
-    for rel, p, lang, fa_path in specs:
-        t = AC_COPY[lang]
-        main = _academy_main(p, lang, stories)
-        can = {'fa': 'academy/', 'en': 'en/academy/', 'ar': 'arabic/academy/'}[lang]
-        html = page(p, 'experiences', t['h1'], t['lead'], main, lang=lang, fa_path='academy/', canonical_path=can)
-        html = re.sub(r'<main id="main">\s*<main id="main">', '<main id="main">', html).replace('</main>\n</main>', '</main>')
-        write(rel, _academy_shell(html, p, lang))
-        login = (f'<!doctype html><html lang="{lang}"><head><meta charset="utf-8">'
-                 f'<meta name="robots" content="noindex,nofollow"><meta http-equiv="refresh" content="0; url=../">'
-                 f'<title>{esc(t["h1"])}</title></head><body><p><a href="../">{esc(t["h1"])}</a></p>'
-                 f'<script>location.replace("../")</script></body></html>')
-        write(rel.replace('index.html', 'login/index.html'), login)
-    stub = '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><link rel="canonical" href="../academy/"><meta http-equiv="refresh" content="0; url=../academy/#experiences"><title>آکادمی آبادیس</title></head><body><p><a href="../academy/#experiences">آکادمی آبادیس</a></p><script>location.replace("../academy/#experiences")</script></body></html>'
     write('experiences/index.html', stub)
+    write('تجارب-ما/index.html', stub)
+    _drop_public_academy_pages()
 
 # ------------------------------------------------------------------ downloads
 def downloads(write):
