@@ -416,11 +416,18 @@ def build_posts(write, lang):
         body = clean_html(raw_content, lang=lang, prefix=p)
         index_href = '../latest-news/' if lang == 'en' else '../الاخبار/'
         index_label = 'News' if lang == 'en' else 'الاخبار'
+        cats = wp.get('categories') or []
+        cta_html = ''
+        # EN blog posts (not news category 4 / uncategorised 3) get the article CTA.
+        # Live crumbs are rewritten later; the apply() pass also keys off those crumbs.
+        if lang == 'en' and 4 not in cats and 3 not in cats:
+            from article_contact_cta import block as article_cta_block
+            cta_html = '\n    ' + article_cta_block('en', p)
         # prefer blog parent label for EN when title looks like article — keep News for simplicity
         main = f'''{page_hero(p, [(index_label, index_href), (title[:60], None)], esc(title), '', lang=lang)}
   <section class="section"><div class="wrap">
     <article class="article prose">{body}</article>
-    <div class="article-foot"><a href="{index_href}">{esc(L['back'])} ←</a></div>
+    <div class="article-foot"><a href="{index_href}">{esc(L['back'])} ←</a></div>{cta_html}
   </div></section>'''
         # flip arrow for LTR via CSS; keep char
         if lang == 'en':
