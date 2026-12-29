@@ -785,8 +785,8 @@ _ABOUT_NAV = {
         ('#history', 'تاریخچه'),
         ('#principles', 'ماموریت و ارزش‌ها'),
         ('#why', 'چرا آبادیس؟'),
-        ('#certs', 'مجوزها و گواهینامه‌ها'),
         ('#memberships', 'عضویت‌ها'),
+        ('#certs', 'مجوزها و گواهینامه‌ها'),
         ('#partners', 'شرکای تجاری'),
         ('#team', 'تیم اجرایی'),
         ('#contact', 'ارتباط با ما'),
@@ -797,8 +797,8 @@ _ABOUT_NAV = {
         ('#history', 'History'),
         ('#principles', 'Mission and values'),
         ('#why', 'Why Abadis?'),
-        ('#certs', 'Certificates'),
         ('#memberships', 'Memberships'),
+        ('#certs', 'Certificates'),
         ('#partners', 'Partners'),
         ('#team', 'Team'),
         ('#contact', 'Contact'),
@@ -809,8 +809,8 @@ _ABOUT_NAV = {
         ('#history', 'التاريخ'),
         ('#principles', 'الرسالة والقيم'),
         ('#why', 'لماذا آباديس؟'),
-        ('#certs', 'التراخيص والشهادات'),
         ('#memberships', 'العضويات'),
+        ('#certs', 'التراخيص والشهادات'),
         ('#partners', 'الشركاء'),
         ('#team', 'الفريق'),
         ('#contact', 'اتصل بنا'),
@@ -927,6 +927,7 @@ def about_main(lang, prefix, plant, why, certs, memberships, partners, team, org
 
     Factory tour, Why Abadis grid, membership orbit, certificate gallery, partner
     cards and team grids are passed in so their markup stays as published.
+    Honors and memberships follow Why Abadis; licenses and certificates follow that.
     """
     parts = [
         plant.strip(),
@@ -935,8 +936,8 @@ def about_main(lang, prefix, plant, why, certs, memberships, partners, team, org
         history_section(lang).strip(),
         principles_section(lang).strip(),
         why.strip(),
-        certs.strip(),
         memberships.strip(),
+        certs.strip(),
         association_section(lang).strip(),
         partners.strip(),
         team.strip(),
