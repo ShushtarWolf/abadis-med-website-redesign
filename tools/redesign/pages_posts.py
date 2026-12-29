@@ -103,7 +103,9 @@ def card(p, post, from_list=True, tag='', topic='', year='', art_meta=None, news
         cat_badges = ''.join(f'<span class="art-card-badge">{esc(lbl)}</span>' for lbl in news_meta['cat_labels'][:1])
         meta_html = (f'<div class="card-meta">{cat_badges}<span class="news-fmt-badge news-fmt-badge--{esc(news_meta["format"])}">{esc(news_meta["format_label"])}</span></div>'
                      f'<div class="card-sub"><time datetime="{post["date"][:10]}">{jdate(post["date"])}</time></div>')
-    ph = (f'<div class="ph"><img src="{placed_src(p, r)}"{dim_attrs(r)} alt="{alt}" loading="lazy" decoding="async">{badges}</div>' if r
+    pos = (post.get('image_position') or '').strip()
+    pos_attr = f' style="object-position:{esc(pos)}"' if pos else ''
+    ph = (f'<div class="ph"><img src="{placed_src(p, r)}"{dim_attrs(r)} alt="{alt}" loading="lazy" decoding="async"{pos_attr}>{badges}</div>' if r
           else f'<div class="ph txt"><img src="{p}{FALLBACK_THUMB}" width="1280" height="720" alt="{alt}" loading="lazy">{badges}</div>')
     if from_list:
         if post.get('mode') == 'slug-html':

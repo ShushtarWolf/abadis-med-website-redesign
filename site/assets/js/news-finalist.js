@@ -75,6 +75,9 @@
     if (img && fImg) {
       fImg.setAttribute('src', img.getAttribute('src') || '');
       fImg.setAttribute('alt', img.getAttribute('alt') || '');
+      var st = img.getAttribute('style');
+      if (st) fImg.setAttribute('style', st);
+      else fImg.removeAttribute('style');
     }
     if (h3 && fH) fH.textContent = h3.textContent;
     if (p && fP) fP.textContent = p.textContent;
