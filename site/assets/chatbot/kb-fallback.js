@@ -8883,9 +8883,9 @@ window.ABADIS_KB = {
         "ar": "/arabic/أكياس-متخصصة-وإدارة-النفايات/"
       },
       "text": {
-        "fa": "کیسه های تخصصی و مدیریت پسماند\n• کیسه زباله PVA\n• رسیور یکبار مصرف",
-        "en": "Specialized Bags & Waste Management\n• PVA waste bag\n• Disposable receiver",
-        "ar": "أكياس متخصصة وإدارة النفايات\n• كيس نفايات PVA\n• وعاء التجميع"
+        "fa": "کیسه های تخصصی و مدیریت پسماند\n• کیسه زباله PVA",
+        "en": "Specialized Bags & Waste Management\n• PVA waste bag",
+        "ar": "أكياس متخصصة وإدارة النفايات\n• كيس نفايات PVA"
       },
       "keywords": "کیسه های تخصصی و مدیریت پسماند"
     },
