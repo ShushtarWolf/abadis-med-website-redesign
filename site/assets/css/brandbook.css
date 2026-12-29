@@ -340,6 +340,21 @@ html[dir="ltr"] .bb-band { text-align: left; }
   .bb-m { white-space: normal; }
   .bb-scale { padding: 18px 16px; }
   .bb-color { min-height: 210px; }
+  .fp-card { display: flex; flex-direction: column; }
+  .fp-card .slogan { order: 1; }
+  .fp-card .sub {
+    order: 2;
+    width: max-content;
+    max-width: 100%;
+    margin: 12px auto 0;
+    text-align: left;
+  }
+  .fp-card img {
+    order: 3;
+    margin-top: 12px;
+    margin-left: auto;
+    margin-right: 0;
+  }
 }
 @media (max-width: 430px) {
   .bb-hc h1 { font-size: 1.7rem; }
