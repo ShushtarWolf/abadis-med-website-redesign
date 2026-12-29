@@ -347,14 +347,35 @@ html[dir="ltr"] .bb-band { text-align: left; }
   .bb-m { white-space: normal; }
   .bb-scale { padding: 18px 16px; }
   .bb-color { min-height: 210px; }
-  .fp-card { display: flex; flex-direction: column; align-items: center; }
-  .fp-card .fp-copy { order: 1; }
+  .fp-card {
+    display: grid;
+    direction: ltr;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    align-items: start;
+    column-gap: 12px;
+    row-gap: 8px;
+  }
+  .fp-card .fp-copy {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-column: 1 / -1;
+    grid-row: 1 / span 2;
+    width: fit-content;
+    max-width: 100%;
+    justify-self: center;
+    margin: 0;
+  }
+  html[dir="rtl"] .fp-card .slogan,
+  html[dir="rtl"] .fp-card .sub { direction: rtl; }
+  .fp-card .slogan.is-wrapped { text-align: left; }
+  .fp-card .sub { margin-top: 0; }
   .fp-card img {
-    order: 2;
-    margin-top: 12px;
-    margin-left: auto;
-    margin-right: 0;
-    align-self: auto;
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: end;
+    align-self: start;
+    margin: 0;
   }
 }
 @media (max-width: 430px) {

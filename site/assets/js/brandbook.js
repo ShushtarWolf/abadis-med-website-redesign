@@ -41,4 +41,16 @@
       });
     });
   });
+  function syncSloganWrap() {
+    var mobile = window.matchMedia('(max-width: 760px)').matches;
+    document.querySelectorAll('.fp-card .slogan').forEach(function (el) {
+      el.classList.remove('is-wrapped');
+      if (!mobile) return;
+      var line = parseFloat(getComputedStyle(el).lineHeight);
+      if (el.getBoundingClientRect().height > line * 1.35) el.classList.add('is-wrapped');
+    });
+  }
+  syncSloganWrap();
+  window.addEventListener('resize', syncSloganWrap);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(syncSloganWrap);
 })();

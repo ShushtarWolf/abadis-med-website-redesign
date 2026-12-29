@@ -325,9 +325,9 @@ def build(write):
     write_assets()
     p = '../'
     extra = (
-        f'<link rel="stylesheet" href="{p}assets/css/brandbook.css?v=20261229s3">\n'
+        f'<link rel="stylesheet" href="{p}assets/css/brandbook.css?v=20261229s4">\n'
     )
-    scripts = f'<script src="{p}assets/js/brandbook.js?v=20261228en" defer></script>\n'
+    scripts = f'<script src="{p}assets/js/brandbook.js?v=20261229s4" defer></script>\n'
     html = page(
         p, 'brandbook', 'کتابچه برند آبادیس مد',
         'کتابچه برند آبادیس مد: نام آبادیس، نشان تجاری، سیر تغییر لوگو، پالت رنگی، تایپوگرافی کلمه، نشان شعار و دارایی‌های رسمی هویت بصری.',
@@ -652,7 +652,7 @@ def write_en_brandbook():
 <link rel="stylesheet" href="../../assets/css/boss-order.css?v=20261205dn">
 <link rel="stylesheet" href="../../assets/css/consent.css">
 <link rel="stylesheet" href="../../assets/css/footer-motion.css">
-<link rel="stylesheet" href="../../assets/css/brandbook.css?v=20261229s3">
+<link rel="stylesheet" href="../../assets/css/brandbook.css?v=20261229s4">
 <script type="application/ld+json" data-abadis-ld>{{"@context": "https://schema.org", "@graph": [{{"@type": "Organization", "@id": "https://abadis-med.com/#organization", "name": "Abadis Medical Reservoirs", "alternateName": "Abadis Med", "url": "https://abadis-med.com/en/", "logo": "https://abadis-med.com/assets/img/abadis-logo-teal.png", "description": "Knowledge-based manufacturer of disposable suction liner bags and infection-control supplies", "telephone": "+982192001017", "sameAs": ["https://www.instagram.com/abadis.med/", "https://www.linkedin.com/company/abadis-medical-co/", "https://www.aparat.com/abadismed", "https://t.me/abadis_med"]}}]}}</script>
 </head>
 <body class="bb-body">
@@ -663,7 +663,7 @@ def write_en_brandbook():
 <script src="../../assets/js/site.js?v=20261205ltr" defer></script>
 <script src="../../assets/js/consent.js" defer></script>
 <script src="../../assets/js/footer-motion.js" defer></script>
-<script src="../../assets/js/brandbook.js?v=20261228en" defer></script>
+<script src="../../assets/js/brandbook.js?v=20261229s4" defer></script>
 </body>
 </html>
 '''
