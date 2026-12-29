@@ -322,7 +322,10 @@ def strip_rollout_badges(html):
     html = re.sub(
         r'\s*<p class="ps-hero-badge">(?:(?!</p>).)*ps-badge--(?:order|soon)(?:(?!</p>).)*</p>',
         '', html, flags=re.S)
-    html = re.sub(r'<span class="ps-badge ps-badge--(?:order|soon)">.*?</span>', '', html, flags=re.S)
+    def keep_media_soon(m):
+        tag = m.group(0)
+        return tag if 'ps-badge--on-media' in tag else ''
+    html = re.sub(r'<span class="ps-badge ps-badge--(?:order|soon)[^"]*">.*?</span>', keep_media_soon, html, flags=re.S)
     return html
 
 
@@ -1293,11 +1296,27 @@ PRODUCT_FILES = [
 ]
 
 
+def stamp_mesvak_soon(html, lang):
+    """Keep the coming-soon overlay on the disposable suction toothbrush photo."""
+    if 'id="mesvak"' not in html or 'ps-badge--on-media' in html:
+        return html
+    soon = {'fa': 'به زودی', 'en': 'Coming soon', 'ar': 'قريباً'}.get(lang, 'به زودی')
+    badge = f'<span class="ps-badge ps-badge--soon ps-badge--on-media">{soon}</span>'
+    return re.sub(
+        r'(<article class="ptab size-block" id="mesvak">[\s\S]*?<a class="gal-main"[^>]*>[\s\S]*?</img>)',
+        r'\1' + badge,
+        html,
+        count=1,
+    )
+
+
 def stamp_product_html(html, p, lang, slug):
     html = strip_rollout_badges(html)
     html = badge_tabs(html, lang)
     html = badge_size_links(html, lang)
     html = badge_panel_heads(html, lang)
+    if slug == 'oral':
+        html = stamp_mesvak_soon(html, lang)
     if 'id="related-solutions"' not in html:
         html = html.replace('</main>', related_section(p, lang, slug) + '</main>', 1)
     return html
