@@ -277,9 +277,9 @@ SOLS = [
         slug='waste-management-pva', future=True,
         title=L('کنترل آلودگی و مدیریت پسماند', 'Contamination Control & Waste Management', 'السيطرة على التلوث وإدارة النفايات'),
         sub=L('فناوری مواد؛ افقی جدید در توسعه راهکارهای پایدار', 'Materials technology, a new horizon for sustainable solutions', 'تقنية المواد؛ أفق جديد لحلول مستدامة'),
+        showcase_photo='waste',
         parts=[
             P('other', 'pva', 'rnd', L('کیسه زباله PVA', 'PVA waste bag', 'كيس نفايات PVA'), None),
-            P('other', 'receiver', 'order', L('رسیور یکبار مصرف', 'Disposable receiver', 'وعاء تجميع ذو استعمال واحد'), 'receiver'),
         ],
     ),
 ]
@@ -726,11 +726,15 @@ def _measurable_value_html(p, lang):
     )
 
 
-def _showcase_panel_html(p, lang, sol, is_first=True):
+def _showcase_panel_html(p, lang, sol, is_first=True, show_page_btn=True):
     slug = sol['slug']
     theme = PHIL.BY_SLUG[slug]
     url = sol_href(p, lang, slug)
     view_lbl = {'fa': 'صفحه تخصصی این راهکار', 'en': 'Full Solution Page', 'ar': 'صفحة الحل الكاملة'}[lang]
+    page_btn = (
+        f'<a class="btn btn-primary" href="{url}">{esc(view_lbl)}</a>'
+        if show_page_btn else ''
+    )
     parts_lbl = {'fa': 'اجزای این راهکار', 'en': 'Components of This Solution', 'ar': 'مكوّنات هذا الحل'}[lang]
     all_dim_lbl = {'fa': 'همه ابعاد راهکار', 'en': 'All Dimensions', 'ar': 'جميع الأبعاد'}[lang]
 
@@ -754,7 +758,7 @@ def _showcase_panel_html(p, lang, sol, is_first=True):
     body_paras = ''.join(f'<p style="margin:0 0 10px;line-height:1.85;text-align:justify">{esc(x[lang])}</p>' for x in theme['body'])
     after_paras = ''.join(f'<p style="margin:10px 0 0;line-height:1.85;font-weight:700">{esc(x[lang])}</p>' for x in theme['after'])
 
-    first_photo_key = sol['parts'][0]['photo'] or sol['parts'][0]['slug']
+    first_photo_key = sol.get('showcase_photo') or sol['parts'][0]['photo'] or sol['parts'][0]['slug']
     main_img = PHOTO.get(first_photo_key) or 'assets/img/c/38a87bcfaf85-1600.webp'
     n0_title, n0_body = theme['notes'][0][0][lang], theme['notes'][0][1][lang]
     n1_title, n1_body = theme['notes'][1][0][lang], theme['notes'][1][1][lang]
@@ -769,7 +773,7 @@ def _showcase_panel_html(p, lang, sol, is_first=True):
         f'<h2>{esc(theme["title"][lang])}</h2>'
         f'<p class="sol-showcase-lead">{esc(theme["lead"][lang])}</p>'
         f'</div>'
-        f'<a class="btn btn-primary" href="{url}">{esc(view_lbl)}</a>'
+        f'{page_btn}'
         f'</div>'
         f'<div class="sol-dim-tabs" role="tablist">{"".join(dim_tabs)}</div>'
         f'<div class="sol-showcase-split">'
@@ -869,7 +873,7 @@ def solution_main(p, lang, sol):
     )
     showcase = (
         f'<section class="section sol-showcase-sec" id="sol-detail"><div class="wrap">'
-        f'{_showcase_panel_html(p, lang, sol, is_first=True)}'
+        f'{_showcase_panel_html(p, lang, sol, is_first=True, show_page_btn=(sol["slug"] != "waste-management-pva"))}'
         f'{_measurable_value_html(p, lang)}'
         f'</div></section>'
     )
