@@ -273,7 +273,7 @@ def build_c1_careers_i18n(write, lang, p='../../'):
   </section>
   <section class="co-sec co-sec--alt" id="apply">
     <div class="co-wrap">
-      <form class="cf-card" data-abadis-form="careers" data-mailto-form="info@abadis-med.com" data-subject="Job Application — Abadis Med">
+      <form class="cf-card" data-abadis-form="careers" data-mailto-form="forms@abadis-med.com" data-subject="Job Application — Abadis Med">
         <h2 style="margin:0 0 18px;font-size:1.35rem">{esc(form_h)}</h2>
         <div class="cf-grid-2">
           <label class="cf-lbl">{esc(f_name)}<input name="name" required autocomplete="name"></label>

@@ -629,8 +629,8 @@ def write_en_brandbook():
 <meta name="description" content="{desc}">
 
 <meta name="theme-color" content="#0a0a12">
-<meta name="abadis-form-endpoint" content="">
-<meta name="abadis-form-mailto" content="info@abadis-med.com">
+<meta name="abadis-form-endpoint" content="/rating/forms/submit">
+<meta name="abadis-form-mailto" content="forms@abadis-med.com">
 <script>(function(){{var ok={{light:1,dark:1,noir:1}},t,d=document.documentElement;try{{var q=new URLSearchParams(location.search).get('theme');if(q&&ok[q])localStorage.setItem('abadis-theme',q);t=localStorage.getItem('abadis-theme')}}catch(e){{}}if(!ok[t])t='noir';d.dataset.theme=t;d.classList.add('js');var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==='light'?'#e8f3f3':t==='dark'?'#061719':'#0a0a12';if(t!=='light'){{d.style.backgroundColor=t==='dark'?'#061719':'#0a0a12';d.style.colorScheme='dark'}}}})();</script>
 <link rel="icon" href="../../favicon.ico?v=20261128c" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="../../assets/img/favicon-32.png?v=20261128c">
@@ -660,7 +660,7 @@ def write_en_brandbook():
 {header}
 <main id="main" class="bb-page">{main}</main>
 {footer}
-<script src="../../assets/js/site.js?v=20261229a" defer></script>
+<script src="../../assets/js/site.js?v=20261229f" defer></script>
 <script src="../../assets/js/consent.js" defer></script>
 <script src="../../assets/js/footer-motion.js" defer></script>
 <script src="../../assets/js/brandbook.js?v=20261229s4" defer></script>

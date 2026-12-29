@@ -430,7 +430,7 @@ def configurator(lang):
     <pre style="white-space:pre-wrap;font:inherit"></pre>
     <div class="ps-actions">
       <a class="btn btn-primary" id="sol-wa" href="https://wa.me/989100145809" target="_blank" rel="noopener">{esc(ui["wa"])}</a>
-      <a class="btn btn-ghost" id="sol-mail" href="mailto:info@abadis-med.com">{esc(ui["mail"])}</a>
+      <a class="btn btn-ghost" id="sol-mail" href="mailto:forms@abadis-med.com">{esc(ui["mail"])}</a>
     </div>
   </div>
 </dialog>'''
