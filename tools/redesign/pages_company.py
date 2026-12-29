@@ -1941,7 +1941,7 @@ def contact_i18n_main(lang, p):
       </dl>
       <div class="doc-links"><a href="{dealers_href}">{esc(dealers_lbl)}</a></div>
     </div>
-    <form class="card form reveal" id="leadForm" data-abadis-form="contact" data-mailto-form="info@abadis-med.com" data-subject="Website Inquiry">
+    <form class="card form reveal" id="leadForm" data-abadis-form="contact" data-mailto-form="forms@abadis-med.com" data-subject="Website Inquiry">
       <h2 style="font-size:1.4rem">{esc(form_h)}</h2>
       <input type="hidden" name="form_name" value="contact">
       <label class="hp-field" aria-hidden="true">Leave blank<input type="text" name="_gotcha" tabindex="-1" autocomplete="off"></label>
