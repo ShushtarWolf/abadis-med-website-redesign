@@ -617,7 +617,7 @@ function init(sec) {
 
   /* ---------- theme sync ---------- */
   function applyTheme() {
-    const t = document.documentElement.dataset.theme || 'light';
+    const t = document.documentElement.dataset.theme || 'noir';
     const dark = t !== 'light';
     // light: pale ground + brand teal wire; dark/noir: deep-teal night (#0A1518) cyan wire. Amber active in all.
     uniforms.uBase.value.set(dark ? '#4dd0e1' : '#0a666b');
@@ -635,11 +635,6 @@ function init(sec) {
     glow.material.needsUpdate = true;
   }
   applyTheme();
-  try { // system mode: follow OS when user hasn't picked a theme
-    const mq = matchMedia('(prefers-color-scheme: dark)');
-    mq.addEventListener('change', (e) => { let saved = null; try { saved = localStorage.getItem('abadis-theme'); } catch (_) {}
-      if (!saved) document.documentElement.dataset.theme = e.matches ? 'dark' : 'light'; });
-  } catch (_) {}
   document.addEventListener('themechange', applyTheme);
   new MutationObserver(applyTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 

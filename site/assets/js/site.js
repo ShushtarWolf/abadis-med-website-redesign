@@ -29,7 +29,7 @@
   const nextOf = (t) => THEMES[(THEMES.indexOf(t) + 1) % THEMES.length];
   const pressedOf = (t) => (t === 'dark' ? 'true' : t === 'noir' ? 'mixed' : 'false');
   function setTheme(t, save) {
-    if (!THEMES.includes(t)) t = 'light';
+    if (!THEMES.includes(t)) t = 'noir';
     root.dataset.theme = t;
     if (save) { try { localStorage.setItem(KEY, t); } catch (_) {} }
     if (toggle) {
@@ -41,23 +41,12 @@
     if (meta) meta.content = t === 'light' ? '#e8f3f3' : t === 'dark' ? '#061719' : '#0a0a12';
     document.dispatchEvent(new CustomEvent('themechange', { detail: t }));
   }
-  setTheme(root.dataset.theme || 'light', false);
-  /* Nothing saved: follow the system. A saved light/dark/noir choice wins,
-     including a choice made with ?theme=. Do not write the system value,
-     so a later OS change still applies until the visitor toggles. */
-  try {
-    const scheme = matchMedia('(prefers-color-scheme: dark)');
-    const onScheme = () => {
-      let saved = null;
-      try { saved = localStorage.getItem(KEY); } catch (_) {}
-      if (saved === 'light' || saved === 'dark' || saved === 'noir') return;
-      setTheme(scheme.matches ? 'dark' : 'light', false);
-      tone();
-    };
-    if (scheme.addEventListener) scheme.addEventListener('change', onScheme);
-  } catch (_) {}
+  setTheme(root.dataset.theme || 'noir', false);
+  /* Nothing saved: stay on noir. A saved light/dark/noir choice wins,
+     including a choice made with ?theme=. Do not write the default,
+     so a later default change still applies until the visitor toggles. */
   if (toggle) toggle.addEventListener('click', () => {
-    const next = nextOf(root.dataset.theme || 'light');
+    const next = nextOf(root.dataset.theme || 'noir');
     toggle.classList.remove('spin'); void toggle.offsetWidth; toggle.classList.add('spin');
     if (reduce) { setTheme(next, true); return; }
     if (document.startViewTransition) {
@@ -149,7 +138,7 @@
         return;
       }
     }
-    const light = (root.dataset.theme || 'light') === 'light';
+    const light = (root.dataset.theme || 'noir') === 'light';
     const mobileMenu = menuBtnVisible();
     zones.forEach((z) => {
       let on = false;

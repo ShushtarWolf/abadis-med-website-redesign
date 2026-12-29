@@ -180,6 +180,27 @@ for (const entry of cfg.pages) {
   });
 }
 
+test('fresh visitor with no saved theme gets noir', async ({ browser }) => {
+  const context = await browser.newContext({ colorScheme: 'light', locale: 'fa-IR' });
+  const page = await context.newPage();
+  await page.route('**/*', (route) => {
+    let host = '';
+    try { host = new URL(route.request().url()).hostname; } catch { /* ignore */ }
+    if (host === '127.0.0.1' || host === 'localhost') return route.continue();
+    return route.abort();
+  });
+  const response = await page.goto('/', { waitUntil: 'load', timeout: 30_000 });
+  expect(response).toBeTruthy();
+  expect(response.status()).toBeLessThan(400);
+  const state = await page.evaluate(() => ({
+    theme: document.documentElement.dataset.theme,
+    stored: localStorage.getItem('abadis-theme'),
+  }));
+  expect(state.theme).toBe('noir');
+  expect(state.stored).toBeNull();
+  await context.close();
+});
+
 const elementOnlyPaths = [...new Set((cfg.elements || []).filter((item) => item.elementOnly).map((item) => item.path))];
 for (const path of elementOnlyPaths) {
   const id = (cfg.elements || []).filter((item) => item.path === path).map((item) => item.id).join('+');
