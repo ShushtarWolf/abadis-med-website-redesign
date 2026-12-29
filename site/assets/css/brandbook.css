@@ -267,10 +267,32 @@
   text-align: center; width: 100%;
 }
 .fp-card .sub {
-  margin: 4px 0 0; color: #5eead4; font-weight: 700; font-size: 16px;
+  margin: 4px 0 0; color: #5eead4; font-weight: 700; font-size: 18px; line-height: 1.7;
   width: 100%; max-width: none; text-align: left;
 }
 .fp-card .sub span { display: block; }
+@media (min-width: 761px) {
+  .fp-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    align-items: center;
+    row-gap: 20px;
+    padding: 28px 28px 26px;
+  }
+  .fp-card .slogan { grid-column: 1 / -1; grid-row: 1; }
+  .fp-card .sub {
+    grid-column: 1 / -1; grid-row: 2;
+    justify-self: center; align-self: center;
+    width: max-content; margin: 0;
+    font-size: 20px; line-height: 1.7;
+  }
+  .fp-card img {
+    grid-column: 1 / -1; grid-row: 2;
+    justify-self: right; align-self: center;
+    margin-top: 0;
+  }
+}
 .use { padding: 22px 24px; height: 100%; }
 .use b { display: block; font-size: 16px; font-weight: 900; color: #05686b; margin-bottom: 6px; }
 .use p { margin: 0; font-size: 13.5px; line-height: 1.8; color: var(--ink-2); }
