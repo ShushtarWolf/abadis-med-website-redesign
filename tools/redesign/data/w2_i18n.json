@@ -354,7 +354,7 @@
           "bar_a_label": "Quality-audit score and stability of production processes",
           "bar_a_val": "99.2%",
           "bar_a_pct": 99,
-          "bar_b_label": "Basic workshop standard",
+          "bar_b_label": "Average standard level of a typical workshop in Iran",
           "bar_b_val": "58%",
           "bar_b_pct": 58
         },
@@ -884,7 +884,7 @@
           "bar_a_label": "درجة تدقيق الجودة وثبات عمليات الإنتاج",
           "bar_a_val": "٩٩٫٢٪",
           "bar_a_pct": 99,
-          "bar_b_label": "مستوى ورشة أساسي",
+          "bar_b_label": "متوسط مستوى المعيار الأساسي للورشة في إيران",
           "bar_b_val": "٥٨٪",
           "bar_b_pct": 58
         },

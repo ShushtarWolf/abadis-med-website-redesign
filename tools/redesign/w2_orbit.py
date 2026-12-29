@@ -120,6 +120,10 @@ def _load():
         'home': {'nodes': [_patch_node(n) for n in _extract_object(html, '\n  home:')['nodes']]},
         'about': {'nodes': [_patch_node(n) for n in _extract_object(html, '\n  about:')['nodes']]},
     }
+    # About ISO 13485 card: keep the candidate prototype unchanged.
+    for node in fa['about']['nodes']:
+        if node.get('bar_b_label') == 'سطح استاندارد پایه کارگاهی' and node.get('bar_b_pct') == 58:
+            node['bar_b_label'] = 'سطح استاندارد میانگین پایه کارگاهی در ایران'
     i18n = json.loads(_I18N.read_text(encoding='utf-8'))
     return {
         'svg': svg.group(0),
