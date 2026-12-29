@@ -395,7 +395,7 @@ def _part(p, lang, part):
     src = PHOTO.get(photo_key)
     img = (f'<img src="{p}{src}" alt="" width="96" height="72" loading="lazy">' if src else icons(p, 'product'))
     if part['hash'] == 'pva':
-        url = prod_href(p, lang, 'other', 'pva')
+        url = prod_href(p, lang, 'waste')
     else:
         url = prod_href(p, lang, part['slug'], part['hash'])
     return (f'<a class="ps-part" href="{url}">{img}<span>{badge(lang, part["status"])}'
@@ -665,7 +665,7 @@ def _comp_card(p, lang, part):
     title = part['title'][lang] if part['title'] else BY_SLUG[part['slug']]['title'][lang]
     photo_key = part['photo'] if part['photo'] is not None else (part['hash'] or part['slug'])
     src = PHOTO.get(photo_key) or 'assets/img/c/611f0398754f-640.webp'
-    url = prod_href(p, lang, 'other', 'pva') if part['hash'] == 'pva' else prod_href(p, lang, part['slug'], part['hash'])
+    url = prod_href(p, lang, 'waste') if part['hash'] == 'pva' else prod_href(p, lang, part['slug'], part['hash'])
     b = badge(lang, part['status'])
     return (
         f'<a class="sol-comp-card" href="{url}">'
@@ -940,7 +940,7 @@ def architecture(p, lang, default='product', layers=False):
         _card(p, lang, prod_href(p, lang, c['slug']), c['title'][lang], c['sub'][lang], c['photo'], 'product', badge(lang, 'order'))
         for c in catalog_for(lang))
     sol_cards = ''.join(
-        _card(p, lang, sol_href(p, lang, s['slug']), s['title'][lang], s['sub'][lang], s['parts'][0]['photo'] or s['parts'][0]['slug'],
+        _card(p, lang, sol_href(p, lang, s['slug']), s['title'][lang], s['sub'][lang], s.get('showcase_photo') or s['parts'][0]['photo'] or s['parts'][0]['slug'],
               'solution', badge(lang, 'future') if s['future'] else f'<span class="ps-state">{esc(ui["active"])}</span>')
         for s in SOLS)
     legend = (f'<p class="ps-legend"><span>{esc(ui["legend"])}</span>'
@@ -1016,7 +1016,7 @@ def home_section(p, lang):
         _card(p, lang, prod_href(p, lang, c['slug']), c['title'][lang], c['sub'][lang], c['photo'], 'product', badge(lang, 'order'))
         for c in catalog_for(lang))
     sol_cards = ''.join(
-        _card(p, lang, sol_href(p, lang, s['slug']), s['title'][lang], s['sub'][lang], s['parts'][0]['photo'] or s['parts'][0]['slug'],
+        _card(p, lang, sol_href(p, lang, s['slug']), s['title'][lang], s['sub'][lang], s.get('showcase_photo') or s['parts'][0]['photo'] or s['parts'][0]['slug'],
               'solution', badge(lang, 'future') if s['future'] else f'<span class="ps-state">{esc(ui["active"])}</span>')
         for s in SOLS)
     prod_hub = href(p, lang, 'منتجات/' if lang == 'ar' else 'products/')
