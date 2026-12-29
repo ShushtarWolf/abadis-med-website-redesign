@@ -86,7 +86,8 @@ def is_article_page(rel: str, html: str) -> bool:
         return 'مقالات' in crumbs and 'آخرین اخبار' not in crumbs
     if lang == 'en':
         return 'Articles' in crumbs and 'News' not in crumbs
-    return 'المقالات' in crumbs and 'الاخبار' not in crumbs
+    # Arabic posts are listed on /arabic/articles/ even when the crumb says الاخبار.
+    return 'article-foot' in html
 
 
 def prefix_for(rel: str) -> str:

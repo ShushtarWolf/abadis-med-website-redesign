@@ -423,6 +423,9 @@ def build_posts(write, lang):
         if lang == 'en' and 4 not in cats and 3 not in cats:
             from article_contact_cta import block as article_cta_block
             cta_html = '\n    ' + article_cta_block('en', p)
+        elif lang == 'ar':
+            from article_contact_cta import block as article_cta_block
+            cta_html = '\n    ' + article_cta_block('ar', p)
         # prefer blog parent label for EN when title looks like article — keep News for simplicity
         main = f'''{page_hero(p, [(index_label, index_href), (title[:60], None)], esc(title), '', lang=lang)}
   <section class="section"><div class="wrap">
