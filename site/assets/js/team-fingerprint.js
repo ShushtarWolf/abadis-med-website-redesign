@@ -254,15 +254,28 @@
       btn.style.top = p.y + 'px';
       btn.style.width = hit + 'px';
       btn.style.height = hit + 'px';
-      var dx = ((i * 3) % 7) - 3;
-      var dy = ((i * 5) % 7) - 3;
-      if (!dx && !dy) { dx = 3; dy = -2; }
-      var rot = ((i % 5) - 2) * 0.55;
-      if (!rot) rot = 0.8;
-      btn.style.setProperty('--fp-dur', (8.2 + (i % 6) * 0.9).toFixed(2) + 's');
-      btn.style.setProperty('--fp-delay', (-(i * 0.67 + (i % 4) * 0.38)).toFixed(2) + 's');
-      btn.style.setProperty('--fp-dx', dx + 'px');
-      btn.style.setProperty('--fp-dy', dy + 'px');
+      var near = 1e9;
+      for (var n = 0; n < chosen.length; n++) {
+        if (n === i) continue;
+        var nd = Math.hypot(p.x - chosen[n].x, p.y - chosen[n].y);
+        if (nd < near) near = nd;
+      }
+      var travel = mobile ? (5 + (i % 4)) : (8 + (i % 5));
+      if (near < size * 2 + travel) travel = mobile ? 5 : 8;
+      var rx = p.x - W / 2, ry = p.y - H / 2;
+      var rlen = Math.hypot(rx, ry) || 1;
+      var tx = -ry / rlen, ty = rx / rlen;
+      var dx = tx * travel, dy = ty * travel;
+      if (p.x + dx - size < 2 || p.x + dx + size > W - 2 || p.y + dy - size < 2 || p.y + dy + size > H - 2) {
+        dx = -dx;
+        dy = -dy;
+      }
+      var rot = ((i % 5) - 2) * 0.7;
+      if (!rot) rot = 1.1;
+      btn.style.setProperty('--fp-dur', (5 + (i % 4) * 0.75).toFixed(2) + 's');
+      btn.style.setProperty('--fp-delay', (-(i * 0.53 + (i % 3) * 0.41)).toFixed(2) + 's');
+      btn.style.setProperty('--fp-dx', dx.toFixed(2) + 'px');
+      btn.style.setProperty('--fp-dy', dy.toFixed(2) + 'px');
       btn.style.setProperty('--fp-rot', rot.toFixed(2) + 'deg');
       btn.setAttribute('data-person', people[i].getAttribute('data-name') || '');
       btn.setAttribute('aria-label', (people[i].getAttribute('data-name') || '') + ' — ' + (people[i].getAttribute('data-role') || ''));
@@ -273,6 +286,7 @@
       discCv.height = Math.round(dsz * dpr);
       discCv.style.width = dsz + 'px';
       discCv.style.height = dsz + 'px';
+      discCv.style.maxWidth = 'none';
       var dctx = discCv.getContext('2d');
       dctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       dctx.clearRect(0, 0, dsz, dsz);
