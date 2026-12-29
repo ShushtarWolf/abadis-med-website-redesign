@@ -243,9 +243,11 @@ def main_html(p):
     <section class="bb-sec" id="slogan">
       <div class="bb-sh"><h2>نشان شعار</h2><span>اثر انگشت، جوانه و متن دوزبانه</span></div>
       <div class="fp-card" data-tone="dark">
-        <p class="slogan">ما به اندازه یک سرانگشت اثر می‌گذاریم</p>
+        <div class="fp-copy">
+          <p class="slogan">ما به اندازه یک سرانگشت اثر می‌گذاریم</p>
+          <p class="sub"><span>به شما</span><span>به طبیعت</span><span>به جهان</span></p>
+        </div>
         {fp}
-        <p class="sub"><span>به شما</span><span>به طبیعت</span><span>به جهان</span></p>
       </div>
       <div class="bb-grid" style="margin-top:16px">
         <article class="bb-c bb-s6 use"><b>اثر انگشت</b><p>واژهٔ «اثر» دو معنا را به هم وصل می‌کند. خطوط سرانگشت از هر انسان نشانی یگانه به جا می‌گذارند. همان دست با یک انتخاب کوچک می‌تواند بر مراقبت از بیمار اثر بگذارد.</p></article>
@@ -265,7 +267,6 @@ def main_html(p):
         <article class="bb-c bb-s4 use"><b>به جهان</b><p>دانش را توسعه می‌دهیم تا مرزهای مراقبت سلامت گسترده‌تر شوند.</p><p>با نوآوری، توسعه فناوری و به‌اشتراک‌گذاری دانش، برای آینده‌ای بهتر در سلامت تلاش می‌کنیم.</p></article>
       </div>
       <p class="bb-band" data-tone="dark">آبادیس در پی آن است که با تکیه بر نوآوری و مسئولیت‌پذیری، به ارتقای سلامت انسان، حفظ طبیعت و ساختن آینده‌ای پایدار کمک کند.</p>
-      <p class="bb-note">در نسخه فارسی، نشان شعار سمت چپ نوشته است. در نسخه انگلیسی آن را سمت راست بگذارید. لوگوی شرکت جداگانه و در جایگاه اصلی خود می‌آید.</p>
     </section>
   </div>
 '''
@@ -324,9 +325,9 @@ def build(write):
     write_assets()
     p = '../'
     extra = (
-        f'<link rel="stylesheet" href="{p}assets/css/brandbook.css?v=20261228s4">\n'
+        f'<link rel="stylesheet" href="{p}assets/css/brandbook.css?v=20261229s4">\n'
     )
-    scripts = f'<script src="{p}assets/js/brandbook.js?v=20261228en" defer></script>\n'
+    scripts = f'<script src="{p}assets/js/brandbook.js?v=20261229s4" defer></script>\n'
     html = page(
         p, 'brandbook', 'کتابچه برند آبادیس مد',
         'کتابچه برند آبادیس مد: نام آبادیس، نشان تجاری، سیر تغییر لوگو، پالت رنگی، تایپوگرافی کلمه، نشان شعار و دارایی‌های رسمی هویت بصری.',
@@ -584,8 +585,6 @@ EN_MAIN_REPLACEMENTS = [
      'Through innovation, technology development, and knowledge sharing, we work toward a better future in health.'),
     ('آبادیس در پی آن است که با تکیه بر نوآوری و مسئولیت‌پذیری، به ارتقای سلامت انسان، حفظ طبیعت و ساختن آینده‌ای پایدار کمک کند.',
      'Abadis aims, through innovation and responsibility, to help improve human health, protect nature, and build a sustainable future.'),
-    ('در نسخه فارسی، نشان شعار سمت چپ نوشته است. در نسخه انگلیسی آن را سمت راست بگذارید. لوگوی شرکت جداگانه و در جایگاه اصلی خود می‌آید.',
-     'In the Persian version, the slogan mark sits to the left of the text. In the English version, place it on the right. The company logo appears separately in its primary position.'),
     ('مخازن طبی آبادیس', 'Abadis Medical Reservoirs'),
 ]
 
@@ -653,7 +652,7 @@ def write_en_brandbook():
 <link rel="stylesheet" href="../../assets/css/boss-order.css?v=20261205dn">
 <link rel="stylesheet" href="../../assets/css/consent.css">
 <link rel="stylesheet" href="../../assets/css/footer-motion.css">
-<link rel="stylesheet" href="../../assets/css/brandbook.css?v=20261228s4">
+<link rel="stylesheet" href="../../assets/css/brandbook.css?v=20261229s4">
 <script type="application/ld+json" data-abadis-ld>{{"@context": "https://schema.org", "@graph": [{{"@type": "Organization", "@id": "https://abadis-med.com/#organization", "name": "Abadis Medical Reservoirs", "alternateName": "Abadis Med", "url": "https://abadis-med.com/en/", "logo": "https://abadis-med.com/assets/img/abadis-logo-teal.png", "description": "Knowledge-based manufacturer of disposable suction liner bags and infection-control supplies", "telephone": "+982192001017", "sameAs": ["https://www.instagram.com/abadis.med/", "https://www.linkedin.com/company/abadis-medical-co/", "https://www.aparat.com/abadismed", "https://t.me/abadis_med"]}}]}}</script>
 </head>
 <body class="bb-body">
@@ -664,7 +663,7 @@ def write_en_brandbook():
 <script src="../../assets/js/site.js?v=20261205ltr" defer></script>
 <script src="../../assets/js/consent.js" defer></script>
 <script src="../../assets/js/footer-motion.js" defer></script>
-<script src="../../assets/js/brandbook.js?v=20261228en" defer></script>
+<script src="../../assets/js/brandbook.js?v=20261229s4" defer></script>
 </body>
 </html>
 '''
