@@ -1876,7 +1876,7 @@ def contact(write):
     s = re.sub(r'(<main id="main">)(.*?)(</main>)', lambda m: m.group(1) + decorate_fa_contact_main(m.group(2)) + m.group(3), s, count=1, flags=re.S)
     s = re.sub(r'<section class="page-hero(?:[^"]*)">.*?</section>', lambda m: contact_video_hero('../', 'fa'), s, count=1, flags=re.S)
     if 'boss-order.css' not in s:
-        s = s.replace('site.css?v=20261205dn">', 'site.css?v=20261205dn">\n<link rel="stylesheet" href="../assets/css/boss-order.css?v=20261205dn">', 1)
+        s = s.replace('site.css?v=20261205dn">', 'site.css?v=20261205dn">\n<link rel="stylesheet" href="../assets/css/boss-order.css?v=20261229g">', 1)
     write('contact/index.html', s)
 
 
