@@ -262,12 +262,17 @@
   background-size: 250px auto, 250px auto, auto;
 }
 .fp-card img { height: 168px; width: auto; margin-top: 10px; }
+.fp-card .fp-copy {
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+}
 .fp-card .slogan {
   margin: 0; font-size: clamp(1.2rem, 3vw, 1.55rem); font-weight: 900; line-height: 1.5;
   text-align: center; width: 100%;
 }
 .fp-card .sub {
-  margin: 4px 0 0; color: #5eead4; font-weight: 700; font-size: 18px; line-height: 1.7;
+  margin: 8px 0 0; color: #5eead4; font-weight: 700; font-size: 18px; line-height: 1.7;
   width: 100%; max-width: none; text-align: left;
 }
 .fp-card .sub span { display: block; }
@@ -275,21 +280,23 @@
   .fp-card {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto auto;
     align-items: center;
-    row-gap: 20px;
-    padding: 28px 28px 26px;
+    padding: 24px 28px;
   }
-  .fp-card .slogan { grid-column: 1 / -1; grid-row: 1; }
+  .fp-card .fp-copy {
+    grid-column: 1;
+    grid-row: 1;
+    max-width: calc(100% - 376px);
+  }
   .fp-card .sub {
-    grid-column: 1 / -1; grid-row: 2;
-    justify-self: center; align-self: center;
-    width: max-content; margin: 0;
+    margin-top: 8px;
     font-size: 20px; line-height: 1.7;
   }
   .fp-card img {
-    grid-column: 1 / -1; grid-row: 2;
-    justify-self: right; align-self: center;
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: right;
+    align-self: center;
     margin-top: 0;
   }
 }
@@ -340,20 +347,14 @@ html[dir="ltr"] .bb-band { text-align: left; }
   .bb-m { white-space: normal; }
   .bb-scale { padding: 18px 16px; }
   .bb-color { min-height: 210px; }
-  .fp-card { display: flex; flex-direction: column; }
-  .fp-card .slogan { order: 1; }
-  .fp-card .sub {
-    order: 2;
-    width: max-content;
-    max-width: 100%;
-    margin: 12px auto 0;
-    text-align: left;
-  }
+  .fp-card { display: flex; flex-direction: column; align-items: center; }
+  .fp-card .fp-copy { order: 1; }
   .fp-card img {
-    order: 3;
+    order: 2;
     margin-top: 12px;
     margin-left: auto;
     margin-right: 0;
+    align-self: auto;
   }
 }
 @media (max-width: 430px) {
