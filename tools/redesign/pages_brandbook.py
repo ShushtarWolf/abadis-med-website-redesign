@@ -265,7 +265,6 @@ def main_html(p):
         <article class="bb-c bb-s4 use"><b>به جهان</b><p>دانش را توسعه می‌دهیم تا مرزهای مراقبت سلامت گسترده‌تر شوند.</p><p>با نوآوری، توسعه فناوری و به‌اشتراک‌گذاری دانش، برای آینده‌ای بهتر در سلامت تلاش می‌کنیم.</p></article>
       </div>
       <p class="bb-band" data-tone="dark">آبادیس در پی آن است که با تکیه بر نوآوری و مسئولیت‌پذیری، به ارتقای سلامت انسان، حفظ طبیعت و ساختن آینده‌ای پایدار کمک کند.</p>
-      <p class="bb-note">در نسخه فارسی، نشان شعار سمت چپ نوشته است. در نسخه انگلیسی آن را سمت راست بگذارید. لوگوی شرکت جداگانه و در جایگاه اصلی خود می‌آید.</p>
     </section>
   </div>
 '''
@@ -584,8 +583,6 @@ EN_MAIN_REPLACEMENTS = [
      'Through innovation, technology development, and knowledge sharing, we work toward a better future in health.'),
     ('آبادیس در پی آن است که با تکیه بر نوآوری و مسئولیت‌پذیری، به ارتقای سلامت انسان، حفظ طبیعت و ساختن آینده‌ای پایدار کمک کند.',
      'Abadis aims, through innovation and responsibility, to help improve human health, protect nature, and build a sustainable future.'),
-    ('در نسخه فارسی، نشان شعار سمت چپ نوشته است. در نسخه انگلیسی آن را سمت راست بگذارید. لوگوی شرکت جداگانه و در جایگاه اصلی خود می‌آید.',
-     'In the Persian version, the slogan mark sits to the left of the text. In the English version, place it on the right. The company logo appears separately in its primary position.'),
     ('مخازن طبی آبادیس', 'Abadis Medical Reservoirs'),
 ]
 
