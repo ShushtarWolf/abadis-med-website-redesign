@@ -290,7 +290,7 @@
           "bar_a_label": "Depth of local technology and a self-sufficient knowledge-based line",
           "bar_a_val": "98%",
           "bar_a_pct": 98,
-          "bar_b_label": "Assemblers dependent on imported semi-finished parts",
+          "bar_b_label": "Assemblers dependent on imported semi-finished parts in Iran",
           "bar_b_val": "45%",
           "bar_b_pct": 45
         },
@@ -319,10 +319,10 @@
               "Batch traceability"
             ]
           ],
-          "bar_a_label": "Full compliance with Ministry of Health regulatory rules",
+          "bar_a_label": "Full compliance of Abadis with Ministry of Health regulatory rules",
           "bar_a_val": "100%",
           "bar_a_pct": 100,
-          "bar_b_label": "Minimum baseline for general consumables",
+          "bar_b_label": "Minimum baseline requirements for general consumable devices in Iran",
           "bar_b_val": "70%",
           "bar_b_pct": 70
         },
@@ -351,7 +351,7 @@
               "Quality-control laboratory"
             ]
           ],
-          "bar_a_label": "Quality-audit score and stability of production processes",
+          "bar_a_label": "Abadis audit score and stability of production processes",
           "bar_a_val": "99.2%",
           "bar_a_pct": 99,
           "bar_b_label": "Average standard level of a typical workshop in Iran",
@@ -391,10 +391,10 @@
               "Supply to international centers"
             ]
           ],
-          "bar_a_label": "Commercial-network readiness and export packaging standard",
+          "bar_a_label": "Abadis readiness to develop exports and enter international markets",
           "bar_a_val": "95%",
           "bar_a_pct": 95,
-          "bar_b_label": "Average international presence of domestic manufacturers",
+          "bar_b_label": "Average export readiness of medical-device manufacturers in Iran",
           "bar_b_val": "48%",
           "bar_b_pct": 48
         },
@@ -426,7 +426,7 @@
           "bar_a_label": "Participation in specialized meetings and working groups",
           "bar_a_val": "78%",
           "bar_a_pct": 78,
-          "bar_b_label": "Fulfillment of joint programs with associations",
+          "bar_b_label": "Fulfillment of Abadis joint cooperation programs with specialized medical-device industry associations",
           "bar_b_val": "63%",
           "bar_b_pct": 63
         },
@@ -458,7 +458,7 @@
           "bar_a_label": "Documented environmental impact and social commitment",
           "bar_a_val": "99%",
           "bar_a_pct": 99,
-          "bar_b_label": "Promotional actions without field monitoring",
+          "bar_b_label": "Average industry participation in ongoing environmental-protection programs in Iran",
           "bar_b_val": "28%",
           "bar_b_pct": 28
         },
@@ -490,9 +490,9 @@
           "bar_a_label": "How fast provincial centres reach products and technical service",
           "bar_a_val": "98%",
           "bar_a_pct": 98,
-          "bar_b_label": "Distribution concentrated only in the capital",
-          "bar_b_val": "42%",
-          "bar_b_pct": 42
+          "bar_b_label": "Coverage of the Abadis product distribution network in all provinces of the country",
+          "bar_b_val": "100%",
+          "bar_b_pct": 100
         },
         {
           "num": "08",
@@ -519,10 +519,10 @@
               "Presence in target markets"
             ]
           ],
-          "bar_a_label": "Progress on product development and modern production",
+          "bar_a_label": "Fulfillment of the Abadis product-development and infrastructure program in modern production",
           "bar_a_val": "94%",
           "bar_a_pct": 94,
-          "bar_b_label": "Ordinary industry growth",
+          "bar_b_label": "Ordinary industry growth in the country",
           "bar_b_val": "55%",
           "bar_b_pct": 55
         }
@@ -820,7 +820,7 @@
           "bar_a_label": "عمق التقنية المحلية والاكتفاء الذاتي لخط الإنتاج المعرفي",
           "bar_a_val": "٩٨٪",
           "bar_a_pct": 98,
-          "bar_b_label": "مجمّعون يعتمدون على استيراد أجزاء نصف مصنّعة",
+          "bar_b_label": "مجمّعون يعتمدون على استيراد أجزاء نصف مصنّعة في إيران",
           "bar_b_val": "٤٥٪",
           "bar_b_pct": 45
         },
@@ -849,10 +849,10 @@
               "تتبّع دفعة الصنع"
             ]
           ],
-          "bar_a_label": "مطابقة كاملة لضوابط وزارة الصحة",
+          "bar_a_label": "المطابقة الكاملة لآباديس لضوابط وزارة الصحة التنظيمية",
           "bar_a_val": "١٠٠٪",
           "bar_a_pct": 100,
-          "bar_b_label": "الحد الأدنى لمستهلكات عامة",
+          "bar_b_label": "الحد الأدنى للمتطلبات الأساسية للمعدات الاستهلاكية العامة في إيران",
           "bar_b_val": "٧٠٪",
           "bar_b_pct": 70
         },
@@ -881,7 +881,7 @@
               "مختبر ضبط الجودة"
             ]
           ],
-          "bar_a_label": "درجة تدقيق الجودة وثبات عمليات الإنتاج",
+          "bar_a_label": "درجة تدقيق آباديس وثبات عمليات الإنتاج",
           "bar_a_val": "٩٩٫٢٪",
           "bar_a_pct": 99,
           "bar_b_label": "متوسط مستوى المعيار الأساسي للورشة في إيران",
@@ -921,10 +921,10 @@
               "توريد للمراكز الدولية"
             ]
           ],
-          "bar_a_label": "جاهزية الشبكة التجارية ومعيار التغليف التصديري",
+          "bar_a_label": "مدى جاهزية آباديس لتطوير التصدير والحضور في الأسواق الدولية",
           "bar_a_val": "٩٥٪",
           "bar_a_pct": 95,
-          "bar_b_label": "متوسط الحضور الدولي للمنتجين المحليين",
+          "bar_b_label": "متوسط الجاهزية التصديرية لمصنّعي المعدات الطبية في إيران",
           "bar_b_val": "٤٨٪",
           "bar_b_pct": 48
         },
@@ -956,7 +956,7 @@
           "bar_a_label": "المشاركة في الاجتماعات وفرق العمل التخصصية",
           "bar_a_val": "٧٨٪",
           "bar_a_pct": 78,
-          "bar_b_label": "تحقيق البرامج المشتركة مع التكتلات والهيئات",
+          "bar_b_label": "مدى تحقيق برامج التعاون المشترك لآباديس مع التكتلات التخصصية لصناعة المعدات الطبية",
           "bar_b_val": "٦٣٪",
           "bar_b_pct": 63
         },
@@ -988,7 +988,7 @@
           "bar_a_label": "أثر بيئي موثّق والتزام اجتماعي مرصود",
           "bar_a_val": "٩٩٪",
           "bar_a_pct": 99,
-          "bar_b_label": "إجراءات دعائية بلا رصد ميداني",
+          "bar_b_label": "متوسط مشاركة الصناعات في برامج حماية البيئة المستمرة في إيران",
           "bar_b_val": "٢٨٪",
           "bar_b_pct": 28
         },
@@ -1020,9 +1020,9 @@
           "bar_a_label": "سرعة وصول المراكز في المحافظات إلى المنتج والخدمة الفنية",
           "bar_a_val": "٩٨٪",
           "bar_a_pct": 98,
-          "bar_b_label": "توزيع متمركز في العاصمة فقط",
-          "bar_b_val": "٤٢٪",
-          "bar_b_pct": 42
+          "bar_b_label": "تغطية شبكة توزيع منتجات آباديس في جميع محافظات البلاد",
+          "bar_b_val": "١٠٠٪",
+          "bar_b_pct": 100
         },
         {
           "num": "٠٨",
@@ -1049,10 +1049,10 @@
               "حضور في الأسواق المستهدفة"
             ]
           ],
-          "bar_a_label": "تقدّم خطة تطوير المنتج وبنية الإنتاج الحديثة",
+          "bar_a_label": "تحقيق خطة آباديس لتطوير المنتج والبنية التحتية في الإنتاج الحديث",
           "bar_a_val": "٩٤٪",
           "bar_a_pct": 94,
-          "bar_b_label": "نمو الصناعة المعتاد",
+          "bar_b_label": "مسار النمو المعتاد للصناعة في البلاد",
           "bar_b_val": "٥٥٪",
           "bar_b_pct": 55
         }
