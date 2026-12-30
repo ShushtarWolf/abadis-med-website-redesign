@@ -257,18 +257,19 @@ def footer_address_html(lang):
             f'aria-label="{aria}">{body}</a>'
         )
 
-    hq_href = factory_href = None
-    cue = ''
+    hq_href = MAPS_HQ
+    factory_href = None
+    hq_cue = 'Google Maps'
+    factory_cue = ''
     if lang == 'fa':
         hq_href = factory_href = NESHAN_HQ
-        cue = 'مسیریابی با نشان'
+        hq_cue = factory_cue = 'مسیریابی با نشان'
     elif lang == 'en':
-        hq_href = MAPS_HQ
         factory_href = 'https://www.google.com/maps/search/?api=1&query=' + urllib.parse.quote(
             L['addr_factory_val'], safe='')
-        cue = 'Google Maps'
-    return row(L['addr_hq'], L['addr_hq_val'], hq_href, cue) + '\n      ' + row(
-        L['addr_factory'], L['addr_factory_val'], factory_href, cue)
+        factory_cue = 'Google Maps'
+    return row(L['addr_hq'], L['addr_hq_val'], hq_href, hq_cue) + '\n      ' + row(
+        L['addr_factory'], L['addr_factory_val'], factory_href, factory_cue)
 
 
 FOOT_CERTS_MORE_ALT = {
