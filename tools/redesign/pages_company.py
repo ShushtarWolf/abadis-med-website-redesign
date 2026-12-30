@@ -1876,7 +1876,7 @@ def contact(write):
     s = re.sub(r'(<main id="main">)(.*?)(</main>)', lambda m: m.group(1) + decorate_fa_contact_main(m.group(2)) + m.group(3), s, count=1, flags=re.S)
     s = re.sub(r'<section class="page-hero(?:[^"]*)">.*?</section>', lambda m: contact_video_hero('../', 'fa'), s, count=1, flags=re.S)
     if 'boss-order.css' not in s:
-        s = s.replace('site.css?v=20261205dn">', 'site.css?v=20261205dn">\n<link rel="stylesheet" href="../assets/css/boss-order.css?v=20261205dn">', 1)
+        s = s.replace('site.css?v=20261205dn">', 'site.css?v=20261205dn">\n<link rel="stylesheet" href="../assets/css/boss-order.css?v=20261229g">', 1)
     write('contact/index.html', s)
 
 
@@ -1905,6 +1905,7 @@ def contact_i18n_main(lang, p):
     f_name = 'Full Name' if is_en else 'الاسم الكامل'
     f_org = 'Medical Center / Company' if is_en else 'المركز العلاجي / الشركة'
     f_phone = 'Phone Number' if is_en else 'رقم الهاتف'
+    f_email = 'Email (optional)' if is_en else 'البريد الإلكتروني (اختياري)'
     f_topic = 'Subject' if is_en else 'الموضوع'
     f_opts = (['Price Inquiry', 'Sample Request', 'Dealership & Cooperation', 'Export', 'Support & Installation']
               if is_en else ['استعلام السعر', 'طلب عينة', 'الوكالة والتعاون', 'التصدير', 'الدعم والتركيب'])
@@ -1948,6 +1949,7 @@ def contact_i18n_main(lang, p):
       <label>{esc(f_name)}<input name="name" required autocomplete="name"></label>
       <label>{esc(f_org)}<input name="org" autocomplete="organization"></label>
       <label>{esc(f_phone)}<input name="phone" type="tel" dir="ltr" required autocomplete="tel" inputmode="tel"></label>
+      <label>{esc(f_email)}<input name="email" type="email" dir="ltr" autocomplete="email"></label>
       <label>{esc(f_topic)}<select name="topic">{opts_html}</select></label>
       <label>{esc(f_msg)}<textarea name="msg"></textarea></label>
       <button class="btn btn-primary" type="submit">{esc(f_btn)}</button>

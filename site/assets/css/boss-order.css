@@ -2824,6 +2824,20 @@ form input.is-invalid, form select.is-invalid, form textarea.is-invalid {
 .form-status-actions .cf-btn-ghost { text-decoration: none; display: inline-flex; align-items: center; }
 html[data-theme="dark"] .form-status.is-success,
 html[data-theme="noir"] .form-status.is-success { background: transparent; border-color: var(--c-brand); color: var(--c-brand); }
+/* Noir never sets --c-*, so --c-brand stays the light-theme teal. Contact cards
+   and solution dialogs sit on the dark --surface; careers .cf-card stays light. */
+html[data-theme="noir"] .card .form-status,
+html[data-theme="noir"] .ps-dialog .form-status,
+html[data-theme="noir"] .ps-summary .form-status { color: var(--brand); }
+html[data-theme="noir"] .card .form-status.is-success,
+html[data-theme="noir"] .ps-dialog .form-status.is-success,
+html[data-theme="noir"] .ps-summary .form-status.is-success { background: transparent; border-color: var(--brand); color: var(--brand); }
+html[data-theme="noir"] .card .form-status.is-error,
+html[data-theme="noir"] .ps-dialog .form-status.is-error,
+html[data-theme="noir"] .ps-summary .form-status.is-error { color: #f97066; }
+html[data-theme="noir"] .cf-card .form-status { color: var(--c-brand); }
+html[data-theme="noir"] .cf-card .form-status.is-success { background: transparent; border-color: var(--c-brand); color: var(--c-brand); }
+html[data-theme="noir"] .cf-card .form-status.is-error { color: #b42318; }
 html[data-theme="dark"] .cf-form-alert, html[data-theme="noir"] .cf-form-alert,
 html[data-theme="dark"] .cf-field-err, html[data-theme="noir"] .cf-field-err { color: #f97066; border-color: #f97066; }
 /* White text was sitting on the lightened --brand cyan. Ink only; layout unchanged. */
