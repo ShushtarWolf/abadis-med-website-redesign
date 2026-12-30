@@ -236,13 +236,17 @@ def build(write):
             from article_ratings import widget_block
             rate = widget_block(x.get('url') or '')
             rate_html = ('\n' + rate) if rate else ''
+            cta_html = ''
+            if cat == 'articles':
+                from article_contact_cta import block as article_cta_block
+                cta_html = '\n    ' + article_cta_block('fa', p)
             main = f'''{page_hero(p, [(LABEL[cat], '../'), (x['t'][:60] + ('…' if len(x['t']) > 60 else ''), None)], esc(x['t']), '', meta)}
   <section class="section"><div class="wrap">
     <article class="article prose post-v2">
       {lead_img}
       {body}
     </article>{rate_html}
-    <div class="article-foot post-v2"><span>تاریخ انتشار: {jdate(x['date'])}</span>{share}<a href="../">بازگشت به {LABEL[cat]}</a></div>
+    <div class="article-foot post-v2"><span>تاریخ انتشار: {jdate(x['date'])}</span>{share}<a href="../">بازگشت به {LABEL[cat]}</a></div>{cta_html}
     {nav}
     {rel_html}
   </div></section>'''

@@ -522,6 +522,7 @@ h2 { font-size: clamp(1.55rem, 3.2vw, 2.25rem); font-weight: 900; line-height: 1
 .cta-band h2 { color: #fff; margin-bottom: 10px; }
 .cta-band p { color: rgba(255,255,255,.84); max-width: 36rem; margin: 0 auto 22px; }
 .cta-actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+.article-cta { margin-top: 36px; }
 
 /* news / articles teasers */
 .teaser { display: block; text-decoration: none; color: inherit; }
