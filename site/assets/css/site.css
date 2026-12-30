@@ -1043,8 +1043,10 @@ img.faq-answer-img,
 .post-card { display: flex; flex-direction: column; text-decoration: none; color: inherit; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; overflow: hidden; box-shadow: var(--shadow); }
 .post-card .ph { aspect-ratio: 16/9; background: linear-gradient(135deg, #e8f3f3, #cfe6e6); display: grid; place-items: center; overflow: hidden; }
 .post-card .ph img { width: 100%; height: 100%; object-fit: cover; }
-.post-card .ph:has(> img[src*="abadis-website-launch-cover.webp"]) { position: relative; }
-.post-card .ph img[src*="abadis-website-launch-cover.webp"] {
+.post-card .ph:has(> img[src*="abadis-website-launch-cover.webp"]),
+.post-card .ph:has(> img[src*="abadis-website-launch-cover-en.webp"]) { position: relative; }
+.post-card .ph img[src*="abadis-website-launch-cover.webp"],
+.post-card .ph img[src*="abadis-website-launch-cover-en.webp"] {
   position: absolute; inset: 0; width: 100%; height: 100%;
   object-fit: cover; object-position: center 72%;
 }
