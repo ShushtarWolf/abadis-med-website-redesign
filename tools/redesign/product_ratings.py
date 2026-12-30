@@ -58,8 +58,9 @@ SINGLES = {
     'محصولات/سواب-های-دهانی-و-نگهدارنده/index.html': 'oral-hygiene',
     'en/products/oral-swabs-tube-holders/index.html': 'oral-hygiene',
     'arabic/نظافة-الفم/index.html': 'oral-hygiene',
-    'محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند-2/index.html': 'pva-bag',
-    'arabic/كيس-نفايات-pva/index.html': 'pva-bag',
+    'محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند/index.html': 'pva-bag',
+    'en/products/specialized-bags-waste-management/index.html': 'pva-bag',
+    'arabic/أكياس-متخصصة-وإدارة-النفايات/index.html': 'pva-bag',
 }
 
 FILTERS = (
@@ -74,14 +75,12 @@ PREVIEWS = (
     'arabic/products-options/filters/index.html',
 )
 
-HUBS = (
-    'en/products/specialized-bags-waste-management/index.html',
-    'arabic/أكياس-متخصصة-وإدارة-النفايات/index.html',
-)
+HUBS = ()
 
 PVA_PAGES = (
-    'محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند-2/index.html',
-    'arabic/كيس-نفايات-pva/index.html',
+    'محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند/index.html',
+    'en/products/specialized-bags-waste-management/index.html',
+    'arabic/أكياس-متخصصة-وإدارة-النفايات/index.html',
 )
 
 FILTER_SPECS = (
@@ -103,19 +102,19 @@ FILTER_HREFS = {
 }
 
 PVA_HREFLANG = (
-    '<link rel="alternate" hreflang="fa-IR" href="https://abadis-med.com/محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند-2/">\n'
+    '<link rel="alternate" hreflang="fa-IR" href="https://abadis-med.com/محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند/">\n'
     '<link rel="alternate" hreflang="en" href="https://abadis-med.com/en/products/specialized-bags-waste-management/">\n'
-    '<link rel="alternate" hreflang="ar" href="https://abadis-med.com/arabic/كيس-نفايات-pva/">\n'
-    '<link rel="alternate" hreflang="x-default" href="https://abadis-med.com/محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند-2/">\n'
+    '<link rel="alternate" hreflang="ar" href="https://abadis-med.com/arabic/أكياس-متخصصة-وإدارة-النفايات/">\n'
+    '<link rel="alternate" hreflang="x-default" href="https://abadis-med.com/محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند/">\n'
 )
 
 LANG_HREFS = {
-    'محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند-2/index.html': {
+    'محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند/index.html': {
         '../../en/products/filters/': '../../en/products/specialized-bags-waste-management/',
-        '../../arabic/الفلتر/': '../../arabic/كيس-نفايات-pva/',
+        '../../arabic/الفلتر/': '../../arabic/أكياس-متخصصة-وإدارة-النفايات/',
     },
-    'arabic/كيس-نفايات-pva/index.html': {
-        '../../محصولات/فیلترها/': '../../محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند-2/',
+    'arabic/أكياس-متخصصة-وإدارة-النفايات/index.html': {
+        '../../محصولات/فیلترها/': '../../محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند/',
         '../../en/products/filters/': '../../en/products/specialized-bags-waste-management/',
         '../../arabic/الفلتر/': './',
     },
@@ -565,7 +564,7 @@ def _fix_pva(html, rel):
         '',
         html,
     )
-    marker = 'hreflang="ar" href="https://abadis-med.com/arabic/كيس-نفايات-pva/"'
+    marker = 'hreflang="ar" href="https://abadis-med.com/arabic/أكياس-متخصصة-وإدارة-النفايات/"'
     if marker not in html:
         html = html.replace('<link rel="canonical"', PVA_HREFLANG + '<link rel="canonical"', 1)
     for old_href, new_href in LANG_HREFS.get(norm_rel(rel), {}).items():

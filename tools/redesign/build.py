@@ -155,3 +155,6 @@ if __name__ == '__main__':
     # CTR titles/metas and invisible heading anchors for six top FA articles.
     import top_fa_article_ctr
     top_fa_article_ctr.apply()
+    # Academy pages and _full backups are not public. Keep them out of site/.
+    from pages_company import _drop_public_academy_pages
+    _drop_public_academy_pages()

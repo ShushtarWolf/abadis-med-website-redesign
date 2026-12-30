@@ -56,7 +56,7 @@ _UI = {
 }
 
 
-_ASSET_V = '20261213a'
+_ASSET_V = '20261229a'
 
 
 def assets(prefix=''):
@@ -120,6 +120,36 @@ def _load():
         'home': {'nodes': [_patch_node(n) for n in _extract_object(html, '\n  home:')['nodes']]},
         'about': {'nodes': [_patch_node(n) for n in _extract_object(html, '\n  about:')['nodes']]},
     }
+    # About ISO 13485 card: keep the candidate prototype unchanged.
+    for node in fa['about']['nodes']:
+        if node.get('bar_b_label') == 'سطح استاندارد پایه کارگاهی' and node.get('bar_b_pct') == 58:
+            node['bar_b_label'] = 'سطح استاندارد میانگین پایه کارگاهی در ایران'
+    # About honors progress-bar labels requested by Abadis staff (text only).
+    _about_bar_labels = {
+        0: {'bar_b_label': 'مونتاژکاران وابسته به واردات قطعات نیمه‌ساخته در ایران'},
+        1: {
+            'bar_a_label': 'انطباق کامل آبادیس با ضوابط رگولاتوری وزارت بهداشت',
+            'bar_b_label': 'حداقل الزامات پایه تجهیزات مصرفی عمومی در ایران',
+        },
+        2: {'bar_a_label': 'امتیاز ممیزی آبادیس و پایداری فرایندهای تولید'},
+        3: {
+            'bar_a_label': 'میزان آمادگی آبادیس برای توسعه صادرات و حضور در بازارهای بین‌المللی',
+            'bar_b_label': 'میانگین آمادگی صادراتی تولیدکنندگان تجهیزات پزشکی در ایران',
+        },
+        4: {'bar_b_label': 'میزان تحقق برنامه‌های همکاری مشترک آبادیس با تشکل‌های تخصصی صنعت تجهیزات پزشکی'},
+        5: {'bar_b_label': 'میانگین مشارکت صنایع در طرح‌های مستمر حفاظت از محیط‌زیست در ایران'},
+        6: {
+            'bar_b_label': 'پوشش شبکه توزیع محصولات آبادیس در تمامی استان‌های کشور',
+            'bar_b_val': '۱۰۰٪',
+            'bar_b_pct': 100,
+        },
+        7: {
+            'bar_a_label': 'تحقق برنامه توسعه محصول و زیرساخت آبادیس در تولید مدرن',
+            'bar_b_label': 'روند رشد متعارف صنعت در کشور',
+        },
+    }
+    for idx, fields in _about_bar_labels.items():
+        fa['about']['nodes'][idx].update(fields)
     i18n = json.loads(_I18N.read_text(encoding='utf-8'))
     return {
         'svg': svg.group(0),

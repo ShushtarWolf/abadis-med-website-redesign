@@ -279,7 +279,6 @@ def nav_keys(nav):
 SECONDARY = {
     'fa': [
         # Footer column only. Same label as the header submenu (NAV above).
-        ('experiences', 'academy/', 'آکادمی آبادیس'),
         ('downloads', 'downloads/', 'مرکز دانلود'),
         ('install', 'install-guide/', 'راهنمای نصب'),
         ('faq', 'faq/', 'پرسش های متداول'),
@@ -293,7 +292,6 @@ SECONDARY = {
         ('install', 'installation-manual/', 'Installation Manual'),
         ('faq', 'faqs/', 'FAQs'),
         ('calculator', 'calculator/', 'Savings calculator'),
-        ('experiences', 'academy/', 'Abadis Academy'),
         ('zagros', 'csr/', 'Save Zagros'),
     ],
     'ar': [
@@ -302,7 +300,6 @@ SECONDARY = {
         ('install', 'دليل-التركيب/', 'دليل التركيب'),
         ('calculator', 'الحوسبة/', 'حاسبة التوفير'),
         ('suction', 'كيس-الشفط/', 'كيس الشفط'),
-        ('experiences', 'academy/', 'أكاديمية آباديس'),
         ('zagros', 'csr/', 'إنقاذ زاغروس'),
     ],
 }
@@ -606,7 +603,6 @@ _SWITCHER_FA = {
     'careers/': 'فرصت-های-همکاری/',
     'export/': 'export/',
     'green-family-map/': 'green-family-map/',
-    'academy/': 'academy/',
 }
 
 
@@ -763,24 +759,6 @@ def hreflang_tags(fa_path: str, p: str = '', canonical_path=None) -> str:
 # Suction-bag's English alternate is the same URL that commit published.
 # The maintenance article had no alternates there; these match its English pair.
 RESTORE_HREFLANG = {
-    'academy/': (
-        '<link rel="alternate" hreflang="fa-IR" href="https://abadis-med.com/academy/">\n'
-        '<link rel="alternate" hreflang="en" href="https://abadis-med.com/en/academy/">\n'
-        '<link rel="alternate" hreflang="ar" href="https://abadis-med.com/arabic/academy/">\n'
-        '<link rel="alternate" hreflang="x-default" href="https://abadis-med.com/academy/">'
-    ),
-    'en/academy/': (
-        '<link rel="alternate" hreflang="fa-IR" href="https://abadis-med.com/academy/">\n'
-        '<link rel="alternate" hreflang="en" href="https://abadis-med.com/en/academy/">\n'
-        '<link rel="alternate" hreflang="ar" href="https://abadis-med.com/arabic/academy/">\n'
-        '<link rel="alternate" hreflang="x-default" href="https://abadis-med.com/academy/">'
-    ),
-    'arabic/academy/': (
-        '<link rel="alternate" hreflang="fa-IR" href="https://abadis-med.com/academy/">\n'
-        '<link rel="alternate" hreflang="en" href="https://abadis-med.com/en/academy/">\n'
-        '<link rel="alternate" hreflang="ar" href="https://abadis-med.com/arabic/academy/">\n'
-        '<link rel="alternate" hreflang="x-default" href="https://abadis-med.com/academy/">'
-    ),
     'contact/': (
         '<link rel="alternate" hreflang="fa-IR" href="https://abadis-med.com/contact/">\n'
         '<link rel="alternate" hreflang="en" href="https://abadis-med.com/en/contact-us/">\n'

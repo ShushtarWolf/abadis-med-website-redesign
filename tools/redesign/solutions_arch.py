@@ -51,7 +51,7 @@ UI = {
         dept='بخش بیمارستان', use='میزان مصرف تقریبی', beds='تعداد تخت',
         ops='تعداد عمل ماهانه', bags='مصرف تقریبی کیسه‌های ساکشن در ماه',
         system='نوع سیستم ساکشن', center='نام مرکز درمانی', person='نام درخواست‌کننده',
-        phone='شماره تماس / واتساپ', send='ثبت و دیدن خلاصه',
+        phone='شماره تماس / واتساپ', email='پست الکترونیک (اختیاری)', send='ثبت و دیدن خلاصه',
         summary='خلاصه پیکربندی', reco='پیشنهاد تکمیلی از اجزای همین راهکار',
         wa='ارسال در واتساپ واحد فروش', mail='ارسال ایمیل به فروش',
         close='بستن',
@@ -99,7 +99,7 @@ UI = {
         dept='Hospital department', use='Approximate use', beds='Number of beds',
         ops='Operations per month', bags='Approximate suction bags per month',
         system='Suction system type', center='Facility name', person='Requester name',
-        phone='Phone / WhatsApp', send='Save and show the summary',
+        phone='Phone / WhatsApp', email='Email (optional)', send='Save and show the summary',
         summary='Configuration summary', reco='Complementary products from this solution',
         wa='Send on WhatsApp to sales', mail='Email sales',
         close='Close',
@@ -147,7 +147,7 @@ UI = {
         dept='قسم المستشفى', use='الاستهلاك التقريبي', beds='عدد الأسرّة',
         ops='عدد العمليات شهرياً', bags='الاستهلاك التقريبي لأكياس الشفط شهرياً',
         system='نوع نظام الشفط', center='اسم المركز العلاجي', person='اسم مقدّم الطلب',
-        phone='الهاتف / واتساب', send='تسجيل وعرض الملخص',
+        phone='الهاتف / واتساب', email='البريد الإلكتروني (اختياري)', send='تسجيل وعرض الملخص',
         summary='ملخص التهيئة', reco='منتجات مكمّلة من مكوّنات هذا الحل',
         wa='إرسال عبر واتساب المبيعات', mail='إرسال بريد إلى المبيعات',
         close='إغلاق',
@@ -322,6 +322,8 @@ def strip_rollout_badges(html):
     html = re.sub(
         r'\s*<p class="ps-hero-badge">(?:(?!</p>).)*ps-badge--(?:order|soon)(?:(?!</p>).)*</p>',
         '', html, flags=re.S)
+    # Exact class match, same as before. The mesvak overlay adds ps-badge--on-media,
+    # so this pattern leaves that span in place.
     html = re.sub(r'<span class="ps-badge ps-badge--(?:order|soon)">.*?</span>', '', html, flags=re.S)
     return html
 
@@ -419,6 +421,7 @@ def configurator(lang):
       <label>{esc(ui["center"])}<input name="center" data-sum="{esc(ui["center"])}" required></label>
       <label>{esc(ui["person"])}<input name="person" data-sum="{esc(ui["person"])}" required></label>
       <label>{esc(ui["phone"])}<input name="phone" data-sum="{esc(ui["phone"])}" required dir="ltr"></label>
+      <label>{esc(ui["email"])}<input name="email" data-sum="{esc(ui["email"])}" type="email" autocomplete="email" dir="ltr"></label>
     </div>
     <div class="ps-actions">
       <button class="btn btn-primary" type="submit">{esc(ui["send"])}</button>
@@ -430,7 +433,7 @@ def configurator(lang):
     <pre style="white-space:pre-wrap;font:inherit"></pre>
     <div class="ps-actions">
       <a class="btn btn-primary" id="sol-wa" href="https://wa.me/989100145809" target="_blank" rel="noopener">{esc(ui["wa"])}</a>
-      <a class="btn btn-ghost" id="sol-mail" href="mailto:info@abadis-med.com">{esc(ui["mail"])}</a>
+      <a class="btn btn-ghost" id="sol-mail" href="mailto:forms@abadis-med.com">{esc(ui["mail"])}</a>
     </div>
   </div>
 </dialog>'''
@@ -1293,11 +1296,27 @@ PRODUCT_FILES = [
 ]
 
 
+def stamp_mesvak_soon(html, lang):
+    """Keep the coming-soon overlay on the disposable suction toothbrush photo."""
+    if 'id="mesvak"' not in html or 'ps-badge--on-media' in html:
+        return html
+    soon = {'fa': 'به زودی', 'en': 'Coming soon', 'ar': 'قريباً'}.get(lang, 'به زودی')
+    badge = f'<span class="ps-badge ps-badge--soon ps-badge--on-media">{soon}</span>'
+    return re.sub(
+        r'(<article class="ptab size-block" id="mesvak">[\s\S]*?<a class="gal-main"[^>]*>[\s\S]*?<img\b[^>]*>)',
+        r'\1' + badge,
+        html,
+        count=1,
+    )
+
+
 def stamp_product_html(html, p, lang, slug):
     html = strip_rollout_badges(html)
     html = badge_tabs(html, lang)
     html = badge_size_links(html, lang)
     html = badge_panel_heads(html, lang)
+    if slug == 'oral':
+        html = stamp_mesvak_soon(html, lang)
     if 'id="related-solutions"' not in html:
         html = html.replace('</main>', related_section(p, lang, slug) + '</main>', 1)
     return html
@@ -1435,7 +1454,7 @@ def write_redirects():
             rel = rel_t.format(slug=slug)
             target = href_t.format(dest=dest)
             html = (
-                f'<!DOCTYPE html>\n<html lang="{lang}" data-theme="light">\n<head>\n'
+                f'<!DOCTYPE html>\n<html lang="{lang}" data-theme="noir">\n<head>\n'
                 f'<meta charset="UTF-8">\n<meta name="robots" content="noindex,nofollow">\n'
                 f'<meta http-equiv="refresh" content="0; url={target}">\n'
                 f'<title>{labels[lang]}</title>\n'

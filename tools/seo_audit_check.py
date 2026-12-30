@@ -41,11 +41,10 @@ PRODUCT_PAGES = (
     '/محصولات/پایه/',
     '/محصولات/ساکشن-تیوب/',
     '/محصولات/سواب-های-دهانی-و-نگهدارنده/',
-    '/محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند-2/',
+    '/محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند/',
     '/en/products/oral-swabs-tube-holders/',
     '/en/products/specialized-bags-waste-management/',
     '/arabic/أكياس-متخصصة-وإدارة-النفايات/',
-    '/arabic/كيس-نفايات-pva/',
     '/arabic/نظافة-الفم/',
 )
 PRICE_KEYS = {'offers', 'price', 'priceCurrency'}
@@ -213,8 +212,9 @@ PREVIEW_ROBOTS = {
     'site/arabic/products-options/filters/index.html',
 }
 PVA_PAGES = {
-    'site/محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند-2/index.html',
-    'site/arabic/كيس-نفايات-pva/index.html',
+    'site/محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند/index.html',
+    'site/en/products/specialized-bags-waste-management/index.html',
+    'site/arabic/أكياس-متخصصة-وإدارة-النفايات/index.html',
 }
 ERROR_PAGES = {
     'site/404.html',
@@ -222,10 +222,10 @@ ERROR_PAGES = {
     'site/50x.html',
 }
 PVA_HREFLANG = (
-    ('fa-IR', 'https://abadis-med.com/محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند-2/'),
+    ('fa-IR', 'https://abadis-med.com/محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند/'),
     ('en', 'https://abadis-med.com/en/products/specialized-bags-waste-management/'),
-    ('ar', 'https://abadis-med.com/arabic/كيس-نفايات-pva/'),
-    ('x-default', 'https://abadis-med.com/محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند-2/'),
+    ('ar', 'https://abadis-med.com/arabic/أكياس-متخصصة-وإدارة-النفايات/'),
+    ('x-default', 'https://abadis-med.com/محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند/'),
 )
 
 

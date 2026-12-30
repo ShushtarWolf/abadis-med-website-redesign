@@ -58,6 +58,26 @@ async function openPage(page, path) {
   return leaked;
 }
 
+async function waitForLoadedImages(root) {
+  await root.evaluate(async (el) => {
+    const imgs = [...el.querySelectorAll('img')].filter((img) => {
+      const style = getComputedStyle(img);
+      if (style.display === 'none' || style.visibility === 'hidden') return false;
+      const box = img.getBoundingClientRect();
+      return box.width > 0 && box.height > 0;
+    });
+    for (const img of imgs) img.loading = 'eager';
+    await Promise.all(imgs.map((img) => new Promise((resolve) => {
+      if (img.complete) return resolve();
+      const done = () => resolve();
+      img.addEventListener('load', done, { once: true });
+      img.addEventListener('error', done, { once: true });
+      setTimeout(done, 8000);
+    })));
+    await Promise.all(imgs.map((img) => (img.decode ? img.decode().catch(() => {}) : null)));
+  });
+}
+
 async function maskLocators(page) {
   const masks = [];
   for (const sel of cfg.mask) {
@@ -101,17 +121,9 @@ async function shootElements(page, path, masks) {
     expect(indexes.length, `${item.id} has no visible match`).toBeGreaterThan(0);
     for (let nShot = 0; nShot < indexes.length; nShot++) {
       const one = loc.nth(indexes[nShot]);
+      await waitForLoadedImages(one);
       await one.scrollIntoViewIfNeeded({ timeout: 5_000 });
-      await one.evaluate(async (el) => {
-        const imgs = [...el.querySelectorAll('img')];
-        await Promise.all(imgs.map((img) => {
-          if (img.complete) return null;
-          return Promise.race([
-            img.decode().catch(() => {}),
-            new Promise((resolve) => setTimeout(resolve, 800)),
-          ]);
-        }));
-      });
+      await waitForLoadedImages(one);
       const name = item.each ? `${item.id}-${nShot + 1}.png` : `${item.id}.png`;
       await expect(one).toHaveScreenshot(name, {
         mask: masks,
@@ -179,6 +191,27 @@ for (const entry of cfg.pages) {
     expect(leaked, `request left 127.0.0.1: ${leaked.slice(0, 5).join(' ')}`).toEqual([]);
   });
 }
+
+test('fresh visitor with no saved theme gets noir', async ({ browser }) => {
+  const context = await browser.newContext({ colorScheme: 'light', locale: 'fa-IR' });
+  const page = await context.newPage();
+  await page.route('**/*', (route) => {
+    let host = '';
+    try { host = new URL(route.request().url()).hostname; } catch { /* ignore */ }
+    if (host === '127.0.0.1' || host === 'localhost') return route.continue();
+    return route.abort();
+  });
+  const response = await page.goto('/', { waitUntil: 'load', timeout: 30_000 });
+  expect(response).toBeTruthy();
+  expect(response.status()).toBeLessThan(400);
+  const state = await page.evaluate(() => ({
+    theme: document.documentElement.dataset.theme,
+    stored: localStorage.getItem('abadis-theme'),
+  }));
+  expect(state.theme).toBe('noir');
+  expect(state.stored).toBeNull();
+  await context.close();
+});
 
 const elementOnlyPaths = [...new Set((cfg.elements || []).filter((item) => item.elementOnly).map((item) => item.path))];
 for (const path of elementOnlyPaths) {

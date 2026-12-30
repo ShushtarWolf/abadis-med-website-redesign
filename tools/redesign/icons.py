@@ -404,6 +404,10 @@ def _ensure_contact_network_links(html: str) -> str:
 def decorate_fa_contact_main(html: str) -> str:
     """Icons on the hand-built FA contact list and the phase-2 block. Idempotent."""
     html = _dedupe_icons(html)
+    fa_phone = '<label>تلفن تماس<input name="phone" type="tel" dir="ltr" required autocomplete="tel" inputmode="tel"></label>'
+    fa_email = '<label>پست الکترونیک (اختیاری)<input name="email" type="email" dir="ltr" autocomplete="email"></label>'
+    if fa_phone in html and fa_email not in html:
+        html = html.replace(fa_phone, fa_phone + '\n      ' + fa_email, 1)
     if 'contact-dl' in html and 't.me/abadis_med' not in html.split('contact-dl', 1)[-1][:4000]:
         dl = f'''<dl class="contact-dl">
         <dt>{ch(svg_phone())}مرکز تماس:</dt><dd><a href="tel:+982192001017" dir="ltr">02192001017</a></dd>

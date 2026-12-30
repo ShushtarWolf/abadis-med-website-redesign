@@ -462,11 +462,14 @@ def feature_from_card(card_html, lang):
     cat_m = re.search(r'class="art-card-badge"[^>]*>([^<]+)</span>', card_html or '')
     title = alt.group(1) if alt else ''
     src = img.group(1) if img else ''
+    img_tag = re.search(r'<img[^>]*>', card_html or '')
+    style_m = re.search(r'\sstyle="([^"]*)"', img_tag.group(0)) if img_tag else None
+    style_attr = f' style="{style_m.group(1)}"' if style_m else ''
     time_html = f'<time{time_m.group(1)}>{time_m.group(2)}</time>' if time_m else ''
     kicker = T['feature']
     fmt_txt = fmt_m.group(1) if fmt_m else news_format_label('report', lang)
     cat_txt = cat_m.group(1) if cat_m else topic_label('events', lang)
-    img_html = f'<img src="{src}" alt="{esc(re.sub(r"<[^>]+>", "", title))}" decoding="async">' if src else ''
+    img_html = f'<img src="{src}" alt="{esc(re.sub(r"<[^>]+>", "", title))}" decoding="async"{style_attr}>' if src else ''
     return (
         f'<a class="news-feature" data-news-feature href="{href.group(1) if href else "#"}">'
         f'{img_html}<div class="news-feature-body">'
