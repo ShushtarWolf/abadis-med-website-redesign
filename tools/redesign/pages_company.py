@@ -1,7 +1,7 @@
 """About, dealers, contact extras, CSR/SDG extras, calculator, and footer pages."""
 import re, json, urllib.parse
 from lib import PAGES, SITE, esc, strip_tags, best_img, rewrite_html, href, fa, load
-from layout import page, page_hero, section_mark
+from layout import page, page_hero, section_mark, MAPS_HQ
 from render import picture, gallery_link, table, faq_list, aparat, secs, blocks_to_prose
 
 def B(path): return PAGES[path]['blocks']
@@ -1866,7 +1866,7 @@ def contact(write):
   </div></section>
   <section class="section" id="map"><div class="wrap"><h2 style="font-size:1.4rem;margin-bottom:14px">موقعیت دفتر مرکزی روی نقشه</h2>
     <div class="map-embed reveal"><iframe title="نقشه دفتر مرکزی آبادیس (نشان)" src="https://neshan.org/maps/iframe/places/9399a4513b6974a287127c06bd9269b9#c35.799-51.448-20z-0p/35.79866645611763/51.44826324948928" loading="lazy" allowfullscreen></iframe></div>
-    <p class="map-links"><a href="https://neshan.org/maps/places/9399a4513b6974a287127c06bd9269b9" target="_blank" rel="noopener">مسیریابی با نشان</a> · <a href="https://www.google.com/maps/search/?api=1&amp;query=35.79866,51.44826" target="_blank" rel="noopener">Google Maps</a> · <a href="https://waze.com/ul?ll=35.79866,51.44826&amp;navigate=yes" target="_blank" rel="noopener">Waze</a></p>
+    <p class="map-links"><a href="https://neshan.org/maps/places/9399a4513b6974a287127c06bd9269b9" target="_blank" rel="noopener">مسیریابی با نشان</a> · <a href="https://waze.com/ul?ll=35.79866,51.44826&amp;navigate=yes" target="_blank" rel="noopener">Waze</a></p>
   </div></section>
 <!-- /phase2:contact -->
 '''
@@ -1963,7 +1963,7 @@ def contact_i18n_main(lang, p):
   </div></section>
   <section class="section" id="map"><div class="wrap"><h2 style="font-size:1.4rem;margin-bottom:14px">{esc(map_h)}</h2>
     <div class="map-embed reveal"><iframe title="Abadis Head Office Map" src="https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d12944.211131436843!2d51.4482284!3d35.7986375!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0xcb1043d42c92e72e!2zQWJhZGlzIE1lZGljYWwgfCDZhdiu2KfYstmGINi32KjbjCDYotio2KfYr9uM2LM!5e0!3m2!1sen!2s!4v1614425899752!5m2!1sen!2s" loading="lazy" allowfullscreen></iframe></div>
-    <p class="map-links"><a href="https://www.google.com/maps/search/?api=1&amp;query=35.79866,51.44826" target="_blank" rel="noopener">Google Maps</a> · <a href="https://waze.com/ul?ll=35.79866,51.44826&amp;navigate=yes" target="_blank" rel="noopener">Waze</a></p>
+    <p class="map-links"><a href="{esc(MAPS_HQ)}" target="_blank" rel="noopener">Google Maps</a> · <a href="https://waze.com/ul?ll=35.79866,51.44826&amp;navigate=yes" target="_blank" rel="noopener">Waze</a></p>
   </div></section>'''
 
 
