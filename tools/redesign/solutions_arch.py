@@ -51,7 +51,7 @@ UI = {
         dept='بخش بیمارستان', use='میزان مصرف تقریبی', beds='تعداد تخت',
         ops='تعداد عمل ماهانه', bags='مصرف تقریبی کیسه‌های ساکشن در ماه',
         system='نوع سیستم ساکشن', center='نام مرکز درمانی', person='نام درخواست‌کننده',
-        phone='شماره تماس / واتساپ', send='ثبت و دیدن خلاصه',
+        phone='شماره تماس / واتساپ', email='پست الکترونیک (اختیاری)', send='ثبت و دیدن خلاصه',
         summary='خلاصه پیکربندی', reco='پیشنهاد تکمیلی از اجزای همین راهکار',
         wa='ارسال در واتساپ واحد فروش', mail='ارسال ایمیل به فروش',
         close='بستن',
@@ -99,7 +99,7 @@ UI = {
         dept='Hospital department', use='Approximate use', beds='Number of beds',
         ops='Operations per month', bags='Approximate suction bags per month',
         system='Suction system type', center='Facility name', person='Requester name',
-        phone='Phone / WhatsApp', send='Save and show the summary',
+        phone='Phone / WhatsApp', email='Email (optional)', send='Save and show the summary',
         summary='Configuration summary', reco='Complementary products from this solution',
         wa='Send on WhatsApp to sales', mail='Email sales',
         close='Close',
@@ -147,7 +147,7 @@ UI = {
         dept='قسم المستشفى', use='الاستهلاك التقريبي', beds='عدد الأسرّة',
         ops='عدد العمليات شهرياً', bags='الاستهلاك التقريبي لأكياس الشفط شهرياً',
         system='نوع نظام الشفط', center='اسم المركز العلاجي', person='اسم مقدّم الطلب',
-        phone='الهاتف / واتساب', send='تسجيل وعرض الملخص',
+        phone='الهاتف / واتساب', email='البريد الإلكتروني (اختياري)', send='تسجيل وعرض الملخص',
         summary='ملخص التهيئة', reco='منتجات مكمّلة من مكوّنات هذا الحل',
         wa='إرسال عبر واتساب المبيعات', mail='إرسال بريد إلى المبيعات',
         close='إغلاق',
@@ -421,6 +421,7 @@ def configurator(lang):
       <label>{esc(ui["center"])}<input name="center" data-sum="{esc(ui["center"])}" required></label>
       <label>{esc(ui["person"])}<input name="person" data-sum="{esc(ui["person"])}" required></label>
       <label>{esc(ui["phone"])}<input name="phone" data-sum="{esc(ui["phone"])}" required dir="ltr"></label>
+      <label>{esc(ui["email"])}<input name="email" data-sum="{esc(ui["email"])}" type="email" autocomplete="email" dir="ltr"></label>
     </div>
     <div class="ps-actions">
       <button class="btn btn-primary" type="submit">{esc(ui["send"])}</button>

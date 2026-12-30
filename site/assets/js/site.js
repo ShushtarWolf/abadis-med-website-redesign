@@ -590,9 +590,11 @@
     const to = formMailtoDefault;
     let subject = form.dataset.subject || 'درخواست از وب‌سایت';
     if (form.id === 'leadForm' && fd.get('topic')) subject += ' — ' + fd.get('topic');
+    const email = String(fd.get('email') || '').trim();
     const body = form.id === 'leadForm'
       ? ['نام: ' + (fd.get('name') || ''), 'مرکز درمانی / شرکت: ' + (fd.get('org') || ''),
-         'تلفن: ' + (fd.get('phone') || ''), 'موضوع: ' + (fd.get('topic') || ''), '', fd.get('msg') || ''].join('\n')
+         'تلفن: ' + (fd.get('phone') || '')].concat(email ? ['پست الکترونیک: ' + email] : [],
+         ['موضوع: ' + (fd.get('topic') || ''), '', fd.get('msg') || '']).join('\n')
       : formBodyLines(fd);
     return { to, subject, body, href: 'mailto:' + to + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body) };
   }
