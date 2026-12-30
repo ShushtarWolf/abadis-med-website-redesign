@@ -261,12 +261,49 @@
   background-position: left -80px center, right -80px center, 0 0;
   background-size: 250px auto, 250px auto, auto;
 }
-.fp-card img { height: 168px; width: auto; }
-.fp-card .slogan { margin: 10px 0 0; font-size: clamp(1.2rem, 3vw, 1.55rem); font-weight: 900; line-height: 1.5; }
-.fp-card .sub { margin: 4px 0 0; color: #5eead4; font-weight: 700; font-size: 16px; }
-.use { padding: 22px 24px; }
+.fp-card img { height: 168px; width: auto; margin-top: 10px; }
+.fp-card .fp-copy {
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+}
+.fp-card .slogan {
+  margin: 0; font-size: clamp(1.2rem, 3vw, 1.55rem); font-weight: 900; line-height: 1.5;
+  text-align: center; width: 100%;
+}
+.fp-card .sub {
+  margin: 8px 0 0; color: #5eead4; font-weight: 700; font-size: 18px; line-height: 1.7;
+  width: 100%; max-width: none; text-align: left;
+}
+.fp-card .sub span { display: block; }
+@media (min-width: 761px) {
+  .fp-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    padding: 24px 28px;
+  }
+  .fp-card .fp-copy {
+    grid-column: 1;
+    grid-row: 1;
+    max-width: calc(100% - 376px);
+  }
+  .fp-card .sub {
+    margin-top: 8px;
+    font-size: 20px; line-height: 1.7;
+  }
+  .fp-card img {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: right;
+    align-self: center;
+    margin-top: 0;
+  }
+}
+.use { padding: 22px 24px; height: 100%; }
 .use b { display: block; font-size: 16px; font-weight: 900; color: #05686b; margin-bottom: 6px; }
 .use p { margin: 0; font-size: 13.5px; line-height: 1.8; color: var(--ink-2); }
+.use p + p { margin-top: 0.7em; }
 [data-theme="dark"] .use b, [data-theme="noir"] .use b { color: var(--brand); }
 .banner {
   margin-top: 16px; background-color: #05686b; color: #fff; border-radius: 22px; padding: 16px 20px;
@@ -284,6 +321,16 @@
 .banner.en {
   background-position: left -50px center, 0 0;
 }
+.bb-band {
+  margin: 16px 0 0; background-color: #05686b; color: #fff; border-radius: 22px; padding: 16px 20px;
+  background-image: url("../brand/fingerprint-ridges.svg?v=20261227v3"), linear-gradient(#05686b, #05686b);
+  background-repeat: no-repeat;
+  background-position: left -40px center, 0 0;
+  background-size: 180px auto, auto;
+  font-size: 15px; font-weight: 700; line-height: 1.8;
+}
+html[dir="ltr"] .fp-card img { margin-left: auto; margin-right: 0; }
+html[dir="ltr"] .bb-band { text-align: left; }
 
 @media (max-width: 1100px) {
   .bb-qbar { grid-template-columns: 1fr 1fr; }
@@ -300,6 +347,36 @@
   .bb-m { white-space: normal; }
   .bb-scale { padding: 18px 16px; }
   .bb-color { min-height: 210px; }
+  .fp-card {
+    display: grid;
+    direction: ltr;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    align-items: start;
+    column-gap: 12px;
+    row-gap: 8px;
+  }
+  .fp-card .fp-copy {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-column: 1 / -1;
+    grid-row: 1 / span 2;
+    width: fit-content;
+    max-width: 100%;
+    justify-self: center;
+    margin: 0;
+  }
+  html[dir="rtl"] .fp-card .slogan,
+  html[dir="rtl"] .fp-card .sub { direction: rtl; }
+  .fp-card .slogan.is-wrapped { text-align: left; }
+  .fp-card .sub { margin-top: 0; }
+  .fp-card img {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: end;
+    align-self: start;
+    margin: 0;
+  }
 }
 @media (max-width: 430px) {
   .bb-hc h1 { font-size: 1.7rem; }
@@ -313,4 +390,5 @@
   .banner img { height: 48px; }
   .banner .t1 { font-size: 14.5px; line-height: 1.45; }
   .banner .t2 { font-size: 12.5px; }
+  .bb-band { padding: 14px 16px; font-size: 14px; }
 }

@@ -373,7 +373,6 @@ video.home-or-fill:not(.is-playing) {
 @media (prefers-reduced-motion: reduce) { .hx-ring, .hx-scan, .hx-product img { animation: none; } }
 .video-slot { margin: 0; position: relative; border-radius: 18px; overflow: hidden; border: 1px dashed var(--brand); background: var(--surface-2); }
 .video-slot img { display: block; width: 100%; height: auto; aspect-ratio: 16/9; object-fit: cover; opacity: .9; }
-.video-slot figcaption { position: absolute; inset-inline: 12px; bottom: 12px; padding: 6px 12px; border-radius: 10px; background: rgba(1,41,43,.72); color: #e8f3f3; font-size: .88rem; text-align: center; }
 .impact-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: center; }
 .impact-mark { width: 120px; height: auto; object-fit: cover; object-position: left; aspect-ratio: 1; filter: brightness(0) invert(1); opacity: .9; }
 /* Scroll-growth emblem (approved animation B). currentColor follows --on-deep in light, dark and noir. */

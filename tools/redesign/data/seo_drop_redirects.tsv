@@ -34,7 +34,7 @@ src	dst
 /موقعیت-های-شغلی/	/فرصت-های-همکاری/
 /solutions-hero-options/	/solutions/
 /sustainability/	/توسعه-پایدار/
-/تجارب-ما/	/academy/
+/تجارب-ما/	/
 /en/کیسه-ساکشن-2-لیتری/	/en/products/suction-bag/
 /en/کیسه-ساکشن-3-لیتری/	/en/products/suction-bag/
 /en/2020/01/02/اهدا-جوایز-قرعه-کشی-روز-پرستار-سال-۹۸/	/en/latest-news/
@@ -890,3 +890,15 @@ src	dst
 /کارشناس-تحقیقات-بازار/	/فرصت-های-همکاری/
 /کارشناس-فروش/	/فرصت-های-همکاری/
 /en/representatives_01/iraq/	/en/representatives/
+/academy/	/
+/en/academy/	/en/
+/arabic/academy/	/arabic/
+/ar/academy/	/arabic/
+/academy/login/	/
+/en/academy/login/	/en/
+/arabic/academy/login/	/arabic/
+/academy/_full/	/
+/en/academy/_full/	/en/
+/arabic/academy/_full/	/arabic/
+/ar/academy/_full/	/arabic/
+/experiences/	/

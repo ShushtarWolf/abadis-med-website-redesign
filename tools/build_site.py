@@ -12,18 +12,18 @@ LIVE = "https://abadis-med.com"
 NAV = [("", "خانه", "home"), ("products/", "محصولات", "products"),
        ("csr/", "مسئولیت اجتماعی", "csr"), ("contact/", "ارتباط با ما", "contact")]
 
-THEME_BOOT = """<script>(function(){var ok={light:1,dark:1,noir:1},t,d=document.documentElement;try{var q=new URLSearchParams(location.search).get('theme');if(q&&ok[q])localStorage.setItem('abadis-theme',q);t=localStorage.getItem('abadis-theme')}catch(e){}if(!ok[t])t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';d.dataset.theme=t;d.classList.add('js');var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==='light'?'#e8f3f3':t==='dark'?'#061719':'#0a0a12';if(t!=='light'){d.style.backgroundColor=t==='dark'?'#061719':'#0a0a12';d.style.colorScheme='dark'}})();</script>"""
+THEME_BOOT = """<script>(function(){var ok={light:1,dark:1,noir:1},t,d=document.documentElement;try{var q=new URLSearchParams(location.search).get('theme');if(q&&ok[q])localStorage.setItem('abadis-theme',q);t=localStorage.getItem('abadis-theme')}catch(e){}if(!ok[t])t='noir';d.dataset.theme=t;d.classList.add('js');var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==='light'?'#e8f3f3':t==='dark'?'#061719':'#0a0a12';if(t!=='light'){d.style.backgroundColor=t==='dark'?'#061719':'#0a0a12';d.style.colorScheme='dark'}})();</script>"""
 
 def head(p, title, desc, extra=""):
     return f"""<!DOCTYPE html>
-<html lang="fa" dir="rtl" data-theme="light">
+<html lang="fa" dir="rtl" data-theme="noir">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
 <meta name="description" content="{desc}">
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#e8f3f3">
+<meta name="theme-color" content="#0a0a12">
 {THEME_BOOT}
 <link rel="icon" href="{p}favicon.ico?v=20261128c" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="{p}assets/img/favicon-32.png?v=20261128c">
@@ -514,7 +514,7 @@ def contact():
         <dt>دفتر مرکزی:</dt><dd>ایران، تهران، قیطریه، خیابان اندرزگو، پلاک 104، واحد2</dd>
         <dt>کارخانه:</dt><dd>ایران،تهران،شهرک صنعتی شمس آباد، بلوار گلستان، کوچه گلشن ۱۹،پلاک۱۷</dd>
       </dl>
-      <div class="doc-links"><a href="{LIVE}/لیست-نمایندگان/" target="_blank" rel="noopener">لیست نمایندگان</a><a href="{LIVE}/ارتباط-با-ما/" target="_blank" rel="noopener">صفحهٔ فعلی ارتباط با ما</a></div>
+      <div class="doc-links"><a href="{LIVE}/لیست-نمایندگان/" target="_blank" rel="noopener">لیست نمایندگان</a></div>
     </div>
     <form class="card form reveal" id="leadForm">
       <h2 style="font-size:1.4rem">فرم درخواست</h2>
@@ -524,7 +524,6 @@ def contact():
       <label>موضوع<select name="topic"><option>استعلام قیمت</option><option>درخواست نمونه</option><option>نمایندگی و همکاری</option><option>صادرات</option><option>پشتیبانی و نصب</option></select></label>
       <label>پیام<textarea name="msg"></textarea></label>
       <button class="btn btn-primary" type="submit">آماده‌سازی ایمیل</button>
-      <p class="hint">این پیش‌نمایش سرور فرم ندارد؛ با زدن دکمه، ایمیل آماده در برنامهٔ ایمیل شما باز می‌شود.</p>
       <p class="form-status" id="formStatus" role="status"></p>
     </form>
   </div></section>

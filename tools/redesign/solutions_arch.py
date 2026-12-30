@@ -51,7 +51,7 @@ UI = {
         dept='بخش بیمارستان', use='میزان مصرف تقریبی', beds='تعداد تخت',
         ops='تعداد عمل ماهانه', bags='مصرف تقریبی کیسه‌های ساکشن در ماه',
         system='نوع سیستم ساکشن', center='نام مرکز درمانی', person='نام درخواست‌کننده',
-        phone='شماره تماس / واتساپ', send='ثبت و دیدن خلاصه',
+        phone='شماره تماس / واتساپ', email='پست الکترونیک (اختیاری)', send='ثبت و دیدن خلاصه',
         summary='خلاصه پیکربندی', reco='پیشنهاد تکمیلی از اجزای همین راهکار',
         wa='ارسال در واتساپ واحد فروش', mail='ارسال ایمیل به فروش',
         close='بستن',
@@ -99,7 +99,7 @@ UI = {
         dept='Hospital department', use='Approximate use', beds='Number of beds',
         ops='Operations per month', bags='Approximate suction bags per month',
         system='Suction system type', center='Facility name', person='Requester name',
-        phone='Phone / WhatsApp', send='Save and show the summary',
+        phone='Phone / WhatsApp', email='Email (optional)', send='Save and show the summary',
         summary='Configuration summary', reco='Complementary products from this solution',
         wa='Send on WhatsApp to sales', mail='Email sales',
         close='Close',
@@ -147,7 +147,7 @@ UI = {
         dept='قسم المستشفى', use='الاستهلاك التقريبي', beds='عدد الأسرّة',
         ops='عدد العمليات شهرياً', bags='الاستهلاك التقريبي لأكياس الشفط شهرياً',
         system='نوع نظام الشفط', center='اسم المركز العلاجي', person='اسم مقدّم الطلب',
-        phone='الهاتف / واتساب', send='تسجيل وعرض الملخص',
+        phone='الهاتف / واتساب', email='البريد الإلكتروني (اختياري)', send='تسجيل وعرض الملخص',
         summary='ملخص التهيئة', reco='منتجات مكمّلة من مكوّنات هذا الحل',
         wa='إرسال عبر واتساب المبيعات', mail='إرسال بريد إلى المبيعات',
         close='إغلاق',
@@ -277,9 +277,9 @@ SOLS = [
         slug='waste-management-pva', future=True,
         title=L('کنترل آلودگی و مدیریت پسماند', 'Contamination Control & Waste Management', 'السيطرة على التلوث وإدارة النفايات'),
         sub=L('فناوری مواد؛ افقی جدید در توسعه راهکارهای پایدار', 'Materials technology, a new horizon for sustainable solutions', 'تقنية المواد؛ أفق جديد لحلول مستدامة'),
+        showcase_photo='waste',
         parts=[
             P('other', 'pva', 'rnd', L('کیسه زباله PVA', 'PVA waste bag', 'كيس نفايات PVA'), None),
-            P('other', 'receiver', 'order', L('رسیور یکبار مصرف', 'Disposable receiver', 'وعاء تجميع ذو استعمال واحد'), 'receiver'),
         ],
     ),
 ]
@@ -322,6 +322,8 @@ def strip_rollout_badges(html):
     html = re.sub(
         r'\s*<p class="ps-hero-badge">(?:(?!</p>).)*ps-badge--(?:order|soon)(?:(?!</p>).)*</p>',
         '', html, flags=re.S)
+    # Exact class match, same as before. The mesvak overlay adds ps-badge--on-media,
+    # so this pattern leaves that span in place.
     html = re.sub(r'<span class="ps-badge ps-badge--(?:order|soon)">.*?</span>', '', html, flags=re.S)
     return html
 
@@ -395,7 +397,7 @@ def _part(p, lang, part):
     src = PHOTO.get(photo_key)
     img = (f'<img src="{p}{src}" alt="" width="96" height="72" loading="lazy">' if src else icons(p, 'product'))
     if part['hash'] == 'pva':
-        url = prod_href(p, lang, 'other', 'pva')
+        url = prod_href(p, lang, 'waste')
     else:
         url = prod_href(p, lang, part['slug'], part['hash'])
     return (f'<a class="ps-part" href="{url}">{img}<span>{badge(lang, part["status"])}'
@@ -419,6 +421,7 @@ def configurator(lang):
       <label>{esc(ui["center"])}<input name="center" data-sum="{esc(ui["center"])}" required></label>
       <label>{esc(ui["person"])}<input name="person" data-sum="{esc(ui["person"])}" required></label>
       <label>{esc(ui["phone"])}<input name="phone" data-sum="{esc(ui["phone"])}" required dir="ltr"></label>
+      <label>{esc(ui["email"])}<input name="email" data-sum="{esc(ui["email"])}" type="email" autocomplete="email" dir="ltr"></label>
     </div>
     <div class="ps-actions">
       <button class="btn btn-primary" type="submit">{esc(ui["send"])}</button>
@@ -430,7 +433,7 @@ def configurator(lang):
     <pre style="white-space:pre-wrap;font:inherit"></pre>
     <div class="ps-actions">
       <a class="btn btn-primary" id="sol-wa" href="https://wa.me/989100145809" target="_blank" rel="noopener">{esc(ui["wa"])}</a>
-      <a class="btn btn-ghost" id="sol-mail" href="mailto:info@abadis-med.com">{esc(ui["mail"])}</a>
+      <a class="btn btn-ghost" id="sol-mail" href="mailto:forms@abadis-med.com">{esc(ui["mail"])}</a>
     </div>
   </div>
 </dialog>'''
@@ -665,7 +668,7 @@ def _comp_card(p, lang, part):
     title = part['title'][lang] if part['title'] else BY_SLUG[part['slug']]['title'][lang]
     photo_key = part['photo'] if part['photo'] is not None else (part['hash'] or part['slug'])
     src = PHOTO.get(photo_key) or 'assets/img/c/611f0398754f-640.webp'
-    url = prod_href(p, lang, 'other', 'pva') if part['hash'] == 'pva' else prod_href(p, lang, part['slug'], part['hash'])
+    url = prod_href(p, lang, 'waste') if part['hash'] == 'pva' else prod_href(p, lang, part['slug'], part['hash'])
     b = badge(lang, part['status'])
     return (
         f'<a class="sol-comp-card" href="{url}">'
@@ -726,11 +729,15 @@ def _measurable_value_html(p, lang):
     )
 
 
-def _showcase_panel_html(p, lang, sol, is_first=True):
+def _showcase_panel_html(p, lang, sol, is_first=True, show_page_btn=True):
     slug = sol['slug']
     theme = PHIL.BY_SLUG[slug]
     url = sol_href(p, lang, slug)
     view_lbl = {'fa': 'صفحه تخصصی این راهکار', 'en': 'Full Solution Page', 'ar': 'صفحة الحل الكاملة'}[lang]
+    page_btn = (
+        f'<a class="btn btn-primary" href="{url}">{esc(view_lbl)}</a>'
+        if show_page_btn else ''
+    )
     parts_lbl = {'fa': 'اجزای این راهکار', 'en': 'Components of This Solution', 'ar': 'مكوّنات هذا الحل'}[lang]
     all_dim_lbl = {'fa': 'همه ابعاد راهکار', 'en': 'All Dimensions', 'ar': 'جميع الأبعاد'}[lang]
 
@@ -754,7 +761,7 @@ def _showcase_panel_html(p, lang, sol, is_first=True):
     body_paras = ''.join(f'<p style="margin:0 0 10px;line-height:1.85;text-align:justify">{esc(x[lang])}</p>' for x in theme['body'])
     after_paras = ''.join(f'<p style="margin:10px 0 0;line-height:1.85;font-weight:700">{esc(x[lang])}</p>' for x in theme['after'])
 
-    first_photo_key = sol['parts'][0]['photo'] or sol['parts'][0]['slug']
+    first_photo_key = sol.get('showcase_photo') or sol['parts'][0]['photo'] or sol['parts'][0]['slug']
     main_img = PHOTO.get(first_photo_key) or 'assets/img/c/38a87bcfaf85-1600.webp'
     n0_title, n0_body = theme['notes'][0][0][lang], theme['notes'][0][1][lang]
     n1_title, n1_body = theme['notes'][1][0][lang], theme['notes'][1][1][lang]
@@ -769,7 +776,7 @@ def _showcase_panel_html(p, lang, sol, is_first=True):
         f'<h2>{esc(theme["title"][lang])}</h2>'
         f'<p class="sol-showcase-lead">{esc(theme["lead"][lang])}</p>'
         f'</div>'
-        f'<a class="btn btn-primary" href="{url}">{esc(view_lbl)}</a>'
+        f'{page_btn}'
         f'</div>'
         f'<div class="sol-dim-tabs" role="tablist">{"".join(dim_tabs)}</div>'
         f'<div class="sol-showcase-split">'
@@ -869,7 +876,7 @@ def solution_main(p, lang, sol):
     )
     showcase = (
         f'<section class="section sol-showcase-sec" id="sol-detail"><div class="wrap">'
-        f'{_showcase_panel_html(p, lang, sol, is_first=True)}'
+        f'{_showcase_panel_html(p, lang, sol, is_first=True, show_page_btn=(sol["slug"] != "waste-management-pva"))}'
         f'{_measurable_value_html(p, lang)}'
         f'</div></section>'
     )
@@ -936,7 +943,7 @@ def architecture(p, lang, default='product', layers=False):
         _card(p, lang, prod_href(p, lang, c['slug']), c['title'][lang], c['sub'][lang], c['photo'], 'product', badge(lang, 'order'))
         for c in catalog_for(lang))
     sol_cards = ''.join(
-        _card(p, lang, sol_href(p, lang, s['slug']), s['title'][lang], s['sub'][lang], s['parts'][0]['photo'] or s['parts'][0]['slug'],
+        _card(p, lang, sol_href(p, lang, s['slug']), s['title'][lang], s['sub'][lang], s.get('showcase_photo') or s['parts'][0]['photo'] or s['parts'][0]['slug'],
               'solution', badge(lang, 'future') if s['future'] else f'<span class="ps-state">{esc(ui["active"])}</span>')
         for s in SOLS)
     legend = (f'<p class="ps-legend"><span>{esc(ui["legend"])}</span>'
@@ -1012,7 +1019,7 @@ def home_section(p, lang):
         _card(p, lang, prod_href(p, lang, c['slug']), c['title'][lang], c['sub'][lang], c['photo'], 'product', badge(lang, 'order'))
         for c in catalog_for(lang))
     sol_cards = ''.join(
-        _card(p, lang, sol_href(p, lang, s['slug']), s['title'][lang], s['sub'][lang], s['parts'][0]['photo'] or s['parts'][0]['slug'],
+        _card(p, lang, sol_href(p, lang, s['slug']), s['title'][lang], s['sub'][lang], s.get('showcase_photo') or s['parts'][0]['photo'] or s['parts'][0]['slug'],
               'solution', badge(lang, 'future') if s['future'] else f'<span class="ps-state">{esc(ui["active"])}</span>')
         for s in SOLS)
     prod_hub = href(p, lang, 'منتجات/' if lang == 'ar' else 'products/')
@@ -1289,11 +1296,27 @@ PRODUCT_FILES = [
 ]
 
 
+def stamp_mesvak_soon(html, lang):
+    """Keep the coming-soon overlay on the disposable suction toothbrush photo."""
+    if 'id="mesvak"' not in html or 'ps-badge--on-media' in html:
+        return html
+    soon = {'fa': 'به زودی', 'en': 'Coming soon', 'ar': 'قريباً'}.get(lang, 'به زودی')
+    badge = f'<span class="ps-badge ps-badge--soon ps-badge--on-media">{soon}</span>'
+    return re.sub(
+        r'(<article class="ptab size-block" id="mesvak">[\s\S]*?<a class="gal-main"[^>]*>[\s\S]*?<img\b[^>]*>)',
+        r'\1' + badge,
+        html,
+        count=1,
+    )
+
+
 def stamp_product_html(html, p, lang, slug):
     html = strip_rollout_badges(html)
     html = badge_tabs(html, lang)
     html = badge_size_links(html, lang)
     html = badge_panel_heads(html, lang)
+    if slug == 'oral':
+        html = stamp_mesvak_soon(html, lang)
     if 'id="related-solutions"' not in html:
         html = html.replace('</main>', related_section(p, lang, slug) + '</main>', 1)
     return html
@@ -1431,7 +1454,7 @@ def write_redirects():
             rel = rel_t.format(slug=slug)
             target = href_t.format(dest=dest)
             html = (
-                f'<!DOCTYPE html>\n<html lang="{lang}" data-theme="light">\n<head>\n'
+                f'<!DOCTYPE html>\n<html lang="{lang}" data-theme="noir">\n<head>\n'
                 f'<meta charset="UTF-8">\n<meta name="robots" content="noindex,nofollow">\n'
                 f'<meta http-equiv="refresh" content="0; url={target}">\n'
                 f'<title>{labels[lang]}</title>\n'

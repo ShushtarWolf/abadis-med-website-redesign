@@ -71,6 +71,7 @@
       panel.querySelector('[data-role="bar-b-label"]').textContent = info.bar_b_label;
       panel.querySelector('[data-role="bar-b-val"]').textContent = info.bar_b_val;
       panel.querySelector('[data-role="bar-b-fill"]').style.width = info.bar_b_pct + '%';
+      panel.classList.toggle('is-about-slide-07', root.getAttribute('data-w2') === 'about' && i === 6);
       panel.classList.remove('is-rippling');
       void panel.offsetWidth;
       panel.classList.add('is-rippling');

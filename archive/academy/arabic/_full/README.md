@@ -1,6 +1,7 @@
 # Full page backup (not linked from the site)
 
 This folder holds the complete previous version of the page, kept so nothing is deleted.
+It lives in `archive/academy/` and is not served from `site/`.
 
 - It is not linked from the header, footer, or language switcher.
 - Search engines should ignore it (`noindex`, and a local robots.txt).

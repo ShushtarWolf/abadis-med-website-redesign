@@ -1092,7 +1092,7 @@ COPY = {
         about='In one paragraph, describe your skills and the role you want:',
         aboutph='A short summary of results, interests and what you would add to the team…',
         back3='Back to step 3', submit='Submit application',
-        foot='After you submit, a structured summary is sent to human resources (info@abadis-med.com).',
+        foot='After you submit, a structured summary is sent to human resources (forms@abadis-med.com).',
         stepof='Step {n} of 4',
         dir='ltr',
     ),
@@ -1144,7 +1144,7 @@ COPY = {
         about='اشرح في فقرة قدراتك والفرصة التي تناسبك:',
         aboutph='ملخص الإنجازات والاهتمامات وما تضيفه إلى فريق آباديس…',
         back3='العودة إلى الخطوة ٣', submit='إرسال طلب التعاون',
-        foot='بعد الإرسال تصل خلاصة منظمة من النموذج إلى الموارد البشرية (info@abadis-med.com).',
+        foot='بعد الإرسال تصل خلاصة منظمة من النموذج إلى الموارد البشرية (forms@abadis-med.com).',
         stepof='الخطوة {n} من ٤',
         dir='rtl',
     ),
@@ -1265,7 +1265,7 @@ def career_form(lang, roles):
         for v in c['lang_opts']
     )
     return f'''<div class="cf-card">
-<form class="cf-form" id="c1-form" data-abadis-form="careers" data-mailto-form="info@abadis-med.com" data-subject="{esc(c["subject"])}" dir="{c["dir"]}">
+<form class="cf-form" id="c1-form" data-abadis-form="careers" data-mailto-form="forms@abadis-med.com" data-subject="{esc(c["subject"])}" dir="{c["dir"]}">
 <input type="hidden" name="form_name" value="careers">
 <div class="cf-stepper" role="tablist" aria-label="{esc(c["legend"])}">{''.join(tabs)}</div>
 <div class="cf-step-pane is-active" data-step-pane="1">

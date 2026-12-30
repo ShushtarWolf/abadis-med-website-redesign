@@ -2,7 +2,7 @@
 
 A small Flask app for the live star widget on abadis-med.com. It is ready to deploy as its own Liara app. This repository does not create the app and does not run `liara deploy`.
 
-`VOTE_ENDPOINT` in `tools/redesign/article_ratings.py` is `https://abadis-med.com/rating` (no trailing slash). The static site proxies that path to this app. Browsers call `https://abadis-med.com/rating/ratings/<slug>` and `https://abadis-med.com/rating/vote`.
+`VOTE_ENDPOINT` in `tools/redesign/article_ratings.py` is `https://abadis-med.com/rating` (no trailing slash). The static site proxies that path to this app. Browsers call `https://abadis-med.com/rating/ratings/<slug>` and `https://abadis-med.com/rating/vote`. Website forms post to `https://abadis-med.com/rating/forms/submit`.
 
 ## Endpoints
 
@@ -10,6 +10,7 @@ A small Flask app for the live star widget on abadis-med.com. It is ready to dep
 - `GET /ratings/<slug>` → `{"slug", "average", "count"}`. Unknown slugs are 404.
 - `POST /vote` with JSON `{"url", "stars"}`. `stars` is an integer from 1 to 5. `url` may be a full URL, a path, or a slug. It is normalised to one article slug. Only slugs loaded by the seed are accepted (404). A bad body is 400. The response is the updated `{"slug", "average", "count", "already"}`.
 - `OPTIONS` on `/vote` and `/ratings/<slug>` answers the browser preflight.
+- `POST /forms/submit` accepts multipart or urlencoded website forms and emails `forms@abadis-med.com`. The recipient is fixed on the server. Missing SMTP settings return 503 on this route only. `/health` and votes do not use mail.
 
 Product votes use the same visitor cookie, hashed IP, origin check and per-IP rate limit. Totals start at zero. Nothing is seeded.
 
@@ -71,8 +72,22 @@ JSON responses are `application/json` and `Cache-Control: no-store`. The nginx l
 | `TRUSTED_PROXY_HOPS` | Hop count for the `/rating/` proxy only. Unset means 3. Set `3`, or delete a leftover `1` or `2`. | `3` |
 | `TRUSTED_PROXY_HOPS_PUBLIC` | Hop count for `abadis-ratings.liara.run`. Unset means 1. Leave unset. | |
 | `IP_BUCKET_DEBUG` | `1` logs a short hash bucket and no raw IP. Leave unset after checking. | |
+| `FORM_SMTP_HOST` | SmarterMail host. Unset ⇒ forms return 503; ratings keep working. | `mail.abadis-med.com` |
+| `FORM_SMTP_PORT` | `465` (SSL) or `587` (STARTTLS). | `465` |
+| `FORM_SMTP_TLS` | `ssl` or `starttls`. Empty uses SSL on 465 and STARTTLS otherwise. | `ssl` |
+| `FORM_SMTP_USER` | SMTP login. | `forms@abadis-med.com` |
+| `FORM_SMTP_PASS` | SMTP password. Panel only. | |
+| `FORM_MAIL_FROM` | Envelope sender. | `forms@abadis-med.com` |
+| `FORM_MAIL_TO` | Fixed recipient. Client fields cannot change it. | `forms@abadis-med.com` |
+| `FORM_ALLOWED_ORIGINS` | Browser origins for `/forms/submit`. | `https://abadis-med.com,https://www.abadis-med.com` |
+| `FORM_RATE_PER_MIN` | Form posts per visitor IP per minute. Default 5. | `5` |
+| `FORM_RATE_GLOBAL_PER_MIN` | Form posts for the whole app per minute. Default 30. | `30` |
+| `FORM_MAX_BYTES` | Max form body. Default 256 KiB. | `262144` |
+| `FORM_MAX_ATTACH_BYTES` | Max attachment bytes if a form uploads files. Default 512 KiB. | `524288` |
+| `FORM_MAX_FIELD_CHARS` | Max characters kept per field. Default 4000. | `4000` |
+| `FORM_SMTP_TIMEOUT` | SMTP timeout in seconds. Default 12. | `12` |
 
-`.env.example` has those placeholders and nothing else. Do not commit a real database URI, password, or HMAC secret.
+`.env.example` has those placeholders and nothing else. Do not commit a real database URI, password, or HMAC secret. Ratings variables stay unchanged.
 
 Generate a secret locally with `python3 -c "import secrets; print(secrets.token_hex(32))"`.
 
@@ -101,7 +116,7 @@ python3 seed.py
 `DATABASE_URL` and `IP_HASH_SECRET` must be set first. Tests:
 
 ```
-python3 -m unittest test_api.py
+python3 -m unittest test_api.py test_forms.py
 ```
 
 They use `postgresql:///ratings_test` unless `DATABASE_URL` is already set.

@@ -522,6 +522,7 @@ def patch_pva():
     def page(lang):
         if lang == 'fa':
             return dict(
+                lang='fa',
                 h1='کیسه زباله PVA',
                 lead='کیسه محلول در آب برای جمع‌آوری و انتقال لباس، ملحفه و منسوجات قابل شست‌وشو.',
                 p='کیسه زباله PVA برای جمع‌آوری و انتقال لباس، ملحفه و منسوجات قابل شست‌وشو طراحی می‌شود. این نوع کیسه، در صورت سازگاری با فرایند شست‌وشو، همراه محتویات وارد ماشین لباس‌شویی می‌شود و در شرایط تعیین‌شده حل می‌گردد؛ در نتیجه نیاز به بازکردن کیسه و تخلیه دستی لباس‌ها کاهش می‌یابد.',
@@ -537,6 +538,7 @@ def patch_pva():
             )
         if lang == 'en':
             return dict(
+                lang='en',
                 h1='PVA waste bag',
                 lead='A water-soluble bag for collecting and transporting washable clothing, bed linen, and textiles.',
                 p='The PVA waste bag is designed for collecting and transporting washable clothing, bed linen, and textiles. When compatible with the laundry process, the bag can be placed in the washing machine together with its contents and dissolves under specified conditions, reducing the need to open the bag and manually unload the items.',
@@ -551,6 +553,7 @@ def patch_pva():
                 alt='Abadis PVA waste bag',
             )
         return dict(
+            lang='ar',
             h1='كيس نفايات PVA',
             lead='كيس يذوب في الماء لجمع الملابس والملاءات والمنسوجات القابلة للغسل ونقلها.',
             p='صُمم كيس نفايات PVA لجمع الملابس والملاءات والمنسوجات القابلة للغسل ونقلها. عندما يكون متوافقاً مع عملية الغسيل، يُدخل الكيس مع محتوياته إلى الغسالة ويذوب في الشروط المحددة، فيقلّ الاحتياج إلى فتح الكيس وتفريغ الملابس يدوياً.',
@@ -566,24 +569,27 @@ def patch_pva():
         )
     def html_for(d):
         lis = ''.join(f'<li>{H.escape(x)}</li>' for x in d['items'])
+        soon = {'fa': 'به زودی', 'en': 'Coming soon', 'ar': 'قريباً'}[d['lang']]
         return (f'<main id="main"><section class="page-hero"><div class="wrap">{d["crumbs"]}'
-                f'<h1>{H.escape(d["h1"])}</h1><p class="lead">{H.escape(d["lead"])}</p></div></section>'
+                f'<h1>{H.escape(d["h1"])}</h1>'
+                f'<p class="ps-hero-badge"><span class="ps-badge ps-badge--soon">{H.escape(soon)}</span></p>'
+                f'<p class="lead">{H.escape(d["lead"])}</p></div></section>'
                 f'<section class="section"><div class="wrap" style="display:grid;grid-template-columns:minmax(0,280px) 1fr;gap:28px;align-items:start">'
                 f'<figure class="media-frame reveal" style="margin:0;border-radius:20px;overflow:hidden;background:#fff">'
                 f'<img src="{img}" width="600" height="486" alt="{H.escape(d["alt"])}" loading="lazy" decoding="async"></figure>'
                 f'<div class="prose reveal"><p>{H.escape(d["p"])}</p><h2>{H.escape(d["h2"])}</h2><ul>{lis}</ul>'
-                f'<table class="pack-table glance-table"><thead><tr><th scope="col">{H.escape(d["name_h"])}</th>'
+                f'<div class="table-scroll" tabindex="0"><table class="pack-table glance-table"><thead><tr><th scope="col">{H.escape(d["name_h"])}</th>'
                 f'<th scope="col">{H.escape(d["code_h"])}</th></tr></thead><tbody><tr>'
-                f'<td>{H.escape(d["name"])}</td><td><bdi dir="ltr">—</bdi></td></tr></tbody></table>'
+                f'<td>{H.escape(d["name"])}</td><td><bdi dir="ltr">—</bdi></td></tr></tbody></table></div>'
                 f'</div></div></section></main>')
     # shells
     jobs = [
-        ('fa', SITE / 'محصولات/فیلترها/index.html', SITE / 'محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند-2/index.html',
-         'کیسه زباله PVA — مخازن طبی آبادیس', 'https://abadis-med.com/محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند-2/'),
+        ('fa', SITE / 'محصولات/فیلترها/index.html', SITE / 'محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند/index.html',
+         'کیسه زباله PVA — مخازن طبی آبادیس', 'https://abadis-med.com/محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند/'),
         ('en', SITE / 'en/products/filters/index.html', SITE / 'en/products/specialized-bags-waste-management/index.html',
          'PVA waste bag — Abadis Medical Reservoirs', 'https://abadis-med.com/en/products/specialized-bags-waste-management/'),
-        ('ar', SITE / 'arabic/الفلتر/index.html', SITE / 'arabic/كيس-نفايات-pva/index.html',
-         'كيس نفايات PVA — خزانات طبي آباديس', 'https://abadis-med.com/arabic/كيس-نفايات-pva/'),
+        ('ar', SITE / 'arabic/الفلتر/index.html', SITE / 'arabic/أكياس-متخصصة-وإدارة-النفايات/index.html',
+         'كيس نفايات PVA — خزانات طبي آباديس', 'https://abadis-med.com/arabic/أكياس-متخصصة-وإدارة-النفايات/'),
     ]
     for lang, shell, dest, title, can in jobs:
         if not shell.is_file():
@@ -597,20 +603,20 @@ def patch_pva():
         s2 = re.sub(r'<title>.*?</title>', f'<title>{H.escape(title)}</title>', s2, count=1, flags=re.S)
         s2 = re.sub(r'(<link rel="canonical" href=")[^"]*"', rf'\1{can}"', s2, count=1)
         hl = (
-            '<link rel="alternate" hreflang="fa-IR" href="https://abadis-med.com/محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند-2/">\n'
+            '<link rel="alternate" hreflang="fa-IR" href="https://abadis-med.com/محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند/">\n'
             '<link rel="alternate" hreflang="en" href="https://abadis-med.com/en/products/specialized-bags-waste-management/">\n'
-            '<link rel="alternate" hreflang="ar" href="https://abadis-med.com/arabic/كيس-نفايات-pva/">\n'
-            '<link rel="alternate" hreflang="x-default" href="https://abadis-med.com/محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند-2/">\n'
+            '<link rel="alternate" hreflang="ar" href="https://abadis-med.com/arabic/أكياس-متخصصة-وإدارة-النفايات/">\n'
+            '<link rel="alternate" hreflang="x-default" href="https://abadis-med.com/محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند/">\n'
         )
         if lang == 'fa':
             s2 = s2.replace('class="lang-link" href="../../en/products/filters/"', 'class="lang-link" href="../../en/products/specialized-bags-waste-management/"')
-            s2 = s2.replace('class="lang-link" href="../../arabic/الفلتر/"', 'class="lang-link" href="../../arabic/كيس-نفايات-pva/"')
+            s2 = s2.replace('class="lang-link" href="../../arabic/الفلتر/"', 'class="lang-link" href="../../arabic/أكياس-متخصصة-وإدارة-النفايات/"')
         elif lang == 'ar':
-            s2 = s2.replace('class="lang-link" href="../../محصولات/فیلترها/"', 'class="lang-link" href="../../محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند-2/"')
+            s2 = s2.replace('class="lang-link" href="../../محصولات/فیلترها/"', 'class="lang-link" href="../../محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند/"')
             s2 = s2.replace('class="lang-link" href="../../en/products/filters/"', 'class="lang-link" href="../../en/products/specialized-bags-waste-management/"')
             s2 = s2.replace('class="lang-link" href="../../arabic/الفلتر/"', 'class="lang-link" href="./"')
         if lang == 'en':
-            if 'كيس-نفايات-pva' not in s2 and 'specialized-bags-waste' not in s2:
+            if 'أكياس-متخصصة-وإدارة-النفايات' not in s2 and 'specialized-bags-waste' not in s2:
                 s2 = s2.replace('<link rel="canonical"', hl + '<link rel="canonical"', 1)
         else:
             s2 = re.sub(
@@ -618,7 +624,7 @@ def patch_pva():
                 '',
                 s2,
             )
-            if 'hreflang="ar" href="https://abadis-med.com/arabic/كيس-نفايات-pva/"' not in s2:
+            if 'hreflang="ar" href="https://abadis-med.com/arabic/أكياس-متخصصة-وإدارة-النفايات/"' not in s2:
                 s2 = s2.replace('<link rel="canonical"', hl + '<link rel="canonical"', 1)
         if lang in PVA_SEO_DESC:
             s2 = apply_pva_seo_desc(s2, lang)
@@ -650,7 +656,6 @@ def patch_redirects():
         '/en/what-is-a-chest-bottle-types-applications-and-how-chest-drainage-systems-work',
         '/en/what-is-a-microdrip-set-uses-components-differences-from-macrodrip-sets',
         '/en/what-is-an-iv-infusion-set-a-comprehensive-guide-to-types-components-applications-and-safety-standards',
-        'کیسه-های-تخصصی-و-مدیریت-پسماند-2',
         'از-اتاق-عمل-تا-کنترل-عفونت',
         'رنگبندی-کیسههای-زباله-بیمارستانی',
         '۴-برند-تولیدکننده-کیسه-ساکشن',
@@ -658,8 +663,8 @@ def patch_redirects():
     retarget = {
         '/en/canister-installation': '/en/installation-manual/canister-installation/',
         '/en/user-manuals': '/en/installation-manual/user-manuals/',
-        'کیسه-های-تخصصی-و-مدیریت-پسماند/': '/محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند-2/',
-        'کیسه-های-تخصصی-و-مدیریت-پسماند/?': '/محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند-2/',
+        'کیسه-های-تخصصی-و-مدیریت-پسماند/': '/محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند/',
+        'کیسه-های-تخصصی-و-مدیریت-پسماند/?': '/محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند/',
     }
     for rel in ('_redirects', 'liara_nginx.conf', 'redirects-nginx.conf'):
         p = SITE / rel
@@ -685,12 +690,7 @@ def patch_redirects():
                           '^/en/canister-installation/?$" "https://$host/en/installation-manual/canister-installation/"')
             s = s.replace('^/en/user-manuals/?$" "https://$host/en/installation-manual/"',
                           '^/en/user-manuals/?$" "https://$host/en/installation-manual/user-manuals/"')
-        # empty category still points at the solution page
-        s = s.replace('/solutions/waste-management-pva/',
-                      '/محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند-2/')
-        # that replacement is too broad if any other rule used the solution page.
-        # The specialized empty category was the one. Revert unrelated if we changed a wanted keep.
-        # catalogue and reservoir must stay. They don't use waste-management.
+        # Leave solution-page redirects untouched.
         if 'arabic/sustainability' not in s and rel != '_redirects':
             s += '\nrewrite "^/arabic/sustainability/?$" "https://$host/arabic/sdgs/" permanent;\n'
         if rel == '_redirects' and '/arabic/sustainability/' not in s:
@@ -705,9 +705,9 @@ def patch_redirects():
         if any(n in key for n in drop):
             # keep the empty category (no -2) as a redirect to the product
             if key.rstrip('/').endswith('کیسه-های-تخصصی-و-مدیریت-پسماند') and not key.rstrip('/').endswith('-2'):
-                data[key]['to'] = '/محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند-2/'
+                data[key]['to'] = '/محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند/'
                 continue
-            if key.rstrip('/').endswith('-2') or any(n in key for n in drop if 'پسماند-2' in n or n.startswith('/en/')):
+            if any(n in key for n in drop if n.startswith('/en/')):
                 data.pop(key, None)
     for key, info in list(data.items()):
         if key in ('/en/canister-installation/', '/en/user-manuals/'):
@@ -731,17 +731,23 @@ def patch_redirects():
     # empty category stays
     empty = '/محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند/'
     if empty in data:
-        data[empty]['to'] = '/محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند-2/'
+        data[empty]['to'] = '/محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند/'
     aj.write_text(json.dumps(data, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
-    # rewrite the empty-category stub if it exists
-    stub = SITE / 'محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند/index.html'
-    if stub.is_file():
-        write(stub, '<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8">'
-              '<title>کیسه زباله PVA</title><meta name="robots" content="noindex,nofollow">'
-              '<link rel="canonical" href="https://abadis-med.com/محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند-2/">'
-              '<meta http-equiv="refresh" content="0; url=../کیسه-های-تخصصی-و-مدیریت-پسماند-2/">'
-              '</head><body><p><a href="../کیسه-های-تخصصی-و-مدیریت-پسماند-2/">کیسه زباله PVA</a></p>'
-              '<script>location.replace("../کیسه-های-تخصصی-و-مدیریت-پسماند-2/")</script></body></html>\n')
+    # Old product URLs redirect to the category URL that now serves the PVA page.
+    for rel, lang, title, target, canonical in (
+        ('محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند-2/index.html', 'fa', 'کیسه زباله PVA',
+         '../کیسه-های-تخصصی-و-مدیریت-پسماند/',
+         'https://abadis-med.com/محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند/'),
+        ('arabic/كيس-نفايات-pva/index.html', 'ar', 'كيس نفايات PVA',
+         '../أكياس-متخصصة-وإدارة-النفايات/',
+         'https://abadis-med.com/arabic/أكياس-متخصصة-وإدارة-النفايات/'),
+    ):
+        write(SITE / rel, '<!DOCTYPE html><html lang="' + ('fa-IR' if lang == 'fa' else 'ar') + '" dir="rtl"><head><meta charset="utf-8">'
+              f'<title>{title}</title><meta name="robots" content="noindex, follow">'
+              f'<link rel="canonical" href="{canonical}">'
+              f'<meta http-equiv="refresh" content="0; url={target}">'
+              f'</head><body><p><a href="{target}">{title}</a></p>'
+              f'<script>location.replace("{target}")</script></body></html>\n')
     for rel, target in (
         ('en/canister-installation/index.html', '../installation-manual/canister-installation/'),
         ('en/user-manuals/index.html', '../installation-manual/user-manuals/'),
