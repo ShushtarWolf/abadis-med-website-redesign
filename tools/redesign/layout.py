@@ -14,8 +14,9 @@ from icons import (
     TH_URL, MD_URL, VG_URL, TEL_URL, MAIL_URL,
 )
 
-# HQ pin already used on the FA contact page (and the EN map embed is the same place).
-MAPS_HQ = 'https://www.google.com/maps/search/?api=1&query=35.79866,51.44826'
+# HQ pin: Niloufar's Google Maps ftid (25 Dec 2026). Same CID as the EN/AR contact
+# embed (0xcb1043d42c92e72e) and the previous coordinate pin 35.79866,51.44826.
+MAPS_HQ = 'https://www.google.com/maps?ftid=0x3f8e05c6eb9ab067:0xcb1043d42c92e72e'
 # Only Neshan place linked on the site (FA contact «مسیریابی با نشان»). No separate factory pin.
 NESHAN_HQ = 'https://neshan.org/maps/places/9399a4513b6974a287127c06bd9269b9'
 
