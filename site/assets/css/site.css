@@ -2104,6 +2104,8 @@ body.academy { background: #f3f8f8; }
 .ps-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .ps-dialog {
   border: 0; border-radius: 22px; padding: 0; width: min(640px, calc(100% - 24px)); max-height: calc(100% - 24px);
+  /* The global margin reset cancels the UA dialog centering (margin: auto). */
+  margin: auto; inset: 0;
   overflow: auto; background: var(--surface); color: var(--ink); box-shadow: var(--shadow);
 }
 .ps-dialog::backdrop { background: rgba(6, 30, 32, .55); }
