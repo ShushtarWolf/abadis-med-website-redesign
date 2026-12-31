@@ -1,5 +1,13 @@
 {
   "articles": {
+    "20107": {
+      "cats": [
+        "quality_standards",
+        "medical_equipment",
+        "abadis_products"
+      ],
+      "ctype": "educational"
+    },
     "20104": {
       "cats": [
         "infection_safety",
