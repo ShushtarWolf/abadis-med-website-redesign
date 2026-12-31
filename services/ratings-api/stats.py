@@ -123,6 +123,8 @@ def daily_salt(day):
         conn.execute('DELETE FROM stats_salts WHERE day < %s', (day - timedelta(days=1),))
         conn.execute('DELETE FROM stats_visitors WHERE day < %s', (day - timedelta(days=100),))
         conn.execute('DELETE FROM stats_visitors_lang WHERE day < %s', (day - timedelta(days=100),))
+        conn.execute('DELETE FROM stats_visit_sessions WHERE day < %s', (day - timedelta(days=100),))
+        conn.execute('DELETE FROM stats_visitor_hours WHERE day < %s', (day - timedelta(days=100),))
     salt = row['salt']
     with _salt_lock:
         _salts.clear()
@@ -228,7 +230,7 @@ def clean_ref_domain(raw):
     if not host or len(host) > 253 or _CTRL_RE.search(host):
         return ''
     if host in PRODUCTION_HOSTS or host in LOCAL_HOSTS:
-        return ''
+        return 'internal'
     return host
 
 
@@ -247,6 +249,18 @@ def source_of(utm, referrer):
     if referrer:
         return referrer
     return 'direct'
+
+
+def tehran_now():
+    return datetime.now(TEHRAN)
+
+
+def clean_click_flag(raw):
+    if raw in (True, 1, '1', 'true', 'yes'):
+        return True
+    if isinstance(raw, str) and raw.strip():
+        return True
+    return False
 
 
 def clean_label(raw):
@@ -324,8 +338,17 @@ def hit():
         ensure_schema()
         digest = visitor_hash(ip, ua, day, daily_salt(day), key)
         if kind_raw == 'page_view':
-            source = source_of(clean_utm(payload.get('u')), clean_ref_domain(payload.get('r')))
-            record_view(day, lang, path, source, digest)
+            utm = clean_utm(payload.get('u'))
+            source = source_of(utm, clean_ref_domain(payload.get('r')))
+            record_view(
+                day, lang, path, source, digest,
+                hour=tehran_now().hour,
+                utm_source=utm,
+                utm_medium=clean_utm(payload.get('um')),
+                utm_campaign=clean_utm(payload.get('uc')),
+                gclid=clean_click_flag(payload.get('g')),
+                fbclid=clean_click_flag(payload.get('f')),
+            )
         else:
             kind = clean_kind(kind_raw)
             if not kind:
@@ -336,7 +359,7 @@ def hit():
     return _no_content()
 
 
-def record_view(day, lang, path, source, visitor):
+def record_view(day, lang, path, source, visitor, hour=0, utm_source='', utm_medium='', utm_campaign='', gclid=False, fbclid=False):
     with db.connect() as conn:
         new_day = conn.execute(
             '''INSERT INTO stats_visitors (day, visitor) VALUES (%s, %s)
@@ -374,6 +397,72 @@ def record_view(day, lang, path, source, visitor):
         )
         # new_day is unused except as the overall unique marker for later totals.
         _ = new_day
+        home = 1 if is_home(path) else 0
+        hour = int(hour) if isinstance(hour, int) or (isinstance(hour, str) and str(hour).isdigit()) else 0
+        hour = max(0, min(hour, 23))
+        conn.execute(
+            '''INSERT INTO stats_hourly (day, hour, lang, views, home_views)
+               VALUES (%s, %s, %s, 1, %s)
+               ON CONFLICT (day, hour, lang) DO UPDATE SET
+                 views = stats_hourly.views + 1,
+                 home_views = stats_hourly.home_views + EXCLUDED.home_views''',
+            (day, hour, lang, home),
+        )
+        conn.execute(
+            '''INSERT INTO stats_visit_sessions (day, visitor, views, home_views, source, lang)
+               VALUES (%s, %s, 1, %s, %s, %s)
+               ON CONFLICT (day, visitor) DO UPDATE SET
+                 views = stats_visit_sessions.views + 1,
+                 home_views = stats_visit_sessions.home_views + EXCLUDED.home_views''',
+            (day, visitor, home, source, lang),
+        )
+        conn.execute(
+            '''INSERT INTO stats_visitor_hours (day, hour, visitor, views)
+               VALUES (%s, %s, %s, 1)
+               ON CONFLICT (day, hour, visitor) DO UPDATE SET
+                 views = stats_visitor_hours.views + 1''',
+            (day, hour, visitor),
+        )
+        if utm_source or utm_medium or utm_campaign:
+            conn.execute(
+                '''INSERT INTO stats_utm (day, lang, utm_source, utm_medium, utm_campaign, views)
+                   VALUES (%s, %s, %s, %s, %s, 1)
+                   ON CONFLICT (day, lang, utm_source, utm_medium, utm_campaign) DO UPDATE SET
+                     views = stats_utm.views + 1''',
+                (day, lang, utm_source, utm_medium, utm_campaign),
+            )
+        if gclid:
+            conn.execute(
+                '''INSERT INTO stats_click_ids (day, lang, kind, views)
+                   VALUES (%s, %s, 'gclid', 1)
+                   ON CONFLICT (day, lang, kind) DO UPDATE SET
+                     views = stats_click_ids.views + 1''',
+                (day, lang),
+            )
+        if fbclid:
+            conn.execute(
+                '''INSERT INTO stats_click_ids (day, lang, kind, views)
+                   VALUES (%s, %s, 'fbclid', 1)
+                   ON CONFLICT (day, lang, kind) DO UPDATE SET
+                     views = stats_click_ids.views + 1''',
+                (day, lang),
+            )
+
+
+def bump_ops(field):
+    if field not in ('form_ok', 'rating_views'):
+        return
+    try:
+        ensure_schema()
+        day = tehran_today()
+        with db.connect() as conn:
+            conn.execute(
+                f'''INSERT INTO stats_ops_daily (day, {field}) VALUES (%s, 1)
+                    ON CONFLICT (day) DO UPDATE SET {field} = stats_ops_daily.{field} + 1''',
+                (day,),
+            )
+    except Exception as exc:
+        log.warning('stats ops not recorded: %s', exc.__class__.__name__)
 
 
 def record_event(day, lang, kind, label):
@@ -574,33 +663,132 @@ def _login_path():
     return _stats_path()
 
 
+
+
+RANGE_KEYS = ('today', 'yesterday', '7', '30')
+SINGLE_HOME_MIN = 8
+HOUR_BURST = 50
+SOURCE_GROUPS = (
+    ('direct', 'مستقیم'),
+    ('internal', 'داخلی'),
+    ('google', 'Google'),
+    ('instagram', 'Instagram'),
+    ('telegram', 'Telegram'),
+    ('linkedin', 'LinkedIn'),
+)
+
+
+def admin_ok():
+    if current_user():
+        return True
+    auth = request.authorization
+    if auth and check_password(auth.username or '', auth.password or ''):
+        return True
+    return False
+
+
 def parse_range():
-    raw = (request.args.get('days') or '7').strip()
-    days = 7
-    if raw in ('7', '30', '90'):
-        days = int(raw)
+    raw = (request.args.get('range') or request.args.get('days') or 'today').strip().lower()
+    if raw in ('1', 'today'):
+        key = 'today'
+    elif raw == 'yesterday':
+        key = 'yesterday'
+    elif raw in ('7', '30'):
+        key = raw
+    else:
+        key = 'today'
     lang = (request.args.get('lang') or '').strip().lower()
     if lang not in LANGS:
         lang = ''
-    end = tehran_today()
-    start = end - timedelta(days=days - 1)
-    return days, lang, start, end
+    today = tehran_today()
+    if key == 'today':
+        start = end = today
+        chosen = today
+    elif key == 'yesterday':
+        start = end = today - timedelta(days=1)
+        chosen = start
+    else:
+        days = int(key)
+        end = today
+        start = end - timedelta(days=days - 1)
+        chosen = today
+    return key, lang, start, end, chosen
 
 
-def load_dashboard(days, lang, start, end):
-    ensure_schema()
-    where = 'day BETWEEN %s AND %s'
-    params: list = [start, end]
+def _lang_clause(lang, alias=''):
+    prefix = (alias + '.') if alias else ''
     if lang:
-        where += ' AND lang = %s'
-        params.append(lang)
+        return f' AND {prefix}lang = %s', [lang]
+    return '', []
+
+
+def _sum_hourly(conn, day, lang, max_hour):
+    extra, params = _lang_clause(lang)
+    row = conn.execute(
+        f'''SELECT COALESCE(SUM(views), 0) AS views
+            FROM stats_hourly
+            WHERE day = %s AND hour <= %s{extra}''',
+        [day, max_hour] + params,
+    ).fetchone()
+    return int(row['views'])
+
+
+def _pct(now, prev):
+    if prev <= 0:
+        return '—' if now <= 0 else '—'
+    change = ((now - prev) / prev) * 100
+    sign = '+' if change > 0 else ''
+    text = f'{sign}{change:.0f}'
+    return fa_digits(text) + '٪'
+
+
+def classify_source(source):
+    value = (source or '').lower()
+    if value in ('direct', 'internal'):
+        return value
+    if value.startswith('utm:'):
+        return 'utm'
+    host = value
+    if 'google.' in host or host.endswith('google.com') or host == 'google.com':
+        return 'google'
+    if 'instagram.' in host or host == 'instagram.com' or host == 'l.instagram.com':
+        return 'instagram'
+    if host in ('t.me', 'telegram.org', 'web.telegram.org') or host.endswith('.t.me'):
+        return 'telegram'
+    if 'linkedin.' in host or host == 'linkedin.com' or host == 'lnkd.in':
+        return 'linkedin'
+    return 'other'
+
+
+def suspected_from_sessions(sessions, hour_rows):
+    burst = {row['visitor'] for row in hour_rows if int(row['views']) >= HOUR_BURST}
+    by_source = {}
+    for row in sessions:
+        if int(row['views']) == 1 and int(row['home_views']) == 1:
+            by_source.setdefault(row['source'], []).append(row['visitor'])
+    flagged = set(burst)
+    for source, visitors in by_source.items():
+        if source in ('direct', 'internal', ''):
+            continue
+        if len(visitors) >= SINGLE_HOME_MIN:
+            flagged.update(visitors)
+    views = 0
+    visitors = 0
+    for row in sessions:
+        if row['visitor'] in flagged:
+            visitors += 1
+            views += int(row['views'])
+    return views, visitors, flagged
+
+
+def load_dashboard(range_key, lang, start, end, chosen):
+    ensure_schema()
+    extra, lang_params = _lang_clause(lang)
+    params = [start, end] + lang_params
+    where = 'day BETWEEN %s AND %s' + extra
+    now = tehran_now()
+    max_hour = now.hour if end == tehran_today() else 23
     with db.connect() as conn:
-        daily = conn.execute(
-            f'''SELECT day, SUM(views) AS views, SUM(home_views) AS home_views, SUM(visitors) AS visitors
-                FROM stats_daily WHERE {where}
-                GROUP BY day ORDER BY day''',
-            params,
-        ).fetchall()
         totals = conn.execute(
             f'''SELECT COALESCE(SUM(views), 0) AS views,
                        COALESCE(SUM(home_views), 0) AS home_views,
@@ -609,73 +797,243 @@ def load_dashboard(days, lang, start, end):
             params,
         ).fetchone()
         if not lang:
-            unique_days = conn.execute(
-                '''SELECT day, COUNT(*) AS visitors FROM stats_visitors
-                   WHERE day BETWEEN %s AND %s GROUP BY day''',
-                (start, end),
-            ).fetchall()
             unique_total = conn.execute(
                 '''SELECT COUNT(*) AS visitors FROM stats_visitors
                    WHERE day BETWEEN %s AND %s''',
                 (start, end),
             ).fetchone()
+            visitors_total = int(unique_total['visitors'])
         else:
-            unique_days = []
-            unique_total = None
+            visitors_total = int(totals['visitors'])
+        home_langs = conn.execute(
+            '''SELECT lang, SUM(home_views) AS home_views
+               FROM stats_daily WHERE day BETWEEN %s AND %s
+               GROUP BY lang''',
+            (start, end),
+        ).fetchall()
         pages = conn.execute(
             f'''SELECT path, SUM(views) AS views FROM stats_pages WHERE {where}
-                GROUP BY path ORDER BY views DESC, path LIMIT 20''',
+                GROUP BY path ORDER BY views DESC, path LIMIT 15''',
             params,
         ).fetchall()
         sources = conn.execute(
             f'''SELECT source, SUM(views) AS views FROM stats_sources WHERE {where}
-                GROUP BY source ORDER BY views DESC, source LIMIT 20''',
+                GROUP BY source ORDER BY views DESC, source''',
             params,
         ).fetchall()
         events = conn.execute(
-            f'''SELECT kind, SUM(n) AS n FROM stats_events WHERE {where}
-                GROUP BY kind ORDER BY n DESC, kind''',
-            params,
-        ).fetchall()
-        event_rows = conn.execute(
             f'''SELECT kind, label, SUM(n) AS n FROM stats_events WHERE {where}
-                GROUP BY kind, label ORDER BY n DESC, kind, label LIMIT 30''',
+                GROUP BY kind, label''',
             params,
         ).fetchall()
-        langs = conn.execute(
-            '''SELECT lang, SUM(views) AS views, SUM(home_views) AS home_views, SUM(visitors) AS visitors
-               FROM stats_daily WHERE day BETWEEN %s AND %s
-               GROUP BY lang ORDER BY lang''',
+        hourly_rows = conn.execute(
+            f'''SELECT hour, SUM(views) AS views FROM stats_hourly
+                WHERE day = %s{extra}
+                GROUP BY hour ORDER BY hour''',
+            [chosen] + lang_params,
+        ).fetchall()
+        sessions = conn.execute(
+            f'''SELECT visitor, views, home_views, source, lang
+                FROM stats_visit_sessions WHERE {where}''',
+            params,
+        ).fetchall()
+        hour_burst = conn.execute(
+            '''SELECT visitor, MAX(views) AS views FROM stats_visitor_hours
+               WHERE day BETWEEN %s AND %s
+               GROUP BY day, hour, visitor''',
             (start, end),
         ).fetchall()
-    by_day = {row['day']: row for row in daily}
-    unique_by_day = {row['day']: int(row['visitors']) for row in unique_days}
-    series = []
-    cursor = start
-    while cursor <= end:
-        row = by_day.get(cursor)
-        visitors = unique_by_day.get(cursor, 0) if not lang else (int(row['visitors']) if row else 0)
-        series.append({
-            'date': cursor,
-            'views': int(row['views']) if row else 0,
-            'home_views': int(row['home_views']) if row else 0,
-            'visitors': visitors,
-        })
-        cursor += timedelta(days=1)
-    visitors_total = int(unique_total['visitors']) if unique_total is not None else int(totals['visitors'])
+        utm_rows = conn.execute(
+            f'''SELECT utm_source, utm_medium, utm_campaign, SUM(views) AS views
+                FROM stats_utm WHERE {where}
+                GROUP BY utm_source, utm_medium, utm_campaign
+                ORDER BY views DESC LIMIT 30''',
+            params,
+        ).fetchall()
+        click_rows = conn.execute(
+            f'''SELECT kind, SUM(views) AS views FROM stats_click_ids WHERE {where}
+                GROUP BY kind''',
+            params,
+        ).fetchall()
+        ops = conn.execute(
+            '''SELECT COALESCE(SUM(form_ok), 0) AS form_ok,
+                      COALESCE(SUM(rating_views), 0) AS rating_views
+               FROM stats_ops_daily WHERE day BETWEEN %s AND %s''',
+            (start, end),
+        ).fetchone()
+        votes = conn.execute(
+            '''SELECT COUNT(*) AS n FROM votes
+               WHERE (created_at AT TIME ZONE 'Asia/Tehran')::date BETWEEN %s AND %s''',
+            (start, end),
+        ).fetchone()
+        product_votes = conn.execute(
+            '''SELECT COUNT(*) AS n FROM product_votes
+               WHERE (created_at AT TIME ZONE 'Asia/Tehran')::date BETWEEN %s AND %s''',
+            (start, end),
+        ).fetchone()
+        logs = conn.execute(
+            '''SELECT date, page_views, unique_visitors, homepage_fa, homepage_en, homepage_ar,
+                      referrers_json, top_pages_json, hourly_json, gsc_clicks, gsc_impressions, source
+               FROM daily_log_summary
+               WHERE date BETWEEN %s AND %s
+               ORDER BY date''',
+            (start, end),
+        ).fetchall()
+        today = tehran_today()
+        today_views = _sum_hourly(conn, today, lang, now.hour)
+        yday_views = _sum_hourly(conn, today - timedelta(days=1), lang, now.hour)
+        week_views = _sum_hourly(conn, today - timedelta(days=7), lang, now.hour)
+    suspected_views, suspected_visitors, _flagged = suspected_from_sessions(sessions, hour_burst)
+    real_views = max(0, int(totals['views']) - suspected_views)
+    real_visitors = max(0, visitors_total - suspected_visitors)
+    grouped = {key: 0 for key, _label in SOURCE_GROUPS}
+    other = []
+    for row in sources:
+        kind = classify_source(row['source'])
+        views = int(row['views'])
+        if kind in grouped:
+            grouped[kind] += views
+        elif kind == 'other':
+            other.append({'source': row['source'], 'views': views})
+        elif kind == 'utm':
+            grouped.setdefault('utm_total', 0)
+    hourly = [{'hour': h, 'views': 0} for h in range(24)]
+    for row in hourly_rows:
+        hourly[int(row['hour'])]['views'] = int(row['views'])
+    clicks = {
+        'phone': 0, 'whatsapp': 0, 'email': 0, 'download': 0,
+        'contact': 0, 'quote': 0, 'form_submit': 0,
+    }
+    for row in events:
+        kind = row['kind']
+        label = (row['label'] or '').lower()
+        n = int(row['n'])
+        if kind in ('phone', 'whatsapp', 'email', 'download', 'form_submit'):
+            clicks[kind] += n
+        elif kind == 'cta':
+            if any(token in label for token in ('quote', 'قیمت', 'export', 'همکاری صادراتی')):
+                clicks['quote'] += n
+            elif any(token in label for token in ('contact', 'ارتباط', 'تماس با فروش', 'contact_click')):
+                clicks['contact'] += n
+    home_by_lang = {code: 0 for code in LANGS}
+    for row in home_langs:
+        if row['lang'] in home_by_lang:
+            home_by_lang[row['lang']] = int(row['home_views'] or 0)
     return {
         'totals': {
             'views': int(totals['views']),
             'home_views': int(totals['home_views']),
             'visitors': visitors_total,
+            'real_views': real_views,
+            'real_visitors': real_visitors,
+            'bot_views': suspected_views,
+            'bot_visitors': suspected_visitors,
         },
-        'days': series,
+        'home_langs': home_by_lang,
         'pages': pages,
-        'sources': sources,
-        'events': events,
-        'event_rows': event_rows,
-        'langs': langs,
+        'sources': grouped,
+        'other_sources': other[:20],
+        'utm': utm_rows,
+        'click_ids': {row['kind']: int(row['views']) for row in click_rows},
+        'hourly': hourly,
+        'clicks': clicks,
+        'ops': {
+            'form_ok': int(ops['form_ok']),
+            'rating_views': int(ops['rating_views']),
+            'votes': int(votes['n']) + int(product_votes['n']),
+        },
+        'compare': {
+            'today': today_views,
+            'yesterday': yday_views,
+            'week': week_views,
+            'vs_yesterday': _pct(today_views, yday_views),
+            'vs_week': _pct(today_views, week_views),
+        },
+        'logs': logs,
+        'max_hour': max_hour,
+        'range_key': range_key,
     }
+
+
+def _json_obj(raw, fallback):
+    if isinstance(raw, (dict, list)):
+        return raw
+    if not isinstance(raw, str) or not raw.strip():
+        return fallback
+    try:
+        data = json.loads(raw)
+    except ValueError:
+        return fallback
+    return data if isinstance(data, type(fallback)) else fallback
+
+
+def import_summary():
+    if not configured():
+        return jsonify(ok=False, error='not_configured'), 503
+    if not admin_ok():
+        resp = jsonify(ok=False, error='unauthorized')
+        resp.status_code = 401
+        resp.headers['WWW-Authenticate'] = 'Basic realm="abadis-stats"'
+        return _admin_headers(resp)
+    payload = request.get_json(silent=True)
+    if payload is None:
+        raw = request.get_data(cache=False, as_text=True) or ''
+        try:
+            payload = json.loads(raw) if raw else None
+        except ValueError:
+            payload = None
+    rows = payload if isinstance(payload, list) else [payload]
+    if not rows or not isinstance(rows[0], dict):
+        return jsonify(ok=False, error='bad_request'), 400
+    saved = []
+    try:
+        ensure_schema()
+        with db.connect() as conn:
+            for row in rows:
+                day = date.fromisoformat(str(row.get('date') or '').strip())
+                referrers = row.get('referrers', row.get('referrers_json', {}))
+                pages = row.get('top_pages', row.get('top_pages_json', []))
+                hourly = row.get('hourly', row.get('hourly_json', []))
+                conn.execute(
+                    '''INSERT INTO daily_log_summary (
+                         date, page_views, unique_visitors, homepage_fa, homepage_en, homepage_ar,
+                         referrers_json, top_pages_json, hourly_json, gsc_clicks, gsc_impressions, source
+                       ) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
+                       ON CONFLICT (date) DO UPDATE SET
+                         page_views = EXCLUDED.page_views,
+                         unique_visitors = EXCLUDED.unique_visitors,
+                         homepage_fa = EXCLUDED.homepage_fa,
+                         homepage_en = EXCLUDED.homepage_en,
+                         homepage_ar = EXCLUDED.homepage_ar,
+                         referrers_json = EXCLUDED.referrers_json,
+                         top_pages_json = EXCLUDED.top_pages_json,
+                         hourly_json = EXCLUDED.hourly_json,
+                         gsc_clicks = COALESCE(EXCLUDED.gsc_clicks, daily_log_summary.gsc_clicks),
+                         gsc_impressions = COALESCE(EXCLUDED.gsc_impressions, daily_log_summary.gsc_impressions),
+                         source = EXCLUDED.source''',
+                    (
+                        day,
+                        int(row.get('page_views') or 0),
+                        int(row.get('unique_visitors') or 0),
+                        int(row.get('homepage_fa') or 0),
+                        int(row.get('homepage_en') or 0),
+                        int(row.get('homepage_ar') or 0),
+                        json.dumps(_json_obj(referrers, {}), ensure_ascii=False),
+                        json.dumps(_json_obj(pages, []), ensure_ascii=False),
+                        json.dumps(_json_obj(hourly, []), ensure_ascii=False),
+                        None if row.get('gsc_clicks') in (None, '') else int(row.get('gsc_clicks')),
+                        None if row.get('gsc_impressions') in (None, '') else int(row.get('gsc_impressions')),
+                        str(row.get('source') or 'import')[:80],
+                    ),
+                )
+                saved.append(day.isoformat())
+    except (ValueError, TypeError):
+        return jsonify(ok=False, error='bad_request'), 400
+    except Exception as exc:
+        log.warning('stats import failed: %s', exc.__class__.__name__)
+        return jsonify(ok=False, error='unavailable'), 503
+    resp = jsonify(ok=True, saved=saved)
+    return _admin_headers(resp)
 
 
 def stats_page():
@@ -683,13 +1041,13 @@ def stats_page():
         return _html(login_page('سامانه آمار هنوز پیکربندی نشده است.'), 503)
     if not current_user():
         return _html(login_page(), 401)
-    days, lang, start, end = parse_range()
+    range_key, lang, start, end, chosen = parse_range()
     try:
-        data = load_dashboard(days, lang, start, end)
+        data = load_dashboard(range_key, lang, start, end, chosen)
     except Exception as exc:
         log.warning('stats dashboard failed: %s', exc.__class__.__name__)
         return _html(login_page('خواندن آمار ممکن نشد.'), 503)
-    return _html(dashboard_page(days, lang, start, end, data))
+    return _html(dashboard_page(range_key, lang, start, end, chosen, data))
 
 
 def fa_digits(value):
@@ -704,47 +1062,27 @@ def fa_num(value):
 
 
 def jalali_label(day):
-    # Compact Gregorian ISO is stable in tables; show Persian digits.
     return '<bdi dir="ltr">' + fa_digits(day.isoformat()) + '</bdi>'
 
 
-KIND_FA = {
-    'outbound': 'پیوند خروجی',
-    'phone': 'تماس تلفنی',
-    'whatsapp': 'واتساپ',
-    'email': 'ایمیل',
-    'cta': 'دکمه اقدام',
-    'download': 'دانلود',
-    'form_submit': 'ارسال فرم',
-}
 LANG_FA = {'fa': 'فارسی', 'en': 'English', 'ar': 'العربية'}
-SOURCE_FA = {'direct': 'مستقیم'}
+RANGE_FA = {'today': 'امروز', 'yesterday': 'دیروز', '7': '۷ روز', '30': '۳۰ روز'}
 
 
-def source_label(source):
-    if source in SOURCE_FA:
-        return SOURCE_FA[source]
-    if source.startswith('utm:'):
-        return 'utm: ' + source[4:]
-    return source
-
-
-def bar_chart(series, key, color):
-    peak = max((row[key] for row in series), default=0) or 1
+def hour_chart(series):
+    peak = max((row['views'] for row in series), default=0) or 1
     width = 640
     height = 140
-    n = max(len(series), 1)
+    n = 24
     gap = 2
     bar_w = max(2, (width - gap * n) / n)
-    parts = [
-        f'<svg class="chart" viewBox="0 0 {width} {height}" role="img" aria-hidden="true">'
-    ]
+    parts = [f'<svg class="chart" viewBox="0 0 {width} {height}" role="img" aria-hidden="true">']
     for i, row in enumerate(series):
-        h = int((row[key] / peak) * (height - 8))
+        h = int((row['views'] / peak) * (height - 8))
         x = i * (bar_w + gap)
         y = height - h
         parts.append(
-            f'<rect x="{x:.1f}" y="{y:.1f}" width="{bar_w:.1f}" height="{h:.1f}" fill="{color}" rx="1"></rect>'
+            f'<rect x="{x:.1f}" y="{y:.1f}" width="{bar_w:.1f}" height="{h:.1f}" fill="#087673" rx="1"></rect>'
         )
     parts.append('</svg>')
     return ''.join(parts)
@@ -769,7 +1107,7 @@ p, label { margin: 0 0 10px; }
 .muted { color: var(--muted); font-size: 0.92rem; }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin: 14px 0; }
 .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px; }
 .kpi b { display: block; font-size: 1.35rem; font-variant-numeric: tabular-nums; }
 .btn, button, .chip { font-family: inherit; font-size: 16px; min-height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); padding: 8px 12px; text-decoration: none; display: inline-flex; align-items: center; }
@@ -783,6 +1121,7 @@ th { font-weight: 500; color: var(--muted); font-size: 0.9rem; }
 .err { color: #9b2c2c; }
 .actions { margin-top: 14px; display: flex; justify-content: flex-start; }
 @media (max-width: 640px) { .kpis { grid-template-columns: 1fr; } }
+@media (min-width: 800px) { .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 '''
 
 
@@ -818,49 +1157,75 @@ def login_page(error=''):
 '''
 
 
-def _qs(days, lang):
-    parts = [f'days={days}']
+def _qs(range_key, lang):
+    parts = ['range=' + range_key]
     if lang:
         parts.append('lang=' + lang)
     return '?' + '&amp;'.join(parts)
 
 
-def dashboard_page(days, lang, start, end, data):
+def dashboard_page(range_key, lang, start, end, chosen, data):
     base = html.escape(_stats_path())
     chips = []
-    for n, label in ((7, '۷ روز'), (30, '۳۰ روز'), (90, '۹۰ روز')):
-        on = ' is-on' if n == days else ''
-        chips.append(f'<a class="chip{on}" href="{base}{_qs(n, lang)}">{label}</a>')
-    lang_chips = [f'<a class="chip{" is-on" if not lang else ""}" href="{base}{_qs(days, "")}">همه زبان‌ها</a>']
+    for key in RANGE_KEYS:
+        on = ' is-on' if key == range_key else ''
+        chips.append(f'<a class="chip{on}" href="{base}{_qs(key, lang)}">{RANGE_FA[key]}</a>')
+    lang_chips = [f'<a class="chip{" is-on" if not lang else ""}" href="{base}{_qs(range_key, "")}">همه زبان‌ها</a>']
     for code in LANGS:
         on = ' is-on' if lang == code else ''
-        lang_chips.append(f'<a class="chip{on}" href="{base}{_qs(days, code)}">{LANG_FA[code]}</a>')
+        lang_chips.append(f'<a class="chip{on}" href="{base}{_qs(range_key, code)}">{LANG_FA[code]}</a>')
     totals = data['totals']
+    compare = data['compare']
+    home_rows = ''.join(
+        f'<tr><td>{LANG_FA[code]}</td><td>{fa_num(data["home_langs"][code])}</td></tr>'
+        for code in LANGS
+    )
+    source_rows = ''.join(
+        f'<tr><td>{html.escape(label)}</td><td>{fa_num(data["sources"].get(key, 0))}</td></tr>'
+        for key, label in SOURCE_GROUPS
+    )
+    other_rows = ''.join(
+        f'<tr><td><bdi dir="ltr">{html.escape(row["source"])}</bdi></td><td>{fa_num(row["views"])}</td></tr>'
+        for row in data['other_sources']
+    ) or '<tr><td colspan="2">داده‌ای نیست.</td></tr>'
+    utm_rows = ''.join(
+        f'<tr><td><bdi dir="ltr">{html.escape(row["utm_source"] or "—")}</bdi></td>'
+        f'<td><bdi dir="ltr">{html.escape(row["utm_medium"] or "—")}</bdi></td>'
+        f'<td><bdi dir="ltr">{html.escape(row["utm_campaign"] or "—")}</bdi></td>'
+        f'<td>{fa_num(row["views"])}</td></tr>'
+        for row in data['utm']
+    ) or '<tr><td colspan="4">داده‌ای نیست.</td></tr>'
     page_rows = ''.join(
         f'<tr><td><bdi dir="ltr">{html.escape(row["path"])}</bdi></td><td>{fa_num(row["views"])}</td></tr>'
         for row in data['pages']
     ) or '<tr><td colspan="2">داده‌ای نیست.</td></tr>'
-    source_rows = ''.join(
-        f'<tr><td><bdi dir="auto">{html.escape(source_label(row["source"]))}</bdi></td><td>{fa_num(row["views"])}</td></tr>'
-        for row in data['sources']
-    ) or '<tr><td colspan="2">داده‌ای نیست.</td></tr>'
-    event_sum = ''.join(
-        f'<tr><td>{html.escape(KIND_FA.get(row["kind"], row["kind"]))}</td><td>{fa_num(row["n"])}</td></tr>'
-        for row in data['events']
-    ) or '<tr><td colspan="2">داده‌ای نیست.</td></tr>'
-    event_detail = ''.join(
-        f'<tr><td>{html.escape(KIND_FA.get(row["kind"], row["kind"]))}</td><td><bdi dir="auto">{html.escape(row["label"])}</bdi></td><td>{fa_num(row["n"])}</td></tr>'
-        for row in data['event_rows']
-    ) or '<tr><td colspan="3">داده‌ای نیست.</td></tr>'
-    lang_rows = ''.join(
-        f'<tr><td>{html.escape(LANG_FA.get(row["lang"], row["lang"]))}</td><td>{fa_num(row["views"])}</td><td>{fa_num(row["home_views"])}</td><td>{fa_num(row["visitors"])}</td></tr>'
-        for row in data['langs']
-    ) or '<tr><td colspan="4">داده‌ای نیست.</td></tr>'
-    day_rows = ''.join(
-        f'<tr><td>{jalali_label(row["date"])}</td><td>{fa_num(row["views"])}</td><td>{fa_num(row["home_views"])}</td><td>{fa_num(row["visitors"])}</td></tr>'
-        for row in data['days']
+    click_labels = (
+        ('phone', 'تماس تلفنی'),
+        ('whatsapp', 'واتساپ'),
+        ('email', 'ایمیل'),
+        ('download', 'دانلود کاتالوگ'),
+        ('contact', 'ارتباط با ما'),
+        ('quote', 'درخواست قیمت'),
+        ('form_submit', 'ارسال فرم'),
     )
+    click_rows = ''.join(
+        f'<tr><td>{label}</td><td>{fa_num(data["clicks"][key])}</td></tr>'
+        for key, label in click_labels
+    )
+    log_rows = ''
+    for row in data['logs']:
+        log_rows += (
+            f'<tr><td>{jalali_label(row["date"])}</td><td>{fa_num(row["page_views"])}</td>'
+            f'<td>{fa_num(row["unique_visitors"])}</td><td>{fa_num(row["homepage_fa"])}</td>'
+            f'<td>{fa_num(row["homepage_en"])}</td><td>{fa_num(row["homepage_ar"])}</td>'
+            f'<td>{fa_num(row["gsc_clicks"] or 0)}</td><td>{fa_num(row["gsc_impressions"] or 0)}</td>'
+            f'<td><bdi dir="ltr">{html.escape(row["source"] or "")}</bdi></td></tr>'
+        )
+    if not log_rows:
+        log_rows = '<tr><td colspan="9">هنوز خلاصه لاگ سرور وارد نشده است.</td></tr>'
     logout_action = html.escape(_stats_path().replace('/admin/stats', '/admin/logout'))
+    gclid = data['click_ids'].get('gclid', 0)
+    fbclid = data['click_ids'].get('fbclid', 0)
     return f'''<!DOCTYPE html>
 <html lang="fa-IR" dir="rtl">
 <head>
@@ -875,47 +1240,62 @@ def dashboard_page(days, lang, start, end, data):
   <div class="row" style="justify-content:space-between">
     <div>
       <h1>آمار بازدید آبادیس</h1>
-      <p class="muted">از {jalali_label(start)} تا {jalali_label(end)} — زمان تهران. شمارش بدون کوکی.</p>
+      <p class="muted">از {jalali_label(start)} تا {jalali_label(end)} — زمان تهران (UTC+۳:۳۰). شمارش بدون کوکی.</p>
     </div>
     <form method="post" action="{logout_action}"><button type="submit">خروج</button></form>
   </div>
   <div class="row">{''.join(chips)}</div>
   <div class="row" style="margin-top:8px">{''.join(lang_chips)}</div>
   <section class="kpis" style="margin-top:14px">
-    <div class="kpi"><span class="muted">بازدید صفحات</span><b>{fa_num(totals["views"])}</b></div>
-    <div class="kpi"><span class="muted">بازدید صفحه اصلی</span><b>{fa_num(totals["home_views"])}</b></div>
-    <div class="kpi"><span class="muted">بازدیدکننده یکتا</span><b>{fa_num(totals["visitors"])}</b></div>
+    <div class="kpi"><span class="muted">بازدید واقعی محتمل</span><b>{fa_num(totals["real_views"])}</b></div>
+    <div class="kpi"><span class="muted">یکتای واقعی محتمل</span><b>{fa_num(totals["real_visitors"])}</b></div>
+    <div class="kpi"><span class="muted">بازدید مشکوک به ربات</span><b>{fa_num(totals["bot_views"])}</b></div>
+    <div class="kpi"><span class="muted">یکتای مشکوک به ربات</span><b>{fa_num(totals["bot_visitors"])}</b></div>
+  </section>
+  <p class="muted">ضربه‌های بیکن از مرورگر واقعی می‌آیند. الگوهای مشکوک: چند ورود تک‌صفحه‌ای به صفحه اصلی از یک منبع بدون صفحه دیگر، و یک بازدیدکننده با ۵۰ صفحه یا بیشتر در یک ساعت.</p>
+  <section class="kpis">
+    <div class="kpi"><span class="muted">امروز تا این ساعت</span><b>{fa_num(compare["today"])}</b></div>
+    <div class="kpi"><span class="muted">دیروز تا همین ساعت</span><b>{fa_num(compare["yesterday"])}</b><span class="muted">{compare["vs_yesterday"]}</span></div>
+    <div class="kpi"><span class="muted">همین روز هفته پیش</span><b>{fa_num(compare["week"])}</b><span class="muted">{compare["vs_week"]}</span></div>
+    <div class="kpi"><span class="muted">کل بازدید بازه</span><b>{fa_num(totals["views"])}</b></div>
   </section>
   <section class="card">
-    <h2>بازدید صفحات در روز</h2>
-    {bar_chart(data["days"], "views", "#087673")}
+    <h2>بازدید صفحه اصلی به زبان</h2>
+    <div class="scroll"><table><thead><tr><th>زبان</th><th>بازدید صفحه اصلی</th></tr></thead><tbody>{home_rows}</tbody></table></div>
   </section>
   <section class="card">
-    <h2>بازدید صفحه اصلی در روز</h2>
-    {bar_chart(data["days"], "home_views", "#0e7475")}
-  </section>
-  <section class="card">
-    <h2>جدول روزانه</h2>
-    <div class="scroll"><table><thead><tr><th>روز</th><th>بازدید</th><th>صفحه اصلی</th><th>یکتا</th></tr></thead><tbody>{day_rows}</tbody></table></div>
-  </section>
-  <section class="card">
-    <h2>زبان‌ها</h2>
-    <div class="scroll"><table><thead><tr><th>زبان</th><th>بازدید</th><th>صفحه اصلی</th><th>یکتا</th></tr></thead><tbody>{lang_rows}</tbody></table></div>
-  </section>
-  <section class="card">
-    <h2>صفحات پربازدید</h2>
-    <div class="scroll"><table><thead><tr><th>صفحه</th><th>بازدید</th></tr></thead><tbody>{page_rows}</tbody></table></div>
+    <h2>بازدید ساعتی {jalali_label(chosen)}</h2>
+    {hour_chart(data["hourly"])}
   </section>
   <section class="card">
     <h2>منبع ورود</h2>
-    <p class="muted">دامنه ارجاع، utm_source، یا مستقیم.</p>
     <div class="scroll"><table><thead><tr><th>منبع</th><th>بازدید</th></tr></thead><tbody>{source_rows}</tbody></table></div>
+    <h2 style="margin-top:16px">سایر دامنه‌های ارجاع</h2>
+    <div class="scroll"><table><thead><tr><th>دامنه</th><th>بازدید</th></tr></thead><tbody>{other_rows}</tbody></table></div>
+  </section>
+  <section class="card">
+    <h2>کمپین UTM</h2>
+    <p class="muted">پیوندهای تبلیغاتی فقط با برچسب UTM از هم جدا می‌شوند. بدون utm_source / utm_medium / utm_campaign منبع تبلیغ مشخص نیست.</p>
+    <div class="scroll"><table><thead><tr><th>utm_source</th><th>utm_medium</th><th>utm_campaign</th><th>بازدید</th></tr></thead><tbody>{utm_rows}</tbody></table></div>
+    <p class="muted">شناسه کلیک: gclid {fa_num(gclid)} — fbclid {fa_num(fbclid)}</p>
+  </section>
+  <section class="card">
+    <h2>۱۵ صفحه پربازدید</h2>
+    <div class="scroll"><table><thead><tr><th>صفحه</th><th>بازدید</th></tr></thead><tbody>{page_rows}</tbody></table></div>
   </section>
   <section class="card">
     <h2>کلیک‌ها</h2>
-    <div class="scroll"><table><thead><tr><th>نوع</th><th>تعداد</th></tr></thead><tbody>{event_sum}</tbody></table></div>
-    <h2 style="margin-top:16px">جزئیات کلیک</h2>
-    <div class="scroll"><table><thead><tr><th>نوع</th><th>برچسب</th><th>تعداد</th></tr></thead><tbody>{event_detail}</tbody></table></div>
+    <div class="scroll"><table><thead><tr><th>نوع</th><th>تعداد</th></tr></thead><tbody>{click_rows}</tbody></table></div>
+    <h2 style="margin-top:16px">از پایگاه رتبه‌بندی</h2>
+    <div class="scroll"><table><thead><tr><th>رویداد</th><th>تعداد</th></tr></thead><tbody>
+      <tr><td>ارسال موفق فرم</td><td>{fa_num(data["ops"]["form_ok"])}</td></tr>
+      <tr><td>رأی ستاره</td><td>{fa_num(data["ops"]["votes"])}</td></tr>
+      <tr><td>مشاهده امتیاز مقاله</td><td>{fa_num(data["ops"]["rating_views"])}</td></tr>
+    </tbody></table></div>
+  </section>
+  <section class="card">
+    <h2>خلاصه لاگ سرور</h2>
+    <div class="scroll"><table><thead><tr><th>روز</th><th>بازدید</th><th>یکتا</th><th>خانه فا</th><th>خانه en</th><th>خانه ar</th><th>کلیک GSC</th><th>نمایش GSC</th><th>منبع</th></tr></thead><tbody>{log_rows}</tbody></table></div>
   </section>
 </main>
 </body>

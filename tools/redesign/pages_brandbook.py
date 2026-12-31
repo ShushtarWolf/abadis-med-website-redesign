@@ -660,7 +660,7 @@ def write_en_brandbook():
 {header}
 <main id="main" class="bb-page">{main}</main>
 {footer}
-<script src="../../assets/js/site.js?v=20261231s" defer></script>
+<script src="../../assets/js/site.js?v=20261231t" defer></script>
 <script src="../../assets/js/consent.js" defer></script>
 <script src="../../assets/js/footer-motion.js" defer></script>
 <script src="../../assets/js/brandbook.js?v=20261229s4" defer></script>

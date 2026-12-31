@@ -134,7 +134,7 @@ class ArticleRatingsTest(unittest.TestCase):
             self.assertNotIn('art-rate', page)
             self.assertNotIn('aggregateRating', page)
             self.assertIn('site.css?v=20261205e', page)
-            self.assertIn('site.js?v=20261231s', page)
+            self.assertIn('site.js?v=20261231t', page)
         bag = (SITE / 'کیسه-ساکشن-چیست' / 'index.html').read_text(encoding='utf-8')
         block = re.search(r'<!-- art-rate -->.*?<!-- /art-rate -->', bag, re.S).group(0)
         self.assertEqual(block.count('<button'), 5)
@@ -142,7 +142,7 @@ class ArticleRatingsTest(unittest.TestCase):
         self.assertNotIn('https://abadis-ratings.liara.run', block)
         self.assertNotIn('price', block.lower())
         self.assertIn('site.css?v=20261212w', bag)
-        self.assertIn('site.js?v=20261231s', bag)
+        self.assertIn('site.js?v=20261231t', bag)
         data = json.loads(re.search(
             r'<script type="application/ld\+json" data-abadis-ld>(.*?)</script>', bag, re.S).group(1))
         node = next(n for n in data['@graph'] if n.get('@type') == 'Article')

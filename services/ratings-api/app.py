@@ -9,6 +9,7 @@ POST /products/vote   -> {key, stars} -> {key, average, count, already}
 POST /forms/submit    -> website form delivery (see forms.py)
 POST /hit             -> first-party page view or click (see stats.py)
 GET  /admin/stats     -> password-protected visit dashboard (see stats.py)
+POST /admin/import-summary -> upsert daily server-log summary (see stats.py)
 
 The visitor is an HMAC of the proxy-appended client IP plus a random cookie.
 Neither the raw IP nor any other personal data is stored.
@@ -237,6 +238,7 @@ def ratings(slug):
         resp.status_code = 404
     else:
         resp = jsonify(payload_for(row))
+        stats.bump_ops('rating_views')
     attach_cookie(resp, current_or_new_cookie())
     return resp
 
@@ -440,6 +442,11 @@ def stats_login():
 @app.route('/admin/logout', methods=['POST'])
 def stats_logout():
     return stats.logout()
+
+
+@app.route('/admin/import-summary', methods=['POST'])
+def stats_import_summary():
+    return stats.import_summary()
 
 
 @app.errorhandler(413)

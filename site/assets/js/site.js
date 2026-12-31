@@ -1203,11 +1203,21 @@
   function refHost() {
     try { return document.referrer ? new URL(document.referrer).hostname : ''; } catch (e) { return ''; }
   }
-  function utmSource() {
-    try { return new URLSearchParams(location.search).get('utm_source') || ''; } catch (e) { return ''; }
+  function queryParam(name) {
+    try { return new URLSearchParams(location.search).get(name) || ''; } catch (e) { return ''; }
   }
   function sendPageView() {
-    sendHit({ t: 'page_view', p: location.pathname, l: pageLang(), r: refHost(), u: utmSource() });
+    sendHit({
+      t: 'page_view',
+      p: location.pathname,
+      l: pageLang(),
+      r: refHost(),
+      u: queryParam('utm_source'),
+      um: queryParam('utm_medium'),
+      uc: queryParam('utm_campaign'),
+      g: queryParam('gclid') ? '1' : '',
+      f: queryParam('fbclid') ? '1' : ''
+    });
   }
   function eventKind(el, href) {
     var trackName = (el.dataset && el.dataset.track) || '';

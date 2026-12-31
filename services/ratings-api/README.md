@@ -157,6 +157,27 @@ Each rated page fetches `GET /rating/ratings/<slug>` (3 second timeout) and, if 
 
 The day is the Asia/Tehran date. Unique visitors are an HMAC of the hashed IP and user agent under a random salt that is new every Tehran day. Salts older than yesterday are deleted. Raw IPs and user agents are not stored. Counts are aggregated in Postgres: `stats_daily`, `stats_pages`, `stats_sources`, `stats_events`.
 
-`GET /rating/admin/stats?days=7|30|90&lang=fa|en|ar` shows page views, homepage views, unique visitors, top pages, sources (referrer domain, `utm_source`, or direct) and clicks. The page is `noindex`. Failed logins are limited to 5 per hashed IP per 15 minutes.
+`GET /rating/admin/stats?range=today|yesterday|7|30&lang=fa|en|ar` shows real versus suspected-bot views, homepage views by language, grouped sources, UTM campaigns, click IDs, an hourly chart, comparison cards, top 15 pages, clicks, ratings DB counts, and imported server-log rows. The page is `noindex`. Failed logins are limited to 5 per hashed IP per 15 minutes.
 
-Existing ratings and forms variables stay as they are. After deploying this API, set `STATS_ADMIN_USER` and `STATS_ADMIN_PASSWORD` in the Liara panel for `abadis-ratings`, then from `services/ratings-api/` run `liara deploy`, then `python migrate.py` (or `liara shell`) so the new tables exist. Then publish the static site so browsers fetch `site.js?v=20261231s`.
+`POST /rating/admin/import-summary` upserts `daily_log_summary` by date. Auth is the dashboard session cookie or HTTP Basic with `STATS_ADMIN_USER` / `STATS_ADMIN_PASSWORD`. Body:
+
+```
+{
+  "date": "2026-12-31",
+  "page_views": 100,
+  "unique_visitors": 40,
+  "homepage_fa": 20,
+  "homepage_en": 5,
+  "homepage_ar": 2,
+  "referrers": {"google.com": 10, "direct": 20},
+  "top_pages": [{"path": "/", "views": 20}],
+  "hourly": [0, 1, 2],
+  "gsc_clicks": 12,
+  "gsc_impressions": 400,
+  "source": "liara-logs"
+}
+```
+
+`hourly` is 24 integers, Tehran hours 0–23. `gsc_clicks` and `gsc_impressions` are optional. `python3 scripts/liara_log_summary.py YYYY-MM-DD` reads Liara logs with `LIARA_API_TOKEN` and posts that payload.
+
+Existing ratings and forms variables stay as they are. Schema changes are add-only. After deploying this API, set `STATS_ADMIN_USER` and `STATS_ADMIN_PASSWORD` in the Liara panel for `abadis-ratings`, then from `services/ratings-api/` run `liara deploy`, then `python migrate.py` (or `liara shell`) so the new tables exist. Then publish the static site so browsers fetch `site.js?v=20261231t`.
