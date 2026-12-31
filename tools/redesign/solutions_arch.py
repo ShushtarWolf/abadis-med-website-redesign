@@ -1454,7 +1454,7 @@ def write_redirects():
             rel = rel_t.format(slug=slug)
             target = href_t.format(dest=dest)
             html = (
-                f'<!DOCTYPE html>\n<html lang="{lang}" data-theme="noir">\n<head>\n'
+                f'<!DOCTYPE html>\n<html lang="{lang}" data-theme="dark">\n<head>\n'
                 f'<meta charset="UTF-8">\n<meta name="robots" content="noindex,nofollow">\n'
                 f'<meta http-equiv="refresh" content="0; url={target}">\n'
                 f'<title>{labels[lang]}</title>\n'

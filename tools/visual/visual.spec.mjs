@@ -192,7 +192,7 @@ for (const entry of cfg.pages) {
   });
 }
 
-test('fresh visitor with no saved theme gets noir', async ({ browser }) => {
+test('fresh visitor with no saved theme gets dark', async ({ browser }) => {
   const context = await browser.newContext({ colorScheme: 'light', locale: 'fa-IR' });
   const page = await context.newPage();
   await page.route('**/*', (route) => {
@@ -208,7 +208,7 @@ test('fresh visitor with no saved theme gets noir', async ({ browser }) => {
     theme: document.documentElement.dataset.theme,
     stored: localStorage.getItem('abadis-theme'),
   }));
-  expect(state.theme).toBe('noir');
+  expect(state.theme).toBe('dark');
   expect(state.stored).toBeNull();
   await context.close();
 });

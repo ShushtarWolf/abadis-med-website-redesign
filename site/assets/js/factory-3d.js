@@ -617,7 +617,7 @@ function init(sec) {
 
   /* ---------- theme sync ---------- */
   function applyTheme() {
-    const t = document.documentElement.dataset.theme || 'noir';
+    const t = document.documentElement.dataset.theme || 'dark';
     const dark = t !== 'light';
     // light: pale ground + brand teal wire; dark/noir: deep-teal night (#0A1518) cyan wire. Amber active in all.
     uniforms.uBase.value.set(dark ? '#4dd0e1' : '#0a666b');
