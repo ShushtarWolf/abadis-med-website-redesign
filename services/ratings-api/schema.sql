@@ -75,3 +75,65 @@ INSERT INTO products (key) VALUES
     ('filter-flow-stop'),
     ('filter-porous')
 ON CONFLICT (key) DO NOTHING;
+
+-- First-party visit stats. Aggregate counts only. visitor is a daily salted
+-- hash; raw IPs, user agents and daily salts older than yesterday are not kept.
+CREATE TABLE IF NOT EXISTS stats_daily (
+    day DATE NOT NULL,
+    lang TEXT NOT NULL,
+    views INTEGER NOT NULL DEFAULT 0,
+    home_views INTEGER NOT NULL DEFAULT 0,
+    visitors INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (day, lang)
+);
+
+CREATE TABLE IF NOT EXISTS stats_pages (
+    day DATE NOT NULL,
+    lang TEXT NOT NULL,
+    path TEXT NOT NULL,
+    views INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (day, lang, path)
+);
+
+CREATE TABLE IF NOT EXISTS stats_sources (
+    day DATE NOT NULL,
+    lang TEXT NOT NULL,
+    source TEXT NOT NULL,
+    views INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (day, lang, source)
+);
+
+CREATE TABLE IF NOT EXISTS stats_events (
+    day DATE NOT NULL,
+    lang TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    label TEXT NOT NULL DEFAULT '',
+    n INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (day, lang, kind, label)
+);
+
+CREATE TABLE IF NOT EXISTS stats_visitors (
+    day DATE NOT NULL,
+    visitor TEXT NOT NULL,
+    PRIMARY KEY (day, visitor)
+);
+
+CREATE TABLE IF NOT EXISTS stats_visitors_lang (
+    day DATE NOT NULL,
+    lang TEXT NOT NULL,
+    visitor TEXT NOT NULL,
+    PRIMARY KEY (day, lang, visitor)
+);
+
+CREATE TABLE IF NOT EXISTS stats_salts (
+    day DATE PRIMARY KEY,
+    salt TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS stats_login_hits (
+    ip_hash TEXT NOT NULL,
+    hit_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS stats_login_hits_ip_time
+    ON stats_login_hits (ip_hash, hit_at);

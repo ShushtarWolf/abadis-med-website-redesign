@@ -11,6 +11,8 @@ A small Flask app for the live star widget on abadis-med.com. It is ready to dep
 - `POST /vote` with JSON `{"url", "stars"}`. `stars` is an integer from 1 to 5. `url` may be a full URL, a path, or a slug. It is normalised to one article slug. Only slugs loaded by the seed are accepted (404). A bad body is 400. The response is the updated `{"slug", "average", "count", "already"}`.
 - `OPTIONS` on `/vote` and `/ratings/<slug>` answers the browser preflight.
 - `POST /forms/submit` accepts multipart or urlencoded website forms and emails `forms@abadis-med.com`. The recipient is fixed on the server. Missing SMTP settings return 503 on this route only. `/health` and votes do not use mail.
+- `POST /hit` records one first-party page view or click from `site.js` (`sendBeacon`, `text/plain` JSON). It sets no cookie. See **Visit stats** below.
+- `GET /admin/stats` is the password-protected dashboard. Login is `POST /admin/login`.
 
 Product votes use the same visitor cookie, hashed IP, origin check and per-IP rate limit. Totals start at zero. Nothing is seeded.
 
@@ -86,6 +88,10 @@ JSON responses are `application/json` and `Cache-Control: no-store`. The nginx l
 | `FORM_MAX_ATTACH_BYTES` | Max attachment bytes if a form uploads files. Default 512 KiB. | `524288` |
 | `FORM_MAX_FIELD_CHARS` | Max characters kept per field. Default 4000. | `4000` |
 | `FORM_SMTP_TIMEOUT` | SMTP timeout in seconds. Default 12. | `12` |
+| `STATS_ADMIN_USER` | Username for `/admin/stats`. Unset ⇒ the dashboard stays closed. | `stats-admin` |
+| `STATS_ADMIN_PASSWORD` | Password for `/admin/stats`. At least 8 characters. Panel only. Never commit it. | |
+| `STATS_RATE_PER_MIN` | `/hit` posts per hashed visitor IP per minute. Default 80. | `80` |
+| `STATS_ALLOW_LOCAL` | `1` counts beacons from localhost. Leave unset in production. | |
 
 `.env.example` has those placeholders and nothing else. Do not commit a real database URI, password, or HMAC secret. Ratings variables stay unchanged.
 
@@ -116,7 +122,7 @@ python3 seed.py
 `DATABASE_URL` and `IP_HASH_SECRET` must be set first. Tests:
 
 ```
-python3 -m unittest test_api.py test_forms.py
+python3 -m unittest test_api.py test_forms.py test_stats.py
 ```
 
 They use `postgresql:///ratings_test` unless `DATABASE_URL` is already set.
@@ -144,3 +150,13 @@ A person does this. Do not run it from the change that added this folder.
 Deploy this API before the static site that points at `/rating/`. The API has to be the build that counts three hops, or every visitor shares one bucket. Set `TRUSTED_PROXY_HOPS=3` (or delete a leftover `1` or `2`) in the Liara panel. Leave `ALLOWED_ORIGINS` as `https://abadis-med.com`. Do not change `IP_HASH_SECRET` or `DATABASE_URL`. Set `IP_BUCKET_DEBUG=1` for the first votes from two networks, read the table above, then remove it.
 
 Each rated page fetches `GET /rating/ratings/<slug>` (3 second timeout) and, if that succeeds, the stars accept a tap, click, or keyboard vote. A failed or timed-out load leaves the built numbers on screen and does not enable voting. After a vote the average, the count, and a short Persian line update. A repeat vote says the visitor has already voted. If `site.js` or `site.css` changed, bump `ASSET_VERSION` in `article_ratings.py` before regenerating so browsers fetch the new files.
+
+## Visit stats
+
+`site/assets/js/site.js` sends one `POST /rating/hit` per page load, plus clicks and successful form submits. The body is `text/plain` JSON so mobile Safari `sendBeacon` does not need a CORS preflight. The beacon sets no cookie, skips Do Not Track / Global Privacy Control, skips bot user agents, and does not change layout.
+
+The day is the Asia/Tehran date. Unique visitors are an HMAC of the hashed IP and user agent under a random salt that is new every Tehran day. Salts older than yesterday are deleted. Raw IPs and user agents are not stored. Counts are aggregated in Postgres: `stats_daily`, `stats_pages`, `stats_sources`, `stats_events`.
+
+`GET /rating/admin/stats?days=7|30|90&lang=fa|en|ar` shows page views, homepage views, unique visitors, top pages, sources (referrer domain, `utm_source`, or direct) and clicks. The page is `noindex`. Failed logins are limited to 5 per hashed IP per 15 minutes.
+
+Existing ratings and forms variables stay as they are. After deploying this API, set `STATS_ADMIN_USER` and `STATS_ADMIN_PASSWORD` in the Liara panel for `abadis-ratings`, then from `services/ratings-api/` run `liara deploy`, then `python migrate.py` (or `liara shell`) so the new tables exist. Then publish the static site so browsers fetch `site.js?v=20261231s`.
