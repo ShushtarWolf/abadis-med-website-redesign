@@ -144,3 +144,19 @@ A person does this. Do not run it from the change that added this folder.
 Deploy this API before the static site that points at `/rating/`. The API has to be the build that counts three hops, or every visitor shares one bucket. Set `TRUSTED_PROXY_HOPS=3` (or delete a leftover `1` or `2`) in the Liara panel. Leave `ALLOWED_ORIGINS` as `https://abadis-med.com`. Do not change `IP_HASH_SECRET` or `DATABASE_URL`. Set `IP_BUCKET_DEBUG=1` for the first votes from two networks, read the table above, then remove it.
 
 Each rated page fetches `GET /rating/ratings/<slug>` (3 second timeout) and, if that succeeds, the stars accept a tap, click, or keyboard vote. A failed or timed-out load leaves the built numbers on screen and does not enable voting. After a vote the average, the count, and a short Persian line update. A repeat vote says the visitor has already voted. If `site.js` or `site.css` changed, bump `ASSET_VERSION` in `article_ratings.py` before regenerating so browsers fetch the new files.
+
+## Cookie-free visit counter
+
+`POST /rating/hit` records one page view from `site/assets/js/visits.js` (sendBeacon, `text/plain` JSON `{"p": path, "l": lang, "r": referrer host}`). It counts only requests whose `Origin` (or `Referer`) is abadis-med.com, skips bot user agents and prefetch/prerender requests, and always answers 204 (429 when rate limited). It sets no cookie.
+
+The day is the Asia/Tehran date. The visitor id is an HMAC of the hashed IP and the user agent under a random salt that is new every Tehran day. Salts older than yesterday are deleted. Raw IPs and user agents are not stored.
+
+`GET /rating/stats?from=YYYY-MM-DD&to=YYYY-MM-DD&lang=fa|en|ar&limit=20` needs `Authorization: Bearer $VISITS_ADMIN_KEY` (or `X-Admin-Key`). Dates default to today. It returns daily views and visitors, totals, top pages, languages, devices and top referrer domains.
+
+Tables `visit_hits` and `visit_salts` are created on the first hit or stats call, in the same Postgres database as the ratings.
+
+| Name | Purpose |
+|---|---|
+| `VISITS_ADMIN_KEY` | Admin key for `/stats`. At least 24 characters. |
+| `VISITS_RATE_PER_MIN` | Hits per visitor IP per minute. Default 60. |
+| `VISITS_RATE_GLOBAL_PER_MIN` | Hits for the whole app per minute. Default 3000. |

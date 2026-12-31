@@ -7,6 +7,8 @@ GET  /products        -> {products: [{key, average, count}, ...]}
 GET  /products/<key>  -> {key, average, count}
 POST /products/vote   -> {key, stars} -> {key, average, count, already}
 POST /forms/submit    -> website form delivery (see forms.py)
+POST /hit             -> cookie-free page view (see visits.py)
+GET  /stats           -> daily views and visitors, admin key (see visits.py)
 
 The visitor is an HMAC of the proxy-appended client IP plus a random cookie.
 Neither the raw IP nor any other personal data is stored.
@@ -21,6 +23,7 @@ from flask import Flask, jsonify, request
 
 import db
 import forms
+import visits
 from normalize import (
     COOKIE_NAME,
     article_slug,
@@ -416,6 +419,16 @@ def product_vote():
 @app.route('/forms/submit', methods=['POST', 'OPTIONS'])
 def form_submit():
     return forms.submit()
+
+
+@app.route('/hit', methods=['POST', 'OPTIONS'])
+def visit_hit():
+    return visits.hit()
+
+
+@app.get('/stats')
+def visit_stats():
+    return visits.stats()
 
 
 @app.errorhandler(413)
