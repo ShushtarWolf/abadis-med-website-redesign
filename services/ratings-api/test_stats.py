@@ -100,6 +100,9 @@ class StatsTest(unittest.TestCase):
         self.assertIn('بازدید واقعی محتمل', html)
         self.assertIn('کمپین UTM', html)
         self.assertIn('خلاصه لاگ سرور', html)
+        self.assertIn('overflow-x: auto', html)
+        self.assertIn('-webkit-overflow-scrolling: touch', html)
+        self.assertIn('white-space: nowrap', html)
         self.assertNotIn('local-sample-pass', html)
 
     def test_login_rate_limit(self):
