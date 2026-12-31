@@ -796,6 +796,7 @@
           signal: ctl ? ctl.signal : undefined,
         }).finally(() => clearTimeout(timer));
         if (!res.ok) throw new Error('HTTP ' + res.status);
+        if (window.abadisTrack) window.abadisTrack('form_submit', { form: fd.get('form_name') || form.dataset.abadisForm || form.id || 'form' });
         const s = setFormStatus(form, T.sent, false);
         s.classList.add('is-success');
         s.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
@@ -1149,16 +1150,104 @@
 
 /* Analytics hooks (brief §6): no third-party key. Pushes to window.dataLayer and fires a
    CustomEvent "abadis:track" so any tag manager added later can listen.
-   Events: catalogue_download, contact_click, form_submit, language_switch. */
+   Events: catalogue_download, contact_click, form_submit, language_switch.
+   A cookieless first-party beacon also posts aggregate counts to /rating/hit. */
 (function () {
   window.dataLayer = window.dataLayer || [];
   function consentGranted() {
     try { return localStorage.getItem('abadis-consent') === 'accepted'; } catch (e) { return false; }
   }
+  function dntOn() {
+    var v = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack || '';
+    if (v === '1' || v === 'yes') return true;
+    if (navigator.globalPrivacyControl) return true;
+    return false;
+  }
+  function isBot() {
+    if (navigator.webdriver) return true;
+    var ua = navigator.userAgent || '';
+    return /bot|crawler|spider|slurp|facebookexternalhit|headless|lighthouse|preview/i.test(ua);
+  }
+  function statsHostOk() {
+    var host = location.hostname || '';
+    return host === 'abadis-med.com' || host === 'www.abadis-med.com' || host === 'localhost' || host === '127.0.0.1';
+  }
+  function pageLang() {
+    var l = (document.documentElement.getAttribute('lang') || '').toLowerCase();
+    if (l.indexOf('ar') === 0) return 'ar';
+    if (l.indexOf('en') === 0) return 'en';
+    return 'fa';
+  }
+  function sendHit(payload) {
+    if (!statsHostOk() || dntOn() || isBot()) return;
+    var body = JSON.stringify(payload);
+    try {
+      if (navigator.sendBeacon) {
+        var blob = new Blob([body], { type: 'text/plain' });
+        if (navigator.sendBeacon('/rating/hit', blob)) return;
+      }
+    } catch (e) {}
+    try {
+      if (typeof fetch === 'function') {
+        fetch('/rating/hit', {
+          method: 'POST',
+          body: body,
+          headers: { 'Content-Type': 'text/plain' },
+          credentials: 'omit',
+          keepalive: true,
+          cache: 'no-store'
+        }).catch(function () {});
+      }
+    } catch (e2) {}
+  }
+  function refHost() {
+    try { return document.referrer ? new URL(document.referrer).hostname : ''; } catch (e) { return ''; }
+  }
+  function queryParam(name) {
+    try { return new URLSearchParams(location.search).get(name) || ''; } catch (e) { return ''; }
+  }
+  function sendPageView() {
+    sendHit({
+      t: 'page_view',
+      p: location.pathname,
+      l: pageLang(),
+      r: refHost(),
+      u: queryParam('utm_source'),
+      um: queryParam('utm_medium'),
+      uc: queryParam('utm_campaign'),
+      g: queryParam('gclid') ? '1' : '',
+      f: queryParam('fbclid') ? '1' : ''
+    });
+  }
+  function eventKind(el, href) {
+    var trackName = (el.dataset && el.dataset.track) || '';
+    var h = (href || '').toLowerCase();
+    if (trackName === 'catalogue_download' || trackName === 'tech_drawing_download' || /\.(pdf|zip|docx?|xlsx?)($|\?)/.test(h)) return 'download';
+    if (/^tel:/.test(h)) return 'phone';
+    if (/mailto:/.test(h)) return 'email';
+    if (/^https?:\/\/(wa\.me|api\.whatsapp\.com)\b/.test(h) || /whatsapp/.test(h)) return 'whatsapp';
+    if (trackName || (el.classList && (el.classList.contains('btn') || el.classList.contains('fp-cta') || el.classList.contains('btn-ghost') || el.classList.contains('btn-primary') || el.classList.contains('btn-light') || el.classList.contains('lang-link')))) return 'cta';
+    try {
+      if (h && /^https?:/.test(h)) {
+        var host = new URL(href, location.href).hostname;
+        if (host && host !== location.hostname) return 'outbound';
+      }
+    } catch (e) {}
+    return '';
+  }
+  function eventLabel(el, href) {
+    var label = ((el.dataset && el.dataset.trackLabel) || el.getAttribute('aria-label') || el.textContent || href || '').trim().replace(/\s+/g, ' ');
+    return label.slice(0, 80);
+  }
+  function sendClick(kind, label) {
+    if (!kind) return;
+    sendHit({ t: kind, p: location.pathname, l: pageLang(), n: label || kind });
+  }
   function track(name, data) {
-    /* Cookie banner (consent.js) must be accepted before any analytics event. */
-    if (!consentGranted()) return;
     var ev = Object.assign({ event: name, page: location.pathname }, data || {});
+    if (name === 'form_submit') sendClick('form_submit', (data && (data.form || data.label)) || 'form');
+    /* Cookie banner (consent.js) must be accepted before any dataLayer event. */
+    if (!consentGranted()) return;
     window.dataLayer.push(ev);
     try { document.dispatchEvent(new CustomEvent('abadis:track', { detail: ev })); } catch (e) {}
   }
@@ -1172,7 +1261,13 @@
     return '';
   }
   document.addEventListener('click', function (e) {
-    var a = e.target.closest && e.target.closest('a[href]');
+    var el = e.target.closest && e.target.closest('a[href], button, [data-track], [data-sol-open]');
+    if (!el) return;
+    var href = el.getAttribute('href') || '';
+    var statsKind = eventKind(el, href);
+    if (statsKind) sendClick(statsKind, eventLabel(el, href));
+    var a = el.closest && el.closest('a[href]');
+    if (!a && el.matches && el.matches('a[href]')) a = el;
     if (!a) return;
     var k = kind(a);
     if (!k) return;
@@ -1180,6 +1275,8 @@
     if (k === 'language_switch') d.lang = a.getAttribute('hreflang');
     track(k, d);
   }, true);
+  if (document.prerendering) document.addEventListener('prerenderingchange', sendPageView, { once: true });
+  else sendPageView();
 })();
 
 /* Sub-product tabs. CSS :target covers no-JS; this only syncs the active tab and hash. */
@@ -1472,6 +1569,7 @@
       signal: ctl ? ctl.signal : undefined,
     }).then(function (res) {
       if (!res.ok) throw new Error('HTTP ' + res.status);
+      if (window.abadisTrack) window.abadisTrack('form_submit', { form: 'solution' });
       if (status) { status.textContent = sent[lang] || sent.fa; status.classList.add('is-success'); }
     }).catch(function () {
       if (status) { status.textContent = fail[lang] || fail.fa; status.classList.add('is-error'); }

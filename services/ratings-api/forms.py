@@ -321,4 +321,9 @@ def submit():
     except Exception as exc:
         log.warning('form mail failed: %s', exc.__class__.__name__)
         return jsonify(ok=False, error='mail'), 502
+    try:
+        import stats
+        stats.bump_ops('form_ok')
+    except Exception:
+        pass
     return jsonify(ok=True)

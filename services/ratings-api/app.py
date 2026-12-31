@@ -7,6 +7,9 @@ GET  /products        -> {products: [{key, average, count}, ...]}
 GET  /products/<key>  -> {key, average, count}
 POST /products/vote   -> {key, stars} -> {key, average, count, already}
 POST /forms/submit    -> website form delivery (see forms.py)
+POST /hit             -> first-party page view or click (see stats.py)
+GET  /admin/stats     -> password-protected visit dashboard (see stats.py)
+POST /admin/import-summary -> upsert daily server-log summary (see stats.py)
 
 The visitor is an HMAC of the proxy-appended client IP plus a random cookie.
 Neither the raw IP nor any other personal data is stored.
@@ -21,6 +24,7 @@ from flask import Flask, jsonify, request
 
 import db
 import forms
+import stats
 from normalize import (
     COOKIE_NAME,
     article_slug,
@@ -234,6 +238,7 @@ def ratings(slug):
         resp.status_code = 404
     else:
         resp = jsonify(payload_for(row))
+        stats.bump_ops('rating_views')
     attach_cookie(resp, current_or_new_cookie())
     return resp
 
@@ -416,6 +421,32 @@ def product_vote():
 @app.route('/forms/submit', methods=['POST', 'OPTIONS'])
 def form_submit():
     return forms.submit()
+
+
+@app.route('/hit', methods=['POST', 'OPTIONS'])
+def stats_hit():
+    return stats.hit()
+
+
+@app.route('/admin/stats', methods=['GET'])
+@app.route('/admin/stats/', methods=['GET'])
+def stats_admin():
+    return stats.stats_page()
+
+
+@app.route('/admin/login', methods=['POST'])
+def stats_login():
+    return stats.login()
+
+
+@app.route('/admin/logout', methods=['POST'])
+def stats_logout():
+    return stats.logout()
+
+
+@app.route('/admin/import-summary', methods=['POST'])
+def stats_import_summary():
+    return stats.import_summary()
 
 
 @app.errorhandler(413)
