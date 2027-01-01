@@ -23,9 +23,11 @@ import { extractImageUrls, publishUrls, rewriteText } from './publish-post-media
 import { republishPost, scrubNewsDelta, unpublishPost } from './unpublish-posts.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = process.env.ABADIS_SYNC_ROOT
+let ROOT = process.env.ABADIS_SYNC_ROOT
   ? path.resolve(process.env.ABADIS_SYNC_ROOT)
   : path.resolve(HERE, '..');
+/** Farsi archive posts whose generator HTML is approved and must not be replaced by WordPress. */
+const PROTECTED_FA_ARCHIVE_IDS = new Set(['18793', '19696']);
 const UA = 'AbadisNewsSync/1.0 (+redesign cutover; info@abadis-med.com)';
 const FIELDS = 'id,date,date_gmt,modified,modified_gmt,slug,link,title,excerpt,content,featured_media,categories,status';
 
@@ -700,6 +702,10 @@ async function applySync(reports, locales) {
     const held = await manifestOf(locale);
     const manifest = held.items;
     const byId = new Map(manifest.map((item, i) => [String(item.id), i]));
+    if (locale.id === 'fa' && locale.shape === 'archive' && PROTECTED_FA_ARCHIVE_IDS.has(String(post.id)) && byId.has(String(post.id))) {
+      console.log(`protected FA post #${post.id} needs a manual review; approved record left unchanged`);
+      continue;
+    }
     const rel = path.join('content', locale.id, kind, `${post.id}.md`);
     const abs = path.join(ROOT, rel);
     const md = markdown(locale.id, post, kind, image);
@@ -929,6 +935,7 @@ async function selfTest() {
     return 'up';
   }, { delays: [0, 0, 0], sleep: async () => {}, log: () => {} });
   if (after500 !== 'up' || serverErrors !== 2) throw new Error('self-test: 5xx should retry once');
+  await protectedArchiveSelfTest();
   const { mediaSelfTest } = await import('./publish-post-media.mjs');
   await mediaSelfTest();
   const { unpublishSelfTest } = await import('./unpublish-posts.mjs');
@@ -936,6 +943,79 @@ async function selfTest() {
   await rm(dir, { recursive: true, force: true });
   console.log('self-test ok');
   return 0;
+}
+
+async function protectedArchiveSelfTest() {
+  const { mkdtemp, mkdir, writeFile, readFile, rm } = await import('node:fs/promises');
+  const os = await import('node:os');
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'abadis-sync-protect-'));
+  const savedRoot = ROOT;
+  const savedFetch = globalThis.fetch;
+  const nelatonBody = '<p>approved nelaton body</p>';
+  const urineBody = '<p>approved urine body</p>';
+  const otherBody = '<p>old other body</p>';
+  const manifest = [
+    { id: '18793', modified: '2020-01-01T00:00:00+00:00', title: 'Nelaton', url: 'https://abadis-med.com/nelaton/', path: '/nelaton/', desc: 'keep-nelaton', image: '', date: '2020-01-01T00:00:00+00:00', author: '', mode: 'html', snapshot: 'keep', blocks: [{ t: 'html', html: nelatonBody }] },
+    { id: '19696', modified: '2020-01-01T00:00:00+00:00', title: 'Urine', url: 'https://abadis-med.com/urine/', path: '/urine/', desc: 'keep-urine', image: '', date: '2020-01-01T00:00:00+00:00', author: '', mode: 'html', snapshot: 'keep', blocks: [{ t: 'html', html: urineBody }] },
+    { id: '99', modified: '2020-01-01T00:00:00+00:00', title: 'Other', url: 'https://abadis-med.com/other/', path: '/other/', desc: 'old-other', image: '', date: '2020-01-01T00:00:00+00:00', author: '', mode: 'html', snapshot: 'keep', blocks: [{ t: 'html', html: otherBody }] },
+  ];
+  const remote = {
+    18793: { id: 18793, modified_gmt: '2027-01-01T00:00:00', date_gmt: '2020-01-01T00:00:00', slug: 'nelaton', link: 'http://abadis-med.com/nelaton/', status: 'publish', categories: [6], title: { rendered: 'Nelaton WP' }, excerpt: { rendered: 'wp' }, content: { rendered: '<p>wordpress nelaton overwrite</p>' }, featured_media: 0 },
+    19696: { id: 19696, modified_gmt: '2027-01-01T00:00:00', date_gmt: '2020-01-01T00:00:00', slug: 'urine', link: 'http://abadis-med.com/urine/', status: 'publish', categories: [6], title: { rendered: 'Urine WP' }, excerpt: { rendered: 'wp' }, content: { rendered: '<p>wordpress urine overwrite</p>' }, featured_media: 0 },
+    99: { id: 99, modified_gmt: '2027-01-01T00:00:00', date_gmt: '2020-01-01T00:00:00', slug: 'other', link: 'http://abadis-med.com/other/', status: 'publish', categories: [6], title: { rendered: 'Other WP' }, excerpt: { rendered: 'new-other' }, content: { rendered: '<p>wordpress other synced</p>' }, featured_media: 0 },
+  };
+  ROOT = dir;
+  globalThis.fetch = async (url) => {
+    const href = String(url);
+    const post = href.match(/\/posts\/(\d+)/);
+    if (post && remote[post[1]]) {
+      return { ok: true, status: 200, headers: { get: () => null }, text: async () => JSON.stringify(remote[post[1]]) };
+    }
+    throw new Error('self-test: unexpected fetch ' + href);
+  };
+  const logs = [];
+  const origLog = console.log;
+  console.log = (...args) => { logs.push(args.map(String).join(' ')); };
+  try {
+    await mkdir(path.join(dir, 'tools/redesign/data'), { recursive: true });
+    await writeFile(path.join(dir, 'tools/redesign/data/posts.json'), JSON.stringify(manifest, null, 2) + '\n');
+    const locale = { id: 'fa', rest: 'http://cms.example/wp-json/wp/v2', manifest: 'tools/redesign/data/posts.json', shape: 'archive', html: [], disk: 'site' };
+    const reports = [{
+      locale: 'fa', source: 'rest', complete: true, liveIds: ['18793', '19696', '99'],
+      new: [], partial: [],
+      modified: [
+        { id: '18793', kind: 'articles', modified: '2027-01-01T00:00:00+00:00', slug: 'nelaton' },
+        { id: '19696', kind: 'articles', modified: '2027-01-01T00:00:00+00:00', slug: 'urine' },
+        { id: '99', kind: 'articles', modified: '2027-01-01T00:00:00+00:00', slug: 'other' },
+      ],
+    }];
+    await applySync(reports, [locale]);
+    const next = JSON.parse(await readFile(path.join(dir, 'tools/redesign/data/posts.json'), 'utf8'));
+    const byId = Object.fromEntries(next.map((item) => [String(item.id), item]));
+    if (byId['18793'].blocks[0].html !== nelatonBody) throw new Error('self-test: protected post 18793 body was overwritten');
+    if (byId['19696'].blocks[0].html !== urineBody) throw new Error('self-test: protected post 19696 body was overwritten');
+    if (byId['18793'].title !== 'Nelaton' || byId['18793'].desc !== 'keep-nelaton' || byId['18793'].mode !== 'html') throw new Error('self-test: protected post 18793 fields changed');
+    if (byId['19696'].title !== 'Urine' || byId['19696'].desc !== 'keep-urine' || byId['19696'].mode !== 'html') throw new Error('self-test: protected post 19696 fields changed');
+    if (byId['99'].blocks[0].html !== '<p>wordpress other synced</p>') throw new Error('self-test: unprotected post 99 did not sync');
+    if (byId['99'].title !== 'Other WP') throw new Error('self-test: unprotected post 99 title did not sync');
+    let nelatonMd = '';
+    let urineMd = '';
+    try { nelatonMd = await readFile(path.join(dir, 'content/fa/articles/18793.md'), 'utf8'); } catch { /* absent */ }
+    try { urineMd = await readFile(path.join(dir, 'content/fa/articles/19696.md'), 'utf8'); } catch { /* absent */ }
+    if (nelatonMd || urineMd) throw new Error('self-test: protected posts must not write WordPress markdown');
+    const otherMd = await readFile(path.join(dir, 'content/fa/articles/99.md'), 'utf8');
+    if (!otherMd.includes('wordpress other synced')) throw new Error('self-test: unprotected post markdown missing');
+    const state = JSON.parse(await readFile(path.join(dir, 'tools/redesign/data/news-sync-state.json'), 'utf8'));
+    if (state.locales?.fa?.['18793'] || state.locales?.fa?.['19696']) throw new Error('self-test: protected skip must not hide the WordPress update in sync state');
+    if (!state.locales?.fa?.['99']) throw new Error('self-test: unprotected post state was not updated');
+    if (!logs.some((line) => line.includes('protected FA post #18793') && line.includes('manual review'))) throw new Error('self-test: missing 18793 protection log');
+    if (!logs.some((line) => line.includes('protected FA post #19696') && line.includes('manual review'))) throw new Error('self-test: missing 19696 protection log');
+  } finally {
+    console.log = origLog;
+    globalThis.fetch = savedFetch;
+    ROOT = savedRoot;
+    await rm(dir, { recursive: true, force: true });
+  }
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
