@@ -1113,10 +1113,12 @@ p, label { margin: 0 0 10px; }
 .btn, button, .chip { font-family: inherit; font-size: 16px; min-height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); padding: 8px 12px; text-decoration: none; display: inline-flex; align-items: center; }
 .chip.is-on, button.primary { background: #066163; color: #fff; border-color: #066163; }
 input { font-family: inherit; font-size: 16px; width: 100%; min-height: 44px; border-radius: 10px; border: 1px solid var(--line); padding: 8px 10px; background: var(--bg); color: var(--ink); }
-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-th, td { text-align: start; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+table { width: max-content; min-width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { text-align: start; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: top; white-space: nowrap; }
 th { font-weight: 500; color: var(--muted); font-size: 0.9rem; }
-.scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+td.date, th.date { white-space: nowrap; direction: ltr; unicode-bidi: isolate; font-variant-numeric: tabular-nums; }
+.scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
+.card { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .chart { width: 100%; height: 140px; display: block; }
 .err { color: #9b2c2c; }
 .actions { margin-top: 14px; display: flex; justify-content: flex-start; }
@@ -1215,7 +1217,7 @@ def dashboard_page(range_key, lang, start, end, chosen, data):
     log_rows = ''
     for row in data['logs']:
         log_rows += (
-            f'<tr><td>{jalali_label(row["date"])}</td><td>{fa_num(row["page_views"])}</td>'
+            f'<tr><td class="date">{jalali_label(row["date"])}</td><td>{fa_num(row["page_views"])}</td>'
             f'<td>{fa_num(row["unique_visitors"])}</td><td>{fa_num(row["homepage_fa"])}</td>'
             f'<td>{fa_num(row["homepage_en"])}</td><td>{fa_num(row["homepage_ar"])}</td>'
             f'<td>{fa_num(row["gsc_clicks"] or 0)}</td><td>{fa_num(row["gsc_impressions"] or 0)}</td>'
