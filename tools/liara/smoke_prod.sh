@@ -57,6 +57,12 @@ check '/en/suction-pressure-drop-causes-solutions/'
 
 check '/version.json' '"commit"'
 
+# Duplicate static assets are stored once in the upload archive as tar hardlinks.
+# Both public URLs must still extract to a real file.
+check '/assets/js/three.module.js'
+check '/assets/vendor/three/build/three.module.js'
+check '/factory-history/14437fd4/assets/js/three.module.js'
+
 if [[ "$fail" -ne 0 ]]; then
   echo "Smoke tests failed."
   exit 1

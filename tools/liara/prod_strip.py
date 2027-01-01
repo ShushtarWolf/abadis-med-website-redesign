@@ -9,7 +9,6 @@ tarball of the staged site, honoring .liaraignore, must stay within 256 MiB.
 import os
 import re
 import shutil
-import subprocess
 import sys
 import tempfile
 import urllib.parse
@@ -132,34 +131,22 @@ def is_ignored(path: str, is_dir: bool, rules) -> bool:
 
 
 def gzip_size(root: str) -> int:
-    rules = load_liaraignore(root)
-    handle = tempfile.NamedTemporaryFile('w', delete=False, encoding='utf-8')
-    list_path = handle.name
+    from pack_source import pack
+    handle = tempfile.NamedTemporaryFile(suffix='.tar.gz', delete=False)
+    archive_path = handle.name
+    handle.close()
     try:
-        with handle:
-            for dirpath, dirnames, filenames in os.walk(root):
-                rel_dir = os.path.relpath(dirpath, root).replace(os.sep, '/')
-                if rel_dir == '.':
-                    rel_dir = ''
-                kept_dirs = []
-                for name in dirnames:
-                    rel = f'{rel_dir}/{name}' if rel_dir else name
-                    if not is_ignored(rel, True, rules):
-                        kept_dirs.append(name)
-                dirnames[:] = kept_dirs
-                for name in filenames:
-                    rel = f'{rel_dir}/{name}' if rel_dir else name
-                    if is_ignored(rel, False, rules):
-                        continue
-                    handle.write('./' + rel + '\n')
-        proc = subprocess.run(
-            ['bash', '-lc', 'tar -C "$1" -cf - -T "$2" | gzip -c | wc -c', 'bash', root, list_path],
-            check=True, capture_output=True, text=True,
-        )
+        stats = pack(root, archive_path)
     finally:
-        if os.path.exists(list_path):
-            os.unlink(list_path)
-    return int(proc.stdout.strip() or '0')
+        if os.path.exists(archive_path):
+            os.unlink(archive_path)
+    print(
+        'pack hardlinks {hardlinks}; unique payload {unique:.1f} MB'.format(
+            hardlinks=stats['hardlinks'],
+            unique=stats['unique_bytes'] / (1024 * 1024),
+        )
+    )
+    return int(stats['archive_bytes'])
 
 
 def check_gzip(root: str) -> int:
