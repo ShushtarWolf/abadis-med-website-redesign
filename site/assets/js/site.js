@@ -29,7 +29,7 @@
   const nextOf = (t) => THEMES[(THEMES.indexOf(t) + 1) % THEMES.length];
   const pressedOf = (t) => (t === 'dark' ? 'true' : t === 'noir' ? 'mixed' : 'false');
   function setTheme(t, save) {
-    if (!THEMES.includes(t)) t = 'noir';
+    if (!THEMES.includes(t)) t = 'dark';
     root.dataset.theme = t;
     if (save) { try { localStorage.setItem(KEY, t); } catch (_) {} }
     if (toggle) {
@@ -41,12 +41,12 @@
     if (meta) meta.content = t === 'light' ? '#e8f3f3' : t === 'dark' ? '#061719' : '#0a0a12';
     document.dispatchEvent(new CustomEvent('themechange', { detail: t }));
   }
-  setTheme(root.dataset.theme || 'noir', false);
-  /* Nothing saved: stay on noir. A saved light/dark/noir choice wins,
+  setTheme(root.dataset.theme || 'dark', false);
+  /* Nothing saved: stay on dark. A saved light/dark/noir choice wins,
      including a choice made with ?theme=. Do not write the default,
      so a later default change still applies until the visitor toggles. */
   if (toggle) toggle.addEventListener('click', () => {
-    const next = nextOf(root.dataset.theme || 'noir');
+    const next = nextOf(root.dataset.theme || 'dark');
     toggle.classList.remove('spin'); void toggle.offsetWidth; toggle.classList.add('spin');
     if (reduce) { setTheme(next, true); return; }
     if (document.startViewTransition) {
@@ -109,7 +109,7 @@
         return;
       }
     }
-    const light = (root.dataset.theme || 'noir') === 'light';
+    const light = (root.dataset.theme || 'dark') === 'light';
     const mobileMenu = menuBtnVisible();
     zones.forEach((z) => {
       let on = false;
