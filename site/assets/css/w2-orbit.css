@@ -382,6 +382,13 @@ html[lang="en"] .w2-live .orb-node.is-satellite .orb-node-title { font-size: 9px
   border-radius: 99px; transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .w2-live .w2-bar-fill.secondary { background: #94a3b8; }
+.w2-live[data-w2="about"] .w2-detail-panel.is-about-slide-07 .w2-bar-fill.secondary {
+  background: linear-gradient(90deg, var(--brand), var(--neon));
+}
+.w2-live[data-w2="about"] .w2-detail-panel.is-about-slide-07 .w2-bar-val.muted {
+  color: var(--brand);
+  font-weight: 900;
+}
 .w2-live .w2-node-Strip {
   display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
   padding-top: 12px; border-top: 1px dashed var(--line-strong);

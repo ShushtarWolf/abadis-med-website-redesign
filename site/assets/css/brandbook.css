@@ -24,7 +24,11 @@
 }
 .bb-hero { display: grid; grid-template-columns: 1.25fr .75fr; gap: 18px; }
 .bb-hc {
-  background: linear-gradient(135deg, #05686b, #297873);
+  background-color: #05686b;
+  background-image: url("../brand/fingerprint-ridges.svg?v=20261227v3"), linear-gradient(135deg, #05686b, #297873);
+  background-repeat: no-repeat;
+  background-position: left -30px bottom -90px, 0 0;
+  background-size: 210px auto, auto;
   color: #fff; border-radius: 32px; padding: 48px 48px 44px;
   position: relative; overflow: hidden;
 }
@@ -56,11 +60,16 @@
 .bb-hl img, .bb-stage img.logo, .bb-cs img, .bb-mini img { height: auto; width: auto; }
 .bb-hl img { height: 110px; width: auto; max-width: 86%; }
 .bb-stage img.logo { height: 92px; max-width: 78%; }
+.bb-stage img.vert { height: 168px; width: auto; max-width: 70%; }
 .bb-cs img { height: 62px; width: 130px; object-fit: contain; }
 .bb-mini img { height: 54px; max-width: 80%; }
 .bb-cap { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; font-weight: 700; margin-top: 14px; color: var(--ink-2); }
 .bb-qbar {
-  margin-top: 18px; background: #0b2e32; border-radius: 24px; padding: 16px;
+  margin-top: 18px; background-color: #0b2e32; border-radius: 24px; padding: 16px;
+  background-image: url("../brand/fingerprint-ridges.svg?v=20261227v3"), linear-gradient(#0b2e32, #0b2e32);
+  background-repeat: no-repeat;
+  background-position: left -130px center, 0 0;
+  background-size: 230px auto, auto;
   display: grid; grid-template-columns: 1.1fr repeat(4, 1fr); gap: 12px; align-items: center; color: #fff;
 }
 .bb-qt b { display: block; font-size: 16px; font-weight: 900; }
@@ -93,7 +102,13 @@
 .bb-s12 { grid-column: span 12; }
 .bb-stage { height: 210px; display: flex; align-items: center; justify-content: center; }
 .bb-st-l { background: #fff; }
-.bb-st-d { background: linear-gradient(135deg, #05686b, #0b2e32); }
+.bb-st-d {
+  background-color: #05686b;
+  background-image: url("../brand/fingerprint-ridges.svg?v=20261227v3"), linear-gradient(135deg, #05686b, #0b2e32);
+  background-repeat: no-repeat;
+  background-position: left -55px top -85px, 0 0;
+  background-size: 170px auto, auto;
+}
 .bb-st-g {
   background:
     linear-gradient(90deg, rgba(5, 104, 107, .07) 1px, transparent 1px) 0 0 / 18px 18px,
@@ -115,7 +130,13 @@
   align-self: flex-start; display: inline-flex; gap: 6px; align-items: center;
   border-radius: 999px; padding: 4px 12px; font-size: 12.5px; font-weight: 800;
 }
-.bb-ok { background: #05686b; color: #fff; }
+.bb-ok {
+  background-color: #05686b; color: #fff;
+  background-image: url("../brand/fingerprint-ridges.svg?v=20261227v3"), linear-gradient(#05686b, #05686b);
+  background-repeat: no-repeat;
+  background-position: left -70px top -95px, 0 0;
+  background-size: 175px auto, auto;
+}
 .bb-ok .bb-tag { background: #5eead4; color: #071c1e; }
 .bb-no .bb-tag { background: var(--bg-2); color: var(--ink-2); }
 .bb-dd b { font-size: 17px; font-weight: 900; }
@@ -155,7 +176,11 @@
 .bb-neu span { display: block; font-size: 12.3px; color: var(--muted); line-height: 1.7; }
 .bb-neu .bb-copy { margin-top: 8px; }
 .bb-type {
-  background: #0b2e32; color: #fff; padding: 30px;
+  background-color: #0b2e32; color: #fff; padding: 30px;
+  background-image: url("../brand/fingerprint-ridges.svg?v=20261227v3"), linear-gradient(#0b2e32, #0b2e32);
+  background-repeat: no-repeat;
+  background-position: right -110px bottom -80px, 0 0;
+  background-size: 210px auto, auto;
   display: flex; flex-direction: column; justify-content: space-between; min-height: 100%;
 }
 .bb-g { font-size: clamp(3.4rem, 8vw, 6rem); font-weight: 900; color: #5eead4; line-height: 1.15; }
@@ -182,6 +207,131 @@
 .bb-status { min-height: 1.4em; margin: 10px 6px 0; font-size: 13px; font-weight: 700; color: #05686b; }
 [data-theme="dark"] .bb-status, [data-theme="noir"] .bb-status { color: var(--brand); }
 
+.bb-color.fp-teal {
+  background-color: #05686b;
+  background-image: url("../brand/fingerprint-ridges.svg?v=20261227v3"), linear-gradient(#05686b, #05686b);
+  background-repeat: no-repeat;
+  background-position: right -70px top -60px, 0 0;
+  background-size: 150px auto, auto;
+}
+.bb-color.fp-mid {
+  background-color: #297873;
+  background-image: url("../brand/fingerprint-ridges.svg?v=20261227v3"), linear-gradient(#297873, #297873);
+  background-repeat: no-repeat;
+  background-position: left -70px top -60px, 0 0;
+  background-size: 150px auto, auto;
+}
+.bb-color.fp-dark {
+  background-color: #0b2e32;
+  background-image: url("../brand/fingerprint-ridges.svg?v=20261227v3"), linear-gradient(#0b2e32, #0b2e32);
+  background-repeat: no-repeat;
+  background-position: right -70px top -55px, 0 0;
+  background-size: 145px auto, auto;
+}
+
+.name-hero {
+  background-color: #05686b; color: #fff; border-radius: 28px; padding: 28px 24px; text-align: center;
+  background-image: url("../brand/fingerprint-ridges.svg?v=20261227v3"), url("../brand/fingerprint-ridges.svg?v=20261227v3"), linear-gradient(135deg, #05686b, #297873);
+  background-repeat: no-repeat;
+  background-position: left -90px center, right -90px center, 0 0;
+  background-size: 230px auto, 230px auto, auto;
+}
+.name-hero .fa { font-size: clamp(2.2rem, 5vw, 3.2rem); font-weight: 900; line-height: 1.2; }
+.name-hero .en { margin-top: 4px; letter-spacing: .28em; font-weight: 700; color: #d7f6f1; }
+.name-card { padding: 22px 24px; }
+.name-card h3 { margin: 0 0 8px; font-size: 17px; font-weight: 900; color: #05686b; }
+.name-card p { margin: 0; font-size: 14px; line-height: 1.85; color: var(--ink-2); }
+[data-theme="dark"] .name-card h3, [data-theme="noir"] .name-card h3 { color: var(--brand); }
+
+.hist { padding: 16px 16px 18px; text-align: center; }
+.hist .pic {
+  height: 240px; display: flex; align-items: center; justify-content: center;
+  background: #f7f7f6; border-radius: 18px;
+}
+.hist img { max-height: 220px; max-width: 92%; width: auto; height: auto; }
+.hist b { display: block; margin-top: 12px; font-size: 16px; font-weight: 900; color: #05686b; }
+.hist p { margin: 4px 0 0; font-size: 13px; color: var(--muted); line-height: 1.7; }
+[data-theme="dark"] .hist b, [data-theme="noir"] .hist b { color: var(--brand); }
+.bb-note { margin: 12px 6px 0; font-size: 13px; color: var(--muted); line-height: 1.8; }
+
+.fp-card {
+  background-color: #05686b; color: #fff; border-radius: 28px; padding: 28px 24px 24px; text-align: center;
+  background-image: url("../brand/fingerprint-ridges.svg?v=20261227v3"), url("../brand/fingerprint-ridges.svg?v=20261227v3"), linear-gradient(135deg, #05686b, #0b2e32);
+  background-repeat: no-repeat;
+  background-position: left -80px center, right -80px center, 0 0;
+  background-size: 250px auto, 250px auto, auto;
+}
+.fp-card img { height: 168px; width: auto; margin-top: 10px; }
+.fp-card .fp-copy {
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+}
+.fp-card .slogan {
+  margin: 0; font-size: clamp(1.2rem, 3vw, 1.55rem); font-weight: 900; line-height: 1.5;
+  text-align: center; width: 100%;
+}
+.fp-card .sub {
+  margin: 8px 0 0; color: #5eead4; font-weight: 700; font-size: 18px; line-height: 1.7;
+  width: 100%; max-width: none; text-align: left;
+}
+.fp-card .sub span { display: block; }
+@media (min-width: 761px) {
+  .fp-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    padding: 24px 28px;
+  }
+  .fp-card .fp-copy {
+    grid-column: 1;
+    grid-row: 1;
+    max-width: calc(100% - 376px);
+  }
+  .fp-card .sub {
+    margin-top: 8px;
+    font-size: 20px; line-height: 1.7;
+  }
+  .fp-card img {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: right;
+    align-self: center;
+    margin-top: 0;
+  }
+}
+.use { padding: 22px 24px; height: 100%; }
+.use b { display: block; font-size: 16px; font-weight: 900; color: #05686b; margin-bottom: 6px; }
+.use p { margin: 0; font-size: 13.5px; line-height: 1.8; color: var(--ink-2); }
+.use p + p { margin-top: 0.7em; }
+[data-theme="dark"] .use b, [data-theme="noir"] .use b { color: var(--brand); }
+.banner {
+  margin-top: 16px; background-color: #05686b; color: #fff; border-radius: 22px; padding: 16px 20px;
+  display: flex; align-items: center; gap: 16px; flex-wrap: nowrap;
+  background-image: url("../brand/fingerprint-ridges.svg?v=20261227v3"), linear-gradient(#05686b, #05686b);
+  background-repeat: no-repeat;
+  background-position: left -40px center, 0 0;
+  background-size: 180px auto, auto;
+}
+.banner img { height: 64px; width: auto; flex-shrink: 0; }
+.banner > div { min-width: 0; }
+.banner .t1 { font-size: 17px; font-weight: 900; }
+.banner .t2 { color: #5eead4; font-weight: 700; font-size: 14px; }
+.banner.en { direction: ltr; text-align: left; justify-content: space-between; }
+.banner.en {
+  background-position: left -50px center, 0 0;
+}
+.bb-band {
+  margin: 16px 0 0; background-color: #05686b; color: #fff; border-radius: 22px; padding: 16px 20px;
+  background-image: url("../brand/fingerprint-ridges.svg?v=20261227v3"), linear-gradient(#05686b, #05686b);
+  background-repeat: no-repeat;
+  background-position: left -40px center, 0 0;
+  background-size: 180px auto, auto;
+  font-size: 15px; font-weight: 700; line-height: 1.8;
+}
+html[dir="ltr"] .fp-card img { margin-left: auto; margin-right: 0; }
+html[dir="ltr"] .bb-band { text-align: left; }
+
 @media (max-width: 1100px) {
   .bb-qbar { grid-template-columns: 1fr 1fr; }
   .bb-qt { grid-column: 1 / -1; }
@@ -197,10 +347,48 @@
   .bb-m { white-space: normal; }
   .bb-scale { padding: 18px 16px; }
   .bb-color { min-height: 210px; }
+  .fp-card {
+    display: grid;
+    direction: ltr;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    align-items: start;
+    column-gap: 12px;
+    row-gap: 8px;
+  }
+  .fp-card .fp-copy {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-column: 1 / -1;
+    grid-row: 1 / span 2;
+    width: fit-content;
+    max-width: 100%;
+    justify-self: center;
+    margin: 0;
+  }
+  html[dir="rtl"] .fp-card .slogan,
+  html[dir="rtl"] .fp-card .sub { direction: rtl; }
+  .fp-card .slogan.is-wrapped { text-align: left; }
+  .fp-card .sub { margin-top: 0; }
+  .fp-card img {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: end;
+    align-self: start;
+    margin: 0;
+  }
 }
 @media (max-width: 430px) {
   .bb-hc h1 { font-size: 1.7rem; }
   .bb-qbar { padding: 12px; }
   .bb-qi { padding: 12px; }
   .bb-ring { width: 240px; height: 240px; border-width: 28px; }
+  .hist .pic { height: 200px; }
+  .hist img { max-height: 184px; }
+  .fp-card img { height: 132px; }
+  .banner { padding: 14px 16px; gap: 12px; }
+  .banner img { height: 48px; }
+  .banner .t1 { font-size: 14.5px; line-height: 1.45; }
+  .banner .t2 { font-size: 12.5px; }
+  .bb-band { padding: 14px 16px; font-size: 14px; }
 }

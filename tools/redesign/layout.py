@@ -14,8 +14,9 @@ from icons import (
     TH_URL, MD_URL, VG_URL, TEL_URL, MAIL_URL,
 )
 
-# HQ pin already used on the FA contact page (and the EN map embed is the same place).
-MAPS_HQ = 'https://www.google.com/maps/search/?api=1&query=35.79866,51.44826'
+# HQ pin: Niloufar's Google Maps ftid (25 Dec 2026). Same CID as the EN/AR contact
+# embed (0xcb1043d42c92e72e) and the previous coordinate pin 35.79866,51.44826.
+MAPS_HQ = 'https://www.google.com/maps?ftid=0x3f8e05c6eb9ab067:0xcb1043d42c92e72e'
 # Only Neshan place linked on the site (FA contact «مسیریابی با نشان»). No separate factory pin.
 NESHAN_HQ = 'https://neshan.org/maps/places/9399a4513b6974a287127c06bd9269b9'
 
@@ -86,17 +87,17 @@ def head(p, title, desc, og=None, lang='fa', fa_path='', canonical_path=None, ht
     alts_block = (alts + '\n') if alts else ''
     extra = (' ' + html_attrs.strip()) if html_attrs and html_attrs.strip() else ''
     return f'''<!DOCTYPE html>
-<html lang="{L['lang']}" dir="{L['dir']}" data-theme="light"{extra}>
+<html lang="{L['lang']}" dir="{L['dir']}" data-theme="noir"{extra}>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{t}</title>
 <meta name="description" content="{d}">
 {ROBOTS_META}
-<meta name="theme-color" content="#e8f3f3">
+<meta name="theme-color" content="#0a0a12">
 <meta name="abadis-form-endpoint" content="{esc(FORM_ENDPOINT)}">
 <meta name="abadis-form-mailto" content="{esc(FORM_MAILTO)}">
-<script>(function(){{var ok={{light:1,dark:1,noir:1}},t,d=document.documentElement;try{{var q=new URLSearchParams(location.search).get('theme');if(q&&ok[q])localStorage.setItem('abadis-theme',q);t=localStorage.getItem('abadis-theme')}}catch(e){{}}if(!ok[t])t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';d.dataset.theme=t;d.classList.add('js');var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==='light'?'#e8f3f3':t==='dark'?'#061719':'#0a0a12';if(t!=='light'){{d.style.backgroundColor=t==='dark'?'#061719':'#0a0a12';d.style.colorScheme='dark'}}}})();</script>
+<script>(function(){{var ok={{light:1,dark:1,noir:1}},t,d=document.documentElement;try{{var q=new URLSearchParams(location.search).get('theme');if(q&&ok[q])localStorage.setItem('abadis-theme',q);t=localStorage.getItem('abadis-theme')}}catch(e){{}}if(!ok[t])t='noir';d.dataset.theme=t;d.classList.add('js');var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==='light'?'#e8f3f3':t==='dark'?'#061719':'#0a0a12';if(t!=='light'){{d.style.backgroundColor=t==='dark'?'#061719':'#0a0a12';d.style.colorScheme='dark'}}}})();</script>
 <link rel="icon" href="{p}favicon.ico?v=20261128c" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="{p}assets/img/favicon-32.png?v=20261128c">
 <link rel="apple-touch-icon" href="{p}assets/img/apple-touch-icon.png?v=20261128c">
@@ -109,8 +110,8 @@ def head(p, title, desc, og=None, lang='fa', fa_path='', canonical_path=None, ht
 <meta name="twitter:image" content="{ogi}">
 <link rel="preload" href="{p}assets/fonts/kalameh/KalamehWeb-FaNum-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{p}assets/fonts/kalameh/KalamehWeb-FaNum-Black.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{p}assets/css/site.css?v=20261205e">
-<link rel="stylesheet" href="{p}assets/css/boss-order.css?v=20261205dn">
+<link rel="stylesheet" href="{p}assets/css/site.css?v=20261230b">
+<link rel="stylesheet" href="{p}assets/css/boss-order.css?v=20261229g">
 <link rel="stylesheet" href="{p}assets/css/consent.css">
 <link rel="stylesheet" href="{p}assets/css/footer-motion.css">
 </head>
@@ -256,18 +257,19 @@ def footer_address_html(lang):
             f'aria-label="{aria}">{body}</a>'
         )
 
-    hq_href = factory_href = None
-    cue = ''
+    hq_href = MAPS_HQ
+    factory_href = None
+    hq_cue = 'Google Maps'
+    factory_cue = ''
     if lang == 'fa':
         hq_href = factory_href = NESHAN_HQ
-        cue = 'مسیریابی با نشان'
+        hq_cue = factory_cue = 'مسیریابی با نشان'
     elif lang == 'en':
-        hq_href = MAPS_HQ
         factory_href = 'https://www.google.com/maps/search/?api=1&query=' + urllib.parse.quote(
             L['addr_factory_val'], safe='')
-        cue = 'Google Maps'
-    return row(L['addr_hq'], L['addr_hq_val'], hq_href, cue) + '\n      ' + row(
-        L['addr_factory'], L['addr_factory_val'], factory_href, cue)
+        factory_cue = 'Google Maps'
+    return row(L['addr_hq'], L['addr_hq_val'], hq_href, hq_cue) + '\n      ' + row(
+        L['addr_factory'], L['addr_factory_val'], factory_href, factory_cue)
 
 
 FOOT_CERTS_MORE_ALT = {
@@ -356,7 +358,7 @@ def page(p, cur, title, desc, main, og=None, lightbox=False, scripts='', lang='f
         guess = {
             'about': 'about/', 'products': 'products/', 'news': 'news/', 'articles': 'articles/',
             'dealers': 'dealers/', 'csr': 'csr/', 'sdgs': 'sdgs/', 'contact': 'contact/',
-            'calculator': 'calculator/', 'customers': 'customers/', 'experiences': 'academy/',
+            'calculator': 'calculator/', 'customers': 'customers/',
             'downloads': 'downloads/', 'install': 'install-guide/', 'faq': 'faq/',
             'careers': 'careers/', 'jobs': 'jobs/', 'export': 'export/',
             'brandbook': 'brandbook/',
@@ -375,7 +377,7 @@ def page(p, cur, title, desc, main, og=None, lightbox=False, scripts='', lang='f
     return (html
             + header(p, cur, lang=lang, fa_path=fa_path) + f'\n<main id="main"{main_attrs}>\n' + main + '\n</main>\n'
             + lb + footer(p, cur, lang=lang)
-            + f'\n<script src="{p}assets/js/site.js?v=20261205ltr" defer></script>\n<script src="{p}assets/js/consent.js" defer></script>\n<script src="{p}assets/js/footer-motion.js" defer></script>\n{scripts}</body>\n</html>\n')
+            + f'\n<script src="{p}assets/js/site.js?v=20261231t" defer></script>\n<script src="{p}assets/js/consent.js" defer></script>\n<script src="{p}assets/js/footer-motion.js" defer></script>\n{scripts}</body>\n</html>\n')
 
 
 def crumbs(p, trail, lang='fa'):

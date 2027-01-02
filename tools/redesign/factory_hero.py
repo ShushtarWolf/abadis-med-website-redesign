@@ -13,7 +13,7 @@ V = '20261205dn'
 # About (FA/EN/AR) keeps factory-3d-v24: iPhone Safari scroll/sticky path verified on real devices.
 # That script clamps the scroll tour at station index 4, so this config stays at 5 stations
 # (extrusion and the cleanroom are one station). Suction-bag uses factory-3d.css elsewhere.
-V_ABOUT_JS = '20261112g'
+V_ABOUT_JS = '20261229a'
 
 T = {
   'fa': dict(

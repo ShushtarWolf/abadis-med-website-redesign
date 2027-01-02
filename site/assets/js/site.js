@@ -29,7 +29,7 @@
   const nextOf = (t) => THEMES[(THEMES.indexOf(t) + 1) % THEMES.length];
   const pressedOf = (t) => (t === 'dark' ? 'true' : t === 'noir' ? 'mixed' : 'false');
   function setTheme(t, save) {
-    if (!THEMES.includes(t)) t = 'light';
+    if (!THEMES.includes(t)) t = 'noir';
     root.dataset.theme = t;
     if (save) { try { localStorage.setItem(KEY, t); } catch (_) {} }
     if (toggle) {
@@ -41,23 +41,12 @@
     if (meta) meta.content = t === 'light' ? '#e8f3f3' : t === 'dark' ? '#061719' : '#0a0a12';
     document.dispatchEvent(new CustomEvent('themechange', { detail: t }));
   }
-  setTheme(root.dataset.theme || 'light', false);
-  /* Nothing saved: follow the system. A saved light/dark/noir choice wins,
-     including a choice made with ?theme=. Do not write the system value,
-     so a later OS change still applies until the visitor toggles. */
-  try {
-    const scheme = matchMedia('(prefers-color-scheme: dark)');
-    const onScheme = () => {
-      let saved = null;
-      try { saved = localStorage.getItem(KEY); } catch (_) {}
-      if (saved === 'light' || saved === 'dark' || saved === 'noir') return;
-      setTheme(scheme.matches ? 'dark' : 'light', false);
-      tone();
-    };
-    if (scheme.addEventListener) scheme.addEventListener('change', onScheme);
-  } catch (_) {}
+  setTheme(root.dataset.theme || 'noir', false);
+  /* Nothing saved: stay on noir. A saved light/dark/noir choice wins,
+     including a choice made with ?theme=. Do not write the default,
+     so a later default change still applies until the visitor toggles. */
   if (toggle) toggle.addEventListener('click', () => {
-    const next = nextOf(root.dataset.theme || 'light');
+    const next = nextOf(root.dataset.theme || 'noir');
     toggle.classList.remove('spin'); void toggle.offsetWidth; toggle.classList.add('spin');
     if (reduce) { setTheme(next, true); return; }
     if (document.startViewTransition) {
@@ -75,35 +64,6 @@
       setTimeout(() => root.classList.remove('theme-fade'), 550);
     }
   });
-
-  /* ---------- game button (Angry Bags) ----------
-     Injected once here so every page sharing this header gets it. The link is
-     resolved relative to this script's own URL (…/assets/js/site.js → site root),
-     so it works on GitHub Pages, githack and any sub-folder. */
-  (() => {
-    const hdr = document.getElementById('header');
-    if (!hdr || hdr.querySelector('.play-btn')) return;
-    const me = document.querySelector('script[src*="assets/js/site.js"]');
-    const base = me ? new URL('../../', me.src).href : new URL('./', location.href).href;
-    const l = (root.lang || 'fa').slice(0, 2);
-    const code = l === 'en' ? 'en' : l === 'ar' ? 'ar' : 'fa';
-    const label = { fa: 'بازی', en: 'Play', ar: 'العب' }[code];
-    const title = { fa: 'بازی کیسه‌های خشمگین', en: 'Play Angry Bags', ar: 'العب الأكياس الغاضبة' }[code];
-    const href = base + 'seed-slingshot/?lang=' + code;
-    const icon = '<svg class="pb-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 3v7a5 5 0 0 0 10 0V3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M12 15v6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="12" cy="8.6" rx="2.6" ry="3" fill="currentColor"/><path d="M9.6 6.6h4.8" stroke="var(--pb-bg,#066163)" stroke-width="1.2"/></svg>';
-    const a = document.createElement('a');
-    a.className = 'play-btn'; a.href = href; a.title = title; a.setAttribute('aria-label', title);
-    a.dataset.track = 'game_open';
-    a.innerHTML = icon + '<span class="pb-label">' + label + '</span>';
-    const anchor = hdr.querySelector('.lang-switch') || hdr.querySelector('.theme-toggle');
-    hdr.insertBefore(a, anchor);
-    const nav = hdr.querySelector('.nav');
-    if (nav) {
-      const m = document.createElement('a');
-      m.className = 'nav-play'; m.href = href; m.innerHTML = icon + '<span>' + title + '</span>';
-      nav.appendChild(m);
-    }
-  })();
 
   /* Live header height for the sticky .anchors bar (and matching scroll margins). */
   (() => {
@@ -149,7 +109,7 @@
         return;
       }
     }
-    const light = (root.dataset.theme || 'light') === 'light';
+    const light = (root.dataset.theme || 'noir') === 'light';
     const mobileMenu = menuBtnVisible();
     zones.forEach((z) => {
       let on = false;
@@ -563,8 +523,9 @@
      Validation is done here (form.noValidate) so multi-step forms (careers)
      never fail silently: the first step with a missing/invalid field is opened,
      the fields are outlined with an inline message, and an alert is shown. */
-  const formEndpoint = (document.querySelector('meta[name="abadis-form-endpoint"]')?.content || '').trim();
-  const formMailtoDefault = (document.querySelector('meta[name="abadis-form-mailto"]')?.content || 'info@abadis-med.com').trim();
+  const formEndpoint = (document.querySelector('meta[name="abadis-form-endpoint"]')?.content || '').trim()
+    || '/rating/forms/submit';
+  const formMailtoDefault = 'forms@abadis-med.com';
   document.querySelectorAll('.form-offline-hint').forEach((el) => { el.hidden = !!formEndpoint; });
 
   const formLang = (document.documentElement.lang || 'fa').slice(0, 2).toLowerCase();
@@ -580,7 +541,7 @@
       mailto: 'برنامهٔ ایمیل شما با متن درخواست باز شد؛ ایمیل را از همان‌جا ارسال کنید تا به دست ما برسد.',
       fallback: (to) => 'اگر برنامهٔ ایمیل باز نشد، متن درخواست را کپی کنید و به ' + to + ' بفرستید.',
       copy: 'کپی متن درخواست', copied: 'متن درخواست کپی شد.', openMail: 'باز کردن دوبارهٔ ایمیل',
-      serverFail: 'ارسال از طریق سرور ممکن نشد؛ ایمیل آماده باز می‌شود.',
+      serverFail: 'ارسال انجام نشد. می‌توانید متن را کپی کنید و به forms@abadis-med.com بفرستید.',
     },
     en: {
       required: 'This field is required.',
@@ -593,7 +554,7 @@
       mailto: 'Your email app has opened with your application. Send the email from there so it reaches us.',
       fallback: (to) => 'If your email app did not open, copy the application text and send it to ' + to + '.',
       copy: 'Copy application text', copied: 'Application text copied.', openMail: 'Open email again',
-      serverFail: 'Sending through the server failed; your email app will open with the message.',
+      serverFail: 'The form could not be sent. You can copy the text and email it to forms@abadis-med.com.',
     },
     ar: {
       required: 'هذا الحقل مطلوب.',
@@ -606,7 +567,7 @@
       mailto: 'تم فتح تطبيق البريد الإلكتروني مع طلبك. أرسل الرسالة من هناك لتصل إلينا.',
       fallback: (to) => 'إذا لم يُفتح تطبيق البريد، انسخ نص الطلب وأرسله إلى ' + to + '.',
       copy: 'نسخ نص الطلب', copied: 'تم نسخ نص الطلب.', openMail: 'فتح البريد مرة أخرى',
-      serverFail: 'تعذّر الإرسال عبر الخادم؛ سيُفتح تطبيق البريد مع الرسالة.',
+      serverFail: 'تعذّر إرسال النموذج. يمكنكم نسخ النص وإرساله إلى forms@abadis-med.com.',
     },
   };
   const T = FORM_TXT[formLang] || FORM_TXT.fa;
@@ -626,12 +587,14 @@
   }
 
   function mailtoParts(form, fd) {
-    const to = form.dataset.mailtoForm || formMailtoDefault;
+    const to = formMailtoDefault;
     let subject = form.dataset.subject || 'درخواست از وب‌سایت';
     if (form.id === 'leadForm' && fd.get('topic')) subject += ' — ' + fd.get('topic');
+    const email = String(fd.get('email') || '').trim();
     const body = form.id === 'leadForm'
       ? ['نام: ' + (fd.get('name') || ''), 'مرکز درمانی / شرکت: ' + (fd.get('org') || ''),
-         'تلفن: ' + (fd.get('phone') || ''), 'موضوع: ' + (fd.get('topic') || ''), '', fd.get('msg') || ''].join('\n')
+         'تلفن: ' + (fd.get('phone') || '')].concat(email ? ['پست الکترونیک: ' + email] : [],
+         ['موضوع: ' + (fd.get('topic') || ''), '', fd.get('msg') || '']).join('\n')
       : formBodyLines(fd);
     return { to, subject, body, href: 'mailto:' + to + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body) };
   }
@@ -802,6 +765,7 @@
     form.addEventListener('change', onEdit);
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (form.dataset.formSending === '1') return;
       if (!validateForm(form)) return;
       const btn = form.querySelector('[type="submit"]');
       const fd = new FormData(form);
@@ -816,16 +780,13 @@
         if (fd.has(k)) fd.set(k, asciiDigits(fd.get(k)));
       });
       if (!fd.get('form_name')) fd.set('form_name', form.dataset.abadisForm || form.id || 'form');
+      fd.set('lang', formLang);
+      fd.set('page', location.pathname);
 
-      if (!formEndpoint) {
-        showMailtoDone(form, openMailto(form, fd));
-        return;
-      }
-
+      form.dataset.formSending = '1';
       if (btn) btn.disabled = true;
       setFormStatus(form, T.sending, false);
       try {
-        // give up after 15 s (endpoint unreachable) and fall back to mailto
         const ctl = typeof AbortController === 'function' ? new AbortController() : null;
         const timer = ctl ? setTimeout(() => ctl.abort(), 15000) : 0;
         const res = await fetch(formEndpoint, {
@@ -835,15 +796,16 @@
           signal: ctl ? ctl.signal : undefined,
         }).finally(() => clearTimeout(timer));
         if (!res.ok) throw new Error('HTTP ' + res.status);
+        if (window.abadisTrack) window.abadisTrack('form_submit', { form: fd.get('form_name') || form.dataset.abadisForm || form.id || 'form' });
         const s = setFormStatus(form, T.sent, false);
         s.classList.add('is-success');
         s.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
         form.reset();
       } catch (err) {
         setFormStatus(form, T.serverFail, true);
-        const m = openMailto(form, fd);
-        showMailtoDone(form, m);
+        showMailtoDone(form, mailtoParts(form, fd));
       } finally {
+        form.dataset.formSending = '0';
         if (btn) btn.disabled = false;
       }
     });
@@ -1188,16 +1150,104 @@
 
 /* Analytics hooks (brief §6): no third-party key. Pushes to window.dataLayer and fires a
    CustomEvent "abadis:track" so any tag manager added later can listen.
-   Events: catalogue_download, contact_click, form_submit, language_switch. */
+   Events: catalogue_download, contact_click, form_submit, language_switch.
+   A cookieless first-party beacon also posts aggregate counts to /rating/hit. */
 (function () {
   window.dataLayer = window.dataLayer || [];
   function consentGranted() {
     try { return localStorage.getItem('abadis-consent') === 'accepted'; } catch (e) { return false; }
   }
+  function dntOn() {
+    var v = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack || '';
+    if (v === '1' || v === 'yes') return true;
+    if (navigator.globalPrivacyControl) return true;
+    return false;
+  }
+  function isBot() {
+    if (navigator.webdriver) return true;
+    var ua = navigator.userAgent || '';
+    return /bot|crawler|spider|slurp|facebookexternalhit|headless|lighthouse|preview/i.test(ua);
+  }
+  function statsHostOk() {
+    var host = location.hostname || '';
+    return host === 'abadis-med.com' || host === 'www.abadis-med.com' || host === 'localhost' || host === '127.0.0.1';
+  }
+  function pageLang() {
+    var l = (document.documentElement.getAttribute('lang') || '').toLowerCase();
+    if (l.indexOf('ar') === 0) return 'ar';
+    if (l.indexOf('en') === 0) return 'en';
+    return 'fa';
+  }
+  function sendHit(payload) {
+    if (!statsHostOk() || dntOn() || isBot()) return;
+    var body = JSON.stringify(payload);
+    try {
+      if (navigator.sendBeacon) {
+        var blob = new Blob([body], { type: 'text/plain' });
+        if (navigator.sendBeacon('/rating/hit', blob)) return;
+      }
+    } catch (e) {}
+    try {
+      if (typeof fetch === 'function') {
+        fetch('/rating/hit', {
+          method: 'POST',
+          body: body,
+          headers: { 'Content-Type': 'text/plain' },
+          credentials: 'omit',
+          keepalive: true,
+          cache: 'no-store'
+        }).catch(function () {});
+      }
+    } catch (e2) {}
+  }
+  function refHost() {
+    try { return document.referrer ? new URL(document.referrer).hostname : ''; } catch (e) { return ''; }
+  }
+  function queryParam(name) {
+    try { return new URLSearchParams(location.search).get(name) || ''; } catch (e) { return ''; }
+  }
+  function sendPageView() {
+    sendHit({
+      t: 'page_view',
+      p: location.pathname,
+      l: pageLang(),
+      r: refHost(),
+      u: queryParam('utm_source'),
+      um: queryParam('utm_medium'),
+      uc: queryParam('utm_campaign'),
+      g: queryParam('gclid') ? '1' : '',
+      f: queryParam('fbclid') ? '1' : ''
+    });
+  }
+  function eventKind(el, href) {
+    var trackName = (el.dataset && el.dataset.track) || '';
+    var h = (href || '').toLowerCase();
+    if (trackName === 'catalogue_download' || trackName === 'tech_drawing_download' || /\.(pdf|zip|docx?|xlsx?)($|\?)/.test(h)) return 'download';
+    if (/^tel:/.test(h)) return 'phone';
+    if (/mailto:/.test(h)) return 'email';
+    if (/^https?:\/\/(wa\.me|api\.whatsapp\.com)\b/.test(h) || /whatsapp/.test(h)) return 'whatsapp';
+    if (trackName || (el.classList && (el.classList.contains('btn') || el.classList.contains('fp-cta') || el.classList.contains('btn-ghost') || el.classList.contains('btn-primary') || el.classList.contains('btn-light') || el.classList.contains('lang-link')))) return 'cta';
+    try {
+      if (h && /^https?:/.test(h)) {
+        var host = new URL(href, location.href).hostname;
+        if (host && host !== location.hostname) return 'outbound';
+      }
+    } catch (e) {}
+    return '';
+  }
+  function eventLabel(el, href) {
+    var label = ((el.dataset && el.dataset.trackLabel) || el.getAttribute('aria-label') || el.textContent || href || '').trim().replace(/\s+/g, ' ');
+    return label.slice(0, 80);
+  }
+  function sendClick(kind, label) {
+    if (!kind) return;
+    sendHit({ t: kind, p: location.pathname, l: pageLang(), n: label || kind });
+  }
   function track(name, data) {
-    /* Cookie banner (consent.js) must be accepted before any analytics event. */
-    if (!consentGranted()) return;
     var ev = Object.assign({ event: name, page: location.pathname }, data || {});
+    if (name === 'form_submit') sendClick('form_submit', (data && (data.form || data.label)) || 'form');
+    /* Cookie banner (consent.js) must be accepted before any dataLayer event. */
+    if (!consentGranted()) return;
     window.dataLayer.push(ev);
     try { document.dispatchEvent(new CustomEvent('abadis:track', { detail: ev })); } catch (e) {}
   }
@@ -1211,7 +1261,13 @@
     return '';
   }
   document.addEventListener('click', function (e) {
-    var a = e.target.closest && e.target.closest('a[href]');
+    var el = e.target.closest && e.target.closest('a[href], button, [data-track], [data-sol-open]');
+    if (!el) return;
+    var href = el.getAttribute('href') || '';
+    var statsKind = eventKind(el, href);
+    if (statsKind) sendClick(statsKind, eventLabel(el, href));
+    var a = el.closest && el.closest('a[href]');
+    if (!a && el.matches && el.matches('a[href]')) a = el;
     if (!a) return;
     var k = kind(a);
     if (!k) return;
@@ -1219,6 +1275,8 @@
     if (k === 'language_switch') d.lang = a.getAttribute('hreflang');
     track(k, d);
   }, true);
+  if (document.prerendering) document.addEventListener('prerenderingchange', sendPageView, { once: true });
+  else sendPageView();
 })();
 
 /* Sub-product tabs. CSS :target covers no-JS; this only syncs the active tab and hash. */
@@ -1463,10 +1521,62 @@
     var wa = document.getElementById('sol-wa');
     if (wa) wa.href = 'https://wa.me/989100145809?text=' + encodeURIComponent(text);
     var mail = document.getElementById('sol-mail');
+    var sub = form.getAttribute('data-subject') || 'Abadis';
     if (mail) {
-      var sub = form.getAttribute('data-subject') || 'Abadis';
-      mail.href = 'mailto:info@abadis-med.com?subject=' + encodeURIComponent(sub) + '&body=' + encodeURIComponent(text);
+      mail.href = 'mailto:forms@abadis-med.com?subject=' + encodeURIComponent(sub) + '&body=' + encodeURIComponent(text);
     }
+    var lang = (document.documentElement.lang || 'fa').slice(0, 2).toLowerCase();
+    var status = document.getElementById('sol-send-status');
+    if (!status && box) {
+      status = document.createElement('p');
+      status.id = 'sol-send-status';
+      status.className = 'form-status';
+      status.setAttribute('role', 'status');
+      status.setAttribute('aria-live', 'polite');
+      box.appendChild(status);
+    }
+    var sending = { fa: 'در حال ارسال…', en: 'Sending…', ar: 'جارٍ الإرسال…' };
+    var sent = {
+      fa: 'پیام شما ثبت شد. به‌زودی با شما تماس می‌گیریم.',
+      en: 'Your message has been received. We will contact you soon.',
+      ar: 'تم استلام رسالتك. سنتواصل معك قريبًا.',
+    };
+    var fail = {
+      fa: 'ارسال انجام نشد. می‌توانید خلاصه را در واتس‌اپ بفرستید یا به forms@abadis-med.com ایمیل کنید.',
+      en: 'The form could not be sent. You can send the summary on WhatsApp or email forms@abadis-med.com.',
+      ar: 'تعذّر إرسال النموذج. يمكنكم إرسال الملخص عبر واتساب أو مراسلة forms@abadis-med.com.',
+    };
+    if (form.dataset.formSending === '1') return;
+    form.dataset.formSending = '1';
+    if (status) { status.textContent = sending[lang] || sending.fa; status.classList.remove('is-error', 'is-success'); }
+    var fd = new FormData();
+    fd.set('form_name', 'solution');
+    fd.set('lang', lang);
+    fd.set('page', location.pathname);
+    fd.set('subject', sub);
+    fd.set('summary', text);
+    form.querySelectorAll('[name]').forEach(function (el) {
+      if (el.name) fd.set(el.name, el.value || '');
+    });
+    var endpoint = (document.querySelector('meta[name="abadis-form-endpoint"]') || {}).content || '';
+    endpoint = String(endpoint).trim() || '/rating/forms/submit';
+    var ctl = typeof AbortController === 'function' ? new AbortController() : null;
+    var timer = ctl ? setTimeout(function () { ctl.abort(); }, 15000) : 0;
+    fetch(endpoint, {
+      method: 'POST',
+      body: fd,
+      headers: { Accept: 'application/json' },
+      signal: ctl ? ctl.signal : undefined,
+    }).then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      if (window.abadisTrack) window.abadisTrack('form_submit', { form: 'solution' });
+      if (status) { status.textContent = sent[lang] || sent.fa; status.classList.add('is-success'); }
+    }).catch(function () {
+      if (status) { status.textContent = fail[lang] || fail.fa; status.classList.add('is-error'); }
+    }).finally(function () {
+      clearTimeout(timer);
+      form.dataset.formSending = '0';
+    });
   });
 
 })();

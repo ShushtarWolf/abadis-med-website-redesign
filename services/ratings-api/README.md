@@ -2,7 +2,7 @@
 
 A small Flask app for the live star widget on abadis-med.com. It is ready to deploy as its own Liara app. This repository does not create the app and does not run `liara deploy`.
 
-`VOTE_ENDPOINT` in `tools/redesign/article_ratings.py` is `https://abadis-med.com/rating` (no trailing slash). The static site proxies that path to this app. Browsers call `https://abadis-med.com/rating/ratings/<slug>` and `https://abadis-med.com/rating/vote`.
+`VOTE_ENDPOINT` in `tools/redesign/article_ratings.py` is `https://abadis-med.com/rating` (no trailing slash). The static site proxies that path to this app. Browsers call `https://abadis-med.com/rating/ratings/<slug>` and `https://abadis-med.com/rating/vote`. Website forms post to `https://abadis-med.com/rating/forms/submit`.
 
 ## Endpoints
 
@@ -10,6 +10,9 @@ A small Flask app for the live star widget on abadis-med.com. It is ready to dep
 - `GET /ratings/<slug>` → `{"slug", "average", "count"}`. Unknown slugs are 404.
 - `POST /vote` with JSON `{"url", "stars"}`. `stars` is an integer from 1 to 5. `url` may be a full URL, a path, or a slug. It is normalised to one article slug. Only slugs loaded by the seed are accepted (404). A bad body is 400. The response is the updated `{"slug", "average", "count", "already"}`.
 - `OPTIONS` on `/vote` and `/ratings/<slug>` answers the browser preflight.
+- `POST /forms/submit` accepts multipart or urlencoded website forms and emails `forms@abadis-med.com`. The recipient is fixed on the server. Missing SMTP settings return 503 on this route only. `/health` and votes do not use mail.
+- `POST /hit` records one first-party page view or click from `site.js` (`sendBeacon`, `text/plain` JSON). It sets no cookie. See **Visit stats** below.
+- `GET /admin/stats` is the password-protected dashboard. Login is `POST /admin/login`.
 
 Product votes use the same visitor cookie, hashed IP, origin check and per-IP rate limit. Totals start at zero. Nothing is seeded.
 
@@ -71,8 +74,26 @@ JSON responses are `application/json` and `Cache-Control: no-store`. The nginx l
 | `TRUSTED_PROXY_HOPS` | Hop count for the `/rating/` proxy only. Unset means 3. Set `3`, or delete a leftover `1` or `2`. | `3` |
 | `TRUSTED_PROXY_HOPS_PUBLIC` | Hop count for `abadis-ratings.liara.run`. Unset means 1. Leave unset. | |
 | `IP_BUCKET_DEBUG` | `1` logs a short hash bucket and no raw IP. Leave unset after checking. | |
+| `FORM_SMTP_HOST` | SmarterMail host. Unset ⇒ forms return 503; ratings keep working. | `mail.abadis-med.com` |
+| `FORM_SMTP_PORT` | `465` (SSL) or `587` (STARTTLS). | `465` |
+| `FORM_SMTP_TLS` | `ssl` or `starttls`. Empty uses SSL on 465 and STARTTLS otherwise. | `ssl` |
+| `FORM_SMTP_USER` | SMTP login. | `forms@abadis-med.com` |
+| `FORM_SMTP_PASS` | SMTP password. Panel only. | |
+| `FORM_MAIL_FROM` | Envelope sender. | `forms@abadis-med.com` |
+| `FORM_MAIL_TO` | Fixed recipient. Client fields cannot change it. | `forms@abadis-med.com` |
+| `FORM_ALLOWED_ORIGINS` | Browser origins for `/forms/submit`. | `https://abadis-med.com,https://www.abadis-med.com` |
+| `FORM_RATE_PER_MIN` | Form posts per visitor IP per minute. Default 5. | `5` |
+| `FORM_RATE_GLOBAL_PER_MIN` | Form posts for the whole app per minute. Default 30. | `30` |
+| `FORM_MAX_BYTES` | Max form body. Default 256 KiB. | `262144` |
+| `FORM_MAX_ATTACH_BYTES` | Max attachment bytes if a form uploads files. Default 512 KiB. | `524288` |
+| `FORM_MAX_FIELD_CHARS` | Max characters kept per field. Default 4000. | `4000` |
+| `FORM_SMTP_TIMEOUT` | SMTP timeout in seconds. Default 12. | `12` |
+| `STATS_ADMIN_USER` | Username for `/admin/stats`. Unset ⇒ the dashboard stays closed. | `stats-admin` |
+| `STATS_ADMIN_PASSWORD` | Password for `/admin/stats`. At least 8 characters. Panel only. Never commit it. | |
+| `STATS_RATE_PER_MIN` | `/hit` posts per hashed visitor IP per minute. Default 80. | `80` |
+| `STATS_ALLOW_LOCAL` | `1` counts beacons from localhost. Leave unset in production. | |
 
-`.env.example` has those placeholders and nothing else. Do not commit a real database URI, password, or HMAC secret.
+`.env.example` has those placeholders and nothing else. Do not commit a real database URI, password, or HMAC secret. Ratings variables stay unchanged.
 
 Generate a secret locally with `python3 -c "import secrets; print(secrets.token_hex(32))"`.
 
@@ -101,7 +122,7 @@ python3 seed.py
 `DATABASE_URL` and `IP_HASH_SECRET` must be set first. Tests:
 
 ```
-python3 -m unittest test_api.py
+python3 -m unittest test_api.py test_forms.py test_stats.py
 ```
 
 They use `postgresql:///ratings_test` unless `DATABASE_URL` is already set.
@@ -129,3 +150,34 @@ A person does this. Do not run it from the change that added this folder.
 Deploy this API before the static site that points at `/rating/`. The API has to be the build that counts three hops, or every visitor shares one bucket. Set `TRUSTED_PROXY_HOPS=3` (or delete a leftover `1` or `2`) in the Liara panel. Leave `ALLOWED_ORIGINS` as `https://abadis-med.com`. Do not change `IP_HASH_SECRET` or `DATABASE_URL`. Set `IP_BUCKET_DEBUG=1` for the first votes from two networks, read the table above, then remove it.
 
 Each rated page fetches `GET /rating/ratings/<slug>` (3 second timeout) and, if that succeeds, the stars accept a tap, click, or keyboard vote. A failed or timed-out load leaves the built numbers on screen and does not enable voting. After a vote the average, the count, and a short Persian line update. A repeat vote says the visitor has already voted. If `site.js` or `site.css` changed, bump `ASSET_VERSION` in `article_ratings.py` before regenerating so browsers fetch the new files.
+
+## Visit stats
+
+`site/assets/js/site.js` sends one `POST /rating/hit` per page load, plus clicks and successful form submits. The body is `text/plain` JSON so mobile Safari `sendBeacon` does not need a CORS preflight. The beacon sets no cookie, skips Do Not Track / Global Privacy Control, skips bot user agents, and does not change layout.
+
+The day is the Asia/Tehran date. Unique visitors are an HMAC of the hashed IP and user agent under a random salt that is new every Tehran day. Salts older than yesterday are deleted. Raw IPs and user agents are not stored. Counts are aggregated in Postgres: `stats_daily`, `stats_pages`, `stats_sources`, `stats_events`.
+
+`GET /rating/admin/stats?range=today|yesterday|7|30&lang=fa|en|ar` shows real versus suspected-bot views, homepage views by language, grouped sources, UTM campaigns, click IDs, an hourly chart, comparison cards, top 15 pages, clicks, ratings DB counts, and imported server-log rows. The page is `noindex`. Failed logins are limited to 5 per hashed IP per 15 minutes.
+
+`POST /rating/admin/import-summary` upserts `daily_log_summary` by date. Auth is the dashboard session cookie or HTTP Basic with `STATS_ADMIN_USER` / `STATS_ADMIN_PASSWORD`. Body:
+
+```
+{
+  "date": "2026-12-31",
+  "page_views": 100,
+  "unique_visitors": 40,
+  "homepage_fa": 20,
+  "homepage_en": 5,
+  "homepage_ar": 2,
+  "referrers": {"google.com": 10, "direct": 20},
+  "top_pages": [{"path": "/", "views": 20}],
+  "hourly": [0, 1, 2],
+  "gsc_clicks": 12,
+  "gsc_impressions": 400,
+  "source": "liara-logs"
+}
+```
+
+`hourly` is 24 integers, Tehran hours 0–23. `gsc_clicks` and `gsc_impressions` are optional. `python3 scripts/liara_log_summary.py YYYY-MM-DD` reads Liara logs with `LIARA_API_TOKEN` and posts that payload.
+
+Existing ratings and forms variables stay as they are. Schema changes are add-only. After deploying this API, set `STATS_ADMIN_USER` and `STATS_ADMIN_PASSWORD` in the Liara panel for `abadis-ratings`, then from `services/ratings-api/` run `liara deploy`, then `python migrate.py` (or `liara shell`) so the new tables exist. Then publish the static site so browsers fetch `site.js?v=20261231t`.

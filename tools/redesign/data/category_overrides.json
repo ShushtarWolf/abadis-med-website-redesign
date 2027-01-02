@@ -1,5 +1,13 @@
 {
   "articles": {
+    "20107": {
+      "cats": [
+        "quality_standards",
+        "medical_equipment",
+        "abadis_products"
+      ],
+      "ctype": "educational"
+    },
     "20104": {
       "cats": [
         "infection_safety",
@@ -1683,6 +1691,14 @@
       "formats": [
         "report"
       ]
+    },
+    "20106": {
+      "cats": [
+        "product"
+      ],
+      "formats": [
+        "report"
+      ]
     }
   },
   "en_to_fa": {
@@ -1745,7 +1761,8 @@
     "4405": 3704,
     "4385": 3524,
     "1128": 14895,
-    "9977": 16162
+    "9977": 16162,
+    "20106": 20106
   },
   "ar_to_fa": {
     "1014": 535,

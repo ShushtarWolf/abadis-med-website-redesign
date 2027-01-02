@@ -1,0 +1,219 @@
+/* About team: board portraits + large fingerprint of coworkers. */
+#team.team-fp { overflow-x: clip; }
+.team-fp .wrap { max-width: 1120px; }
+.team-fp-kicker {
+  margin: 0 0 6px;
+  color: #297873;
+  font-weight: 600;
+  font-size: 1.05rem;
+}
+.team-fp h2 {
+  margin: 0;
+  color: #05686b;
+  font-size: clamp(1.7rem, 3vw, 2.5rem);
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: 0;
+}
+.team-fp-board {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 250px));
+  justify-content: center;
+  gap: 22px;
+  margin: 28px auto 0;
+}
+.team-fp-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 16px 14px 16px;
+  text-align: center;
+  box-shadow: 0 10px 28px rgba(5, 104, 107, .06);
+}
+.team-fp-card img {
+  display: block;
+  width: 100%;
+  height: 250px;
+  object-fit: cover;
+  object-position: top center;
+  border-radius: 16px;
+  background: #f7fbfb;
+}
+.team-fp-card strong {
+  display: block;
+  margin-top: 12px;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.45;
+}
+.team-fp-card span {
+  display: block;
+  margin-top: 4px;
+  font-size: .92rem;
+  font-weight: 500;
+  color: var(--muted);
+  line-height: 1.55;
+}
+.team-fp-slogan {
+  margin: 34px 12px 16px;
+  text-align: center;
+  color: #05686b;
+  font-size: clamp(1.25rem, 2.6vw, 2rem);
+  font-weight: 800;
+  line-height: 1.45;
+  letter-spacing: 0;
+}
+.team-fp-stage {
+  position: relative;
+  width: min(1100px, 100%);
+  aspect-ratio: 1100 / 980;
+  margin: 8px auto 0;
+  touch-action: manipulation;
+}
+.team-fp-stage > canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.team-fp-hit {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+  transform: translate(-50%, -50%);
+  -webkit-transform: translate(-50%, -50%);
+  -webkit-tap-highlight-color: transparent;
+}
+.team-fp-disc {
+  display: block;
+  pointer-events: none;
+  flex: 0 0 auto;
+  max-width: none;
+  aspect-ratio: 1 / 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .team-fp-hit {
+    -webkit-animation: team-fp-drift var(--fp-dur, 9s) ease-in-out var(--fp-delay, 0s) infinite alternate;
+    animation: team-fp-drift var(--fp-dur, 9s) ease-in-out var(--fp-delay, 0s) infinite alternate;
+    will-change: transform;
+  }
+}
+@-webkit-keyframes team-fp-drift {
+  from {
+    -webkit-transform: translate3d(-50%, -50%, 0) rotate(0.001deg);
+    transform: translate3d(-50%, -50%, 0) rotate(0.001deg);
+  }
+  to {
+    -webkit-transform: translate3d(calc(-50% + var(--fp-dx, 3px)), calc(-50% + var(--fp-dy, -2px)), 0) rotate(var(--fp-rot, 1deg));
+    transform: translate3d(calc(-50% + var(--fp-dx, 3px)), calc(-50% + var(--fp-dy, -2px)), 0) rotate(var(--fp-rot, 1deg));
+  }
+}
+@keyframes team-fp-drift {
+  from {
+    -webkit-transform: translate3d(-50%, -50%, 0) rotate(0.001deg);
+    transform: translate3d(-50%, -50%, 0) rotate(0.001deg);
+  }
+  to {
+    -webkit-transform: translate3d(calc(-50% + var(--fp-dx, 3px)), calc(-50% + var(--fp-dy, -2px)), 0) rotate(var(--fp-rot, 1deg));
+    transform: translate3d(calc(-50% + var(--fp-dx, 3px)), calc(-50% + var(--fp-dy, -2px)), 0) rotate(var(--fp-rot, 1deg));
+  }
+}
+.team-fp-hit:focus { outline: none; }
+.team-fp-hit:focus-visible {
+  outline: 3px solid #5eead4;
+  outline-offset: 2px;
+}
+.team-fp-tip {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 160px;
+  max-width: min(280px, calc(100% - 16px));
+  padding: 10px 12px;
+  border: 1px solid #d5e7e5;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 12px 30px rgba(5, 104, 107, .14);
+  text-align: start;
+  pointer-events: none;
+}
+.team-fp-tip[hidden] { display: none; }
+.team-fp-tip img {
+  width: 64px;
+  height: 80px;
+  object-fit: cover;
+  object-position: top center;
+  border-radius: 10px;
+  background: #f7fbfb;
+  flex: 0 0 auto;
+}
+.team-fp-tip img[hidden] { display: none; }
+.team-fp-tip strong {
+  display: block;
+  color: #05686b;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.45;
+}
+.team-fp-tip span {
+  display: block;
+  margin-top: 2px;
+  color: #4d7472;
+  font-size: .88rem;
+  font-weight: 500;
+  line-height: 1.55;
+}
+[data-theme="dark"] .team-fp-kicker,
+[data-theme="noir"] .team-fp-kicker { color: #7fd4d0; }
+[data-theme="dark"] .team-fp h2,
+[data-theme="dark"] .team-fp-slogan,
+[data-theme="noir"] .team-fp h2,
+[data-theme="noir"] .team-fp-slogan { color: #5eead4; }
+[data-theme="dark"] .team-fp-card img,
+[data-theme="noir"] .team-fp-card img { background: #0b2427; }
+[data-theme="dark"] .team-fp-tip,
+[data-theme="noir"] .team-fp-tip {
+  background: var(--surface);
+  border-color: var(--line);
+}
+[data-theme="dark"] .team-fp-tip strong,
+[data-theme="noir"] .team-fp-tip strong { color: #5eead4; }
+[data-theme="dark"] .team-fp-tip span,
+[data-theme="noir"] .team-fp-tip span { color: var(--muted); }
+@media (max-width: 767px) {
+  .team-fp-board { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 16px; }
+  .team-fp-card { padding: 8px 6px 10px; border-radius: 14px; }
+  .team-fp-card img { height: 118px; border-radius: 10px; }
+  .team-fp-card strong { margin-top: 8px; font-size: .78rem; line-height: 1.45; }
+  .team-fp-card span { font-size: .68rem; line-height: 1.45; }
+  .team-fp-slogan { margin: 22px 8px 12px; }
+  .team-fp-stage { aspect-ratio: 390 / 560; }
+  .team-fp-tip { min-width: 132px; max-width: calc(100% - 16px); padding: 8px; border-radius: 12px; gap: 8px; }
+  .team-fp-tip img { width: 48px; height: 60px; border-radius: 8px; }
+  .team-fp-tip strong { font-size: .82rem; }
+  .team-fp-tip span { font-size: .72rem; }
+}
+@media (max-width: 390px) {
+  .team-fp-board { gap: 6px; }
+  .team-fp-card { padding: 6px 4px 8px; }
+  .team-fp-card img { height: 108px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .team-fp-hit, .team-fp-tip { transition: none; }
+  .team-fp-hit {
+    -webkit-animation: none;
+    animation: none;
+    will-change: auto;
+    -webkit-transform: translate(-50%, -50%);
+    transform: translate(-50%, -50%);
+  }
+}

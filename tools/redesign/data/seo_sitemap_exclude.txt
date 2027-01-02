@@ -1,4 +1,12 @@
+academy/
 academy/login/
+academy/_full/
+en/academy/
+en/academy/_full/
+arabic/academy/
+arabic/academy/_full/
+ar/academy/
+ar/academy/_full/
 arabic/academy/login/
 arabic/sustainability/
 arabic/الحلول/contamination-control/
@@ -166,3 +174,12 @@ en/گیره-t-شکل/
 jet-menu/mega-item-12670/
 jet-menu/mega-item-33/
 jet-menu/mega-item-34/
+مدیر-فروش/
+نیروی-فنی/
+کارشناس-فروش-2/
+کارشناس-صادرات/
+کارشناس-حسابداری/
+کارمند-وصول-مطالبات/
+کارشناس-تحقیقات-بازار/
+کارشناس-فروش/
+en/representatives_01/iraq/

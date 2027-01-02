@@ -1,7 +1,7 @@
 """About, dealers, contact extras, CSR/SDG extras, calculator, and footer pages."""
 import re, json, urllib.parse
 from lib import PAGES, SITE, esc, strip_tags, best_img, rewrite_html, href, fa, load
-from layout import page, page_hero, section_mark
+from layout import page, page_hero, section_mark, MAPS_HQ
 from render import picture, gallery_link, table, faq_list, aparat, secs, blocks_to_prose
 
 def B(path): return PAGES[path]['blocks']
@@ -68,7 +68,7 @@ def principle_cards(lang):
         f'<h3>{esc(titles[i].rstrip(":"))}</h3>{bodies[i]}</article>'
         for i in range(4))
     why = (f'<article class="mv-card prose why-academy" id="why-academy"><p class="eyebrow">{esc(eyebrows[4])}</p>'
-           f'<p>{esc(academy)}</p><p><a class="more-link" href="../academy/">{esc(eyebrows[4])}</a></p></article>')
+           f'<p>{esc(academy)}</p></article>')
     return f'<div class="mv-grid">{cards}</div>{why}'
 
 
@@ -313,7 +313,7 @@ def apply_live_about(body, lang):
         if end > a:
             body = body[:a] + intro + body[end + 4:]
     return body
-# Team cards: photos only, in the live abadis-med.com order (see team_order.py). Hamid, 2026-11-17.
+# Team: board portraits + coworker fingerprint (see team_order.py).
 import team_order
 
 # About «مجوزها و گواهینامه‌ها»: Hamid's order. ISO, CE, export permits and
@@ -785,8 +785,8 @@ _ABOUT_NAV = {
         ('#history', 'تاریخچه'),
         ('#principles', 'ماموریت و ارزش‌ها'),
         ('#why', 'چرا آبادیس؟'),
-        ('#certs', 'مجوزها و گواهینامه‌ها'),
         ('#memberships', 'عضویت‌ها'),
+        ('#certs', 'مجوزها و گواهینامه‌ها'),
         ('#partners', 'شرکای تجاری'),
         ('#team', 'تیم اجرایی'),
         ('#contact', 'ارتباط با ما'),
@@ -797,8 +797,8 @@ _ABOUT_NAV = {
         ('#history', 'History'),
         ('#principles', 'Mission and values'),
         ('#why', 'Why Abadis?'),
-        ('#certs', 'Certificates'),
         ('#memberships', 'Memberships'),
+        ('#certs', 'Certificates'),
         ('#partners', 'Partners'),
         ('#team', 'Team'),
         ('#contact', 'Contact'),
@@ -809,8 +809,8 @@ _ABOUT_NAV = {
         ('#history', 'التاريخ'),
         ('#principles', 'الرسالة والقيم'),
         ('#why', 'لماذا آباديس؟'),
-        ('#certs', 'التراخيص والشهادات'),
         ('#memberships', 'العضويات'),
+        ('#certs', 'التراخيص والشهادات'),
         ('#partners', 'الشركاء'),
         ('#team', 'الفريق'),
         ('#contact', 'اتصل بنا'),
@@ -862,7 +862,7 @@ def history_section(lang):
 
 
 def principles_section(lang):
-    """Mission, vision, goals, values, the academy link, then achievements. Same sentences as the old intro."""
+    """Mission, vision, goals, values, the academy note, then achievements. Same sentences as the old intro."""
     d = about_copy(lang)
     achieve = (
         f'<h3 style="margin-top:22px">{esc(d["achieve_h"].rstrip(":"))}</h3>'
@@ -927,6 +927,7 @@ def about_main(lang, prefix, plant, why, certs, memberships, partners, team, org
 
     Factory tour, Why Abadis grid, membership orbit, certificate gallery, partner
     cards and team grids are passed in so their markup stays as published.
+    Honors and memberships follow Why Abadis; licenses and certificates follow that.
     """
     parts = [
         plant.strip(),
@@ -935,8 +936,8 @@ def about_main(lang, prefix, plant, why, certs, memberships, partners, team, org
         history_section(lang).strip(),
         principles_section(lang).strip(),
         why.strip(),
-        certs.strip(),
         memberships.strip(),
+        certs.strip(),
         association_section(lang).strip(),
         partners.strip(),
         team.strip(),
@@ -1088,12 +1089,9 @@ def _normalize_certs(fragment, lang):
 
 
 def _team_block(html, lang, prefix):
-    sec = _by_id(html, 'team')
-    if sec.strip().startswith('<section'):
-        return sec
     import team_order
     if lang == 'fa':
-        return ''
+        return team_order.fa_section(prefix, load('about_live.json')['team'])
     return team_order.i18n_section(lang, prefix)
 
 
@@ -1232,7 +1230,7 @@ def reflow_published_about(html, lang, prefix):
 
 def about(write):
     """About page from the LIVE abadis-med.com/درباره-ما/ (data/about_live.json, fetched 2026-10-14).
-    Team order is exactly live (team_order.py): desktop list on desktop, mobile list on mobile (the live site has two)."""
+    Team: three board portraits, then one fingerprint per remaining coworker (team_order.py)."""
     p = '../'; d = load('about_live.json')
     copy = about_copy('fa')
     lead = copy['intro'][0]
@@ -1295,10 +1293,7 @@ def about(write):
     <p class="reveal" style="margin-bottom:18px">همهٔ {fa(general_n)} مجوز، گواهینامه و تقدیرنامهٔ منتشرشده در سایت آبادیس.</p>
     {certs_html}
   </div></section>'''
-    team = f'''  <section class="section" id="team"><div class="wrap">
-    <h2 class="reveal" style="margin-bottom:20px">آشنایی با تیم اجرایی</h2>
-    {team_order.fa_grids(p, d['team'])}
-  </div></section>'''
+    team = team_order.fa_section(p, d['team'])
     main = about_main(
         'fa', p,
         plant=hero,
@@ -1310,8 +1305,8 @@ def about(write):
     )
     head_css, motion_js = about_motion_tags(p)
     write('about/index.html', page(p, 'about', 'آشنایی با ما', lead[:160], main, lightbox=True,
-          extra_head=factory_hero.head(p) + '\n' + head_css, html_attrs='data-slogan="t1"',
-          scripts=factory_hero.scripts(p) + motion_js + f'<script src="{p}assets/js/motion.js" defer></script>\n'))
+          extra_head=factory_hero.head(p) + '\n' + head_css + '\n' + team_order.head(p), html_attrs='data-slogan="t1"',
+          scripts=factory_hero.scripts(p) + motion_js + f'<script src="{p}assets/js/motion.js" defer></script>\n' + team_order.scripts(p)))
 
 
 def crumbs_html(p):
@@ -1871,7 +1866,7 @@ def contact(write):
   </div></section>
   <section class="section" id="map"><div class="wrap"><h2 style="font-size:1.4rem;margin-bottom:14px">موقعیت دفتر مرکزی روی نقشه</h2>
     <div class="map-embed reveal"><iframe title="نقشه دفتر مرکزی آبادیس (نشان)" src="https://neshan.org/maps/iframe/places/9399a4513b6974a287127c06bd9269b9#c35.799-51.448-20z-0p/35.79866645611763/51.44826324948928" loading="lazy" allowfullscreen></iframe></div>
-    <p class="map-links"><a href="https://neshan.org/maps/places/9399a4513b6974a287127c06bd9269b9" target="_blank" rel="noopener">مسیریابی با نشان</a> · <a href="https://www.google.com/maps/search/?api=1&amp;query=35.79866,51.44826" target="_blank" rel="noopener">Google Maps</a> · <a href="https://waze.com/ul?ll=35.79866,51.44826&amp;navigate=yes" target="_blank" rel="noopener">Waze</a></p>
+    <p class="map-links"><a href="https://neshan.org/maps/places/9399a4513b6974a287127c06bd9269b9" target="_blank" rel="noopener">مسیریابی با نشان</a> · <a href="https://waze.com/ul?ll=35.79866,51.44826&amp;navigate=yes" target="_blank" rel="noopener">Waze</a></p>
   </div></section>
 <!-- /phase2:contact -->
 '''
@@ -1881,7 +1876,7 @@ def contact(write):
     s = re.sub(r'(<main id="main">)(.*?)(</main>)', lambda m: m.group(1) + decorate_fa_contact_main(m.group(2)) + m.group(3), s, count=1, flags=re.S)
     s = re.sub(r'<section class="page-hero(?:[^"]*)">.*?</section>', lambda m: contact_video_hero('../', 'fa'), s, count=1, flags=re.S)
     if 'boss-order.css' not in s:
-        s = s.replace('site.css?v=20261205dn">', 'site.css?v=20261205dn">\n<link rel="stylesheet" href="../assets/css/boss-order.css?v=20261205dn">', 1)
+        s = s.replace('site.css?v=20261205dn">', 'site.css?v=20261205dn">\n<link rel="stylesheet" href="../assets/css/boss-order.css?v=20261229g">', 1)
     write('contact/index.html', s)
 
 
@@ -1910,6 +1905,7 @@ def contact_i18n_main(lang, p):
     f_name = 'Full Name' if is_en else 'الاسم الكامل'
     f_org = 'Medical Center / Company' if is_en else 'المركز العلاجي / الشركة'
     f_phone = 'Phone Number' if is_en else 'رقم الهاتف'
+    f_email = 'Email (optional)' if is_en else 'البريد الإلكتروني (اختياري)'
     f_topic = 'Subject' if is_en else 'الموضوع'
     f_opts = (['Price Inquiry', 'Sample Request', 'Dealership & Cooperation', 'Export', 'Support & Installation']
               if is_en else ['استعلام السعر', 'طلب عينة', 'الوكالة والتعاون', 'التصدير', 'الدعم والتركيب'])
@@ -1946,13 +1942,14 @@ def contact_i18n_main(lang, p):
       </dl>
       <div class="doc-links"><a href="{dealers_href}">{esc(dealers_lbl)}</a></div>
     </div>
-    <form class="card form reveal" id="leadForm" data-abadis-form="contact" data-mailto-form="info@abadis-med.com" data-subject="Website Inquiry">
+    <form class="card form reveal" id="leadForm" data-abadis-form="contact" data-mailto-form="forms@abadis-med.com" data-subject="Website Inquiry">
       <h2 style="font-size:1.4rem">{esc(form_h)}</h2>
       <input type="hidden" name="form_name" value="contact">
       <label class="hp-field" aria-hidden="true">Leave blank<input type="text" name="_gotcha" tabindex="-1" autocomplete="off"></label>
       <label>{esc(f_name)}<input name="name" required autocomplete="name"></label>
       <label>{esc(f_org)}<input name="org" autocomplete="organization"></label>
       <label>{esc(f_phone)}<input name="phone" type="tel" dir="ltr" required autocomplete="tel" inputmode="tel"></label>
+      <label>{esc(f_email)}<input name="email" type="email" dir="ltr" autocomplete="email"></label>
       <label>{esc(f_topic)}<select name="topic">{opts_html}</select></label>
       <label>{esc(f_msg)}<textarea name="msg"></textarea></label>
       <button class="btn btn-primary" type="submit">{esc(f_btn)}</button>
@@ -1966,7 +1963,7 @@ def contact_i18n_main(lang, p):
   </div></section>
   <section class="section" id="map"><div class="wrap"><h2 style="font-size:1.4rem;margin-bottom:14px">{esc(map_h)}</h2>
     <div class="map-embed reveal"><iframe title="Abadis Head Office Map" src="https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d12944.211131436843!2d51.4482284!3d35.7986375!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0xcb1043d42c92e72e!2zQWJhZGlzIE1lZGljYWwgfCDZhdiu2KfYstmGINi32KjbjCDYotio2KfYr9uM2LM!5e0!3m2!1sen!2s!4v1614425899752!5m2!1sen!2s" loading="lazy" allowfullscreen></iframe></div>
-    <p class="map-links"><a href="https://www.google.com/maps/search/?api=1&amp;query=35.79866,51.44826" target="_blank" rel="noopener">Google Maps</a> · <a href="https://waze.com/ul?ll=35.79866,51.44826&amp;navigate=yes" target="_blank" rel="noopener">Waze</a></p>
+    <p class="map-links"><a href="{esc(MAPS_HQ)}" target="_blank" rel="noopener">Google Maps</a> · <a href="https://waze.com/ul?ll=35.79866,51.44826&amp;navigate=yes" target="_blank" rel="noopener">Waze</a></p>
   </div></section>'''
 
 
@@ -2176,36 +2173,30 @@ def _academy_main(p, lang, stories):
 </main>
 {script}'''
 
+def _drop_public_academy_pages():
+    """Academy backups live in archive/academy/, not under site/."""
+    import shutil
+    from lib import SITE
+    for rel in ('academy', 'en/academy', 'arabic/academy', 'ar/academy'):
+        path = SITE / rel
+        if path.is_dir():
+            shutil.rmtree(path)
+
+
 def experiences(write):
-    bl = B('/تجارب-ما/')
-    cards = []; cur = None
-    for b in bl:
-        if b['t'] == 'h':
-            cur = [b['text'], '']; cards.append(cur)
-        elif b['t'] == 'html' and cur:
-            cur[1] += rewrite_html(b['html'], '../')
-    stories = ''.join(
-        f'<article class="ac-card ac-exp" lang="fa" dir="rtl"><h3>{esc(t)}</h3><div class="prose">{h}</div></article>'
-        for t, h in cards)
-    specs = (
-        ('academy/index.html', '../', 'fa', ''),
-        ('en/academy/index.html', '../../', 'en', 'en/'),
-        ('arabic/academy/index.html', '../../', 'ar', 'arabic/'),
+    """Public /academy/ pages were removed. Old experience URLs go to the FA homepage."""
+    stub = (
+        '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8">'
+        '<meta name="robots" content="noindex,nofollow">'
+        '<link rel="canonical" href="https://abadis-med.com/">'
+        '<meta http-equiv="refresh" content="0; url=../">'
+        '<title>مخازن طبی آبادیس</title></head>'
+        '<body><p><a href="../">مخازن طبی آبادیس</a></p>'
+        '<script>location.replace("../")</script></body></html>'
     )
-    for rel, p, lang, fa_path in specs:
-        t = AC_COPY[lang]
-        main = _academy_main(p, lang, stories)
-        can = {'fa': 'academy/', 'en': 'en/academy/', 'ar': 'arabic/academy/'}[lang]
-        html = page(p, 'experiences', t['h1'], t['lead'], main, lang=lang, fa_path='academy/', canonical_path=can)
-        html = re.sub(r'<main id="main">\s*<main id="main">', '<main id="main">', html).replace('</main>\n</main>', '</main>')
-        write(rel, _academy_shell(html, p, lang))
-        login = (f'<!doctype html><html lang="{lang}"><head><meta charset="utf-8">'
-                 f'<meta name="robots" content="noindex,nofollow"><meta http-equiv="refresh" content="0; url=../">'
-                 f'<title>{esc(t["h1"])}</title></head><body><p><a href="../">{esc(t["h1"])}</a></p>'
-                 f'<script>location.replace("../")</script></body></html>')
-        write(rel.replace('index.html', 'login/index.html'), login)
-    stub = '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><link rel="canonical" href="../academy/"><meta http-equiv="refresh" content="0; url=../academy/#experiences"><title>آکادمی آبادیس</title></head><body><p><a href="../academy/#experiences">آکادمی آبادیس</a></p><script>location.replace("../academy/#experiences")</script></body></html>'
     write('experiences/index.html', stub)
+    write('تجارب-ما/index.html', stub)
+    _drop_public_academy_pages()
 
 # ------------------------------------------------------------------ downloads
 def downloads(write):

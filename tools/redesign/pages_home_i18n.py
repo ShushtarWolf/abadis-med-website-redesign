@@ -16,7 +16,7 @@ T = {
   about_eb='About us', about_h='Find out more on Abadis Med; a knowledge-based group',
   about='Abadis Med, a knowledge-based company, leverages cutting-edge technology and innovative solutions for managing hospital fluid waste and infectious waste. With a strong commitment to infection control and sustainable development, we strive to make a real impact on healthcare facilities and environmental protection.',
   goals_h='Our Goals', goals=['Optimized Management of Infectious and Hospital Liquid Waste', 'Reducing and Controlling Infections Caused by Hospital Waste and Fluids', 'Promoting Awareness and Maximizing the Use of Our Solutions in Hospitals and Healthcare Centers'],
-  more='Read more →', about_href='about-us/', video_alt='Abadis Med knowledge-based factory', video_cap='Placeholder for the Abadis introduction video (video file pending)',
+  more='Read more →', about_href='about-us/', video_alt='Abadis Med knowledge-based factory',
   slogan=['Our impact is as gentle as a fingertip', 'on you,', 'on nature,', 'on the world'],
   imp_eb='Abadis impact, right now', imp_unit='litres of water saved',
   why_eb='', why_h='Why Is Abadis Impactful?', why_sub='From product design and manufacturing to training and support, we strive to enhance safety, improve efficiency, and meet the real needs of healthcare centers.',
@@ -41,7 +41,7 @@ T = {
   about_eb='من نحن', about_h='اعرف أكثر عن مجموعة آباديس المعرفية',
   about='شركة مخازن طبية آباديس المعرفية تعتمد على المعرفة الحديثة وتقديم منتجات وحلول مبتكرة في إدارة السوائل والنفايات العفنية في المستشفيات، وقد اتخذت خطوات فعّالة في السيطرة على العدوى المستشفوية وتحقيق التنمية المستدامة. هدفنا هو تحقيق تأثير حقيقي في تحسين صحة المراكز الصحية وحماية البيئة.',
   goals_h='أهدافنا', goals=['إدارة مثلى للنفايات العفنية والسوائل المستشفوية', 'تقليل والسيطرة على العدوى الناتجة عن النفايات والسوائل المستشفوية', 'نشر ثقافة الاستخدام الأمثل لحلولنا ومنتجاتنا في المراكز الصحية والمستشفيات'],
-  more='اقرأ أكثر ←', about_href='من-نحن/', video_alt='مصنع آباديس المعرفي', video_cap='مكان فيديو التعريف بآباديس (ملف الفيديو قيد الانتظار)',
+  more='اقرأ أكثر ←', about_href='من-نحن/', video_alt='مصنع آباديس المعرفي',
   slogan=['أثرنا لطيف بقدر أنملة', 'على الإنسان،', 'على الطبيعة،', 'على العالم'],
   imp_eb='أثر آباديس، الآن', imp_unit='لتر من الماء تم توفيره',
   why_eb='', why_h='لماذا تُحدث آباديس أثراً؟', why_sub='من تصميم وتصنيع المنتجات إلى التدريب والدعم، نسعى للارتقاء بالسلامة وتحسين الكفاءة وتلبية الاحتياجات الفعلية للمراكز العلاجية.',
@@ -126,7 +126,7 @@ def build_home(write, lang):
         <p style="margin-top:12px;text-align:justify">{esc(t['about'])}</p>
         <h3 style="font-weight:900;font-size:1.1rem;margin-top:18px">{esc(t['goals_h'])}</h3><ul class="goals">{goals}</ul>
         <p style="margin-top:18px"><a class="more-link" href="{_h(t, p, t['about_href'])}">{esc(t['more'])}</a></p></div>
-      <figure class="video-slot reveal" data-video-slot="home-about"><img src="{img('86201b7b17')}" alt="{esc(t['video_alt'])}" width="1024" height="576" loading="lazy" decoding="async"><figcaption>{esc(t['video_cap'])}</figcaption></figure>
+      <figure class="video-slot reveal" data-video-slot="home-about"><img src="{img('86201b7b17')}" alt="{esc(t['video_alt'])}" width="1024" height="576" loading="lazy" decoding="async"></figure>
     </div></section>'''
     lines = ''.join(f'<span class="slogan-line" style="--i:{i}">{esc(s)}</span>' for i, s in enumerate(t['slogan']))
     zero = '—'

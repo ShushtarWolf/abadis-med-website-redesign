@@ -3,6 +3,34 @@
   "posts": [
     {
       "locale": "ar",
+      "id": "949",
+      "kind": "news",
+      "slug": "الخبر-العاجل-لآباديس",
+      "target": "/arabic/الاخبار/",
+      "sources": [
+        "/arabic/الخبر-العاجل-لآباديس/",
+        "/news/949/",
+        "/articles/949/",
+        "/arabic/news/949/",
+        "/arabic/articles/949/"
+      ]
+    },
+    {
+      "locale": "ar",
+      "id": "953",
+      "kind": "news",
+      "slug": "أخبار-أكثر-عن-مسابقة-آباديس-الكبيرة",
+      "target": "/arabic/الاخبار/",
+      "sources": [
+        "/arabic/أخبار-أكثر-عن-مسابقة-آباديس-الكبيرة/",
+        "/news/953/",
+        "/articles/953/",
+        "/arabic/news/953/",
+        "/arabic/articles/953/"
+      ]
+    },
+    {
+      "locale": "ar",
       "id": "ar-suction-maintenance",
       "kind": "articles",
       "slug": "صيانة-وتطهير-جهاز-الشفط",

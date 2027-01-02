@@ -136,7 +136,7 @@ def alternates(html: str) -> dict:
 
 def page_body(urlpath: str) -> str:
     hubs = {
-        '/en/', '/en/products/', '/en/solutions/', '/en/academy/', '/en/blog/',
+        '/en/', '/en/products/', '/en/solutions/', '/en/blog/',
         '/en/articles/', '/en/latest-news/', '/arabic/', '/arabic/articles/',
         '/arabic/منتجات/', '/arabic/الحلول/', '/arabic/الاخبار/',
     }

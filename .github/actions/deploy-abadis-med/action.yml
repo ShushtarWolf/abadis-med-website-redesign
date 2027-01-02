@@ -81,14 +81,15 @@ runs:
       env:
         LIARA_TOKEN: ${{ env.LIARA_API_TOKEN }}
         STAGED: ${{ steps.prod_strip.outputs.staged }}
+        FORCE_ROLLBACK: ${{ inputs.force_rollback }}
+        FORCE_CONFIRMATION: ${{ inputs.force_confirmation }}
       run: |
         if [ -z "$LIARA_TOKEN" ]; then
           echo "LIARA_API_TOKEN is not set. Not deploying."
           exit 1
         fi
-        npm install -g @liara/cli@9
-        printf '%s\n' '{"platform":"static","app":"abadis-med","team-id":"6af9496176b2026d7493a542"}' > /tmp/abadis-med-liara.json
-        liara deploy --path "$STAGED" --app abadis-med --team-id 6af9496176b2026d7493a542 --platform static --liara-json /tmp/abadis-med-liara.json --api-token "$LIARA_TOKEN" --no-app-logs
+        npm install -g @liara/cli@9.7.0
+        node .github/actions/deploy-abadis-med/deploy.mjs
 
     - name: Post-deploy smoke test
       shell: bash

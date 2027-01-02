@@ -114,11 +114,6 @@
     "en": null,
     "ar": null
   },
-  "academy/": {
-    "fa": "academy/",
-    "en": "en/academy/",
-    "ar": "arabic/academy/"
-  },
   "export/": {
     "en": "en/export/",
     "ar": "arabic/export/"
@@ -164,5 +159,10 @@
   "suction-pressure-drop-causes-solutions/": {
     "fa": "suction-pressure-drop-causes-solutions/",
     "en": "en/suction-pressure-drop-causes-solutions/"
+  },
+  "محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند/": {
+    "fa": "محصولات/کیسه-های-تخصصی-و-مدیریت-پسماند/",
+    "en": "en/products/specialized-bags-waste-management/",
+    "ar": "arabic/أكياس-متخصصة-وإدارة-النفايات/"
   }
 }

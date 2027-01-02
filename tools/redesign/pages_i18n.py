@@ -364,6 +364,9 @@ def render_content_page(write, lang, site_path, wp, cur_key, chip):
         import factory_hero
         extra_head = factory_hero.head(p) + '\n' + extra_head
         extra_js = factory_hero.scripts(p) + extra_js
+        import team_order
+        extra_head = extra_head + '\n' + team_order.head(p)
+        extra_js = extra_js + team_order.scripts(p)
     html = page(p, cur_key, title, desc, main, lang=lang, fa_path=fa_path, canonical_path=can,
                 scripts=extra_js, extra_head=extra_head, html_attrs=html_attrs, lightbox=lightbox)
     written = rel if rel.endswith('.html') else rel + 'index.html'
@@ -413,11 +416,21 @@ def build_posts(write, lang):
         body = clean_html(raw_content, lang=lang, prefix=p)
         index_href = '../latest-news/' if lang == 'en' else '../الاخبار/'
         index_label = 'News' if lang == 'en' else 'الاخبار'
+        cats = wp.get('categories') or []
+        cta_html = ''
+        # EN blog posts (not news category 4 / uncategorised 3) get the article CTA.
+        # Live crumbs are rewritten later; the apply() pass also keys off those crumbs.
+        if lang == 'en' and 4 not in cats and 3 not in cats:
+            from article_contact_cta import block as article_cta_block
+            cta_html = '\n    ' + article_cta_block('en', p)
+        elif lang == 'ar':
+            from article_contact_cta import block as article_cta_block
+            cta_html = '\n    ' + article_cta_block('ar', p)
         # prefer blog parent label for EN when title looks like article — keep News for simplicity
         main = f'''{page_hero(p, [(index_label, index_href), (title[:60], None)], esc(title), '', lang=lang)}
   <section class="section"><div class="wrap">
     <article class="article prose">{body}</article>
-    <div class="article-foot"><a href="{index_href}">{esc(L['back'])} ←</a></div>
+    <div class="article-foot"><a href="{index_href}">{esc(L['back'])} ←</a></div>{cta_html}
   </div></section>'''
         # flip arrow for LTR via CSS; keep char
         if lang == 'en':

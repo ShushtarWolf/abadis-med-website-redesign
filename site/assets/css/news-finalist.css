@@ -17,6 +17,12 @@
   box-shadow: var(--shadow);
 }
 .news-feature img { width: 100%; height: 250px; object-fit: cover; }
+.news-feature img[src*="abadis-website-launch-cover.webp"],
+#postGrid .post-card .ph img[src*="abadis-website-launch-cover.webp"],
+.news-feature img[src*="abadis-website-launch-cover-en.webp"],
+#postGrid .post-card .ph img[src*="abadis-website-launch-cover-en.webp"] {
+  object-fit: cover; object-position: center 72%;
+}
 .news-feature-body { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 6px; }
 .news-feature h2 { font-size: clamp(1.25rem, 2vw, 1.7rem); line-height: 1.45; margin: 0; color: var(--ink); }
 .news-feature p { color: var(--ink-2); margin: 0; }

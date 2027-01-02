@@ -41,9 +41,9 @@ VOTE_ENDPOINT = 'https://abadis-med.com/rating'
 
 # Cache-bust for site.css and site.js on pages that received the widget.
 ASSET_VERSION = '20261212w'
-# Query on pages with no widget. Same strings as layout.py.
+# Query on pages with no widget. JS is bumped with the form delivery change.
 UNRATED_CSS = '20261205e'
-UNRATED_JS = '20261205ltr'
+UNRATED_JS = '20261231t'
 
 ROOT = Path(__file__).resolve().parent
 DATA_PATH = ROOT / 'data' / 'article_ratings.json'
@@ -306,7 +306,7 @@ def _bump_assets(text):
     )
     text, n_js = re.subn(
         r'(assets/js/site\.js\?v=)[^"\']+',
-        r'\g<1>' + ASSET_VERSION,
+        r'\g<1>' + UNRATED_JS,
         text,
         count=1,
     )
@@ -354,9 +354,11 @@ def strip_rating(text):
         f'assets/css/site.css?v={ASSET_VERSION}',
         f'assets/css/site.css?v={UNRATED_CSS}',
     )
-    text = text.replace(
-        f'assets/js/site.js?v={ASSET_VERSION}',
-        f'assets/js/site.js?v={UNRATED_JS}',
+    text = re.sub(
+        r'(assets/js/site\.js\?v=)[^"\']+',
+        r'\g<1>' + UNRATED_JS,
+        text,
+        count=1,
     )
     return text
 
